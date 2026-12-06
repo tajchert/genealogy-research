@@ -1,0 +1,19 @@
+{
+  "name": "genealogy-research",
+  "description": "Genealogy research skills for Claude: record-backed ancestor research in Poland and Central/Eastern Europe.",
+  "owner": {
+    "name": "Michal Tajchert"
+  },
+  "plugins": [
+    {
+      "name": "genealogy-research",
+      "source": "./",
+      "description": "Record-backed ancestor research for Poland and Central/Eastern Europe: finds parish and civil records, reads the scans, cites every fact and extends your tree generation by generation.",
+      "license": "MIT",
+      "strict": false,
+      "skills": [
+        "./skills/genealogy-research"
+      ]
+    }
+  ]
+}
