@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "headers": {
+  "content-type": "text/plain;charset=UTF-8"
+ },
+ "body": "26\n\nObwieszczenia publiczne\n\nN° 57\n\nd. 6 marca 1922 r. do Działu A/V.\n171 „Noech Hochman\", sprzedaż gotowych ubrań i towarów łok\nciowych. Łuków, u!. Międzyrzecka 48. Istnieje od 1912 r. Właśc. Noech\nHochman, zam.—tamże.\n172 „Ela Klajngewiks\", sprzedaż skór i przyborów szewckich. Łu\nków, ul. Bóźniczna 14. Istnieje od 31 grudnia 1920 r. Właśc. Ela Klajrf 1 -\ngewiks, zam.—tamże.\nd. 20 kwietnia 1922 r.\n189 „J. Milgram\", sprzedaż mięsa. Siedlce, ul. Kilińskiego 36. Ist\nnieje od 1921 r. Właśc. Judko Milgram, zam. w Siedlcach, ui. Warszaw\nska 10.\n190 „Aron Fajersztejn“, sprzedaż mięsa wołowego w Kocku,\npow. Łukowskiego. Istnieje od stycznia 1921 r. Właśc. Aron Fajersztejn,\nzam.—tamże.\nd. 18 maja 1922 r.\n191 „St. Wrzos i St. Nastaj\", młyn motorowy, kol. Budziska, pow.\nŁukowskiego. Istnieje od d. 15 maja 1922 r. Wspólnicy: Stanisław Wrzos\ni St. Nastaj, zam.—tamże. Spółka firmowa zawarta na czas nieograni\nczony. Zarządzanie i rozrządzanie majątkiem spółki należy do obu wspól\nników łącznie.\n192 „M. Hildebrandt\", dzierżawca A. Kalicki. Apteka. Wieś Zbuczyn,\npow. Siedleckiego. Istnieje od 1913 r. Właśc. Marja Hildebrandtowa, zam.\nw Siedlcach, ul. Warszawska 83.\nd. 24 maja 1922* r.\n195 „K. Kaliszek\". Restauracja z wyszynkiem napojów alkoholo\nwych. Miasto Żelechów, ul. Pałacowa 11. Istnieje od 1914 r. Właśc. Ka\nzimierz Kaliszek, zam.—tamże.\nd. 26 maja 1922 r.\n196 „Józef Kur“, Młyn parowy i tartak. Wieś Gręzówka, pow. Łu\nkowskiego, wojew. Lubelskiego. Istnieje od 1919 r. Właśc. Józef Kur,\nzam.—tamże.\nd. 18 maja 1922-r.\n182 Przedsiębiorstwo pod firmą: „Jan Waszczuk\" w Budziskach,\npow. Łukowskiego, w J / 4 części było własnością Jana Kowalskiego, na\nmocy aktu, z d. 15 maja 1922 r. N° 842, przedsiębiorstwo przeszło na\nwłasność Stanisława Wrzosa i Stanisława Nastaja.\nd. 29 maja 1922 r.\n197 „Fajga Rozenmanowa\", Młyn wodny we wsi Oszczepalin B.,\ngm. Wojcieszków, pow. Łukowskiego, wojew. Lubelskiego. Istnieje od\n1916 r. Właśc. Fajga Rozenmanowa wdowa, zam.—tamże.",
+ "request": {
+  "method": "GET",
+  "url": "https://polona.pl/api/search-service/fulltext/polona/fulltext/content/single/cfa4ebfb-0b6f-404b-a3ba-fa632533a2bd/f341b67c-e737-456f-890f-cc320a6d6096",
+  "body": null
+ }
+}

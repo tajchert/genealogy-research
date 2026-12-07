@@ -1,0 +1,769 @@
+#!/usr/bin/env python3
+"""Shared plumbing for automated portal search (old-photo-search and newspaper-archive-search).
+
+This file is copied identically into both skills (scripts/check-shared.sh enforces it).
+Portal adapters live in scripts/portals/<id>.py and are auto-discovered by load_portals().
+
+Contract (do not change without updating every adapter):
+  Hit                     one search result (dataclass, see fields below)
+  WallError(url)          bot wall / CAPTCHA detected: stop that portal, hand the URL to the user
+  BrowserUnavailable      Playwright missing; portals with needs="browser" are skipped
+  FetchError(url)         gave up after retries (attribute .slow=True when it was timeouts/5xx/429)
+  Http(...)               one per run: per-host pacing, retries/backoff, on-disk cache, wall detection,
+                          offline fixture replay (tests) and fixture recording
+  detect_wall(body, headers) -> bool
+  load_portals(kind) -> {id: module}
+  write_outputs(hits, json_path=None, md_path=None) -> markdown table
+  append_findings(findings_path, log_entries, sources=None, records=None)
+
+Adapter module:
+  PORTAL = {"id", "name", "kinds": ["photo"|"newspaper"], "regions", "needs": "api"|"browser"|"key"|"manual",
+            "key_env", "status", "manual_url": "...{q}...", optional "syntax": {"or": "OR"|None,
+            "wildcard": "*"|None, "phrase": True, "max_terms": 6}}
+  search(http, query, *, years=None, place=None, limit=20[, mode="photo"|"newspaper"]) -> list[Hit]
+      years is (start, end) with ints or None; mode is passed only if the signature accepts it
+  fetch_text(http, hit) -> str            optional: OCR/full text of the hit page
+
+Standard library only. Playwright is optional:
+  pip install playwright && python -m playwright install chromium
+Not meant to be run directly; `python3 portal_common.py --help` prints this text.
+"""
+import argparse
+import datetime as _dt
+import gzip
+import hashlib
+import importlib.util
+import inspect
+import json
+import os
+import queue
+import re
+import socket
+import sys
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import zlib
+from dataclasses import asdict, dataclass, field
+from typing import Any
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+USER_AGENT = "Mozilla/5.0 (compatible; genealogy-research-skill/1.0; polite research tool)"
+PLAYWRIGHT_HINT = "pip install playwright && python -m playwright install chromium"
+
+
+# ----------------------------------------------------------------------------- data
+
+@dataclass
+class Hit:
+    portal: str
+    query: str
+    title: str
+    url: str
+    date: str = ""            # as given by the portal
+    kind: str = "other"       # photo | postcard | newspaper-page | issue | article | other
+    snippet: str = ""         # OCR context around the hit, or description
+    image_url: str = ""
+    iiif_manifest: str = ""
+    holder: str = ""
+    signature: str = ""
+    rights: str = ""
+    page: str = ""            # page/issue reference for newspapers
+    extra: dict = field(default_factory=dict)
+
+    def to_dict(self):
+        return asdict(self)
+
+
+@dataclass
+class BrowserResult:
+    html: str
+    text: str
+    json_responses: list = field(default_factory=list)   # [(url, parsed_json), ...]
+    url: str = ""                                        # final URL after redirects
+    extra: Any = None                                    # return value of on_page(page), if given
+
+
+class WallError(Exception):
+    """Bot wall / challenge page. Never try to get past it: stop the portal and give the user `url`."""
+
+    def __init__(self, url, msg="bot wall / challenge detected"):
+        super().__init__(f"{msg}: {url}")
+        self.url = url
+
+
+class BrowserUnavailable(Exception):
+    """Playwright (or its Chromium) is not installed."""
+
+
+class FetchError(Exception):
+    """Request failed for good. `slow` is True when the failures were timeouts / 5xx / 429."""
+
+    def __init__(self, url, msg, slow=False, status=None, tries=1):
+        super().__init__(f"{msg}: {url}")
+        self.url, self.slow, self.status, self.tries = url, slow, status, tries
+
+
+class OfflineMiss(FetchError):
+    """Offline mode and no fixture for this request."""
+
+
+# ----------------------------------------------------------------------------- wall detection
+
+_WALL_BODY = [
+    r"_Incapsula_Resource", r"Incapsula incident ID", r"Request unsuccessful\. Incapsula",
+    r"<title>\s*Just a moment\.\.\.\s*</title>", r"cf-browser-verification", r"challenge-platform",
+    r"cf_chl_opt", r"Attention Required! \| Cloudflare", r"cf-error-details",
+    r"<title>\s*Access denied", r"<title>\s*Access Denied", r"<title>[^<]*captcha", r"datadome",
+    r"geo\.captcha-delivery\.com", r"hcaptcha\.com/1/api\.js", r"Please verify you are a human",
+    r"Pardon Our Interruption", r"/_sec/cp_challenge", r"perimeterx", r"px-captcha",
+]
+_WALL_RE = re.compile("|".join(_WALL_BODY), re.I)
+_RECAPTCHA_RE = re.compile(r"g-recaptcha|recaptcha/api\.js|recaptcha/enterprise\.js", re.I)
+
+
+def detect_wall(body, headers=None):
+    """True if the response looks like a bot wall / CAPTCHA / challenge rather than content."""
+    headers = {str(k).lower(): str(v) for k, v in (headers or {}).items()}
+    if headers.get("cf-mitigated", "").lower() == "challenge":
+        return True
+    if not body:
+        return False
+    head = body[:60000] if isinstance(body, str) else ""
+    if _WALL_RE.search(head):
+        return True
+    # reCAPTCHA on a small page with little else = a challenge page (big pages may embed it in a form)
+    if _RECAPTCHA_RE.search(head) and len(re.sub(r"<[^>]+>|\s+", "", head)) < 3000:
+        return True
+    return False
+
+
+# ----------------------------------------------------------------------------- HTTP
+
+def _canon_url(url, params):
+    if params:
+        items = sorted((k, str(v)) for k, v in (params.items() if isinstance(params, dict) else params)
+                       if v is not None)
+        url = url + ("&" if "?" in url else "?") + urllib.parse.urlencode(items)
+    return url
+
+
+def request_key(method, url, body=None):
+    """Hash used for the cache and for offline fixtures. url must already include params."""
+    if body is not None and not isinstance(body, (bytes, str)):
+        body = json.dumps(body, sort_keys=True, ensure_ascii=False)
+    if isinstance(body, bytes):
+        body = body.decode("utf-8", "replace")
+    raw = f"{method.upper()} {url}\n{body or ''}"
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
+
+
+class Http:
+    """One per run. Thread-safe; pacing is per host.
+
+    cache_dir    on-disk response cache (None = no cache); entries expire after cache_ttl seconds
+    offline      replay fixtures only (no network): files <fixtures_dir>/*/<key>.json
+    record_dir   also save every live response as a fixture: <record_dir>/<portal>/<key>.json
+    backoff      sleeps between retries (seconds); tests pass (0, 0, 0)
+    """
+
+    def __init__(self, cache_dir=None, min_interval=1.0, timeout=90, retries=3, offline=False,
+                 fixtures_dir=None, record_dir=None, backoff=(10, 30, 60), cache_ttl=7 * 86400,
+                 user_agent=USER_AGENT, verbose=False):
+        self.cache_dir, self.min_interval, self.timeout, self.retries = cache_dir, min_interval, timeout, retries
+        self.offline, self.fixtures_dir, self.record_dir = offline, fixtures_dir, record_dir
+        self.backoff, self.cache_ttl, self.user_agent, self.verbose = tuple(backoff), cache_ttl, user_agent, verbose
+        self._host_lock = threading.Lock()
+        self._host_locks = {}
+        self._last = {}
+        self._local = threading.local()
+        self._browser = None
+        self.stats = {"requests": 0, "cache_hits": 0, "retries": 0}
+        if offline and not fixtures_dir:
+            raise ValueError("offline=True needs fixtures_dir")
+
+    # -- portal context (used for fixture recording paths and log lines)
+    def set_portal(self, portal_id):
+        self._local.portal = portal_id
+
+    @property
+    def portal(self):
+        return getattr(self._local, "portal", None)
+
+    # -- public API
+    def get_text(self, url, params=None, headers=None):
+        return self._request("GET", _canon_url(url, params), None, headers)["body"]
+
+    def get_json(self, url, params=None, headers=None):
+        h = {"Accept": "application/json"}
+        h.update(headers or {})
+        return _parse_json(self._request("GET", _canon_url(url, params), None, h), url)
+
+    def post_json(self, url, json_body=None, params=None, headers=None):
+        h = {"Accept": "application/json", "Content-Type": "application/json"}
+        h.update(headers or {})
+        return _parse_json(self._request("POST", _canon_url(url, params), json_body, h), url)
+
+    def post_form(self, url, data, params=None, headers=None):
+        """POST application/x-www-form-urlencoded; returns text. (Optional extra, not in the brief.)"""
+        h = {"Content-Type": "application/x-www-form-urlencoded"}
+        h.update(headers or {})
+        return self._request("POST", _canon_url(url, params), urllib.parse.urlencode(data), h)["body"]
+
+    def browser(self, url, wait="networkidle", timeout=120_000, capture_json=True, on_page=None):
+        """Render url in headless Chromium. Returns BrowserResult(html, text, json_responses, url, extra).
+
+        on_page(page) (optional) runs after load in the browser thread (click, scroll, read DOM);
+        its return value is BrowserResult.extra (must be JSON-serialisable for fixtures).
+        Raises BrowserUnavailable or WallError. One browser per Http, closed by close().
+        """
+        key = request_key("BROWSER", url, {"wait": wait, "on_page": bool(on_page)})
+        if self.offline:
+            fx = self._fixture_read(key, url)
+            return BrowserResult(fx["html"], fx["text"], [tuple(x) for x in fx.get("json_responses", [])],
+                                 fx.get("url", url), fx.get("extra"))
+        self._pace(url)
+        if self._browser is None:
+            with self._host_lock:
+                if self._browser is None:
+                    self._browser = _BrowserWorker()
+        res = self._browser.call(_render, url, wait, timeout, capture_json, on_page)
+        if detect_wall(res.html, {}):
+            raise WallError(url)
+        if self.record_dir:
+            self._fixture_write(key, {"request": {"method": "BROWSER", "url": url}, "html": res.html,
+                                      "text": res.text, "json_responses": res.json_responses,
+                                      "url": res.url, "extra": res.extra})
+        return res
+
+    def close(self):
+        if self._browser is not None:
+            self._browser.stop()
+            self._browser = None
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+
+    # -- internals
+    def _pace(self, url):
+        host = urllib.parse.urlsplit(url).netloc
+        with self._host_lock:
+            lock = self._host_locks.setdefault(host, threading.Lock())
+        with lock:
+            wait = self._last.get(host, 0) + self.min_interval - time.monotonic()
+            if wait > 0:
+                time.sleep(wait)
+            self._last[host] = time.monotonic()
+
+    def _request(self, method, url, body, headers):
+        key = request_key(method, url, body)
+        if self.offline:
+            fx = self._fixture_read(key, url)
+            return {"status": fx.get("status", 200), "headers": fx.get("headers", {}), "body": fx["body"]}
+        cached = None if self.record_dir else self._cache_read(key)
+        if cached is not None:
+            self.stats["cache_hits"] += 1
+            return cached
+        data = None
+        if body is not None:
+            data = body if isinstance(body, (bytes, str)) else json.dumps(body, ensure_ascii=False)
+            data = data.encode("utf-8") if isinstance(data, str) else data
+        hdrs = {"User-Agent": self.user_agent, "Accept-Encoding": "gzip, deflate", "Accept": "*/*"}
+        hdrs.update(headers or {})
+        last_err, slow = "failed", False
+        for attempt in range(self.retries + 1):
+            if attempt:
+                self.stats["retries"] += 1
+                delay = self.backoff[min(attempt - 1, len(self.backoff) - 1)] if self.backoff else 0
+                if isinstance(last_err, _RetryAfter):
+                    delay = max(delay, last_err.seconds)
+                if self.verbose:
+                    print(f"  [{self.portal or '?'}] retry {attempt}/{self.retries} in {delay}s: {last_err}",
+                          file=sys.stderr)
+                time.sleep(delay)
+            self._pace(url)
+            self.stats["requests"] += 1
+            req = urllib.request.Request(url, data=data, headers=hdrs, method=method)
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                    status, rh, raw = r.status, dict(r.headers.items()), r.read()
+            except urllib.error.HTTPError as e:
+                status, rh = e.code, dict(e.headers.items()) if e.headers else {}
+                try:
+                    raw = e.read()
+                except Exception:
+                    raw = b""
+                finally:
+                    e.close()
+            except (TimeoutError, socket.timeout) as e:
+                last_err, slow = f"timeout after {self.timeout}s ({e})", True
+                continue
+            except urllib.error.URLError as e:
+                if isinstance(e.reason, (TimeoutError, socket.timeout)):
+                    last_err, slow = f"timeout after {self.timeout}s", True
+                else:
+                    last_err, slow = f"network error: {e.reason}", True
+                continue
+            except (ConnectionError, OSError) as e:
+                last_err, slow = f"connection error: {e}", True
+                continue
+            text = _decode(raw, rh)
+            if detect_wall(text, rh):
+                raise WallError(url)
+            if status == 429 or status >= 500:
+                ra = _retry_after(rh)
+                last_err = _RetryAfter(f"HTTP {status}", ra) if ra else f"HTTP {status}"
+                slow = True
+                continue
+            if status >= 400:
+                raise FetchError(url, f"HTTP {status}", status=status, tries=attempt + 1)
+            resp = {"status": status, "headers": {k: v for k, v in rh.items()
+                                                  if k.lower() in ("content-type", "last-modified")},
+                    "body": text}
+            self._cache_write(key, resp)
+            if self.record_dir:
+                self._fixture_write(key, dict(resp, request={"method": method, "url": url, "body": body}))
+            return resp
+        raise FetchError(url, f"{last_err} (slow - retried {self.retries}x)", slow=slow,
+                         tries=self.retries + 1)
+
+    def _cache_path(self, key):
+        return os.path.join(self.cache_dir, key[:2], key + ".json")
+
+    def _cache_read(self, key):
+        if not self.cache_dir:
+            return None
+        p = self._cache_path(key)
+        try:
+            if time.time() - os.path.getmtime(p) > self.cache_ttl:
+                return None
+            with open(p, encoding="utf-8") as f:
+                return json.load(f)
+        except (OSError, ValueError):
+            return None
+
+    def _cache_write(self, key, resp):
+        if not self.cache_dir:
+            return
+        p = self._cache_path(key)
+        try:
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, "w", encoding="utf-8") as f:
+                json.dump(resp, f, ensure_ascii=False)
+        except OSError:
+            pass
+
+    def _fixture_read(self, key, url):
+        for root, _dirs, files in os.walk(self.fixtures_dir):
+            if key + ".json" in files:
+                with open(os.path.join(root, key + ".json"), encoding="utf-8") as f:
+                    return json.load(f)
+        raise OfflineMiss(url, f"no fixture {key}.json under {self.fixtures_dir}")
+
+    def _fixture_write(self, key, payload):
+        d = os.path.join(self.record_dir, self.portal or "misc")
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, key + ".json"), "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=1)
+
+
+class _RetryAfter(str):
+    def __new__(cls, text, seconds):
+        s = super().__new__(cls, text)
+        s.seconds = seconds
+        return s
+
+
+def _retry_after(headers):
+    for k, v in headers.items():
+        if k.lower() == "retry-after":
+            try:
+                return min(int(float(v)), 120)
+            except ValueError:
+                return 30
+    return 0
+
+
+def _decode(raw, headers):
+    enc = ""
+    for k, v in headers.items():
+        kl = k.lower()
+        if kl == "content-encoding":
+            enc = v.lower()
+    try:
+        if "gzip" in enc:
+            raw = gzip.decompress(raw)
+        elif "deflate" in enc:
+            raw = zlib.decompress(raw, -zlib.MAX_WBITS) if raw[:1] != b"\x78" else zlib.decompress(raw)
+    except (OSError, zlib.error):
+        pass
+    ctype = next((v for k, v in headers.items() if k.lower() == "content-type"), "")
+    m = re.search(r"charset=([\w-]+)", ctype, re.I)
+    for cs in ([m.group(1)] if m else []) + ["utf-8"]:
+        try:
+            return raw.decode(cs)
+        except (LookupError, UnicodeDecodeError):
+            continue
+    return raw.decode("utf-8", "replace")
+
+
+def _parse_json(resp, url):
+    try:
+        return json.loads(resp["body"])
+    except ValueError:
+        raise FetchError(url, "response is not JSON (HTML error page?)", status=resp.get("status"))
+
+
+# ----------------------------------------------------------------------------- browser (optional)
+
+class _BrowserWorker:
+    """Owns Playwright in one thread (sync Playwright objects are not thread-safe)."""
+
+    def __init__(self):
+        try:
+            import playwright.sync_api  # noqa: F401
+        except ImportError:
+            raise BrowserUnavailable(f"Playwright not installed ({PLAYWRIGHT_HINT})")
+        self.q = queue.Queue()
+        self.ready = queue.Queue()
+        self.t = threading.Thread(target=self._run, daemon=True)
+        self.t.start()
+        err = self.ready.get()
+        if err:
+            raise BrowserUnavailable(err)
+
+    def _run(self):
+        from playwright.sync_api import sync_playwright
+        try:
+            pw = sync_playwright().start()
+            self.browser = pw.chromium.launch(headless=True)
+        except Exception as e:  # missing Chromium binary etc.
+            self.ready.put(f"Chromium could not start ({e}); run: {PLAYWRIGHT_HINT}")
+            return
+        self.ready.put(None)
+        while True:
+            item = self.q.get()
+            if item is None:
+                break
+            fn, args, out = item
+            try:
+                out.put((True, fn(self.browser, *args)))
+            except Exception as e:
+                out.put((False, e))
+        try:
+            self.browser.close()
+            pw.stop()
+        except Exception:
+            pass
+
+    def call(self, fn, *args):
+        out = queue.Queue()
+        self.q.put((fn, args, out))
+        ok, val = out.get()
+        if not ok:
+            raise val
+        return val
+
+    def stop(self):
+        self.q.put(None)
+        self.t.join(timeout=30)
+
+
+def _render(browser, url, wait, timeout, capture_json, on_page):
+    ctx = browser.new_context(locale="pl-PL")
+    page = ctx.new_page()
+    captured = []
+    if capture_json:
+        def on_resp(r):
+            try:
+                if r.request.resource_type in ("xhr", "fetch") and "json" in (r.headers.get("content-type") or ""):
+                    captured.append((r.url, r.json()))
+            except Exception:
+                pass
+        page.on("response", on_resp)
+    try:
+        page.goto(url, wait_until=wait, timeout=timeout)
+        extra = on_page(page) if on_page else None
+        return BrowserResult(page.content(), page.inner_text("body"), captured, page.url, extra)
+    finally:
+        ctx.close()
+
+
+# ----------------------------------------------------------------------------- portals
+
+def load_portals(kind=None, portals_dir=None):
+    """Import every scripts/portals/*.py (not starting with _) whose PORTAL['kinds'] includes kind."""
+    portals_dir = portals_dir or os.path.join(HERE, "portals")
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    out = {}
+    for fn in sorted(os.listdir(portals_dir)) if os.path.isdir(portals_dir) else []:
+        if not fn.endswith(".py") or fn.startswith("_"):
+            continue
+        name = fn[:-3]
+        try:
+            spec = importlib.util.spec_from_file_location(f"portals.{name}", os.path.join(portals_dir, fn))
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+        except Exception as e:  # a broken adapter must not break the run
+            print(f"warning: portal {name} failed to import: {e}", file=sys.stderr)
+            continue
+        meta = getattr(mod, "PORTAL", None)
+        if not meta or not hasattr(mod, "search"):
+            continue
+        if kind and kind not in meta.get("kinds", []):
+            continue
+        out[meta.get("id", name)] = mod
+    return out
+
+
+def call_search(mod, http, query, *, years=None, place=None, limit=20, mode=None):
+    """Call mod.search, passing mode only if the adapter accepts it."""
+    kw = {"years": years, "place": place, "limit": limit}
+    try:
+        params = inspect.signature(mod.search).parameters
+        if mode and ("mode" in params or any(p.kind == p.VAR_KEYWORD for p in params.values())):
+            kw["mode"] = mode
+    except (TypeError, ValueError):
+        pass
+    return mod.search(http, query, **kw)
+
+
+def manual_url(mod, query):
+    tpl = getattr(mod, "PORTAL", {}).get("manual_url") or ""
+    return tpl.replace("{q}", urllib.parse.quote(query)) if tpl else ""
+
+
+def parse_years(s):
+    """'1900-1939' -> (1900, 1939); '1905' -> (1905, 1905); '-1939' -> (None, 1939); None -> None."""
+    if not s:
+        return None
+    m = re.fullmatch(r"\s*(\d{3,4})?\s*[-–]?\s*(\d{3,4})?\s*", s)
+    if not m or not (m.group(1) or m.group(2)):
+        raise ValueError(f"bad --years {s!r}; use 1900-1939")
+    a = int(m.group(1)) if m.group(1) else None
+    b = int(m.group(2)) if m.group(2) else (a if "-" not in s and "–" not in s else None)
+    return (a, b)
+
+
+def playwright_available():
+    return importlib.util.find_spec("playwright") is not None
+
+
+def skip_reason(mod):
+    """Why a portal cannot run here (None = can run)."""
+    meta = mod.PORTAL
+    needs = meta.get("needs", "api")
+    if needs == "manual":
+        return "manual only"
+    if needs == "browser" and not playwright_available():
+        return "needs browser"
+    if needs == "key" and meta.get("key_env") and not os.environ.get(meta["key_env"]):
+        return f"needs key {meta['key_env']}"
+    return None
+
+
+def run_portals(http, portals, queries_for, *, years=None, place=None, limit=20, mode=None, log=print):
+    """Run each portal in its own thread over its queries. Returns (merged_hits, statuses).
+
+    queries_for(mod) -> list of query strings for that portal. A WallError or FetchError stops that portal.
+    statuses: {id: {"state": ok|none|wall|error|skipped, "n", "msg", "url", "queries": [(q, result)]}}
+    """
+    statuses, per_portal = {}, {}
+
+    def work(pid, mod):
+        http.set_portal(pid)
+        st = statuses[pid]
+        hits, seen = [], set()
+        for q in queries_for(mod):
+            try:
+                res = call_search(mod, http, q, years=years, place=place, limit=limit, mode=mode)
+            except WallError as e:
+                st.update(state="wall", url=e.url, msg=f"WALL → open {manual_url(mod, q) or e.url}")
+                st["queries"].append((q, "wall"))
+                break
+            except BrowserUnavailable as e:
+                st.update(state="skipped", msg=f"skipped (needs browser: {e})")
+                break
+            except FetchError as e:
+                tail = f"error after {e.tries} tries (slow)" if e.slow else f"error ({e})"
+                st.update(state="error", url=e.url, msg=f"{tail} → {manual_url(mod, q) or e.url}")
+                st["queries"].append((q, "error"))
+                break
+            except Exception as e:  # adapter bug or changed site: report, don't crash the run
+                st.update(state="error", msg=f"error ({type(e).__name__}: {e}) → {manual_url(mod, q)}")
+                st["queries"].append((q, "error"))
+                break
+            st["queries"].append((q, f"{len(res)} hits" if res else "none"))
+            for h in res:
+                if h.url not in seen:
+                    seen.add(h.url)
+                    hits.append(h)
+        per_portal[pid] = hits
+        if st["state"] == "pending":
+            st.update(state="ok" if hits else "none", msg=f"{len(hits)} hits" if hits else "none")
+        st["n"] = len(hits)
+
+    threads = []
+    for pid, mod in portals.items():
+        statuses[pid] = {"state": "pending", "n": 0, "msg": "", "url": "", "queries": []}
+        why = skip_reason(mod)
+        if why:
+            statuses[pid].update(state="skipped", msg=f"skipped ({why})" + (
+                f" → {manual_url(mod, (queries_for(mod) or [''])[0])}" if mod.PORTAL.get("manual_url") else ""))
+            continue
+        t = threading.Thread(target=work, args=(pid, mod), daemon=True)
+        t.start()
+        threads.append(t)
+    for t in threads:
+        t.join()
+    for pid in portals:
+        log(f"{pid}: {statuses[pid]['msg']}")
+    # round-robin merge so one big portal does not bury the others; dedupe by URL
+    merged, seen = [], set()
+    lists = [per_portal.get(pid, []) for pid in portals]
+    for i in range(max((len(x) for x in lists), default=0)):
+        for lst in lists:
+            if i < len(lst) and lst[i].url not in seen:
+                seen.add(lst[i].url)
+                merged.append(lst[i])
+    return merged, statuses
+
+
+def add_common_args(ap):
+    """CLI options shared by photo_search.py and newspaper_search.py."""
+    ap.add_argument("--years", help="date range, e.g. 1900-1939")
+    ap.add_argument("--portals", default="all", help="comma list of portal ids, or all (default)")
+    ap.add_argument("--limit", type=int, default=20, help="max hits per portal query (default 20)")
+    ap.add_argument("--json", metavar="OUT.jsonl", help="write hits as JSON lines")
+    ap.add_argument("--md", metavar="OUT.md", help="write the numbered hit table as markdown")
+    ap.add_argument("--findings", metavar="findings.json", help="append one log entry per portal query")
+    ap.add_argument("--list", action="store_true", help="list portals (needs, status) and exit")
+    ap.add_argument("--offline", nargs="?", const="", metavar="FIXTURES",
+                    help="replay saved fixtures instead of the network (default: ../tests/fixtures)")
+    ap.add_argument("--record", metavar="DIR", help="save live responses as test fixtures under DIR/<portal>/")
+    ap.add_argument("--cache", default=".portal_cache", help="response cache dir (default .portal_cache)")
+    ap.add_argument("--no-cache", action="store_true")
+    ap.add_argument("--min-interval", type=float, default=1.0, help="seconds between requests per host")
+    ap.add_argument("--timeout", type=int, default=90, help="seconds per request (default 90)")
+    ap.add_argument("--retries", type=int, default=3, help="retries on timeout/5xx/429 (default 3)")
+    ap.add_argument("-v", "--verbose", action="store_true")
+
+
+def make_http(args):
+    fixtures = None
+    if args.offline is not None:
+        fixtures = args.offline or os.path.join(os.path.dirname(HERE), "tests", "fixtures")
+    return Http(cache_dir=None if (args.no_cache or args.offline is not None or args.record) else args.cache,
+                min_interval=args.min_interval, timeout=args.timeout, retries=args.retries,
+                offline=args.offline is not None, fixtures_dir=fixtures, record_dir=args.record,
+                verbose=args.verbose)
+
+
+def select_portals(kind, spec):
+    allp = load_portals(kind)
+    if not spec or spec == "all":
+        return allp
+    want = [x.strip() for x in spec.split(",") if x.strip()]
+    missing = [w for w in want if w not in allp]
+    if missing:
+        raise SystemExit(f"unknown portal(s): {', '.join(missing)}; available: {', '.join(allp)}")
+    return {w: allp[w] for w in want}
+
+
+def print_portal_list(portals):
+    for pid, mod in portals.items():
+        m = mod.PORTAL
+        why = skip_reason(mod)
+        print(f"{pid:16} needs={m.get('needs', 'api'):8} {'[' + why + '] ' if why else ''}{m.get('status', '')}")
+
+
+def findings_log_entries(statuses, params, by, person=None, question=""):
+    out = []
+    for pid, st in statuses.items():
+        for q, res in st["queries"]:
+            out.append(log_entry(pid, q, f"automated: query {q!r}; {params}", res, by,
+                                 question=question, person=person,
+                                 next_step=f"open {st['url']}" if res in ("wall", "error") and st["url"] else ""))
+    return out
+
+
+# ----------------------------------------------------------------------------- outputs
+
+def _cell(s, n=None):
+    s = re.sub(r"\s+", " ", str(s or "")).strip().replace("|", "\\|")
+    return s if not n or len(s) <= n else s[: n - 1] + "…"
+
+
+def write_outputs(hits, json_path=None, md_path=None):
+    """Numbered markdown table of hits (returned and optionally written); JSONL with one hit per line."""
+    lines = ["| # | portal | date | kind | title | snippet | holder / signature | link |",
+             "|---|---|---|---|---|---|---|---|"]
+    for i, h in enumerate(hits, 1):
+        hold = " / ".join(x for x in (h.holder, h.signature) if x)
+        page = f" p. {h.page}" if h.page else ""
+        lines.append(f"| {i} | {h.portal} | {_cell(h.date, 20)} | {h.kind} | {_cell(h.title, 90)}{page} | "
+                     f"{_cell(h.snippet, 160)} | {_cell(hold, 50)} | [open]({h.url}) |")
+    md = "\n".join(lines) + "\n"
+    if md_path:
+        with open(md_path, "w", encoding="utf-8") as f:
+            f.write(md)
+    if json_path:
+        with open(json_path, "w", encoding="utf-8") as f:
+            for h in hits:
+                f.write(json.dumps(h.to_dict(), ensure_ascii=False) + "\n")
+    return md
+
+
+def append_findings(findings_path, log_entries, sources=None, records=None):
+    """Append to findings.json log/sources/records. Never rewrites other keys; creates lists if missing.
+
+    Skips sources/records whose id is already present. Writes atomically (temp file + rename).
+    """
+    data = {}
+    if os.path.exists(findings_path):
+        with open(findings_path, encoding="utf-8") as f:
+            data = json.load(f)
+    for key, items in (("log", log_entries), ("sources", sources), ("records", records)):
+        if not items:
+            continue
+        lst = data.setdefault(key, [])
+        ids = {x.get("id") for x in lst if isinstance(x, dict) and x.get("id")}
+        for it in items:
+            if key != "log" and it.get("id") and it["id"] in ids:
+                continue
+            lst.append(it)
+    tmp = findings_path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    os.replace(tmp, findings_path)
+
+
+def log_entry(portal_id, query, params, result, by, question="", person=None, next_step=""):
+    """One findings.json log entry for a portal query (coverage_checked is always false for automation)."""
+    e = {"date": _dt.date.today().isoformat(), "question": question or query, "source": portal_id,
+         "params": params, "result": result, "coverage_checked": False, "by": by}
+    if person:
+        e["person"] = person
+    if next_step:
+        e["next"] = next_step
+    return e
+
+
+def clean_html(s):
+    """Strip tags; <em>/<b> highlight markers become **…**."""
+    s = re.sub(r"</?(em|b|strong|mark)>", "**", s or "", flags=re.I)
+    s = re.sub(r"<[^>]+>", "", s)
+    import html as _html
+    return re.sub(r"\s+", " ", _html.unescape(s)).strip()
+
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
+    print(__doc__)

@@ -9,7 +9,7 @@ if [ "$#" -gt 0 ]; then names=("$@"); else names=(); for d in skills/*/; do name
 for name in "${names[@]}"; do
   [ -f "skills/$name/SKILL.md" ] || { echo "No skill: $name" >&2; exit 1; }
   rm -f "dist/$name.skill" "dist/$name.zip"
-  (cd skills && zip -qr -X "../dist/$name.skill" "$name" -x '*.DS_Store' -x '*__pycache__*')
+  (cd skills && zip -qr -X "../dist/$name.skill" "$name" -x '*.DS_Store' -x '*__pycache__*' -x "$name/tests/*" -x '*.portal_cache*')
   cp "dist/$name.skill" "dist/$name.zip"
   echo "Built dist/$name.skill (and .zip copy)"
 done
