@@ -1,0 +1,36 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json; charset=utf-8"
+ },
+ "body": "{\"response\":{\"items\":[{\"type\":\"visuals\",\"title\":\"\\u0424\\u0443\\u043d\\u0434\\u0430\\u043c\\u0435\\u043d\\u0442\\u0430\\u043b\\u044c\\u043d\\u0430\\u044f \\u0431\\u0438\\u0431\\u043b\\u0438\\u043e\\u0442\\u0435\\u043a\\u0430 \\u0421\\u0435\\u0434\\u043b\\u0435\\u0446\\u043a\\u043e\\u0433\\u043e \\u0443\\u0447\\u0438\\u0442\\u0435\\u043b\\u044c\\u0441\\u043a\\u043e\\u0433\\u043e \\u0438\\u043d\\u0441\\u0442\\u0438\\u0442\\u0443\\u0442\\u0430\",\"authors\":\"\",\"year\":null,\"breadcrumbs\":[{\"title\":\"\\u0418\\u0437\\u043e\\u0442\\u0435\\u043a\\u0430\",\"url\":\"\\/visuals\"},null,{\"title\":\"\\u042d\\u043a\\u0441\\u043b\\u0438\\u0431\\u0440\\u0438\\u0441\\u044b\",\"url\":\"\\/visuals?types=49\"},null,null],\"collections\":null,\"edition\":null,\"image\":\"\\/books\\/6244728\\/pages\\/1\\/img\",\"url\":\"\\/books\\/6244728\",\"is_active\":1,\"is_public\":1},{\"type\":\"pages\",\"number\":3,\"title\":\"\\u041f\\u0440\\u0430\\u0432\\u0434\\u0430, 20 \\u0444\\u0435\\u0432\\u0440\\u0430\\u043b\\u044f, 1923, \\u2116 38\",\"authors\":\"\\u041a\\u043e\\u043b\\u043b\\u0435\\u043a\\u0442\\u0438\\u0432 \\u0430\\u0432\\u0442\\u043e\\u0440\\u043e\\u0432\",\"year\":\"20.02.1923\",\"breadcrumbs\":[{\"title\":\"\\u041f\\u0435\\u0440\\u0438\\u043e\\u0434\\u0438\\u043a\\u0430\",\"url\":\"\\/editions\"},null,{\"title\":\"\\u0413\\u0430\\u0437\\u0435\\u0442\\u044b\",\"url\":\"\\/editions?type=newspaper\"},{\"title\":\"\\u041f\\u0440\\u0430\\u0432\\u0434\\u0430\",\"url\":\"\\/editions\\/24\"},{\"title\":\"1923\",\"url\":\"\\/editions\\/24\\/1923\"}],\"collections\":null,\"edition\":{\"title\":\"\\u041f\\u0440\\u0430\\u0432\\u0434\\u0430\",\"url\":\"\\/editions\\/24\"},\"image\":\"\\/books\\/6274414\\/pages\\/3\\/img\",\"url\":\"\\/books\\/6274414\\/pages\\/3\",\"is_active\":1,\"is_public\":1},{\"type\":\"pages\",\"number\":4,\"title\":\"\\u041f\\u0440\\u0430\\u0432\\u0434\\u0430, 15 \\u0438\\u044e\\u043d\\u044f, 1924, \\u2116 134\",\"authors\":\"\\u041a\\u043e\\u043b\\u043b\\u0435\\u043a\\u0442\\u0438\\u0432 \\u0430\\u0432\\u0442\\u043e\\u0440\\u043e\\u0432\",\"year\":\"15.06.1924\",\"breadcrumbs\":[{\"title\":\"\\u041f\\u0435\\u0440\\u0438\\u043e\\u0434\\u0438\\u043a\\u0430\",\"url\":\"\\/editions\"},null,{\"title\":\"\\u0413\\u0430\\u0437\\u0435\\u0442\\u044b\",\"url\":\"\\/editions?type=newspaper\"},{\"title\":\"\\u041f\\u0440\\u0430\\u0432\\u0434\\u0430\",\"url\":\"\\/editions\\/24\"},{\"title\":\"1924\",\"url\":\"\\/editions\\/24\\/1924\"}],\"collections\":null,\"edition\":{\"title\":\"\\u041f\\u0440\\u0430\\u0432\\u0434\\u0430\",\"url\":\"\\/editions\\/24\"},\"image\":\"\\/books\\/6275372\\/pages\\/4\\/img\",\"url\":\"\\/books\\/6275372\\/pages\\/4\",\"is_active\":1,\"is_public\":1}],\"search_filters\":[{\"type\":\"dates\",\"value\":[\"1900\",\"1939\"]},{\"type\":\"languages\",\"value\":[\"rus\"]}],\"items_count\":23,\"items_left\":20}}",
+ "request": {
+  "method": "POST",
+  "url": "https://api.electro.nekrasovka.ru/api/search/books",
+  "body": {
+   "query": "Седлец",
+   "filter": [
+    {
+     "type": "dates",
+     "value": [
+      "1900",
+      "1939"
+     ]
+    },
+    {
+     "type": "languages",
+     "value": [
+      "rus"
+     ]
+    }
+   ],
+   "order": {
+    "type": "book_year",
+    "value": "asc"
+   },
+   "limit": 3,
+   "offset": 0,
+   "common_type": ""
+  }
+ }
+}

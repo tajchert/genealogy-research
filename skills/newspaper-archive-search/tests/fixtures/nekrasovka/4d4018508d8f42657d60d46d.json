@@ -1,0 +1,30 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json; charset=utf-8"
+ },
+ "body": "{\"response\":{\"items\":[{\"type\":\"pages\",\"number\":20,\"title\":\"\\u041d\\u0438\\u0432\\u0430 (\\u2116 39)\",\"authors\":null,\"year\":\"26.09.1915\",\"breadcrumbs\":[{\"title\":\"\\u041f\\u0435\\u0440\\u0438\\u043e\\u0434\\u0438\\u043a\\u0430\",\"url\":\"\\/editions\"},null,{\"title\":\"\\u0416\\u0443\\u0440\\u043d\\u0430\\u043b\\u044b\",\"url\":\"\\/editions?type=magazine\"},{\"title\":\"\\u041d\\u0438\\u0432\\u0430\",\"url\":\"\\/editions\\/144\"},{\"title\":\"1915\",\"url\":\"\\/editions\\/144\\/1915\"}],\"collections\":null,\"edition\":{\"title\":\"\\u041d\\u0438\\u0432\\u0430\",\"url\":\"\\/editions\\/144\"},\"image\":\"\\/books\\/6293502\\/pages\\/20\\/img\",\"url\":\"\\/books\\/6293502\\/pages\\/20\",\"is_active\":1,\"is_public\":1},{\"type\":\"pages\",\"number\":4,\"title\":\"\\u041d\\u0438\\u0432\\u0430 (\\u2116 38)\",\"authors\":null,\"year\":\"19.09.1915\",\"breadcrumbs\":[{\"title\":\"\\u041f\\u0435\\u0440\\u0438\\u043e\\u0434\\u0438\\u043a\\u0430\",\"url\":\"\\/editions\"},null,{\"title\":\"\\u0416\\u0443\\u0440\\u043d\\u0430\\u043b\\u044b\",\"url\":\"\\/editions?type=magazine\"},{\"title\":\"\\u041d\\u0438\\u0432\\u0430\",\"url\":\"\\/editions\\/144\"},{\"title\":\"1915\",\"url\":\"\\/editions\\/144\\/1915\"}],\"collections\":null,\"edition\":{\"title\":\"\\u041d\\u0438\\u0432\\u0430\",\"url\":\"\\/editions\\/144\"},\"image\":\"\\/books\\/6293501\\/pages\\/4\\/img\",\"url\":\"\\/books\\/6293501\\/pages\\/4\",\"is_active\":1,\"is_public\":1},{\"type\":\"pages\",\"number\":4,\"title\":\"\\u041d\\u0438\\u0432\\u0430 (\\u2116 37)\",\"authors\":null,\"year\":\"12.09.1915\",\"breadcrumbs\":[{\"title\":\"\\u041f\\u0435\\u0440\\u0438\\u043e\\u0434\\u0438\\u043a\\u0430\",\"url\":\"\\/editions\"},null,{\"title\":\"\\u0416\\u0443\\u0440\\u043d\\u0430\\u043b\\u044b\",\"url\":\"\\/editions?type=magazine\"},{\"title\":\"\\u041d\\u0438\\u0432\\u0430\",\"url\":\"\\/editions\\/144\"},{\"title\":\"1915\",\"url\":\"\\/editions\\/144\\/1915\"}],\"collections\":null,\"edition\":{\"title\":\"\\u041d\\u0438\\u0432\\u0430\",\"url\":\"\\/editions\\/144\"},\"image\":\"\\/books\\/6293500\\/pages\\/4\\/img\",\"url\":\"\\/books\\/6293500\\/pages\\/4\",\"is_active\":1,\"is_public\":1}],\"search_filters\":[{\"type\":\"dates\",\"value\":[\"1900\",\"1917\"]}],\"items_count\":23,\"items_left\":20}}",
+ "request": {
+  "method": "POST",
+  "url": "https://api.electro.nekrasovka.ru/api/search/books",
+  "body": {
+   "query": "Сѣдлецъ",
+   "filter": [
+    {
+     "type": "dates",
+     "value": [
+      "1900",
+      "1917"
+     ]
+    }
+   ],
+   "order": {
+    "type": "book_create",
+    "value": "desc"
+   },
+   "limit": 3,
+   "offset": 0,
+   "common_type": ""
+  }
+ }
+}
