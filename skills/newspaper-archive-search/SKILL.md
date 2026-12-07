@@ -60,7 +60,7 @@ cite → record (including negatives) → next variant or portal.**
    `place only` hit is not about the person. Walled portals (chronam, gallica, paperspast, digar, jpress) print a
    one-click link for the user; trove needs `TROVE_API_KEY`. For the rest, use `newspaper_links.py` for the link table;
    a screenshot or page citation per link number, and no screenshot means zero hits (log it).
-   **Narrow on the server, not in the results.** When a name is common, add `--near "Wróbel Siedl*" --distance 10`,
+   **Narrow on the server, not in the results.** When a name is common, add `--near "Stanisław Wróbel" --distance 3`, place forms as `--any "Siedlce,Siedlec,Siedlcach"`,
    `--date-from/--date-to` (day precision), `--title`, `--pub-place`, `--lang`, `--not Wróblewski` or `--sort date_asc`.
    Each portal gets these in its own syntax and filters. Run `--explain` to see the native query and manual URL.
    Hits are marked with a `check` column for anything a portal couldn't do itself (`references/advanced-search.md`).
