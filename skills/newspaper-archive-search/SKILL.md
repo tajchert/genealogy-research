@@ -1,0 +1,143 @@
+---
+name: newspaper-archive-search
+description: Find ancestors and events in digitised historical newspapers and periodicals for Poland and Central/Eastern Europe and for Polish emigrants (France, Belgium, Germany, USA, Canada, UK, Australia, Brazil). Builds name variants (Polish declension, pre-1936 spelling, German/Cyrillic/French/English forms, OCR misreads), routes searches to the right portal (Polona, FBC and regional digital libraries, ANNO, Deutsches Zeitungsportal, Kramerius, epaveldas, periodika.lv, DIGAR, Gallica, Chronicling America, Trove, Delpher, JPress and more), reads the full page, cites it and records it in findings.json. Use whenever the user asks about newspapers, obituaries or death notices (nekrolog, klepsydra, Todesanzeige), wedding or court notices, "stara gazeta", "prasa archiwalna", "gazety z epoki", "czy był w gazecie", emigrant press (Narodowiec, Dziennik Związkowy), Chronicling America, ANNO, Polona newspapers, or wants to find a great-uncle, a village event, an emigration, or any person's mentions in old press — even if they never say "newspaper".
+---
+
+# Newspaper archive search
+
+You find what the press said about a person, family or place: death notices, weddings, court
+and police reports, land sales, school results, emigrant lists, parish anniversaries. A newspaper
+hit is a **lead with a cited page**, rarely a proof: it names people, places and dates the
+records then confirm. It works on its own (someone wants mentions of a great-uncle) and inside a
+genealogy session (`findings.json`).
+
+The work is a loop: **target → name forms → portal routing → search → open the page → read it all →
+cite → record (including negatives) → next variant or portal.**
+
+## Ground rules (learned the hard way)
+
+1. **OCR is the filter, not the truth.** The searchable text is machine-read and wrong in 5-30% of
+   words on small-print notices and Fraktur. Zero hits is not absence. Open the **page image** before a fact
+   goes anywhere; a snippet is never a source (`references/ocr-and-names.md`).
+2. **Search the forms that actually appear.** In running text a surname is declined (Kowalskiego,
+   Kowalskim, Kowalscy), a wife is Nowakowa, a daughter Nowakówna, and a funeral notice says "z Kowalskich".
+   Generate forms with `scripts/name_forms.py`, search a wildcard stem first.
+3. **Search by context when the name hides**: place + event + occupation, and date windows from a known death
+   or wedding date (browse the issue). Funeral notices come 0-5 days after death.
+4. **Read the whole page and its neighbours.** Relatives, employers and the next issue's funeral report are
+   often one column away.
+5. **Route by portal, not by habit.** Most portal search pages are JavaScript apps or sit behind bot walls:
+   give the user a numbered link table instead of fighting a CAPTCHA (`references/portals-routing.md`).
+   Never bypass Cloudflare, logins or paywalls.
+6. **A newspaper notice is Probable** unless a record corroborates it. Death notices fix funeral dates well,
+   death dates less well, kinship statements only as claims.
+7. **Log every query**, including zero hits, with the variants and date range tried. Negatives are per
+   portal, per paper, per year.
+8. **Two identifiers before merging namesakes** (place, occupation, spouse, age). A common surname in the
+   same paper is a different family until proven otherwise.
+9. **Say what you cannot see**: paid sites (Newspapers.com, GenealogyBank, BNA pages, MyHeritage) and bot-wall
+   portals are user-only: name them, give the link, and ask for a screenshot or page citation.
+10. **Rights and credit**: scans from public libraries are mostly public domain for pre-1900 papers, but
+    check the portal's terms before a scan goes into a book or public tree page; always keep the credit
+    line ("Digitised by <library>, <permalink>").
+
+## Workflow
+
+1. **Intake (one short round).** Name(s) with spellings known, maiden names, place (old + modern + German/
+   Russian form), years (known or guessed), religion/language, emigration destination, what the user wants
+   (obituary, wedding, a specific event). If a `findings.json` exists, read its `log` (negatives) and `todo`
+   first and continue from there; otherwise start `newspaper_log.md`.
+2. **Place the paper.** Which papers covered that place and period? A village in the Russian partition
+   around 1900: Warsaw dailies, the gubernia gazette, regional weeklies. Galicia: Kraków and Lviv press and
+   ANNO. Emigrants: the destination's papers plus the Polish emigrant press. Pick portals with
+   `references/sources-poland-east.md` and `references/sources-west-diaspora.md`.
+3. **Name forms.** `name_forms.py "Jan Kowalski" --lang pl,de --ocr [--maiden "Anna Wróbel"]`. Pick a short
+   stem (`Kowalsk*`), the genitive and the oblique forms for notices, and one OCR variant per portal.
+4. **Link table.** `newspaper_links.py -q 'Kowalsk*' -q '"z Kowalskich"' --place Siedlce --years 1900-1939
+   --regions pl,at --markdown`. Give the user the numbered table; with `--fetch`, Europeana's newspaper API
+   answers from scripts (open API, tested). Everything else is a hand-off: a screenshot or page
+   citation per link number; no screenshot = zero hits (log it).
+5. **Open and read.** Page image, whole notice, neighbours, masthead (title, date, issue number, page, column,
+   edition). Transcribe verbatim, mark uncertain readings [?]. Compare with a second paper for the same event.
+6. **Cite and record** (`references/item-types-and-citation.md` §4-5): `sources`, `records`, `log`, `todo` in
+   `findings.json` with `probable` confidence, or the same fields in `newspaper_log.md`.
+7. **Extend**: a hit often gives maiden name, parents' names, siblings, a village or a ship: feed these
+   back to the genealogy workflow (main skill: parish record, civil act) and into the next query.
+8. **Stop** when the portals that hold the paper and period are exhausted, the notice is read and cited, or
+   the OCR limits are the only blocker (say which issues to read page by page and where).
+
+## Reference files, read when needed
+
+| File | Read it when |
+|---|---|
+| `references/portals-routing.md` | Before searching: tool-routing table (what answers to scripts, what is user-only), exact URL patterns, Europeana and Kramerius API recipes, syntax per portal. |
+| `references/sources-poland-east.md` | Polish national and regional libraries, official gazettes, Galicia/Kresy, Lithuania, Latvia, Estonia, Ukraine, Belarus, Russia, Jewish press. |
+| `references/sources-west-diaspora.md` | Austria, Czech lands, Germany incl. the former German East, France/Belgium (Polish emigrant press), USA/Canada, UK/Australia/NZ, NL/Brazil/Argentina, paid aggregators. |
+| `references/ocr-and-names.md` | Names don't hit: OCR confusions (incl. Fraktur), declension, spelling by era, Cyrillic pre-1918, search strategy when stuck. |
+| `references/item-types-and-citation.md` | What a hit can tell you, evidence quality, how to cite, how to write it into findings.json. |
+
+## Scripts (Python 3 stdlib only; run them, don't re-implement)
+
+Find the skill folder first: `S=$(dirname "$(find / -path '*newspaper-archive-search/SKILL.md' 2>/dev/null | head -1)")`.
+
+| Script | Does |
+|---|---|
+| `name_forms.py "Jan Kowalski" --lang pl,de,ru,en --ocr [--maiden "Anna Wróbel"] [--json]` | Declined and gender forms, wildcard stems, pre-1936 and German/French/English/Russian respellings, given-name equivalents (Latin, German, Russian), OCR misreads, paste-ready OR-queries. |
+| `newspaper_links.py -q '<query>' [-q …] --place X --years 1900-1939 --regions pl,at,us [--portals a,b] [--markdown] [--fetch] [--start-no N] [--list-portals]` | Numbered link table across portals with reach status (ok / bot wall); `--fetch` queries the Europeana newspaper API and prints hits. |
+
+## findings.json integration (do not invent top-level keys)
+
+If `findings.json` exists, append (schema: `skills/genealogy-research/references/findings-schema.md`):
+- `sources[]`: newspaper + date + page as one source (`repository` = digitising library, `citation`, `url`).
+- `records[]`: type `EVEN` with `label` (Obituary, Wedding notice, Emigration notice, Court report, Probate
+  summons, School result, Name change), or BIRT/DEAT/MARR when the item reports one; `people[]` with roles,
+  `transcription`, `summary`, `quote`, `read_by`.
+- `log[]`: every query including zero hits, with `params` listing variants and date range.
+- `todo[]`: issues to read, portals for the user, a second-paper check.
+- Confidence **probable** for notices; **lead** for snippets without the page; never **proven** from a
+  newspaper alone. Without findings.json, keep `newspaper_log.md` and offer to start findings.json.
+
+## Report format
+
+```
+# Newspaper search - <person/family/place> - <date>
+
+## Found (page read)
+- <Title> [<place>], <date>, no. N, p. P col. C - "<incipit>" - what it says - confidence - URL (read by <who>)
+
+## Leads (snippet or index only)
+- <portal>: <snippet> - what would confirm it
+
+## Searched with no result
+- <portal> | <paper(s)> | <years> | <variants> | OCR-limited? | coverage checked yes/no
+
+## What this adds to the tree
+- <maiden name / parents / place / emigration> -> next record to open (main skill)
+
+## Checks for you to run
+- [n] <portal> - <URL> - query `<q>` - look for <what> - because <why>
+- Paid or bot-wall sites: <which>, what to send back (screenshot with the masthead)
+
+## Next steps (ranked)
+```
+
+## Privacy
+
+Deceased people only. Possibly living = born within ~100 years with no known death: don't search
+modern notices for them (a death notice from the last decades can name living relatives). In outputs, living
+people appear as name, birth year and relationship, no addresses or phone numbers from ads. Obituaries of
+the 1990s-2020s are published by families who named children and grandchildren: keep those names out of
+public artefacts.
+
+## Pitfalls
+
+- **Trusting OCR snippets** as quotes. Always read the page.
+- **Searching only the nominative**. Genitive and "z Kowalskich" forms carry most notices.
+- **One portal, one copy**: the same paper may be on Polona, a regional DL and Europeana with different OCR.
+- **Publication span ≠ digitised span**: check what the title page says is online before logging a negative.
+- **Funeral date ≠ death date**; marriage banns ≠ wedding.
+- **Wrong place**: same-name villages and towns; verify with the notice's powiat, parish or other residents.
+- **Polish vs German naming of the same town** (Poznań/Posen, Wrocław/Breslau): search both.
+- **Bot walls**: Gallica, Chronicling America, IDNC, Papers Past, BNA and DIGAR refuse scripts; give links.
+- **Ignoring advertisements, court lists and school results**, where small-town people turn up.
+- **Copying a scan into a public page without checking reuse terms** and credit line.
