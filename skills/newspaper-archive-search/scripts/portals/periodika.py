@@ -11,7 +11,7 @@ import html as _html
 import re
 import urllib.parse
 
-from portal_common import Hit, clean_html
+from portal_common import FEATURES, Hit, clean_html, query_features
 
 PORTAL = {
     "id": "periodika", "name": "periodika.lv (Latvia)", "kinds": ["newspaper"],
@@ -19,6 +19,7 @@ PORTAL = {
     "status": "checked Dec 2026: GWT-RPC backend, so rendered with Playwright; 5-10 s per search, no wall seen",
     "manual_url": "https://periodika.lv/#searchResults:%23{q}",
     "syntax": {"or": None, "wildcard": None, "phrase": True, "max_terms": 3},
+    "capabilities": set(),
 }
 BASE = "https://periodika.lv/"
 _ITEM = re.compile(r'<div class="searchResults">(.*?)(?=<div class="searchResults">|<div class="paginator|\Z)', re.S)
@@ -56,8 +57,22 @@ def parse(html, query, years=None, limit=20):
     return out
 
 
-def search(http, query, *, years=None, place=None, limit=20):
-    q = f"{query} {place}" if place and place.lower() not in query.lower() else query
+def compile_query(q):
+    """Plain text only (quoted phrases kept). The GWT backend could not be probed here (no Playwright), so no
+    advanced feature is declared: all are post-filtered."""
+    text = q.raw or " ".join(
+        [f'"{t}"' if " " in t else t for t in q.all] + [f'"{p}"' for p in q.phrases]
+        + [g[0] for g in q.any if g] + [t for ts, _ in q.near for t in ts] + ([q.place] if q.place else []))
+    url = BASE + "#searchResults:" + urllib.parse.quote("#" + text, safe="")
+    return {"query": text, "params": {"q": text}, "unsupported": sorted(query_features(q) - {"phrase"}, key=FEATURES.index),
+            "url": url}
+
+
+def search(http, query, *, years=None, place=None, limit=20, q=None):
+    if q is not None:
+        q = compile_query(q)["query"]
+    else:
+        q = f"{query} {place}" if place and place.lower() not in query.lower() else query
     url = BASE + "#searchResults:" + urllib.parse.quote("#" + q, safe="")
     res = http.browser(url, wait="networkidle", timeout=120_000, on_page=_wait_results)
     return parse(res.html, q, years, limit)

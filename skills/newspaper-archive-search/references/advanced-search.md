@@ -64,6 +64,14 @@ judged. Fuzzy, place of publication, language and region can't be checked: the s
 | polona (Dec 2026) | ✓ | AND ✓; OR only as one bare-word group, otherwise stem* + pf | ✓ | ✓ | – | pf | day ✓ | ✓ | ✓ | ✓ | – | ✓ |
 | ddb_zeitungsportal (Dec 2026) | ✓ | ✓ | ✓ | ✓ | ✓ `~1` | ✓ `"a b"~N` | day ✓ | ✓ name or ZDB id | ✓ | ✓ ISO 639-2 | – | pf (no server sort) |
 <!-- EAST -->
+| anno (Dec 2026) | ✓ | ✓ | ✓ | ✓ | – | ✓ `"a b"~N` | day ✓ | ✓ one title (part of name) | ✓ | ✓ ISO 639-2 | – | ✓ |
+| kramerius (Dec 2026) | ✓ | ✓ | ✓ | ✓ | ✓ `~1` | ✓ `"a b"~N` | day ✓ | ✓ name or `uuid:` | – | – | – | ✓ |
+| dlibra_fulltext (Dec 2026; dLibra 7 libraries) | ✓ | ✓ | ✓ | ✓ | ✓ `~1` | ✓ `"a b"~N` | pf | pf | pf | ✓ ISO 639-2 | – | pf |
+| epaveldas (Dec 2026) | ✓ | ✓ explicit AND / OR | ✓ | – | – | pf | year ✓ (day pf) | ✓ one title | – | – | – | pf |
+| libraria (Dec 2026) | ✓ | pf | pf | pf | pf | ✓ `"a b"~N` | pf | pf | pf | pf | – | pf |
+| periodika (not probed) | pf | pf | pf | pf | pf | pf | pf | pf | pf | pf | – | pf |
+| digar (manual) | query text only | pf | pf | pf | pf | pf | pf | pf | pf | pf | – | pf |
+| jpress (manual) | query text only | pf | pf | pf | pf | pf | pf | pf | pf | pf | – | pf |
 <!-- /EAST -->
 <!-- WEST -->
 <!-- /WEST -->
@@ -81,6 +89,23 @@ judged. Fuzzy, place of publication, language and region can't be checked: the s
   `language:ger|pol`. `publication_date` is a spatial field, so Solr refuses to sort on it. The site URL
   carries only the query text, because its form sits behind Anubis.
 <!-- EAST-NOTES -->
+- **anno**: `GET /anno-suche/rest/search/complex`. Lucene text (`AND`, `OR`, `NOT`, groups, `"a b"~N`,
+  `*`), plus `dateFrom`/`dateTo` (ISO day, open ends work), `title` (one title or part of its name; a second
+  is ignored, so several titles are post-filtered), `place`, `language` (ISO 639-2), `sort` (`date asc|desc`).
+  Fuzzy is refused (HTTP 400). The OCR snippet call gets the same query. The manual URL is the SPA fragment
+  (`#searchMode=complex&text=…&dateFrom=DD.MM.YYYY`).
+- **kramerius**: Solr like ddb_zeitungsportal: `q=text_ocr:(…)` on public periodical pages, `fq=datum:[…]`,
+  `fq=root_title:"…"` or `root_pid:"uuid:…"`, `sort=datum asc|desc`. Pages carry no language or place field.
+- **dlibra_fulltext**: GraphQL libraries (dLibra 7) take the Lucene text in "search everywhere" mode and
+  `qf` filters (language only). Date, title and place filters are refused or search metadata only, so they are
+  post-filtered. The older HTML libraries (DBC, MBC, Podkarpacka, WBC) were not proved: they receive plain words.
+- **epaveldas**: `POST /vepis-api/internal/advancedSearch`. Bare words are ORed by the old `/find` endpoint,
+  so the compiled text uses explicit `AND`. Issue dates are stored at year precision: `fromDate`/`toDate` work
+  for whole years only. Wildcards and near are not applied (terms are sent plain and flagged).
+- **libraria**: `GET /search/?Search=`. Phrase and near are proved by count; boolean operators are not.
+- **periodika**: GWT-RPC behind a browser render. Not probed (needs Playwright), so nothing is declared.
+- **digar, jpress**: manual portals behind Cloudflare. The URL carries the query text only; their own advanced
+  URL parameters could not be checked (no documentation, no scripted access), so none are sent.
 <!-- /EAST-NOTES -->
 <!-- WEST-NOTES -->
 <!-- /WEST-NOTES -->

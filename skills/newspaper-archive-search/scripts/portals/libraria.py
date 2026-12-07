@@ -7,11 +7,16 @@ also lists matching illustrations and a count of title hits. Cloudflare's passiv
 did not challenge plain requests; if it ever does, detect_wall raises WallError and the user gets the link.
 Query syntax: plain words, "quoted phrase". Years are filtered client-side. No fetch_text: the article
 viewer loads page images, not text.
+
+Advanced search (compile_query, proved live Dec 2026, hit counts): "Jan Wróbel" 5 < "Jan Wróbel"~1 7 < ~3 11 <
+~10 21 < ~50 66 (phrase + near work). The boolean operators (AND/OR/NOT, groups) behave inconsistently, so they
+are not declared and stay post-filtered; there are no date, title, language or sort parameters.
 """
 import html as _html
 import re
+import urllib.parse
 
-from portal_common import Hit, clean_html
+from portal_common import FEATURES, Hit, clean_html, query_features
 
 BASE = "https://libraria.ua"
 PORTAL = {
@@ -20,6 +25,7 @@ PORTAL = {
     "status": "checked Dec 2026: server-rendered HTML search, ~1-3 s, OCR context per article",
     "manual_url": "https://libraria.ua/search/?Search={q}",
     "syntax": {"or": None, "wildcard": None, "phrase": True, "max_terms": 3},
+    "capabilities": {"phrase", "near"},
 }
 _ART = re.compile(r'<div class="article">(.*?)(?=<div class="article">|<div class="pagination|\Z)', re.S)
 
@@ -47,7 +53,35 @@ def parse(page, query, years=None, limit=20):
     return out
 
 
-def search(http, query, *, years=None, place=None, limit=20):
-    q = f"{query} {place}" if place and place.lower() not in query.lower() else query
+def _t(t):
+    return f'"{t}"' if " " in t else t
+
+
+def compile_query(q):
+    """Query -> Search text: terms, "quoted phrases", "a b"~N near (Lucene style, proved by count: "Jan Wrobel" 5,
+    ~1 7, ~3 11, ~10 21, ~50 66) and the first form of each any-group. The engine's boolean operators behave
+    inconsistently, so only phrase and near are declared; everything else is post-filtered."""
+    uns = query_features(q) - {"phrase", "near"}
+    cl = [_t(t) for t in q.all] + [f'"{p}"' for p in q.phrases]
+    cl += [_t(g[0]) for g in q.any if g]
+    wild = any(re.search(r"[*?]", t) for t in list(q.all) + [x for ts, _ in q.near for x in ts])
+    for terms, dist in q.near:
+        if wild:
+            uns.add("near")
+            cl.extend(_t(t) for t in terms)
+        else:
+            cl.append('"' + " ".join(terms) + f'"~{max(1, int(dist or 1))}')
+    if q.place and q.place.lower() not in " ".join(cl).lower():
+        cl.append(_t(q.place))
+    text = q.raw or " ".join(dict.fromkeys(cl))
+    return {"query": text, "params": {"Search": text}, "unsupported": sorted(uns, key=FEATURES.index),
+            "url": PORTAL["manual_url"].format(q=urllib.parse.quote(text))}
+
+
+def search(http, query, *, years=None, place=None, limit=20, q=None):
+    if q is not None:
+        q = compile_query(q)["query"]
+    else:
+        q = f"{query} {place}" if place and place.lower() not in query.lower() else query
     page = http.get_text(BASE + "/search/", params={"Search": q})
     return parse(page, q, years, limit)
