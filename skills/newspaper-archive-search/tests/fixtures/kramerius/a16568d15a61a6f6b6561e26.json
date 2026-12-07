@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "text/plain"
+ },
+ "body": "﻿82\r\n— Seznam soudů. Republiky Polské. —\r\nSídlo soudu (Siedziba s^du)\tKrajský soud 1\t(Sad okregowy)\tApelační soud (Sgd apelacyjny)\r\nEzeszów\tRzeszów\tKraków\r\nS^dowa Wisznia\tPrzemyál\tLwów\r\nSamboi-\tSambor\tLwów\r\nSandomierz\tRadom\tLublin\r\nSanok\tSanok\tLwów\r\nSarny\tRówne\tLublin\r\nSejny\tSuwalki\tWarszawa\r\nSepólno\tChojnice\tToruň\r\nSledíce\tSledíce\tWarszawa\r\nSiedliszcze\tLublin\tLublin\r\nSiemiatycze\tBialystok\tWarszawa\r\nSieniawa\tPrzemyšl\tLwów\r\nSienne\tRadom\tLublin\r\nSieradz I—II\tKalisz\tWarszawa\r\nSierpc\tPlock\tW arszawa\r\nSiewierz\tSosnowiec\tWarszawa\r\nSkala\tSosnowiec\tWarszawa\r\nSkalat\tTarnopol\tLwów\r\nSkarszewy\tStarogard\tToruň\r\nSkawina\tKrakow\tKraków\r\nSkidel\tGrodno\tWilno\r\nSkierniewice\tWarszawa\tWarszawa\r\nSkoczóvv\tCieszýn\tKatowice\r\nŠkole\tStryj\tLwów\r\nSlomniki\tKielce\tLublin\r\nSloním\tGrodno\tWilno\r\nSlupca\tKalisz\tWarszawa\r\nSmigiel\tLeszno\tPoznaň\r\nSmorgonie\tWilno\tWilno\r\nSniadowo\tLomža\tWarszawa\r\nSniatyn\tKolomyj a\tLwów\r\nSobienie-J eziory\tSiedlce\tWarszawa\r\nSochaczew\tWarszawa\tWarszawa\r\nSokal\tI wów\tLwów\r\nSokólka I—II\tB;alystok\tW arszawa\r\nSokolów\tSiedlce\tWarszawa\r\nSokolóvv\tRzeszów\tKraków\r\nSokoly\tLomža\tWarszawa\r\nSolotwina\tStanislawów\tLwów\r\nSopockinie\tSuwalki\tWarszawa\r\nSosnowiec\tSosnowiec\tWarszawa\r\nSrem\tPoznaň\tPoznaň\r\nŠroda\tPoznaň\tPoznaň\r\nStanislawów\tStanislawów\tLwów\r\nStarý Sacz\tNowy Sacz\tKraków\r\nStarý Sambor\tSambor\tLwów\r\nStarogard\tStarogard\tToruň\r\nStaszów\tRadom\tLublin\r\nStawiski\tLomža\tWarszawa\r\nStepán\tRówne\tLublin\r\nStoczek (povviat wegrovvski)\tSiedlce\tWarszawa\r\nStoezek (powiat lukowski)\tSiedlce\tWarszawa",
+ "request": {
+  "method": "GET",
+  "url": "https://kramerius5.nkp.cz/search/api/v5.0/item/uuid:b2e532b0-1ed3-11eb-bd18-005056827e51/streams/TEXT_OCR",
+  "body": null
+ }
+}

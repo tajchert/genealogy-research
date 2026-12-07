@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json;charset=utf-8"
+ },
+ "body": "{\"response\":{\"docs\":[{\"datum_str\":\"25.05.1927\",\"dc.title\":\"82\",\"parent_pid\":[\"uuid:2e624a50-1ea6-11eb-9210-5ef3fc9ae867\"],\"PID\":\"uuid:b2e532b0-1ed3-11eb-bd18-005056827e51\",\"model_path\":[\"periodical/periodicalvolume/periodicalitem/page\"],\"root_title\":\"Věstník ministerstva spravedlnosti\",\"root_pid\":\"uuid:b4ed5830-d45d-11e7-b06b-005056827e51\",\"rok\":1927},{\"datum_str\":\"15.07.1935\",\"dc.title\":\"139\",\"parent_pid\":[\"uuid:2b87eee0-0fb8-11eb-8a5d-005056825209\"],\"PID\":\"uuid:38345a40-14c5-11eb-aeed-5ef3fc9bb22f\",\"model_path\":[\"periodical/periodicalvolume/periodicalitem/page\"],\"root_title\":\"Věstník ministerstva spravedlnosti\",\"root_pid\":\"uuid:b4ed5830-d45d-11e7-b06b-005056827e51\",\"rok\":1935},{\"datum_str\":\"25.05.1927\",\"dc.title\":\"79\",\"parent_pid\":[\"uuid:2e624a50-1ea6-11eb-9210-5ef3fc9ae867\"],\"PID\":\"uuid:b27a14d0-1ed3-11eb-bd18-005056827e51\",\"model_path\":[\"periodical/periodicalvolume/periodicalitem/page\"],\"root_title\":\"Věstník ministerstva spravedlnosti\",\"root_pid\":\"uuid:b4ed5830-d45d-11e7-b06b-005056827e51\",\"rok\":1927}],\"numFound\":220,\"start\":0},\"responseHeader\":{\"QTime\":1,\"params\":{\"hl.snippets\":\"2\",\"q\":\"text_ocr:(Siedlce)\",\"hl\":\"true\",\"fl\":\"PID,dc.title,root_title,root_pid,datum_str,rok,parent_pid,model_path\",\"hl.fragsize\":\"20\",\"fq\":[\"dostupnost:public\",\"fedora.model:page\",\"model_path:periodical*\",\"rok:[1900 TO 1939]\"],\"hl.fl\":\"text_ocr\",\"rows\":\"3\",\"wt\":[\"json\",\"json\"]},\"status\":0},\"highlighting\":{\"uuid:b27a14d0-1ed3-11eb-bd18-005056827e51\":{\"text_ocr\":[\"\\t<em>Siedlce<\\/em>\\tWarszawa\\r\\nLuniniec\",\"\\t<em>Siedlce<\\/em>\\tWarszawa\"]},\"uuid:b2e532b0-1ed3-11eb-bd18-005056827e51\":{\"text_ocr\":[\"\\r\\nSobienie-J eziory\\t<em>Siedlce<\\/em>\",\"\\r\\nSokolów\\t<em>Siedlce<\\/em>\\tWarszawa\"]},\"uuid:38345a40-14c5-11eb-aeed-5ef3fc9bb22f\":{\"text_ocr\":[\"\\r\\nSobolew\\t<em>Siedlce<\\/em>\\tWarszawa\",\" Podlaski\\t<em>Siedlce<\\/em>\\tWarszawa\"]}}}",
+ "request": {
+  "method": "GET",
+  "url": "https://kramerius5.nkp.cz/search/api/v5.0/search?fl=PID%2Cdc.title%2Croot_title%2Croot_pid%2Cdatum_str%2Crok%2Cparent_pid%2Cmodel_path&fq=dostupnost%3Apublic&fq=fedora.model%3Apage&fq=model_path%3Aperiodical%2A&fq=rok%3A%5B1900+TO+1939%5D&hl=true&hl.fl=text_ocr&hl.fragsize=200&hl.snippets=2&q=text_ocr%3A%28Siedlce%29&rows=3&wt=json",
+  "body": null
+ }
+}

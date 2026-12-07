@@ -1,0 +1,46 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json;charset=UTF-8"
+ },
+ "body": "{\"data\":{\"components\":{\"searchResults\":{\"searchResults\":[{\"Title\":[\"Dziennik Urzędowy Wojewódzkiej Rady Narodowej w <em>Siedlcach</em>. 1979, Skorowidz alfabetyczny\"],\"Creator\":null,\"Date\":[\"1979\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"680342\",\"publicationId\":\"717920\",\"contentHighlight\":\"Wojewódzkiej Rady Narodowej w <em>Siedlcach</em>., 1979, Skorowidz alfabetyczny  Dz. Urz. Woj. Rady Nar. <em>Siedlcach</em>  Województwo Siedleckie (Polska). Urząd Wojewódzki\"},{\"Title\":[\"Dziennik Urzędowy Wojewódzkiej Rady Narodowej w <em>Siedlcach</em>. 1977, Skorowidz alfabetyczny\"],\"Creator\":null,\"Date\":[\"1977\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"680331\",\"publicationId\":\"717909\",\"contentHighlight\":\"Wojewódzkiej Rady Narodowej w <em>Siedlcach</em>., 1977, Skorowidz alfabetyczny  Dz. Urz. Woj. Rady Nar. <em>Siedlcach</em>  Województwo Siedleckie (Polska). Urząd Wojewódzki\"},{\"Title\":[\"Dziennik Urzędowy Wojewódzkiej Rady Narodowej w <em>Siedlcach</em>. 1976, Skorowidz alfabetyczny\"],\"Creator\":null,\"Date\":[\"1976\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"680324\",\"publicationId\":\"717902\",\"contentHighlight\":\"Wojewódzkiej Rady Narodowej w <em>Siedlcach</em>., 1976, Skorowidz alfabetyczny  Dz. Urz. Woj. Rady Nar. <em>Siedlcach</em>  Województwo Siedleckie (Polska). Urząd Wojewódzki\"},{\"Title\":[\"Dziennik Urzędowy Wojewódzkiej Rady Narodowej w <em>Siedlcach</em>. 1978, Skorowidz alfabetyczny\"],\"Creator\":null,\"Date\":[\"1978\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"680338\",\"publicationId\":\"717916\",\"contentHighlight\":\"Wojewódzkiej Rady Narodowej w <em>Siedlcach</em>., 1978, Skorowidz alfabetyczny  Dz. Urz. Woj. Rady Nar. <em>Siedlcach</em>  Województwo Siedleckie (Polska). Urząd Wojewódzki\"},{\"Title\":[\"Dziennik Urzędowy Wojewódzkiej Rady Narodowej w <em>Siedlcach</em>. 1977, nr 2 (28 stycznia)\"],\"Creator\":null,\"Date\":[\"1977.01.28\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"680333\",\"publicationId\":\"717911\",\"contentHighlight\":\"Wojewódzkiej Rady Narodowej w <em>Siedlcach</em>., 1977, nr 2 (28 stycznia)  Dz. Urz. Woj. Rady Nar. <em>Siedlcach</em>  Województwo Siedleckie (Polska). Urząd Wojewódzki\"},{\"Title\":[\"Dziennik Urzędowy Wojewódzkiej Rady Narodowej w <em>Siedlcach</em>. 1981, nr 4 (31 grudnia)\"],\"Creator\":null,\"Date\":[\"1981.12.31\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"680352\",\"publicationId\":\"717930\",\"contentHighlight\":\"Świerczewskiego Nr 40, 08-100 <em>Siedlce</em> tel.20 81\\nwewn. 42 Konto: 71000-1629-225 NBP Oddział <em>Siedlce</em>\\nPrenumerata — roczna 60 zł ODBIORCA:\\n— półroczna \"},{\"Title\":[\"Dziennik Urzędowy Wojewódzkiej Rady Narodowej w <em>Siedlcach</em>. 1979, nr 3 (31 grudnia)\"],\"Creator\":null,\"Date\":[\"1979.12.31\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"680345\",\"publicationId\":\"717923\",\"contentHighlight\":\"Wojewódzkiej Rady Narodowej w <em>Siedlcach</em>., 1979, nr 3 (31 grudnia)  Dz. Urz. Woj. Rady Nar. <em>Siedlcach</em>  Województwo Siedleckie (Polska). Urząd Wojewódzki\"},{\"Title\":[\"Dziennik Urzędowy Wojewódzkiej Rady Narodowej w <em>Siedlcach</em>. 1980, nr 2 (10 września)\"],\"Creator\":null,\"Date\":[\"1980.09.10\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"680347\",\"publicationId\":\"717925\",\"contentHighlight\":\"Zarządzeniem  \\nP rezydenta M iasta <em>Siedlce</em> Nr 13/79 z dnia 22 października \\n1979 roku ogłoszonym w Dz. Urz. WRN w' <em>Siedlcach</em> N r 3, \\npoz. 28 z dnia 31 grudnia 1979 roku, przeznacza\"},{\"Title\":[\"Dziennik Urzędowy Wojewódzkiej Rady Narodowej w <em>Siedlcach</em>. 1977, nr 4 (17 września)\"],\"Creator\":null,\"Date\":[\"1977.09.17\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"680335\",\"publicationId\":\"717913\",\"contentHighlight\":\") Aleksander Dębski\\ngm. <em>Siedlce</em>\\ngm. <em>Siedlce</em>\\ngm. Sobienie Jeziory\\ngm. Sobolew\\ngm. Suchożebry\\ngm. <em>Siedlce</em>\\ngm. Pilawa\\ngm. Trojanów\\ngm. <em>Siedlce</em>\\ngm. Jadów\\ngm.\"},{\"Title\":[\"Dziennik Urzędowy Wojewódzkiej Rady Narodowej w <em>Siedlcach</em>. 1981, nr 2 (30 maja)\"],\"Creator\":null,\"Date\":[\"1981.05.30\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"680350\",\"publicationId\":\"717928\",\"contentHighlight\":\"Wojewódzkiej Rady Narodowej w <em>Siedlcach</em>., 1981, nr 2 (30 maja)  Dz. Urz. Woj. Rady Nar. <em>Siedlcach</em>  Województwo Siedleckie (Polska). Urząd Wojewódzki\"}],\"totalResultsCount\":34534}}}}",
+ "request": {
+  "method": "POST",
+  "url": "https://jbc.bj.uj.edu.pl/graphql",
+  "body": {
+   "query": "query($r: RequestInput){components(requestInput:$r){searchResults{searchResults{Title: attributeValues(rdfName:\"Title\") Creator: attributeValues(rdfName:\"Creator\") Date: attributeValues(rdfName:\"Date\") Type: attributeValues(rdfName:\"Type\") Description: attributeValues(rdfName:\"Description\") elementId publicationId contentHighlight} totalResultsCount}}}",
+   "variables": {
+    "r": {
+     "page": "results",
+     "language": "pl",
+     "params": [
+      {
+       "name": "q",
+       "value": "Siedlce"
+      },
+      {
+       "name": "action",
+       "value": "SimpleSearchAction"
+      },
+      {
+       "name": "type",
+       "value": "-6"
+      },
+      {
+       "name": "p",
+       "value": "0"
+      },
+      {
+       "name": "ipp",
+       "value": "10"
+      },
+      {
+       "name": "qf1",
+       "value": "Type:czasopismo"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

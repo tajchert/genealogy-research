@@ -1,0 +1,46 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json;charset=UTF-8"
+ },
+ "body": "{\"data\":{\"components\":{\"searchResults\":{\"searchResults\":[{\"Title\":[\"Lubelski Rocznik Pedagogiczny T. 30 (2011)\"],\"Creator\":null,\"Date\":[\"2011\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"4556\",\"publicationId\":\"5430\",\"contentHighlight\":\"Artyleryjska 11, 08-110 <em>Siedlce</em>\\n(nakład 80 egz.)\\n\\n\\n78\\nOlga Przygoda\\nzaangażowania\"},{\"Title\":[\"Annales Universitatis Mariae Curie-Skłodowska. Sectio K, Politologia Vol. 23 (2016), 1 - Spis treści\"],\"Creator\":null,\"Date\":[\"2016\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"27230\",\"publicationId\":\"30242\",\"contentHighlight\":\"in Poland: Elpil, 08-110 <em>Siedlce</em>, ul. Artyleryjska 11\\nNakład 110 egz.\\nSECTION EDITOR\"},{\"Title\":[\"Annales Universitatis Mariae Curie-Skłodowska. Sectio K, Politologia Vol. 24 (2017), 1 - Spis treści\"],\"Creator\":null,\"Date\":[\"2017\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"30807\",\"publicationId\":\"33988\",\"contentHighlight\":\"in Poland: Elpil, 08-110 <em>Siedlce</em>, ul. Artyleryjska 11\\nNakład 110 egz.\\nSECTION EDITOR\"},{\"Title\":[\"Annales Universitatis Mariae Curie-Skłodowska. Sectio A, Mathematica. Vol. 74, Nr 2 (2020) - Spis treści\"],\"Creator\":null,\"Date\":[\"2020\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"39782\",\"publicationId\":\"43288\",\"contentHighlight\":\"in Poland: Elpil, 08-110 <em>Siedlce</em>, ul. Artyleryjska 11\\nł   55 .\\n \\nDRUK:\\tMazowieckie\"},{\"Title\":[\"Annales Universitatis Mariae Curie-Skłodowska. Sectio A, Mathematica. Vol. 71 (2017), No 1. Spis treści\"],\"Creator\":null,\"Date\":[\"2017\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"27514\",\"publicationId\":\"30517\",\"contentHighlight\":\"in Poland: Elpil, 08-110 <em>Siedlce</em>, ul. Artyleryjska 11\\nł   55 .\\n \\nANNALES\\nU N I V E\"},{\"Title\":[\"Annales Universitatis Mariae Curie-Skłodowska. Sectio A, Mathematica. Vol. 72 (2018), No 1. Spis treści\"],\"Creator\":null,\"Date\":[\"2018\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"30101\",\"publicationId\":\"33213\",\"contentHighlight\":\"in Poland: Elpil, 08-110 <em>Siedlce</em>, ul. Artyleryjska 11\\nł   55 .\\n \\n1\\nANNALES\\nU N I V\"},{\"Title\":[\"Annales Universitatis Mariae Curie-Skłodowska. Sectio A, Mathematica. Vol. 73 (2019), 2. Spis treści\"],\"Creator\":null,\"Date\":[\"2019\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"34917\",\"publicationId\":\"38098\",\"contentHighlight\":\"in Poland: Elpil, 08-110 <em>Siedlce</em>, ul. Artyleryjska 11\\nł   55 .\\n \\nDRUK:\\tMazowieckie\"},{\"Title\":[\"Verzeichnis der Girokonten Abgeschlossen am ... = Spis Rachunkow Żyrowych Według Stanu z 28 Februar 1941\"],\"Creator\":null,\"Date\":[\"1941\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"19536\",\"publicationId\":\"22106\",\"contentHighlight\":\"Städtisches Elektrizitätswerk <em>Siedlce</em>.\\nWasserwirtschaftsamt <em>Siedlce</em>.\\nWasserwirtschaftsinspektion <em>Siedlce</em>.\\nWiszniewska, Regina (Tabakladen).\\nWyborski, Franciszek\"},{\"Title\":[\"Annales Universitatis Mariae Curie-Skłodowska. Sectio K, Politologia Vol. 23 (2016), 2 - Spis treści\"],\"Creator\":null,\"Date\":[\"2016\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"27629\",\"publicationId\":\"30645\",\"contentHighlight\":\"in Poland: Elpil, 08-110 <em>Siedlce</em>, ul. Artyleryjska 11\\nNakład 110 egz.\\nSECTION EDITOR\"},{\"Title\":[\"Anuario Latinoamericano : ciencias políticas y relaciones internacionales Vol. 10 (2020). Spis treści\"],\"Creator\":null,\"Date\":[\"2020\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"40632\",\"publicationId\":\"44174\",\"contentHighlight\":\"Artyleryjska 11, 08-110 <em>Siedlce</em>\\n© Wydawnictwo UMCS, Lublin 2020\\nTiraje 150 ejemplares\"}],\"totalResultsCount\":3280}}}}",
+ "request": {
+  "method": "POST",
+  "url": "https://dlibra.umcs.lublin.pl/graphql",
+  "body": {
+   "query": "query($r: RequestInput){components(requestInput:$r){searchResults{searchResults{Title: attributeValues(rdfName:\"Title\") Creator: attributeValues(rdfName:\"Creator\") Date: attributeValues(rdfName:\"Date\") Type: attributeValues(rdfName:\"Type\") Description: attributeValues(rdfName:\"Description\") elementId publicationId contentHighlight} totalResultsCount}}}",
+   "variables": {
+    "r": {
+     "page": "results",
+     "language": "pl",
+     "params": [
+      {
+       "name": "q",
+       "value": "Siedlce"
+      },
+      {
+       "name": "action",
+       "value": "SimpleSearchAction"
+      },
+      {
+       "name": "type",
+       "value": "-6"
+      },
+      {
+       "name": "p",
+       "value": "0"
+      },
+      {
+       "name": "ipp",
+       "value": "10"
+      },
+      {
+       "name": "qf1",
+       "value": "Type:czasopismo"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

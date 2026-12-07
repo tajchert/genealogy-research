@@ -1,0 +1,46 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json;charset=UTF-8"
+ },
+ "body": "{\"data\":{\"components\":{\"searchResults\":{\"searchResults\":[{\"Title\":[\"Jantarowe Szlaki, 2004, nr 1\"],\"Creator\":null,\"Date\":null,\"Type\":[\"czasopismo\",\"Zeitschriften\"],\"Description\":null,\"elementId\":\"41446\",\"publicationId\":\"47419\",\"contentHighlight\":\"zmierzający do dzielni­\\ncy <em>Siedlce</em>, bo przecież w ogóle go \\nnie widać? Na skutek intensywnej\"},{\"Title\":[\"30 Dni, 2021, nr 6\"],\"Creator\":null,\"Date\":[\"2021.11-2021.12\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"73026\",\"publicationId\":\"79847\",\"contentHighlight\":\"wreszcie, że miał grunt na <em>Siedlcach</em> i w tej - wówczas \\npodmiejskiej — miejscowości umarł\"},{\"Title\":[\"Kösliner Zeitung [1942-11] Nr. 325\"],\"Creator\":null,\"Date\":[\"1942\"],\"Type\":[\"czasopismo\",\"Zeitschrift\"],\"Description\":null,\"elementId\":\"8206\",\"publicationId\":\"10614\",\"contentHighlight\":\"im Kampf \\nmit dem Tode.\\n<em>Siedlce</em>, Baranowicze, Minsk, Orscha, Kras- \\nnij, Smolensk\"},{\"Title\":[\"Kolejowe Przysposobienie Wojskowe, 1938, nr 6 (121)\",\"Militärische Ausbildung bei der Eisenbahn\"],\"Creator\":null,\"Date\":[\"1938-05-01\"],\"Type\":[\"czasopismo\",\"Zeitschrift\"],\"Description\":null,\"elementId\":\"53582\",\"publicationId\":\"59835\",\"contentHighlight\":\" Piłsudski\\nOGNISKO KPW \\n<em>SIEDLCE</em>\\n(Od naszego wysłannika)\\n<em>Siedlce</em>, w  maju.\\nKażdy podróżny, przyjeżdżający \\ndo <em>Siedlec</em>, niewątpliwie zwraca u- \\nwagę na dużą tablicę wiszącą\"},{\"Title\":[\"30 Dni, 2013, nr 6\"],\"Creator\":null,\"Date\":null,\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"45090\",\"publicationId\":\"43634\",\"contentHighlight\":\"przesiadkowy przy pętli na <em>Siedlcach</em>; wizualizacja\\nZ <em>Siedlec</em>\\nChoć plany poprowadzenia\"},{\"Title\":[\"Głos Pomorza, 2014, sierpień, nr 179\"],\"Creator\":null,\"Date\":[\"2014-08-04\"],\"Type\":[\"czasopismo\",\"Zeitschrift\"],\"Description\":null,\"elementId\":\"50382\",\"publicationId\":\"52580\",\"contentHighlight\":\" \\nBytovia Bytów - Pogoń <em>Siedlce</em> \\n5. kolejka: (27 sierpnia) \\nPogoń <em>Siedlce</em> - Stomil\"},{\"Title\":[\"Echo Pruszcza, 2008, [nr 13]\"],\"Creator\":null,\"Date\":[\"2008.03.28\"],\"Type\":[\"czasopismo\",\"Zeitschrift\"],\"Description\":null,\"elementId\":\"80540\",\"publicationId\":\"87664\",\"contentHighlight\":\"Stogi - Orion Gdańsk \\nEX <em>Siedlce</em> - Morena ll Gdańsk (3:2), (0:9), Rozstaje Gdańsk \"},{\"Title\":[\"Jantarowe Szlaki, 1978, nr 4\"],\"Creator\":null,\"Date\":null,\"Type\":[\"czasopismo\",\"Zeitschriften\"],\"Description\":null,\"elementId\":\"40584\",\"publicationId\":\"45905\",\"contentHighlight\":\"pędzania młynów. Ogrody <em>Siedlec</em> i Nowych \\nOgrodów dawały patrycjuszom możliwość \\n\"},{\"Title\":[\"Dziennik Bałtycki, 1984, nr 142\"],\"Creator\":null,\"Date\":[\"1984-06-16/17\"],\"Type\":[\"czasopismo\",\"Zeitschrift\"],\"Description\":null,\"elementId\":\"46746\",\"publicationId\":\"47784\",\"contentHighlight\":\"42, ul. Czajkowskieao 1\\n<em>Siedlce</em>, Woj. Bibt, Publ. Filia nr \\nIZ ui Zakopiańska 29\\n<em>Siedlce</em>. Szkoła Podstawowa nr \\n68, uł. Kartuska 32/34\\n<em>Siedlca</em>\"},{\"Title\":[\"Dziennik Bałtycki, 1955, nr 51\"],\"Creator\":null,\"Date\":[\"1955-03-01\"],\"Type\":[\"czasopismo\",\"Zeitschrift\"],\"Description\":null,\"elementId\":\"10591\",\"publicationId\":\"14097\",\"contentHighlight\":\"podnoszenie \\noczek, dział kołder <em>Siedlce</em>, Kartuska 112.\\nDział czapniczy Gdańsk, Lignicka 7\"}],\"totalResultsCount\":10721}}}}",
+ "request": {
+  "method": "POST",
+  "url": "https://bibliotekacyfrowa.eu/graphql",
+  "body": {
+   "query": "query($r: RequestInput){components(requestInput:$r){searchResults{searchResults{Title: attributeValues(rdfName:\"Title\") Creator: attributeValues(rdfName:\"Creator\") Date: attributeValues(rdfName:\"Date\") Type: attributeValues(rdfName:\"Type\") Description: attributeValues(rdfName:\"Description\") elementId publicationId contentHighlight} totalResultsCount}}}",
+   "variables": {
+    "r": {
+     "page": "results",
+     "language": "pl",
+     "params": [
+      {
+       "name": "q",
+       "value": "Siedlce"
+      },
+      {
+       "name": "action",
+       "value": "SimpleSearchAction"
+      },
+      {
+       "name": "type",
+       "value": "-6"
+      },
+      {
+       "name": "p",
+       "value": "0"
+      },
+      {
+       "name": "ipp",
+       "value": "10"
+      },
+      {
+       "name": "qf1",
+       "value": "Type:czasopismo"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

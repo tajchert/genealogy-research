@@ -1,0 +1,89 @@
+"""Offline tests for the Polish / Central / Eastern European newspaper adapters (fixtures: tests/fixtures/<id>/)."""
+import unittest
+
+from harness import offline_http, portal
+import portal_common as pc  # noqa: E402  (harness puts scripts/ on sys.path)
+
+Y = (1900, 1939)
+
+
+class EastPortalsTest(unittest.TestCase):
+    def setUp(self):
+        self.http = offline_http()
+
+    def search(self, pid, **kw):
+        return portal(pid).search(self.http, "Siedlce", years=Y, limit=3, **kw)
+
+    def test_meta(self):
+        for pid, needs in [("dlibra_fulltext", "api"), ("anno", "api"), ("kramerius", "api"), ("epaveldas", "api"),
+                           ("periodika", "browser"), ("libraria", "api"), ("digar", "manual"), ("jpress", "manual")]:
+            meta = portal(pid).PORTAL
+            self.assertEqual(meta["id"], pid)
+            self.assertEqual(meta["needs"], needs)
+            self.assertIn("newspaper", meta["kinds"])
+            self.assertIn("{q}", meta["manual_url"])
+            self.assertIn("checked Dec 2026", meta["status"])
+
+    def test_dlibra_fulltext(self):
+        hits = self.search("dlibra_fulltext")
+        self.assertGreaterEqual(len(hits), 2)
+        self.assertTrue(all("/dlibra/publication/" in h.url and "/edition/" in h.url for h in hits))
+        self.assertTrue(all(h.date == "" or h.date.strip("[]").startswith("19") for h in hits))
+        self.assertTrue({"ABC Podlaskie"} & {h.title.split(",")[0] for h in hits})
+
+    def test_dlibra_wall_is_reported_not_fatal(self):
+        # the wbc fixture is a "High Load - Verifying Browser" page: that library is skipped, others answer
+        self.assertTrue(portal("dlibra_fulltext").search(self.http, "Siedlce", years=Y, limit=3))
+
+    def test_anno_and_fetch_text(self):
+        mod = portal("anno")
+        hits = self.search("anno")
+        self.assertEqual(len(hits), 3)
+        h = hits[0]
+        self.assertTrue(h.url.startswith("https://data.onb.ac.at/ANNO/"))
+        self.assertEqual(h.date[:4], "1906")
+        self.assertIn("Siedlce", h.snippet)
+        self.assertIn("Siedlce", mod.fetch_text(self.http, h))
+
+    def test_kramerius_and_fetch_text(self):
+        mod = portal("kramerius")
+        hits = self.search("kramerius")
+        self.assertEqual(len(hits), 3)
+        h = hits[0]
+        self.assertEqual(h.kind, "newspaper-page")
+        self.assertTrue(h.url.startswith("https://ndk.cz/view/uuid:"))
+        self.assertIn("**Siedlce**", h.snippet)
+        self.assertIn("Siedlce", mod.fetch_text(self.http, h))
+
+    def test_epaveldas(self):
+        hits = self.search("epaveldas")
+        self.assertEqual(len(hits), 3)
+        self.assertTrue(all(h.url.startswith("https://www.epaveldas.lt/object/") for h in hits))
+        self.assertEqual(hits[-1].kind, "issue")
+
+    def test_periodika(self):
+        hits = self.search("periodika")
+        self.assertEqual(len(hits), 3)
+        self.assertTrue(all(h.url.startswith("https://periodika.lv/viewerOpener?id=") for h in hits))
+        self.assertTrue(all(h.date[:4] in ("1934", "1936") for h in hits))
+        self.assertIn("Siedlce", hits[0].snippet)
+
+    def test_libraria(self):
+        hits = self.search("libraria")
+        self.assertEqual(len(hits), 3)
+        h = hits[0]
+        self.assertEqual((h.date, h.page), ("26.09.1929", "14"))
+        self.assertIn("Chwila", h.title)
+        self.assertIn("Siedlce", h.snippet)
+        self.assertTrue(h.url.startswith("https://libraria.ua/issues/"))
+
+    def test_manual_portals_raise_wall_with_user_url(self):
+        for pid, host in (("digar", "dea.digar.ee"), ("jpress", "nli.org.il")):
+            with self.assertRaises(pc.WallError) as cm:
+                portal(pid).search(self.http, "Kowalski Siedlce")
+            self.assertIn(host, cm.exception.url)
+            self.assertIn("Kowalski%20Siedlce", cm.exception.url)
+
+
+if __name__ == "__main__":
+    unittest.main()

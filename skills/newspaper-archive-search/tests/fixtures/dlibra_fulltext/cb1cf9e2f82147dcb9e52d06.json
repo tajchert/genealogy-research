@@ -1,0 +1,46 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json;charset=UTF-8"
+ },
+ "body": "{\"data\":{\"components\":{\"searchResults\":{\"searchResults\":[{\"Title\":[\"Nowa Trybuna Częstochowska, 2014, nr 36\"],\"Creator\":null,\"Date\":[\"2014\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"124020\",\"publicationId\":\"131974\",\"contentHighlight\":\"zrezygnowa-\\nli z gry)\\nSparta <em>Siedlec</em> Duży – Grom Cyka-\\nrzew 6:4\\nSparta Szczekociny – KS\"},{\"Title\":[\"Nowa Trybuna Częstochowska, 2014, nr 29\"],\"Creator\":null,\"Date\":[\"2014\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"110409\",\"publicationId\":\"117432\",\"contentHighlight\":\"\\nLOT Konopiska – Sparta <em>Siedlec</em> \\nDuży – Gniazdów 6:2\\nŚląsk Koszęcin – Rozwój Olszyna\"},{\"Title\":[\"Nowa Trybuna Częstochowska, 2014, nr 7\"],\"Creator\":null,\"Date\":[\"2014\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"110387\",\"publicationId\":\"117410\",\"contentHighlight\":\"czterech dróg \\ngminnych: <em>Siedlec</em> – Jaskrów, \\nMstów – Krasice, Jaźwiny – \\nKuśmierki\"},{\"Title\":[\"Nowa Trybuna Częstochowska, 2014, nr 30\"],\"Creator\":null,\"Date\":[\"2014\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"110410\",\"publicationId\":\"117433\",\"contentHighlight\":\"wjazdowa. Loka-\\nlizacja: <em>Siedlec</em> Duży, gmina Ko-\\nziegłowy, 2 km od DK1, cena do \\nnegocjacji\"},{\"Title\":[\"Nowa Trybuna Częstochowska, 2014, nr 19\"],\"Creator\":null,\"Date\":[\"2014\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"110399\",\"publicationId\":\"117422\",\"contentHighlight\":\"lidera \\nna rzecz ekipy z <em>Siedlca</em> Dużego. \\nBramkę dla przyjezdnych zdobył \\nw pierwszej\"},{\"Title\":[\"Nowa Trybuna Częstochowska, 2014, nr 33\"],\"Creator\":null,\"Date\":[\"2014\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"110413\",\"publicationId\":\"117436\",\"contentHighlight\":\"Koziegłów, \\nw miejscowości <em>Siedlec</em> Duży. Możli-\\nwość podziału. Teren równy, położony\"},{\"Title\":[\"Nowa Trybuna Częstochowska, 2014, nr 41\"],\"Creator\":null,\"Date\":[\"2014\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"124021\",\"publicationId\":\"131975\",\"contentHighlight\":\"Koziegłów, \\nw miejscowości <em>Siedlec</em> Duży. Możli-\\nwość podziału. Teren równy, położony\"},{\"Title\":[\"Nowa Trybuna Częstochowska, 2014, nr 35\"],\"Creator\":null,\"Date\":[\"2014\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"124019\",\"publicationId\":\"131973\",\"contentHighlight\":\"Koziegłów, \\nw miejscowości <em>Siedlec</em> Duży. Możli-\\nwość podziału. Teren równy, położony\"},{\"Title\":[\"Nowa Trybuna Częstochowska, 2014, nr 32\"],\"Creator\":null,\"Date\":[\"2014\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"110412\",\"publicationId\":\"117435\",\"contentHighlight\":\"Koziegłów, \\nw miejscowości <em>Siedlec</em> Duży. Możli-\\nwość podziału. Teren równy, położony\"},{\"Title\":[\"Nowa Trybuna Częstochowska, 2014, nr 34\"],\"Creator\":null,\"Date\":[\"2014\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"110414\",\"publicationId\":\"117437\",\"contentHighlight\":\"Koziegłów, \\nw miejscowości <em>Siedlec</em> Duży. Możli-\\nwość podziału. Teren równy, położony\"}],\"totalResultsCount\":37704}}}}",
+ "request": {
+  "method": "POST",
+  "url": "https://sbc.org.pl/graphql",
+  "body": {
+   "query": "query($r: RequestInput){components(requestInput:$r){searchResults{searchResults{Title: attributeValues(rdfName:\"Title\") Creator: attributeValues(rdfName:\"Creator\") Date: attributeValues(rdfName:\"Date\") Type: attributeValues(rdfName:\"Type\") Description: attributeValues(rdfName:\"Description\") elementId publicationId contentHighlight} totalResultsCount}}}",
+   "variables": {
+    "r": {
+     "page": "results",
+     "language": "pl",
+     "params": [
+      {
+       "name": "q",
+       "value": "Siedlce"
+      },
+      {
+       "name": "action",
+       "value": "SimpleSearchAction"
+      },
+      {
+       "name": "type",
+       "value": "-6"
+      },
+      {
+       "name": "p",
+       "value": "0"
+      },
+      {
+       "name": "ipp",
+       "value": "10"
+      },
+      {
+       "name": "qf1",
+       "value": "Type:czasopismo"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

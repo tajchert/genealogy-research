@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "text/html"
+ },
+ "body": "<!DOCTYPE html>\n<html>\n<head>\n\t<title>High Load - Verifying Browser</title>\n\t<script src=\"https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js\"></script>\n\t<style>\n\t\tbody { font-family: system-ui, sans-serif; text-align: center; padding: 50px; background-color: #f9f9f9; color: #333; }\n\t\t.box { background: #fff; padding: 40px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: inline-block; max-width: 400px; }\n\t\t.spinner { border: 4px solid #f3f3f3; border-top: 4px solid #3498db; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 20px auto; }\n\t\t@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }\n\t</style>\n</head>\n<body>\n\t<div class=\"box\">\n\t\t<h2>Site is under high load</h2>\n\t\t<p>Please wait a moment while we verify your browser. You will be redirected automatically.</p>\n\t\t<div class=\"spinner\"></div>\n\t</div>\n\t<script>\n\t\tconst ts = \"1796607897\";\n\t\tconst signature = \"61dd269e77ba8f32c5e5b0351a68f35f\";\n\t\tlet nonce = 0;\n\t\t\n\t\t// Asynchronous non-blocking browser puzzle solver\n\t\tfunction solve() {\n\t\t\tconst start = performance.now();\n\t\t\twhile (performance.now() - start < 50) {\n\t\t\t\tconst data = signature + nonce;\n\t\t\t\tconst hash = CryptoJS.MD5(data).toString();\n\t\t\t\t\n\t\t\t\t// Matches server-side difficulty (\"00000\")\n\t\t\t\tif (hash.substring(0, 5) === \"00000\") {\n\t\t\t\t\tdocument.cookie = \"captcha_pow=\" + ts + \"_\" + nonce + \"; path=/; max-age=900; Secure; SameSite=Strict\";\n\t\t\t\t\tlocation.reload();\n\t\t\t\t\treturn;\n\t\t\t\t}\n\t\t\t\tnonce++;\n\t\t\t}\n\t\t\t// Yield execution to the browser to maintain UI responsiveness\n\t\t\tsetTimeout(solve, 10);\n\t\t}\n\t\tsetTimeout(solve, 100);\n\t</script>\n</body>\n</html>\n\t\t\t\t\n",
+ "request": {
+  "method": "GET",
+  "url": "https://wbc.poznan.pl/dlibra/results?action=SimpleSearchAction&ipp=10&p=0&q=Siedlce&type=-6",
+  "body": null
+ }
+}
