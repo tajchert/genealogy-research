@@ -270,5 +270,76 @@ class HelpersTest(unittest.TestCase):
         self.assertEqual(pc.make_http(a).timeout, 90)
 
 
+class QueryTest(unittest.TestCase):
+    def hit(self, snippet, date="", title="Kurier"):
+        return pc.Hit("p", "q", title, "u" + snippet + date + title, date=date, snippet=snippet)
+
+    def test_text_dates_and_features(self):
+        q = pc.Query(all=["Siedlce"], any=[["Wróbel", "Wróbla"]], phrases=["Jan Wróbel"], exclude=["Nowak"],
+                     near=[(["Jan", "Wróbel"], 3)], date_from="1925-02", date_to="1925-02", sort="date_asc")
+        self.assertEqual(pc.query_to_text(q), 'Siedlce AND "Jan Wróbel" AND (Wróbel OR Wróbla) AND '
+                                              "NEAR/3(Jan Wróbel) NOT Nowak [1925-02..1925-02, sort=date_asc]")
+        self.assertEqual(pc.date_bounds(q), ("1925-02-01", "1925-02-28"))
+        self.assertEqual(pc.query_years(q), (1925, 1925))
+        self.assertEqual(pc.query_features(q), {"phrase", "boolean", "group", "not", "near", "date_day", "sort"})
+        self.assertEqual(pc.query_features(pc.Query(any=[["a", "b"]], date_from="1900")), {"boolean", "date_year"})
+        self.assertEqual(pc.common_stem(["Wróbel", "Wróbla", "Wróblowa"]), "Wrób*")
+        self.assertEqual(pc.common_stem(["Jan", "Jana"]), "")
+
+    def test_post_filter_text_features(self):
+        hits = [self.hit("zmarł **Jan** **Wróbel** w Siedlcach"), self.hit("Jan Kowalski i Wróbel"),
+                self.hit("Jan Wróblewski"), self.hit("Jan Wr0bel, Nowak"), self.hit("")]
+        near = pc.Query(near=[(["Jan", "Wróbel"], 1)])
+        self.assertEqual([h.snippet for h in pc.post_filter(near, hits, features=["near"])],
+                         ["zmarł **Jan** **Wróbel** w Siedlcach", "Jan Wr0bel, Nowak", ""])   # OCR 0/o; no text kept
+        grp = pc.Query(any=[["Wróbel", "Wróbla"]], exclude=["Nowak"])
+        self.assertEqual(len(pc.post_filter(grp, hits, features=["group", "not"])), 3)
+        phr = pc.Query(phrases=["Jan Wróbel"])
+        self.assertEqual(len(pc.post_filter(phr, hits, features=["phrase"])), 3)   # markup between words ok
+        self.assertEqual(len(pc.post_filter(pc.Query(all=["Wróbl*"]), hits, features=["wildcard"])), 2)   # Wróblewski + no text
+        self.assertEqual(len(pc.post_filter(near, hits, features=["fuzzy"])), 5)   # not checkable: nothing dropped
+        self.assertEqual(pc.post_filter(near, hits[:1], features=["near"])[0].extra["post_filter"], ["near"])
+
+    def test_post_filter_dates_titles_sort(self):
+        hits = [self.hit("a", "1925-03-11"), self.hit("b", "1925"), self.hit("c", "1926-01-02"),
+                self.hit("d", "bez daty"), self.hit("e", "1925-03-09", title="Gazeta Świąteczna R. 9")]
+        q = pc.Query(date_from="1925-03-10", date_to="1925-03-12", sort="date_desc")
+        out = pc.post_filter(q, hits, features=["date_day", "sort"])
+        self.assertEqual([h.snippet for h in out], ["a", "b", "d"])         # year-only date kept, undated last
+        t = pc.Query(titles=["gazeta swiateczna"])
+        self.assertEqual([h.snippet for h in pc.post_filter(t, hits, features=["title"])], ["e"])
+
+    def test_compile_fallback_and_run_portals_post_filter(self):
+        class Mod:
+            PORTAL = {"id": "m", "needs": "api", "manual_url": "https://m/?q={q}",
+                      "syntax": {"or": "OR", "wildcard": "*", "phrase": True}}
+            calls = []
+
+            def search(self, http, query, *, years=None, place=None, limit=20):
+                Mod.calls.append((query, years, place))
+                return [pc.Hit("m", query, "t", "https://m/1", snippet="Jan Wróbel zmarł", date="1925-03-11"),
+                        pc.Hit("m", query, "t", "https://m/2", snippet="Jan Kowalski, Wróbel", date="1925-03-11")]
+        q = pc.Query(near=[(["Jan", "Wróbel"], 0)], exclude=["Nowak"], date_from="1925-03-10", date_to="1925-03-12",
+                     place="Siedlce")
+        c = pc.compile_for(Mod(), q)
+        self.assertEqual(c["query"], "Jan Wróbel")
+        self.assertEqual(c["unsupported"], ["not", "near", "date_day"])
+        self.assertEqual(c["url"], "https://m/?q=Jan%20Wr%C3%B3bel")
+        self.assertEqual(pc.compile_for(Mod(), pc.Query(any=[["Wróbel", "Wróbla"]]))["query"], "Wróbel OR Wróbla")
+        hits, st = pc.run_portals(_NullHttp(),{"m": Mod()}, lambda m: [q], log=lambda s: None)
+        self.assertEqual([h.url for h in hits], ["https://m/1"])
+        self.assertEqual(Mod.calls, [("Jan Wróbel", (1925, 1925), "Siedlce")])
+        self.assertIn("1 hits · not, near, date_day post-filtered (1 dropped)", st["m"]["msg"])
+        self.assertIn("sent", pc.findings_log_entries(st, "x", "t")[0]["params"])
+
+
+class _NullHttp:
+    def set_portal(self, pid):
+        pass
+
+    def take_notes(self, pid):
+        return []
+
+
 if __name__ == "__main__":
     unittest.main()

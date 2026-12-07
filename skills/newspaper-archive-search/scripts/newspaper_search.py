@@ -24,12 +24,22 @@ Examples:
   newspaper_search.py --list
   newspaper_search.py --name "Jan Kowalski" --offline   # replay test fixtures, no network
 
+Advanced query (one portal-neutral query, compiled by each adapter to its native syntax and filters;
+what a portal cannot do is post-filtered on the snippet and named in its status line):
+  newspaper_search.py --near "Stanisław Wróbel" --distance 5 --date-from 1925-03-01 --date-to 1925-03-31
+  newspaper_search.py --any "Wróbel,Wróbla,Wróblowa" --all Siedlce --not Wróblewski --lang pl --sort date_asc
+  newspaper_search.py --phrase "Jana Kowalskiego" --title "Gazeta Świąteczna" --pub-place Warszawa
+  newspaper_search.py --name "Jan Kowalski" --years 1900-1939 --explain     # native queries + URLs, no search
+  newspaper_search.py --raw 'ddb_zeitungsportal="Wilhelm Wrobel"~5 AND Kattowitz' --years 1900-1939
+
 Exit code 0 if any portal ran, 1 if none could. Standard library only.
 """
 import argparse
+import json
 import os
 import re
 import sys
+from dataclasses import replace
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import name_forms  # noqa: E402
@@ -142,30 +152,158 @@ def context(text, query, width=220, max_snips=3):
     return [re.sub(r"\s+", " ", text[a:b]).strip() for a, b in spans]
 
 
+def _csv(values):
+    return [x.strip() for v in values or [] for x in v.split(",") if x.strip()]
+
+
+def split_query(text):
+    """'"Jana Kowalskiego" Siedlce -Nowak' -> (all=[Siedlce], phrases=[Jana Kowalskiego], exclude=[Nowak])."""
+    phrases = re.findall(r'"([^"]+)"', text or "")
+    rest = re.sub(r'"[^"]*"', " ", text or "").split()
+    words = [w for w in rest if w.upper() not in ("AND", "OR") and not w.startswith("-")]
+    return words, phrases, [w[1:] for w in rest if w.startswith("-") and len(w) > 1]
+
+
+def base_query(a, years):
+    """pc.Query from the advanced flags (no name parts). None when no advanced flag was given."""
+    near = [(a.near.split(), a.distance)] if a.near else []
+    advanced = any([a.all, a.any, a.phrase, getattr(a, "not"), near, a.fuzzy, a.date_from, a.date_to, a.title,
+                    a.pub_place, a.lang, a.region, a.sort != "relevance", a.raw])
+    if not advanced:
+        return None
+    words, phrases, excl = split_query(a.query) if a.query else ([], [], [])
+    date_from, date_to = a.date_from or "", a.date_to or ""
+    if years and not (date_from or date_to):
+        date_from, date_to = (str(years[0]) if years[0] else ""), (str(years[1]) if years[1] else "")
+    return pc.Query(all=words + _csv(a.all), any=[_csv([g]) for g in a.any or [] if _csv([g])],
+                    phrases=phrases + (a.phrase or []), exclude=excl + _csv(getattr(a, "not")), near=near,
+                    fuzzy=a.fuzzy, date_from=date_from, date_to=date_to, titles=a.title or [],
+                    pub_place=a.pub_place or "", language=a.lang or "", region=a.region or "", sort=a.sort,
+                    place=a.place or "")
+
+
+def name_query_list(name, maiden=None, base=None, max_queries=3):
+    """Advanced queries for one person, most specific first: near(given, surname) in the nominative and
+    the genitive (NEAR/3 beats a plain AND), the maiden name, then one any-group of surname forms."""
+    base = base or pc.Query()
+    parts = name.split()
+    sur, given = parts[-1], parts[:-1]
+    sf = name_forms.surname_forms(sur)
+    out = []
+    if given:
+        g = given[0]
+        out.append(replace(base, near=base.near + [([g, sur], 3)]))
+        g_gen, s_gen = name_forms.decline_noun(g)[1:2], sf["male"][1:2]
+        if g_gen and s_gen:
+            out.append(replace(base, near=base.near + [([g_gen[0], s_gen[0]], 3)]))
+    if maiden:
+        m = maiden.split()
+        out.append(replace(base, near=base.near + [(m, 3)]) if len(m) > 1 else replace(base, all=base.all + m))
+    forms = list(dict.fromkeys(x for k, v in sf.items() if k != "wildcard" for x in v))[:8]
+    out.append(replace(base, any=base.any + [forms]))
+    return out[:max_queries]
+
+
+def parse_raw(values, portals):
+    out = {}
+    for v in values or []:
+        pid, sep, q = v.partition("=")
+        if not sep or not q.strip():
+            raise SystemExit(f"bad --raw {v!r}; use --raw portal=QUERY")
+        if pid.strip() not in portals:
+            raise SystemExit(f"--raw: unknown portal {pid!r}; available: {', '.join(portals)}")
+        out[pid.strip()] = q.strip()
+    return out
+
+
+def explain(portals, queries_for):
+    """Print the native request each portal would get (no network)."""
+    for pid, mod in portals.items():
+        why = pc.skip_reason(mod)
+        print(f"== {pid}" + (f"  [{why}]" if why else "") + (
+            "" if hasattr(mod, "compile_query") else "  (no compile_query: generic fallback)"))
+        for item in queries_for(mod):
+            if isinstance(item, pc.Query):
+                c = pc.compile_for(mod, item, "newspaper")
+                print(f"   query:  {c['query']}")
+                for k in ("params", "body"):
+                    if c.get(k):
+                        print(f"   {k + ':':7} {json.dumps(c[k], ensure_ascii=False)}")
+                if c["unsupported"]:
+                    print(f"   post-filtered / not applied: {', '.join(c['unsupported'])}")
+                print(f"   manual: {c['url']}")
+            else:
+                print(f"   query:  {item}\n   manual: {pc.manual_url(mod, item)}")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--name", help='"Given Surname" (expanded with name_forms.py)')
     ap.add_argument("--maiden", help='maiden name as "Given Surname" (adds one query)')
-    ap.add_argument("--query", help="raw query, sent as is to every portal (instead of --name)")
+    ap.add_argument("--query", help="raw query, sent as is to every portal (instead of --name); with advanced "
+                                    'flags it is split into words, "phrases" and -exclusions')
     ap.add_argument("--place", help="place name; adapters that can will narrow to it")
     ap.add_argument("--max-queries", type=int, default=3, help="max queries per portal (default 3)")
     ap.add_argument("--fetch-text", type=int, default=0, metavar="N",
                     help="save OCR text of the top N hits to texts/<portal>_<n>.txt and print the context")
     ap.add_argument("--texts-dir", default="texts")
+    adv = ap.add_argument_group("advanced query (compiled to each portal's native syntax; see "
+                                "references/advanced-search.md)")
+    adv.add_argument("--all", action="append", metavar="T1,T2", help="terms that must all occur (* ? wildcards)")
+    adv.add_argument("--any", action="append", metavar="T1,T2",
+                     help="group: at least one of these terms (repeatable: one group per flag)")
+    adv.add_argument("--phrase", action="append", metavar="TEXT", help="exact phrase (repeatable)")
+    adv.add_argument("--not", action="append", metavar="T1,T2", help="terms that must not occur")
+    adv.add_argument("--near", metavar='"T1 T2"', help="terms within --distance words of each other")
+    adv.add_argument("--distance", type=int, default=10, help="max word distance for --near (default 10)")
+    adv.add_argument("--fuzzy", action="store_true", help="tolerant matching where the engine supports it")
+    adv.add_argument("--date-from", metavar="YYYY[-MM[-DD]]")
+    adv.add_argument("--date-to", metavar="YYYY[-MM[-DD]]")
+    adv.add_argument("--title", action="append", metavar="TITLE|ID", help="newspaper title or portal-native ID")
+    adv.add_argument("--pub-place", help="place of publication")
+    adv.add_argument("--lang", help="language, ISO 639-1 (pl, de, en, ...)")
+    adv.add_argument("--region", help="country / state code (us-ny, pl, ...)")
+    adv.add_argument("--sort", choices=pc.SORTS, default="relevance")
+    adv.add_argument("--raw", action="append", metavar="PORTAL=QUERY",
+                     help="native query for one portal (repeatable); replaces the compiled text there")
+    adv.add_argument("--explain", action="store_true",
+                     help="print the native query and a manual URL per portal, without searching")
     pc.add_common_args(ap)
     a = ap.parse_args(argv)
     portals = pc.select_portals("newspaper", a.portals)
     if a.list:
         pc.print_portal_list(portals)
         return 0
-    if not (a.name or a.query):
-        ap.error("give --name or --query")
+    raws = parse_raw(a.raw, portals)
     years = pc.parse_years(a.years)
+    base = base_query(a, years)
+    if base and not (a.name or base.all or base.any or base.phrases or base.near):
+        if not raws:
+            ap.error("give --name, --query or search terms (--all, --any, --phrase, --near)")
+        portals = {pid: portals[pid] for pid in raws}       # only --raw: run just those portals
+    elif not (a.name or a.query or base):
+        ap.error("give --name, --query or advanced terms (--all, --phrase, --near, ...)")
+    plain = pc.Query(date_from=str(years[0]) if years and years[0] else "",
+                     date_to=str(years[1]) if years and years[1] else "", place=a.place or "")
+    named = name_query_list(a.name, a.maiden, base or plain, a.max_queries) if a.name else None
 
     def queries_for(mod):
+        """Queries for compiled adapters and advanced flags; --name alone keeps the tuned name strings
+        for adapters without compile_query; --query alone is sent as is."""
+        pid = mod.PORTAL["id"]
+        if pid in raws:
+            return [replace(base or plain, raw=raws[pid])]
+        if base:
+            return named or [base]
         if a.query:
             return [a.query]
+        if hasattr(mod, "compile_query"):
+            return named
         return name_queries(a.name, a.maiden, mod.PORTAL.get("syntax"), a.max_queries)
+
+    if a.explain:
+        explain(portals, queries_for)
+        return 0
 
     matcher = make_matcher(a.name, a.maiden, a.place) if a.name else None
     shown = []          # (hit, path, level, snippets) of the texts fetched
@@ -224,7 +362,8 @@ def main(argv=None):
                 print(f"   … {sn} …")
     ran = [s for s in statuses.values() if s["state"] in ("ok", "none")]
     if a.findings:
-        params = f"years {a.years or 'any'}; place {a.place or '-'}; limit {a.limit}"
+        params = f"years {a.years or 'any'}; place {a.place or '-'}; limit {a.limit}" + (
+            f"; advanced {pc.query_to_text(base)}" if base else "")
         pc.append_findings(a.findings, pc.findings_log_entries(
             statuses, params, "newspaper_search.py", question=f"newspaper mentions of {a.name or a.query}"))
         print(f"Logged {sum(len(s['queries']) for s in statuses.values())} queries to {a.findings}")

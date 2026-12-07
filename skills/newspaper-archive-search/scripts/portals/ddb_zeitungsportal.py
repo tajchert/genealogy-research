@@ -6,11 +6,20 @@ proof-of-work page, so it is NOT automated. The Solr index behind it answers pla
 one page with highlighted OCR; fetch_text() returns the whole page OCR (field plainpagefulltext).
 An optional DDB_API_KEY is sent as an OAuth consumer key if set. Query syntax: Solr (AND/OR, "phrases",
 Kowalsk* wildcards); OCR is Fraktur-era, so also try spelling variants (ſ, ß, v/w, ä/ae).
+
+Advanced search (compile_query) = the Solr reference: full Lucene syntax in q, filters as fq. Proved live
+Dec 2026 (numFound): Wrobel 8 808; Wrobel AND Kattowitz 548; Wrobel OR Wroblewski 12 879; Wrobel AND NOT
+Kattowitz 8 260; (Wrobel OR Wroblewski) AND Kattowitz 711; "Wilhelm Wrobel" 46 < "Wilhelm Wrobel"~5 109
+< Wilhelm AND Wrobel 4 444; Wrob* 28 044; Wrobel~1 21 950; fq publication_date 1925-03 -> 7, 1925-03-06
+-> 1 (day precision); zdb_id:"2941861-6" -> 176 and paper_title:("Dortmunder Zeitung") -> 176 (only
+that paper); place_of_distribution:"Dortmund" -> 502; language:pol -> 5, language:ger -> 8 775.
+Not supported: sort (publication_date is a spatial field: "Sorting not supported"), region.
 """
 import os
 import re
+import urllib.parse
 
-from portal_common import Hit, clean_html
+from portal_common import LANG3, Hit, clean_html, date_bounds, fold
 
 SOLR = "https://api.deutsche-digitale-bibliothek.de/search/index/newspaper-issues/select"
 PORTAL = {
@@ -19,7 +28,12 @@ PORTAL = {
     "status": "checked Dec 2026: Solr index open without key (site itself is behind Anubis, not used)",
     "manual_url": "https://www.deutsche-digitale-bibliothek.de/search/newspaper?query={q}",
     "syntax": {"or": "OR", "wildcard": "*", "phrase": True, "max_terms": 6},
+    "capabilities": {"phrase", "boolean", "group", "not", "wildcard", "fuzzy", "near", "date_day", "date_year",
+                     "title", "pub_place", "language"},
 }
+FL = "id,pagenumber,paper_title,provider,publication_date,place_of_distribution,language,zdb_id"
+_SOLR_SPECIAL = re.compile(r'([+\-&|!(){}\[\]^"~:\\/])')
+_ZDB_ID = re.compile(r"^\d{5,9}-[\dxX]$")
 
 
 _SPACE_TOKEN = re.compile(r"<\s*space\s*>", re.I)
@@ -50,6 +64,58 @@ def normalise_ocr(text):
     return re.sub(r"\s+", " ", " ".join(out)).strip()
 
 
+def _term(t, fuzzy=False):
+    """One Lucene term: special characters escaped (* and ? stay wildcards), "phrase" if it has spaces,
+    ~1 edit distance when fuzzy (not on wildcards, phrases or short words)."""
+    t = t.strip()
+    if " " in t:
+        return '"' + t.replace('"', "") + '"'
+    t = _SOLR_SPECIAL.sub(r"\\\1", t)
+    return t + "~1" if fuzzy and len(t) > 4 and not re.search(r"[*?]", t) else t
+
+
+def _quoted(s):
+    return '"' + s.replace('"', "").strip() + '"'
+
+
+def compile_query(q):
+    """Query -> Solr params: q=plainpagefulltext:(Lucene) and fq filters (dates, titles/ZDB ids, place of
+    distribution, ISO 639-2 language). Everything but sort and region is applied by the server."""
+    uns, cl = set(), []
+    cl += [_term(t, q.fuzzy) for t in q.all]
+    cl += [_quoted(p) for p in q.phrases]
+    for g in (g for g in q.any if g):
+        cl.append("(" + " OR ".join(_term(t, q.fuzzy) for t in g) + ")" if len(g) > 1 else _term(g[0], q.fuzzy))
+    for terms, dist in q.near:
+        if any(re.search(r"[*?]", t) for t in terms):     # no wildcards inside a Lucene phrase
+            cl.append("(" + " AND ".join(_term(t) for t in terms) + ")")
+            uns.add("near")
+        else:
+            cl.append(_quoted(" ".join(terms)) + f"~{int(dist)}")
+    if q.place and fold(q.place) not in fold(" ".join(cl)):
+        cl.append(_term(q.place))
+    text = q.raw or (" AND ".join(cl) or "*") + "".join(f" AND NOT {_term(t)}" for t in q.exclude)
+    params = [("q", f"plainpagefulltext:({text})")]
+    lo, hi = date_bounds(q)
+    if lo or hi:
+        params.append(("fq", f"publication_date:[{lo + 'T00:00:00Z' if lo else '*'} TO "
+                             f"{hi + 'T23:59:59Z' if hi else '*'}]"))
+    if q.titles:
+        params.append(("fq", " OR ".join(f'zdb_id:"{t.strip()}"' if _ZDB_ID.match(t.strip())
+                                         else f"paper_title:({_quoted(t)})" for t in q.titles)))
+    if q.pub_place:
+        params.append(("fq", f"place_of_distribution:{_quoted(q.pub_place)}"))
+    if q.language:
+        code = q.language.lower()
+        params.append(("fq", f"language:{LANG3.get(code, code)}"))
+    if q.region:
+        uns.add("region")
+    if q.sort and q.sort != "relevance":
+        uns.add("sort")
+    url = "https://www.deutsche-digitale-bibliothek.de/search/newspaper?" + urllib.parse.urlencode({"query": text})
+    return {"query": text, "params": params, "unsupported": sorted(uns), "url": url}
+
+
 def _solr_q(query, place):
     q = query.strip()
     if place and place.lower() not in q.lower():
@@ -57,12 +123,14 @@ def _solr_q(query, place):
     return f"plainpagefulltext:({q})"
 
 
-def search(http, query, *, years=None, place=None, limit=20):
-    params = [("q", _solr_q(query, place)), ("rows", max(1, min(limit, 100))), ("wt", "json"),
-              ("fl", "id,pagenumber,paper_title,provider,publication_date,place_of_distribution,language,zdb_id"),
+def search(http, query, *, years=None, place=None, limit=20, q=None):
+    native = compile_query(q)["params"] if q is not None else [("q", _solr_q(query, place))]
+    params = [native[0], ("rows", max(1, min(limit, 100))), ("wt", "json"), ("fl", FL),
               ("hl", "true"), ("hl.fl", "plainpagefulltext"), ("hl.snippets", 3), ("hl.fragsize", 250),
-              ("hl.simple.pre", "<em>"), ("hl.simple.post", "</em>")]
-    if years and (years[0] or years[1]):
+              ("hl.simple.pre", "<em>"), ("hl.simple.post", "</em>")] + native[1:]
+    if q is not None:
+        query = compile_query(q)["query"]
+    elif years and (years[0] or years[1]):
         params.append(("fq", f"publication_date:[{years[0] or 1600}-01-01T00:00:00Z TO "
                              f"{years[1] or 2000}-12-31T23:59:59Z]"))
     headers = {}

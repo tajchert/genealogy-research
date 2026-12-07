@@ -18,14 +18,25 @@ Contract (do not change without updating every adapter):
   match_spans(text, persons, places) -> (level, spans)   name relevance of a text (OCR tolerant)
   classify_kind(text, default) -> photo|postcard|other   map/document words demote "photo" to "other"
   http.note(msg)          adapter says "this run was partial" (shown in the status line and findings log)
+  Query(...)              portal-neutral advanced query (terms, groups, phrases, near, dates, filters, sort)
+  query_to_text(q)        human-readable form for logs
+  compile_for(mod, q)     the adapter's compile_query(q), or a generic fallback for adapters without one
+  post_filter(q, hits, text_of=None, features=None)   client-side check of features the portal could not apply
 
 Adapter module:
   PORTAL = {"id", "name", "kinds": ["photo"|"newspaper"], "regions", "needs": "api"|"browser"|"key"|"manual",
             "key_env", "status", "manual_url": "...{q}...", optional "syntax": {"or": "OR"|None,
             "wildcard": "*"|None, "phrase": True, "max_terms": 6}}
-  search(http, query, *, years=None, place=None, limit=20[, mode="photo"|"newspaper"]) -> list[Hit]
-      years is (start, end) with ints or None; mode is passed only if the signature accepts it
+  search(http, query, *, years=None, place=None, limit=20[, mode="photo"|"newspaper"][, q=None]) -> list[Hit]
+      years is (start, end) with ints or None; mode and q are passed only if the signature accepts them.
+      When q (a Query) is given, the adapter sends compile_query(q) and ignores query/years/place.
   fetch_text(http, hit) -> str            optional: OCR/full text of the hit page
+  optional advanced search:
+  PORTAL["capabilities"] = {"phrase", "boolean", "group", "not", "wildcard", "fuzzy", "near", "date_day",
+                            "date_year", "title", "pub_place", "language", "region", "sort"}  (proved subset)
+  compile_query(q[, mode]) -> {"query": native query text, "params": dict | [(k, v)], "body": json (POST),
+                               "unsupported": [feature, ...], "url": manual URL for the user (optional)}
+      pure function (no network); features in "unsupported" are applied by post_filter in the runner.
 
 Standard library only. Playwright is optional:
   pip install playwright && python -m playwright install chromium
@@ -539,15 +550,21 @@ def load_portals(kind=None, portals_dir=None):
     return out
 
 
-def call_search(mod, http, query, *, years=None, place=None, limit=20, mode=None):
-    """Call mod.search, passing mode only if the adapter accepts it."""
-    kw = {"years": years, "place": place, "limit": limit}
+def _accepts(fn, name):
     try:
-        params = inspect.signature(mod.search).parameters
-        if mode and ("mode" in params or any(p.kind == p.VAR_KEYWORD for p in params.values())):
-            kw["mode"] = mode
+        params = inspect.signature(fn).parameters
     except (TypeError, ValueError):
-        pass
+        return False
+    return name in params or any(p.kind == p.VAR_KEYWORD for p in params.values())
+
+
+def call_search(mod, http, query, *, years=None, place=None, limit=20, mode=None, q=None):
+    """Call mod.search, passing mode / q (a Query) only if the adapter accepts them."""
+    kw = {"years": years, "place": place, "limit": limit}
+    if mode and _accepts(mod.search, "mode"):
+        kw["mode"] = mode
+    if q is not None and hasattr(mod, "compile_query") and _accepts(mod.search, "q"):
+        kw["q"] = q
     return mod.search(http, query, **kw)
 
 
@@ -588,9 +605,12 @@ def skip_reason(mod):
 def run_portals(http, portals, queries_for, *, years=None, place=None, limit=20, mode=None, log=print):
     """Run each portal in its own thread over its queries. Returns (merged_hits, statuses).
 
-    queries_for(mod) -> list of query strings for that portal. A WallError or FetchError stops that portal.
+    queries_for(mod) -> list of query strings or Query objects for that portal. A Query is compiled with
+    compile_for() (the adapter's compile_query, else a generic fallback); features the portal could not
+    apply are checked by post_filter() and named in the status line. A WallError or FetchError stops that portal.
     statuses: {id: {"state": ok|none|wall|error|skipped, "n", "msg", "url", "queries": [(q, result)],
-                    "partial": [notes]}}
+                    "partial": [notes], "sent": {q: compiled}, "post": [features], "ignored": [features],
+                    "dropped": n}}
     """
     statuses, per_portal = {}, {}
 
@@ -598,11 +618,32 @@ def run_portals(http, portals, queries_for, *, years=None, place=None, limit=20,
         http.set_portal(pid)
         st = statuses[pid]
         hits, seen = [], set()
-        for q in queries_for(mod):
+        for item in queries_for(mod):
+            comp = None
+            if isinstance(item, Query):
+                comp = compile_for(mod, item, mode)
+                q = comp["query"] or query_to_text(item)
+                st["sent"][q] = comp
+                y, pl = query_years(item), item.place or None
+            else:
+                q, y, pl = item, years, place
+
+            def link():
+                return comp.get("url") if comp is not None else manual_url(mod, q)
             try:
-                res = call_search(mod, http, q, years=years, place=place, limit=limit, mode=mode)
+                res = call_search(mod, http, q, years=y, place=pl, limit=limit, mode=mode,
+                                  q=item if comp is not None else None)
+                if comp is not None and comp["unsupported"]:
+                    feats = comp["unsupported"]
+                    kept = post_filter(item, res, features=feats)
+                    st["dropped"] += len(res) - len(kept)
+                    res = kept
+                    for f in feats:
+                        lst = st["post"] if f in POST_FILTERABLE else st["ignored"]
+                        if f not in lst:
+                            lst.append(f)
             except WallError as e:
-                st.update(state="wall", url=e.url, msg=f"WALL → open {manual_url(mod, q) or e.url}")
+                st.update(state="wall", url=e.url, msg=f"WALL → open {link() or e.url}")
                 st["queries"].append((q, "wall"))
                 break
             except BrowserUnavailable as e:
@@ -610,11 +651,11 @@ def run_portals(http, portals, queries_for, *, years=None, place=None, limit=20,
                 break
             except FetchError as e:
                 tail = f"error after {e.tries} tries (slow)" if e.slow else f"error ({e})"
-                st.update(state="error", url=e.url, msg=f"{tail} → {manual_url(mod, q) or e.url}")
+                st.update(state="error", url=e.url, msg=f"{tail} → {link() or e.url}")
                 st["queries"].append((q, "error"))
                 break
             except Exception as e:  # adapter bug or changed site: report, don't crash the run
-                st.update(state="error", msg=f"error ({type(e).__name__}: {e}) → {manual_url(mod, q)}")
+                st.update(state="error", msg=f"error ({type(e).__name__}: {e}) → {link()}")
                 st["queries"].append((q, "error"))
                 break
             partial = http.take_notes(pid)
@@ -633,15 +674,22 @@ def run_portals(http, portals, queries_for, *, years=None, place=None, limit=20,
             st.update(state="ok" if hits else "none", msg=f"{len(hits)} hits" if hits else "none")
         if st["partial"] and st["state"] in ("ok", "none"):
             st["msg"] += f" (partial: {'; '.join(dict.fromkeys(st['partial']))}; rerun with --patient to wait longer)"
+        if st["post"]:
+            st["msg"] += f" · {', '.join(st['post'])} post-filtered" + (
+                f" ({st['dropped']} dropped)" if st["dropped"] else "")
+        if st["ignored"]:
+            st["msg"] += f" · {', '.join(st['ignored'])} not applied"
         st["n"] = len(hits)
 
     threads = []
     for pid, mod in portals.items():
-        statuses[pid] = {"state": "pending", "n": 0, "msg": "", "url": "", "queries": [], "partial": []}
+        statuses[pid] = {"state": "pending", "n": 0, "msg": "", "url": "", "queries": [], "partial": [],
+                         "sent": {}, "post": [], "ignored": [], "dropped": 0}
         why = skip_reason(mod)
         if why:
-            statuses[pid].update(state="skipped", msg=f"skipped ({why})" + (
-                f" → {manual_url(mod, (queries_for(mod) or [''])[0])}" if mod.PORTAL.get("manual_url") else ""))
+            first = (queries_for(mod) or [""])[0]
+            link = compile_for(mod, first, mode)["url"] if isinstance(first, Query) else manual_url(mod, first)
+            statuses[pid].update(state="skipped", msg=f"skipped ({why})" + (f" → {link}" if link else ""))
             continue
         t = threading.Thread(target=work, args=(pid, mod), daemon=True)
         t.start()
@@ -717,11 +765,301 @@ def findings_log_entries(statuses, params, by, person=None, question=""):
     out = []
     for pid, st in statuses.items():
         for q, res in st["queries"]:
-            out.append(log_entry(pid, q, f"automated: query {q!r}; {params}", res, by,
+            p = f"automated: query {q!r}; {params}"
+            comp = st.get("sent", {}).get(q)
+            if comp:      # the native request actually sent, so the search can be repeated by hand
+                native = {k: comp[k] for k in ("params", "body") if comp.get(k)}
+                p += f"; sent {json.dumps(native, ensure_ascii=False)}"
+                if comp.get("unsupported"):
+                    p += f"; post-filtered/not applied: {', '.join(comp['unsupported'])}"
+                if comp.get("url"):
+                    p += f"; manual {comp['url']}"
+            out.append(log_entry(pid, q, p, res, by,
                                  question=question, person=person,
                                  next_step=f"open {st['url']}" if res in ("wall", "error") and st["url"] else (
                                      "rerun with --patient (waits longer for slow libraries)"
                                      if res.startswith("partial") else "")))
+    return out
+
+
+# ----------------------------------------------------------------------------- advanced query
+
+FEATURES = ("phrase", "boolean", "group", "not", "wildcard", "fuzzy", "near", "date_day", "date_year",
+            "title", "pub_place", "language", "region", "sort")
+# features post_filter can check on the hit's title/snippet/date (the rest are reported as "not applied")
+POST_FILTERABLE = {"phrase", "boolean", "group", "not", "wildcard", "near", "date_day", "date_year", "title",
+                   "sort"}
+SORTS = ("relevance", "date_asc", "date_desc")
+# ISO 639-1 -> ISO 639-2/B (MARC) codes, used by most library indexes
+LANG3 = {"pl": "pol", "de": "ger", "en": "eng", "fr": "fre", "ru": "rus", "uk": "ukr", "be": "bel", "lt": "lit",
+         "lv": "lav", "et": "est", "cs": "cze", "sk": "slo", "hu": "hun", "yi": "yid", "he": "heb", "la": "lat",
+         "it": "ita", "es": "spa", "nl": "dut", "pt": "por", "sv": "swe", "da": "dan", "ro": "rum", "sl": "slv",
+         "hr": "hrv", "sr": "srp", "fi": "fin", "el": "gre"}
+
+
+@dataclass
+class Query:
+    """Portal-neutral advanced query. Adapters compile it to their native syntax with compile_query(q).
+
+    all      every term must occur (terms may contain * or ?)
+    any      groups; at least one term from each group (name-form groups go here)
+    phrases  exact phrases;  exclude  terms that must not occur
+    near     [(terms, max word distance)]: distance = words allowed in between, like Lucene slop ("a b"~N)
+    fuzzy    tolerant matching where the engine has it
+    date_from / date_to  ISO "1925", "1925-03" or "1925-03-10"
+    titles   newspaper titles or portal-native title IDs;  pub_place, language (ISO 639-1), region (country/state)
+    sort     relevance | date_asc | date_desc
+    raw      portal-native query text: replaces the compiled text for that portal (filters still apply)
+    place    context term (--place), ANDed like an `all` term
+    """
+    all: list = field(default_factory=list)
+    any: list = field(default_factory=list)
+    phrases: list = field(default_factory=list)
+    exclude: list = field(default_factory=list)
+    near: list = field(default_factory=list)
+    fuzzy: bool = False
+    date_from: str = ""
+    date_to: str = ""
+    titles: list = field(default_factory=list)
+    pub_place: str = ""
+    language: str = ""
+    region: str = ""
+    sort: str = "relevance"
+    raw: str = ""
+    place: str = ""
+
+
+def _q(s):
+    return f'"{s}"' if " " in s else s
+
+
+def query_to_text(q):
+    """Human-readable, engine-neutral form, e.g. `Kowalski AND (Jan OR Jana) NEAR/3("Jan Kowalski") [1925-03..]`."""
+    if q.raw:
+        parts = [f"raw:{q.raw}"]
+    else:
+        parts = [_q(t) for t in q.all] + [f'"{p}"' for p in q.phrases]
+        parts += ["(" + " OR ".join(_q(t) for t in g) + ")" if len(g) > 1 else _q(g[0]) for g in q.any if g]
+        parts += [f"NEAR/{d}({' '.join(t)})" for t, d in q.near]
+        if q.place:
+            parts.append(_q(q.place))
+        parts += [f"NOT {_q(t)}" for t in q.exclude]
+    text = " AND ".join(p for p in parts if not p.startswith("NOT ")) + "".join(
+        f" {p}" for p in parts if p.startswith("NOT "))
+    extra = []
+    if q.fuzzy:
+        extra.append("fuzzy")
+    if q.date_from or q.date_to:
+        extra.append(f"{q.date_from}..{q.date_to}")
+    for label, v in (("title", "; ".join(q.titles)), ("pub", q.pub_place), ("lang", q.language),
+                     ("region", q.region)):
+        if v:
+            extra.append(f"{label}={v}")
+    if q.sort and q.sort != "relevance":
+        extra.append(f"sort={q.sort}")
+    return text.strip() + (f" [{', '.join(extra)}]" if extra else "")
+
+
+def date_precision(s):
+    """'1925' -> 'year', '1925-03' -> 'month', '1925-03-10' -> 'day', '' -> ''."""
+    n = len(re.findall(r"\d+", s or ""))
+    return {0: "", 1: "year", 2: "month"}.get(n, "day")
+
+
+def date_bounds(q):
+    """(from, to) as full ISO days ('' when open): 1925 -> 1925-01-01 / 1925-12-31; 1925-02 -> ...-02-28."""
+    import calendar
+
+    def one(s, end):
+        nums = [int(x) for x in re.findall(r"\d+", s or "")]
+        if not nums:
+            return ""
+        y, m = nums[0], (nums[1] if len(nums) > 1 else (12 if end else 1))
+        d = nums[2] if len(nums) > 2 else (calendar.monthrange(y, m)[1] if end else 1)
+        return f"{y:04d}-{m:02d}-{d:02d}"
+    return one(q.date_from, False), one(q.date_to, True)
+
+
+def query_years(q):
+    """(start_year, end_year) for adapters that only take years; None when q has no dates."""
+    a, b = date_bounds(q)
+    if not (a or b):
+        return None
+    return (int(a[:4]) if a else None, int(b[:4]) if b else None)
+
+
+def query_features(q):
+    """Set of FEATURES this query uses (what an adapter must support to apply it on the server)."""
+    f = set()
+    terms = list(q.all) + [t for g in q.any for t in g] + [t for ts, _ in q.near for t in ts] + list(q.exclude)
+    if q.phrases or any(" " in t for t in terms):
+        f.add("phrase")
+    if any(len(g) > 1 for g in q.any):
+        f.add("boolean")
+        if q.all or q.phrases or q.near or q.place or len(q.any) > 1:
+            f.add("group")
+    if q.exclude:
+        f.add("not")
+    if any("*" in t or "?" in t for t in terms):
+        f.add("wildcard")
+    if q.fuzzy:
+        f.add("fuzzy")
+    if q.near:
+        f.add("near")
+    if q.date_from or q.date_to:
+        precise = {date_precision(q.date_from), date_precision(q.date_to)} - {"", "year"}
+        f.add("date_day" if precise else "date_year")
+    for feat, v in (("title", q.titles), ("pub_place", q.pub_place), ("language", q.language),
+                    ("region", q.region)):
+        if v:
+            f.add(feat)
+    if q.sort and q.sort != "relevance":
+        f.add("sort")
+    return f
+
+
+def common_stem(terms, min_len=4):
+    """'Wróbel', 'Wróbla', 'Wróblowa' -> 'Wrób*' (shared prefix + *), or '' if shorter than min_len.
+    For engines without OR: one wildcard covers a name-form group, post_filter removes the extra matches."""
+    terms = [t.rstrip("*?") for t in terms if t]
+    if not terms:
+        return ""
+    if len(terms) == 1:
+        return terms[0]
+    low = [t.lower() for t in terms]
+    n = 0
+    while n < min(map(len, low)) and all(t[n] == low[0][n] for t in low):
+        n += 1
+    return terms[0][:n] + "*" if n >= min_len else ""
+
+
+def compile_fallback(mod, q):
+    """Generic compile for adapters without compile_query: one plain query string in the adapter's
+    PORTAL["syntax"] (phrases, OR, wildcard), years via the years argument, the rest post-filtered."""
+    syn = getattr(mod, "PORTAL", {}).get("syntax") or {}
+    quote = (lambda s: f'"{s}"') if syn.get("phrase", True) else (lambda s: s)
+    wild = syn.get("wildcard")
+    uns = set(query_features(q)) - {"date_year"}
+    if q.raw:
+        text = q.raw
+        uns -= {"phrase", "boolean", "group", "not", "wildcard", "near"}
+    else:
+        def term(t):
+            if "*" in t or "?" in t:
+                return t.replace("*", wild) if wild else t.rstrip("*?")
+            return quote(t) if " " in t else t
+        words = [term(t) for t in q.all] + [quote(p) for p in q.phrases]
+        words += [term(t) for ts, _ in q.near for t in ts]
+        groups = [g for g in q.any if g]
+        if len(groups) == 1 and len(groups[0]) > 1 and not words and syn.get("or"):
+            words = [f" {syn['or']} ".join(term(t) for t in groups[0][: syn.get("max_terms", 6)])]
+            uns -= {"boolean"}
+        else:
+            for g in groups:
+                stem = common_stem(g) if wild else ""
+                words.append(term(g[0]) if len(g) == 1 else term(stem) if stem else term(g[0]))
+        text = " ".join(dict.fromkeys(w for w in words if w))
+        if wild:
+            uns.discard("wildcard")
+        if syn.get("phrase", True):
+            uns.discard("phrase")
+    # years go to the adapter (date_year); finer dates stay in uns and are checked on hit.date
+    return {"query": text, "params": {"query": text, "years": query_years(q), "place": q.place or None},
+            "unsupported": sorted(uns, key=FEATURES.index), "url": manual_url(mod, text)}
+
+
+def compile_for(mod, q, mode=None):
+    """Native request for q on this adapter: its compile_query(q[, mode]) or compile_fallback()."""
+    if hasattr(mod, "compile_query"):
+        c = dict(mod.compile_query(q, mode=mode) if mode and _accepts(mod.compile_query, "mode")
+                 else mod.compile_query(q))
+    else:
+        c = compile_fallback(mod, q)
+    c.setdefault("query", "")
+    c["unsupported"] = list(c.get("unsupported") or [])
+    c["url"] = c.get("url") or manual_url(mod, c["query"] or query_to_text(q))
+    return c
+
+
+def _term_rx(term):
+    """Regex for a search term or phrase on fold()ed text: * and ? are wildcards, OCR-tolerant letters,
+    any punctuation/highlight markup between the words of a phrase."""
+    f = re.sub(r"\s+", " ", fold(term)).strip()
+    body = "".join(r"\w*" if c == "*" else r"\w" if c == "?" else r"\W+" if c == " "
+                   else _OCR_CLASS.get(c, re.escape(c)) for c in f)
+    return re.compile(r"(?<!\w)" + body + r"(?!\w)") if f.strip("*? ") else None
+
+
+def _has(folded, term):
+    rx = _term_rx(term)
+    return bool(rx and rx.search(folded))
+
+
+def _near_ok(folded, terms, dist):
+    words = [m.group(0) for m in re.finditer(r"\w+", folded)]
+    pos = []
+    for t in terms:
+        rx = _term_rx(t)
+        idx = [i for i, w in enumerate(words) if rx and rx.fullmatch(w)] if " " not in t else []
+        if not idx:
+            return False
+        pos.append(idx)
+    # distance = words allowed in between (Lucene slop: "a b"~0 is the phrase, ~1 allows "a x b")
+    return any(all(any(abs(j - i) <= dist + len(terms) - 1 for j in other) for other in pos[1:]) for i in pos[0])
+
+
+def _hit_date(s):
+    """('1925-03-10', 'day'|'month'|'year') from a portal date string, or ('', '')."""
+    m = re.search(r"\b(1[5-9]\d\d|20\d\d)(?:-(\d\d)(?:-(\d\d))?)?", s or "")
+    if not m:
+        return "", ""
+    y, mo, d = m.groups()
+    return "-".join(x for x in (y, mo, d) if x), "day" if d else "month" if mo else "year"
+
+
+def post_filter(q, hits, text_of=None, features=None):
+    """Keep the hits that satisfy the parts of q the portal could not apply on its side.
+
+    features: the compile result's "unsupported" list (default: every feature q uses). Checked on
+    text_of(hit) (default title + snippet, only when there is a snippet; accent-folded, OCR-tolerant):
+    phrases, any-groups, exclusions, near distance; on hit.date: the date range; on hit.title: titles;
+    "sort" orders by hit.date. A hit with no text (or no parseable date) is kept: we cannot judge it. Kept hits get
+    extra["post_filter"] = the features checked. Never touches the network.
+    """
+    feats = set(query_features(q) if features is None else features) & POST_FILTERABLE
+    if not feats:
+        return list(hits)
+    text_of = text_of or (lambda h: f"{h.title} {h.snippet}" if h.snippet else "")
+    lo, hi = date_bounds(q)
+    out = []
+    for h in hits:
+        folded = fold(text_of(h) or "")
+        ok = True
+        if folded.strip() and not q.raw:
+            if "phrase" in feats:
+                ok = ok and all(_has(folded, p) for p in q.phrases)
+            if feats & {"boolean", "group", "wildcard"}:
+                ok = ok and all(any(_has(folded, t) for t in g) for g in q.any if g)
+                if "wildcard" in feats:
+                    ok = ok and all(_has(folded, t) for t in q.all if "*" in t or "?" in t)
+            if "not" in feats:
+                ok = ok and not any(_has(folded, t) for t in q.exclude)
+            if "near" in feats:
+                ok = ok and all(_near_ok(folded, ts, d) for ts, d in q.near)
+        if ok and feats & {"date_day", "date_year"} and (lo or hi):
+            d, prec = _hit_date(h.date)
+            if d:
+                n = {"year": 4, "month": 7, "day": 10}[prec]
+                ok = (not lo or d >= lo[:n]) and (not hi or d <= hi[:n])
+        if ok and "title" in feats and q.titles and h.title:
+            ok = any(fold(t) in fold(h.title) for t in q.titles)
+        if ok:
+            h.extra["post_filter"] = sorted(feats, key=FEATURES.index)
+            out.append(h)
+    if "sort" in feats and q.sort in ("date_asc", "date_desc"):
+        dated = sorted((h for h in out if _hit_date(h.date)[0]), key=lambda h: _hit_date(h.date)[0],
+                       reverse=q.sort == "date_desc")
+        out = dated + [h for h in out if not _hit_date(h.date)[0]]
     return out
 
 
