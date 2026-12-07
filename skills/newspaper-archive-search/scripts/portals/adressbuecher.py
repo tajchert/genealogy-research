@@ -1,33 +1,44 @@
-"""CompGen Adressbücher (adressbuecher.genealogy.net): transcribed German city directories 1800s-1940s. MANUAL ONLY.
+"""CompGen Adressbücher (adressbuecher.genealogy.net): transcribed German city directories 1800s-1940s.
 
-Manual since Dec 2026: robots.txt on the site is `User-agent: *` + `Disallow: /`, i.e. it closes the whole site to
-automated clients, so search() makes no request: it raises WallError with the one-click search URL for the user's
-own browser. compile_query() is kept so --explain still prints the native query and link.
+One hit = one directory entry (kind "list-entry"): family + given name, occupation, place, street address, year,
+and (when a scan exists) the book page. Mostly the German east and its cities (Danzig, Breslau, Posen, Stettin,
+Königsberg, Berlin ...): the place to find where a family lived, what they did and who lived at the same address.
 
-What the user will find there (proved live in Dec 2026, before the robots.txt policy was read): one hit = one
-directory entry (family + given name, occupation, place, street address, year, book page). Mostly the German east
-and its cities (Danzig, Breslau, Posen, Stettin, Königsberg, Berlin ...): the place to find where a family lived,
-what they did and who lived at the same address. The form is
-  /search?name=&givenName=&occupation=&placeName=&placeId=&address=&companyName=[&page=N][&sort=year][&bookId=]
-Names are folded to ASCII on the site (`Wróbel` -> 0 hits, `Wrobel` works), `Wrob*` is a prefix wildcard,
-occupation must be the exact printed word. No year field (the year is in each row), no boolean / phrase / near.
-Tell the user to check the "Mehr über das Buch" link on an entry for the book title, page and scan.
+Search (plain GET, no key, no wall, 0.2-0.3 s, checked Dec 2026):
+  GET /search?name=&givenName=&occupation=&placeName=&placeId=&address=&companyName=[&page=N][&sort=year][&bookId=]
+  (rows: /entry/<uuid>, 50 per page; a header line "Es wurden <span>1.050</span> Einträge gefunden.")
+Proved live: Wrobel 1 050; Wrobel + placeName Danzig 46; Wrob* 1 505 (prefix wildcard; a trailing * on a whole
+word adds nothing); Wrobel + givenName Adalbert 2; occupation must be the exact printed word (Fleischer -> none,
+"Elektromonteur" works); `Wróbel` -> 0, so names are folded to ASCII (ł -> l). Anubis: default "Mozilla" UAs get a proof-of-work page, so requests send an honest tool UA. Not supported: dates (the form has
+no year field; the year is in the hit and --years is post-filtered), boolean / phrase / near.
+Entry page /entry/<uuid>: book title, page ("Einw-416"), GOV id of the place, scan link; its error form holds a
+captcha, which this adapter never touches.
 """
 import re
 import urllib.parse
 
-from portal_common import WallError, fold
+from portal_common import Hit, WallError, clean_html, fold
 
 BASE = "https://adressbuecher.genealogy.net"
 PORTAL = {
     "id": "adressbuecher", "name": "CompGen Adressbücher (German city directories)", "kinds": ["newspaper"],
-    "regions": ["de", "pl", "ru", "lt", "cz"], "needs": "manual", "key_env": None,
-    "status": "checked Dec 2026: robots.txt closes the site to automated clients — user link only",
+    "regions": ["de", "pl", "ru", "lt", "cz"], "needs": "api", "robots": "closed", "key_env": None,
+    "status": "robots.txt closes the site (checked Dec 2026): manual unless --robots ignore. checked Dec 2026: plain GET HTML table, no wall, 0.2-0.3 s; ASCII names, German place names",
     "manual_url": BASE + "/search?name={q}&givenName=&occupation=&placeName=&placeId=&address=&companyName=",
     "syntax": {"or": None, "wildcard": "*", "phrase": False, "max_terms": 2},
     "capabilities": {"wildcard", "pub_place"},
 }
 MAX_PLACES = 3
+# The site's Anubis filter challenges every "Mozilla/..." user agent (the runner's default) with a proof-of-work
+# page and lets plain API-style agents through: identify honestly as a tool instead.
+UA = {"User-Agent": "genealogy-research-skill/1.0 (polite research tool)"}
+
+
+def _get(http, url, params=None):
+    body = http.get_text(url, params=params, headers=UA)
+    if "Making sure you" in body[:3000] and "not a bot" in body[:3000]:     # Anubis still challenges: a real wall
+        raise WallError(url, "Anubis proof-of-work challenge")
+    return body
 
 
 def _ascii(s):
@@ -78,11 +89,61 @@ def compile_query(q):
             "url": BASE + "/search?" + urllib.parse.urlencode(params), "places": places}
 
 
+def _num(html):
+    m = re.search(r"Es wurden <span>([^<]*)</span>", html)
+    return int(re.sub(r"\D", "", m.group(1)) or 0) if m else 0
+
+
+def parse_rows(html):
+    rows = []
+    for tr in re.findall(r'<tr[^>]*data-id="[0-9a-f-]+".*?</tr>', html, re.S):
+        eid = re.search(r'data-id="([0-9a-f-]+)"', tr).group(1)
+        cells = [clean_html(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
+        if len(cells) < 7:
+            continue
+        rows.append({"id": eid, "scan": "📘" in tr, "lastname": cells[1], "firstname": cells[2],
+                     "occupation": cells[3], "place": cells[4], "address": cells[5], "year": cells[6]})
+    return rows
+
+
 def search(http, query, *, years=None, place=None, limit=20, q=None):
+    sur, given = names_from(query, q)
+    if not sur:
+        return []
+    lo, hi = years if years else (None, None)
     if q is not None:
-        url = compile_query(q)["url"]
-    else:
-        sur, given = names_from(query)
-        pl = _places(None, place)
-        url = BASE + "/search?" + urllib.parse.urlencode(_params(sur, given, pl[0] if pl else ""))
-    raise WallError(url, "manual portal (robots.txt closes adressbuecher.genealogy.net to automated clients)")
+        lo = int(q.date_from[:4]) if q.date_from else lo
+        hi = int(q.date_to[:4]) if q.date_to else hi
+    seen, hits, total = set(), [], 0
+    for pl in _places(q, place) or [""]:
+        html = _get(http, BASE + "/search", _params(sur, given, pl)) if given else ""
+        if not _num(html):                        # the given name may be spelled differently: retry on the surname
+            html = _get(http, BASE + "/search", _params(sur, "", pl))
+        total += _num(html)
+        for r in parse_rows(html):
+            y = int(r["year"]) if r["year"].isdigit() else None
+            if r["id"] in seen or (y and ((lo and y < lo) or (hi and y > hi))):
+                continue
+            seen.add(r["id"])
+            full = " ".join(x for x in (r["firstname"], r["lastname"]) if x)
+            hits.append(Hit(
+                portal="adressbuecher", query=f"{given} {sur}".strip(),
+                title=f"{full}, {r['occupation'] or '-'}, {r['address'] or '-'}, {r['place']} {r['year']}".strip(),
+                url=f"{BASE}/entry/{r['id']}", date=r["year"], kind="list-entry",
+                snippet="; ".join(x for x in (r["occupation"], r["address"]) if x), holder="CompGen Adressbücher",
+                signature=r["id"],
+                extra={"name": full, "lastname": r["lastname"], "firstname": r["firstname"],
+                       "occupation": r["occupation"], "place": r["place"], "address": r["address"],
+                       "year": r["year"], "scan": r["scan"], "total": total, "query_place": pl}))
+        if len(hits) >= limit:
+            break
+    return hits[:limit]
+
+
+def fetch_text(http, hit):
+    """Entry fields: book, page, GOV id, scan link."""
+    raw = _get(http, hit.url)
+    t = clean_html(raw)
+    m = re.search(r"Given name.*?(?=Mehr über das Buch|Report an error)", t, re.S)
+    scan = re.search(r'href="([^"]*files\.genealogy\.net[^"]*)"', raw)
+    return (m.group(0).strip() if m else t[:600]) + (f"\nScan: {scan.group(1)}" if scan else "")

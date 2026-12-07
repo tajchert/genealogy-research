@@ -35,11 +35,17 @@ Works standalone ("pictures of Siedlce before 1939") and inside a genealogy sess
    years, all name forms (modern, old Polish, German, Russian, Yiddish, Ukrainian…). Look for `findings.json`
    or `photo_log.md` first and read its `log` for negatives. For a user's photo ask for **front + back scans**,
    provenance and what the giver said.
+   **Automation approach:** read `meta.automation` in `findings.json`; if it is missing, ask the user once
+   which of three they want and save it there: `strict` (respect robots.txt and site terms everywhere: mostly
+   ready-made search links and query URLs), `explicit` (automate except where robots.txt names Claude's agents or
+   closes the whole site; default) or `ignore` (automate regardless; the user's responsibility). Pass it to the
+   runner as `--robots <mode>`. Bot checks, CAPTCHAs, logins and geoblocks stop a portal in every mode.
 2. **Run `photo_search.py` first** (§Scripts): it searches polona, europeana, commons, fbc_dlibra, fotopolska,
    bundesarchiv_bild, pastvu (photos around a place; `--place lat,lon[,radius_m]` works too),
    ostpreussen (East Prussia) and wienmuseum (Vienna, Galicia), plus nac when Playwright is installed. Show the user
    the top hits. deutsche_fotothek, ushmm and herder (East-Central Europe, German names) are **manual**: their
-   robots.txt closes them to automated clients, so the runner only prints their one-click links.
+   robots.txt closes them to automated clients, so the runner only prints their one-click links unless
+   the user chose `ignore`.
    Then run `photo_search_links.py` only for portals marked manual or WALL, to get their links.
 3. **Search in the ladder order**: federated (FBC, Europeana, Commons) → big archives (NAC, state archives)
    → place/community sites (fotopolska.eu, polska-org.pl by user) → objects (church, school, station) →

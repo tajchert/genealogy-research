@@ -67,6 +67,13 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# robots.txt approach, chosen by the user (SKILL.md "Automation approach"; CLI --robots):
+#   strict   honour every robots.txt rule that applies to us (incl. "User-agent: *" path rules and APIs)
+#   explicit stop only where robots.txt names this tool / Claude's user agents, or closes the whole site (default)
+#   ignore   don't read robots.txt at all (the user takes responsibility); bot walls / CAPTCHAs still stop a portal
+ROBOTS_MODES = ("strict", "explicit", "ignore")
+ROBOTS_MODE = "explicit"
+
 USER_AGENT = "Mozilla/5.0 (compatible; genealogy-research-skill/1.0; polite research tool)"
 PATIENT_TIMEOUT = 300   # --patient: seconds per request / grace for slow sub-portals
 PLAYWRIGHT_HINT = "pip install playwright && python -m playwright install chromium"
@@ -179,10 +186,12 @@ def request_key(method, url, body=None):
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
 
 
-def robots_allows(rp, url, agents):
-    """Explicit-blocks-only robots.txt policy (see Http._robots_ok). rp: a parsed RobotFileParser or None."""
-    if rp is None:
+def robots_allows(rp, url, agents, mode="explicit"):
+    """robots.txt policy (see ROBOTS_MODES and Http._robots_ok). rp: a parsed RobotFileParser or None."""
+    if rp is None or mode == "ignore":
         return True
+    if mode == "strict":
+        return all(rp.can_fetch(a, url) for a in agents)
     parts = urllib.parse.urlsplit(url)
     path = urllib.parse.quote(parts.path or "/") + ("?" + parts.query if parts.query else "")
     for entry in list(rp.entries) + ([rp.default_entry] if rp.default_entry else []):
@@ -205,7 +214,7 @@ class Http:
 
     def __init__(self, cache_dir=None, min_interval=1.0, timeout=90, retries=3, offline=False,
                  fixtures_dir=None, record_dir=None, backoff=(10, 30, 60), cache_ttl=7 * 86400,
-                 user_agent=USER_AGENT, verbose=False, patient=False, respect_robots=True):
+                 user_agent=USER_AGENT, verbose=False, patient=False, robots=None):
         self.cache_dir, self.min_interval, self.timeout, self.retries = cache_dir, min_interval, timeout, retries
         self.offline, self.fixtures_dir, self.record_dir = offline, fixtures_dir, record_dir
         self.backoff, self.cache_ttl, self.user_agent, self.verbose = tuple(backoff), cache_ttl, user_agent, verbose
@@ -217,7 +226,7 @@ class Http:
         self.notes = {}                 # portal id -> [partial-run notes] (see note())
         self._notes_lock = threading.Lock()
         self._browser = None
-        self.respect_robots = respect_robots   # live requests honour robots.txt (see _robots_ok)
+        self.robots = robots or ROBOTS_MODE      # robots.txt approach for live requests (see ROBOTS_MODES)
         self._robots = {}
         self.stats = {"requests": 0, "cache_hits": 0, "retries": 0}
         if offline and not fixtures_dir:
@@ -309,16 +318,17 @@ class Http:
                 time.sleep(wait)
             self._last[host] = time.monotonic()
 
-    # -- robots.txt, explicit blocks only: the site disallows the path for our agent or Claude's agents by
+    # -- robots.txt (mode "explicit"): the site disallows the path for our agent or Claude's agents by
     #    name, or disallows the whole site for every agent ("User-agent: *" + "Disallow: /"). Such a site is
     #    treated like a wall (one-click link for the user). Path-level rules for "*" alone don't stop us.
+    #    Mode "strict" honours every applicable rule; mode "ignore" skips robots.txt.
     #    Agents = this tool and Claude's user-initiated agents; training-crawler tokens (ClaudeBot,
     #    anthropic-ai, Claude-Web) are about bulk collection, which this tool doesn't do.
     ROBOTS_AGENTS = ("genealogy-research-skill", "claude-user", "claude-code", "claude-searchbot")
 
     def _robots_check(self, url):
-        if self.respect_robots and not self.offline and not self._robots_ok(url):
-            raise WallError(url, "robots.txt blocks this site for automated clients")
+        if self.robots != "ignore" and not self.offline and not self._robots_ok(url):
+            raise WallError(url, f"robots.txt blocks this path for automated clients (--robots {self.robots})")
 
     def _robots_ok(self, url):
         parts = urllib.parse.urlsplit(url)
@@ -339,7 +349,7 @@ class Http:
                 rp = None        # no robots.txt, blocked fetch or unreachable: no rules (the request reports it)
             with self._host_lock:
                 self._robots[origin] = rp
-        return robots_allows(rp, url, self.ROBOTS_AGENTS)
+        return robots_allows(rp, url, self.ROBOTS_AGENTS, self.robots)
 
     def _request(self, method, url, body, headers):
         key = request_key(method, url, body)
@@ -649,6 +659,8 @@ def skip_reason(mod):
     needs = meta.get("needs", "api")
     if needs == "manual":
         return "manual only"
+    if meta.get("robots") == "closed" and ROBOTS_MODE != "ignore":
+        return "robots.txt closes the site: manual (runs with --robots ignore)"
     if needs == "browser" and not playwright_available():
         return "needs browser"
     if needs == "key" and meta.get("key_env") and not os.environ.get(meta["key_env"]):
@@ -771,6 +783,14 @@ def run_portals(http, portals, queries_for, *, years=None, place=None, limit=20,
     return merged, statuses
 
 
+def _set_robots_mode(value):
+    """argparse type for --robots: also sets the module default, so --list/--explain show the right skips."""
+    global ROBOTS_MODE
+    if value in ROBOTS_MODES:
+        ROBOTS_MODE = value
+    return value
+
+
 def add_common_args(ap):
     """CLI options shared by photo_search.py and newspaper_search.py."""
     ap.add_argument("--years", help="date range, e.g. 1900-1939")
@@ -782,6 +802,10 @@ def add_common_args(ap):
     ap.add_argument("--list", action="store_true", help="list portals (needs, status) and exit")
     ap.add_argument("--offline", nargs="?", const="", metavar="FIXTURES",
                     help="replay saved fixtures instead of the network (default: ../tests/fixtures)")
+    ap.add_argument("--robots", choices=ROBOTS_MODES, default="explicit", type=_set_robots_mode,
+                    help="robots.txt approach the user chose: strict (honour every rule; mostly links), explicit "
+                         "(default: stop where our/Claude's agents are named or the whole site is closed), "
+                         "ignore (user's responsibility; bot walls still stop)")
     ap.add_argument("--record", metavar="DIR", help="save live responses as test fixtures under DIR/<portal>/")
     ap.add_argument("--cache", default=".portal_cache", help="response cache dir (default .portal_cache)")
     ap.add_argument("--no-cache", action="store_true")
@@ -795,6 +819,8 @@ def add_common_args(ap):
 
 
 def make_http(args):
+    global ROBOTS_MODE
+    ROBOTS_MODE = getattr(args, "robots", None) or ROBOTS_MODE
     fixtures = None
     if args.offline is not None:
         fixtures = args.offline or os.path.join(os.path.dirname(HERE), "tests", "fixtures")
@@ -802,7 +828,7 @@ def make_http(args):
                 min_interval=args.min_interval, retries=args.retries,
                 timeout=max(args.timeout, PATIENT_TIMEOUT) if args.patient else args.timeout,
                 patient=bool(args.patient), offline=args.offline is not None, fixtures_dir=fixtures, record_dir=args.record,
-                verbose=args.verbose)
+                verbose=args.verbose, robots=ROBOTS_MODE)
 
 
 def select_portals(kind, spec):

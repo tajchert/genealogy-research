@@ -4,13 +4,13 @@ Contents: table · PastVu · Herder-Institut (manual) · Bildarchiv Ostpreußen 
 
 Three are plain-HTTP adapters (stdlib only, no key, no browser) in `scripts/portals/`; run them with
 `photo_search.py --portals pastvu,ostpreussen,wienmuseum`. Each was found by logging the site's own
-requests with Playwright, then replayed with `urllib`. `herder` is **manual**: its robots.txt closes the whole site
+requests with Playwright, then replayed with `urllib`. `herder` is **manual unless `--robots ignore`**: its robots.txt closes the whole site
 to automated clients. All rows: **checked Dec 2026**.
 
 | id | needs | what works | speed | quirks | manual URL |
 |---|---|---|---|---|---|
 | `pastvu` | api | geo search around a point, `years` filter server-side, author/source/description per photo | ~1 s per call, 30 photos per call | no text search: `--place` is geocoded (Wikidata, then Nominatim) or given as `lat,lon[,radius_m]`; 5 km default radius | `https://pastvu.com/?q={q}` |
-| `herder` | manual | nothing: robots.txt (`Disallow: /` for `*`, Claude agents named) closes the site to automated clients; the runner prints the link | n/a | fuzzy matching; no date filter | `https://bildkatalog.herder-institut.de/bildkatalog/index/index?searchfield_parameter={q}` |
+| `herder` | manual unless `--robots ignore` | nothing: robots.txt (`Disallow: /` for `*`, Claude agents named) closes the site to automated clients; the runner prints the link | n/a | fuzzy matching; no date filter | `https://bildkatalog.herder-institut.de/bildkatalog/index/index?searchfield_parameter={q}` |
 | `ostpreussen` | api | text + `years` filter server-side, all matching ids at once, details for the first `limit` | ~1 s per call, 2 calls | East Prussia only (Memelland, Danzig, Warmia on the edge); German historical names work best | `https://www.bildarchiv-ostpreussen.de/suche/index.html.de?qp=searchtext%3D{q}` |
 | `wienmuseum` | api | typo-tolerant full text, `years` filter server-side, CC0 flag, museum's citation | ~0.2 s | needs the site's public search key, read from its own JS at run time | `https://sammlung.wienmuseum.at/suche/?fullText={q}&layout=NORMAL` |
 
@@ -32,7 +32,7 @@ do not copy (details per portal below).
 - Alt-name forms of one place (`--alt`) resolve to the same point, so the adapter asks once per run.
 
 ## Herder-Institut Bildkatalog (`herder`) — manual
-- **Manual since Dec 2026**: robots.txt is `Disallow: /` for every agent and names Claude's user agents, so the
+- **Manual unless `--robots ignore` since Dec 2026**: robots.txt is `Disallow: /` for every agent and names Claude's user agents, so the
   adapter makes no request; `search()` raises `WallError` carrying the one-click link and the runner prints it.
   The user searches in their own browser: `…/index/index?searchfield_parameter=<q>` (`--explain` shows the link).
 - Worth the click: strong on Danzig, East and West Prussia, Silesia, Pomerania, Posen, Baltic, Bohemia/Moravia;
@@ -66,7 +66,7 @@ do not copy (details per portal below).
   `extra.full` is the full-size JPG; `--fetch-text` returns the museum's suggested citation.
 
 ## Walls and limits
-- Herder is closed by robots.txt (manual); no wall was met on the other three.
+- Herder is closed by robots.txt (manual unless `--robots ignore`); no wall was met on the other three.
 - Politeness: ≥ 1 s per host (shared `Http`), nothing loops. PastVu enrichment is capped at 8 extra calls.
 - Not done: PastVu text search (the site has none), Nominatim
   live proof (Wikidata always answered).

@@ -4,11 +4,14 @@ Create it at the first new fact; update it after every result (including negativ
 output from it (`findings_to_xlsx.py`, `findings_to_gedcom.py`, tree page, book). Validate with
 `findings_to_gedcom.py findings.json --check`.
 
+`meta.automation` — the user's choice of automation approach (`strict` | `explicit` | `ignore`), asked once
+and used by all skills; see the genealogy-research SKILL.md rule 4a.
+
 ```json
 {
   "meta": {
     "root": "@I3@", "focus": "Hofman male line", "user_tree": "tree.ged",
-    "privacy": "family", "language": ["en", "pl"],
+    "privacy": "family", "language": ["en", "pl"], "automation": "explicit",
     "sessions": [{"date": "2026-12-03", "summary": "Józef's baptism found; Bielsk reading withdrawn"}],
     "artifacts": {"tree_page": "https://claude.ai/artifact/…"}
   },

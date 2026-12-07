@@ -13,7 +13,7 @@ Contents: status table, per-portal notes, German place names (`--place-forms`), 
 | id | needs | what works | speed | fetch_text | manual URL |
 |---|---|---|---|---|---|
 | compgen_verlustlisten | api | German army casualty lists 1914-19 (Prussian and other state lists): name, place of origin, unit, status, page + scan | ~0.15 s | yes (entry page + scan link) | des.genealogy.net/eingabe-verlustlisten/search/index?lastname=… |
-| adressbuecher | manual | nothing: robots.txt (`Disallow: /` for `*`, checked Dec 2026) closes the site to automated clients. Content: transcribed city directories (Danzig, Breslau, Posen, Stettin, Königsberg, Berlin …) with occupation, street, year, book page | n/a | no | adressbuecher.genealogy.net/search?name=… |
+| adressbuecher | manual unless `--robots ignore` | nothing: robots.txt (`Disallow: /` for `*`, checked Dec 2026) closes the site to automated clients. Content: transcribed city directories (Danzig, Breslau, Posen, Stettin, Königsberg, Berlin …) with occupation, street, year, book page | n/a | no | adressbuecher.genealogy.net/search?name=… |
 | digipress | api | BSB full-text press 1500-1950, OCR snippets with highlights, issue level | ~0.9 s | snippets only | digipress.digitale-sammlungen.de/search/extended?content=… |
 | lehmann | manual | Vienna address books 1859-1942 (Wienbibliothek Digital): proof-of-work wall | n/a | no | digital.wienbibliothek.at/search/quick?query=… (untested) |
 | hungaricana | manual | Hungarian press, yearbooks, address books: HTTP 403 for scripts | n/a | no | library.hungaricana.hu/hu/search/results/?query=… (untested) |
@@ -44,7 +44,7 @@ Wrobel 1 227, Wrobel + Kattowitz 87, Wrobel 1915 319. The detail page `/search/s
 issue and date, and the printed page scan is `files.genealogy.net/verlustlisten/<page>.jpeg` (`image_url`).
 The lists are a volunteer transcription: spelling is as printed, so also try `Wrob*` and `Wroblewski`.
 
-**adressbuecher** — manual since Dec 2026: the site's robots.txt is `User-agent: *` + `Disallow: /`, so the runner prints
+**adressbuecher** — manual unless `--robots ignore` since Dec 2026 (in ignore mode it runs, but year precision, paging and raw-query precedence are untested): the site's robots.txt is `User-agent: *` + `Disallow: /`, so the runner prints
 the one-click link (`--explain` shows the form fields it would fill) and the user searches in their own browser. Form
 facts from the earlier live check: names fold to ASCII (`Wrobel`, not `Wróbel`), `Wrob*` works, occupation needs the
 exact printed word, no date field (the year is on every row), 50 rows per page; an entry page gives book, page and

@@ -161,6 +161,15 @@ Geneo (JZI), Galicia Genealogy: each has its own form — browser, or give the u
 
 ## 10. Bot checks and politeness
 
+**Automation approach** (`meta.automation`, asked once; the side skills' scripts take it as `--robots`):
+- `strict`: before fetching a site, read its `robots.txt` and terms; if either disallows automated access to the
+  page, hand the user the URL instead. Expect mostly link tables.
+- `explicit` (default): fetch unless `robots.txt` names `Claude-User`/`Claude-Code`/`Claude-SearchBot` (or this
+  tool) for that path, or is `User-agent: *` + `Disallow: /`.
+- `ignore`: don't check `robots.txt` or terms; the user has taken responsibility.
+- All modes: no CAPTCHA solving, no logging in for the user, no paywall or geoblock workarounds, no Geneteka
+  automation, polite pacing.
+
 - **szukajwarchiwach (Imperva/Incapsula)**: the check appears after ~40 rapid page loads, 100+
   thumbnails at once, or probing sequential unit ids. Rules: list units once per fonds; map each needed
   unit once (300–500 ms between pages) and cache it; then work from the image server; contact sheets

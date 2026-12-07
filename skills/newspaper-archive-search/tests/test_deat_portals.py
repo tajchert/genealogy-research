@@ -97,14 +97,27 @@ class AdressbuecherTest(unittest.TestCase):
         self.assertEqual(c["unsupported"], ["date_year"])
         self.assertTrue(c["url"].startswith("https://adressbuecher.genealogy.net/search?"))
 
-    def test_manual_only_robots_closed(self):
-        self.assertEqual(self.m.PORTAL["needs"], "manual")
-        self.assertIn("robots.txt", self.m.PORTAL["status"])
-        for kw in ({}, {"q": Q(near=[(["Adalbert", "Wróbel"], 3)], place="Danzig")}):
-            with self.assertRaises(pc.WallError) as cm:      # no fixture needed: no network is attempted
-                self.m.search(offline_http(), "Adalbert Wróbel", place="Danzig", **kw)
-            self.assertTrue(cm.exception.url.startswith("https://adressbuecher.genealogy.net/search?name=wrobel"))
-            self.assertIn("givenName=adalbert", cm.exception.url)
+    def test_search_fixture_and_year_filter(self):
+        hits = self.m.search(offline_http(), "Adalbert Wróbel", place="Danzig", limit=3)
+        self.assertEqual([h.extra["year"] for h in hits], ["1926", "1942"])
+        h = hits[0]
+        self.assertEqual((h.kind, h.extra["occupation"], h.extra["address"], h.extra["place"]),
+                         ("list-entry", "Elektromonteur", "Westerzeile 13", "Danzig"))
+        self.assertTrue(h.extra["scan"])
+        self.assertIn("Adressbuch Danzig", self.m.fetch_text(offline_http(), h))
+        only = self.m.search(offline_http(), "Adalbert Wróbel", years=(1930, 1945), place="Danzig", limit=3)
+        self.assertEqual([h.extra["year"] for h in only], ["1942"])
+
+    def test_honest_user_agent_and_wall_guard(self):
+        seen = []
+
+        class Fake:
+            def get_text(self, url, params=None, headers=None):
+                seen.append(headers)
+                return "<html>Making sure you're not a bot! not a bot</html>"
+        with self.assertRaises(pc.WallError):
+            self.m.search(Fake(), "Adalbert Wróbel", limit=3)
+        self.assertNotIn("Mozilla", seen[0]["User-Agent"])
 
 
 class DigipressTest(unittest.TestCase):

@@ -4,10 +4,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 import portal_common as pc
 
 
-def allows(lines, url="https://example.org/search?q=Wrobel"):
+def allows(lines, url="https://example.org/search?q=Wrobel", mode="explicit"):
     rp = urllib.robotparser.RobotFileParser()
     rp.parse(lines)
-    return pc.robots_allows(rp, url, pc.Http.ROBOTS_AGENTS)
+    return pc.robots_allows(rp, url, pc.Http.ROBOTS_AGENTS, mode)
 
 
 class RobotsPolicy(unittest.TestCase):
@@ -32,6 +32,38 @@ class RobotsPolicy(unittest.TestCase):
 
     def test_no_robots(self):
         self.assertTrue(pc.robots_allows(None, "https://example.org/x", pc.Http.ROBOTS_AGENTS))
+
+    def test_strict_honours_path_rules_for_all(self):
+        self.assertFalse(allows(["User-agent: *", "Disallow: /search"], mode="strict"))
+        self.assertTrue(allows(["User-agent: *", "Disallow: /admin"], mode="strict"))
+
+    def test_ignore_mode(self):
+        self.assertTrue(allows(["User-agent: *", "Disallow: /"], mode="ignore"))
+        self.assertTrue(allows(["User-agent: Claude-User", "Disallow: /"], mode="ignore"))
+
+    def test_robots_closed_portal_skipped_unless_ignore(self):
+        class Mod:
+            PORTAL = {"id": "x", "needs": "api", "robots": "closed"}
+        old = pc.ROBOTS_MODE
+        try:
+            for mode, skipped in (("strict", True), ("explicit", True), ("ignore", False)):
+                pc._set_robots_mode(mode)
+                self.assertEqual(bool(pc.skip_reason(Mod)), skipped, mode)
+        finally:
+            pc.ROBOTS_MODE = old
+
+    def test_cli_flag(self):
+        import argparse
+        ap = argparse.ArgumentParser()
+        pc.add_common_args(ap)
+        old = pc.ROBOTS_MODE
+        try:
+            self.assertEqual(ap.parse_args([]).robots, "explicit")
+            self.assertEqual(ap.parse_args(["--robots", "strict"]).robots, "strict")
+            with self.assertRaises(SystemExit):
+                ap.parse_args(["--robots", "whatever"])
+        finally:
+            pc.ROBOTS_MODE = old
 
     def test_offline_never_checks(self):
         h = pc.Http(offline=True, fixtures_dir=os.path.dirname(__file__))

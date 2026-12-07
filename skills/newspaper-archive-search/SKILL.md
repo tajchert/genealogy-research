@@ -19,6 +19,11 @@ cite → record (including negatives) → next variant or portal.**
 1. **OCR is the filter, not the truth.** The searchable text is machine-read and wrong in 5-30% of
    words on small-print notices and Fraktur. Zero hits is not absence. Open the **page image** before a fact
    goes anywhere; a snippet is never a source (`references/ocr-and-names.md`).
+   **Automation approach:** read `meta.automation` in `findings.json`; if it is missing, ask the user once
+   which of three they want and save it there: `strict` (respect robots.txt and site terms everywhere: mostly
+   ready-made search links and query URLs), `explicit` (automate except where robots.txt names Claude's agents or
+   closes the whole site; default) or `ignore` (automate regardless; the user's responsibility). Pass it to the
+   runner as `--robots <mode>`. Bot checks, CAPTCHAs, logins and geoblocks stop a portal in every mode.
 2. **Search the forms that actually appear.** In running text a surname is declined (Kowalskiego,
    Kowalskim, Kowalscy), a wife is Nowakowa, a daughter Nowakówna, and a funeral notice says "z Kowalskich".
    Generate forms with `scripts/name_forms.py`, search a wildcard stem first.
@@ -58,7 +63,7 @@ cite → record (including negatives) → next variant or portal.**
    (name / surname only / place only). Name matches are listed first, and the OCR text of the top pages is
    saved to `texts/` with the passage around the name printed. Read those passages before you cite them: a
    `place only` hit is not about the person. Walled and robots-closed portals (chronam, gallica, paperspast, digar, jpress, prlib, rusneb, gwar, lehmann,
-   hungaricana, delpher, adressbuecher) print a
+   hungaricana; delpher and adressbuecher unless `--robots ignore`) print a
    one-click link for the user; trove needs `TROVE_API_KEY`. For the rest, use `newspaper_links.py` for the link table;
    a screenshot or page citation per link number, and no screenshot means zero hits (log it).
    **Narrow on the server, not in the results.** When a name is common, add `--near "Stanisław Wróbel" --distance 3`, place forms as `--any "Siedlce,Siedlec,Siedlcach"`,
@@ -66,7 +71,7 @@ cite → record (including negatives) → next variant or portal.**
    Each portal gets these in its own syntax and filters. Run `--explain` to see the native query and manual URL.
    Hits are marked with a `check` column for anything a portal couldn't do itself (`references/advanced-search.md`).
    **Lists and directories:** Prussian WWI loss lists → `compgen_verlustlisten`; Austro-Hungarian ones →
-   `--portals anno --title Verlustliste --years 1914-1919`; German city address books → `adressbuecher` (manual link: robots.txt closes the site to scripts).
+   `--portals anno --title Verlustliste --years 1914-1919`; German city address books → `adressbuecher` (manual link: robots.txt closes the site to scripts; runs with `--robots ignore`).
    Russian Empire: `nlr` (which titles/years exist) then `nekrasovka` (OCR); search both orthographies (Сѣдлецъ/Седлец).
    `--place-forms` adds historical place names (Lemberg/Львів/Lviv) from the GOV gazetteer.
 5. **Open and read.** Page image, whole notice, neighbours, masthead (title, date, issue number, page, column,

@@ -11,7 +11,7 @@ Contents: status table, per-portal notes, walls, what to do when a portal is wal
 
 | id | needs | what works | observed speed | fetch_text | manual URL |
 |---|---|---|---|---|---|
-| delpher | manual | nothing: robots.txt closes `jsru.kb.nl` and `resolver.kb.nl` to automated clients (checked Dec 2026); Dutch press still reachable via `europeana_news` | n/a | no | delpher.nl/nl/kranten/results?query=… |
+| delpher | manual unless `--robots ignore` | nothing: robots.txt closes `jsru.kb.nl` and `resolver.kb.nl` to automated clients (checked Dec 2026); Dutch press still reachable via `europeana_news` | n/a | no | delpher.nl/nl/kranten/results?query=… |
 | ddb_zeitungsportal | api (key optional) | German-language press, page-level OCR hits with highlights | ~0.2 s | yes, full page OCR | deutsche-digitale-bibliothek.de/search/newspaper?query=… |
 | europeana_news | api (demo key) | OCR hits across ~25 national libraries (ANNO, Delpher, Latvia, Estonia, Finland …), issue level | ~1-2 s | contexts only | europeana.eu/en/search?query=…&qf=collection:newspaper&api=fulltext |
 | internet_archive | api | OCR page hits in the `newspapers` collection (Polish-American, Odsiecz, Chicago Tribune …) | ~1-3 s | yes, text around the match | archive.org/search?query=…&sin=TXT |
@@ -23,7 +23,7 @@ Contents: status table, per-portal notes, walls, what to do when a portal is wal
 
 ## Per-portal notes
 
-**delpher** — manual since Dec 2026: robots.txt closes `jsru.kb.nl` and `resolver.kb.nl`, the hosts the old adapter
+**delpher** — manual unless `--robots ignore` since Dec 2026: robots.txt closes `jsru.kb.nl` and `resolver.kb.nl`, the hosts the old adapter
 used, so the runner prints the delpher.nl link instead. The user searches there (Delpher articles are single OCR'd
 articles, so a name in a list or advert is found as its own article). The CQL that `--explain` prints
 (`dc.date>=1900 AND dc.date<=1939`, year granularity; `dc.date within` silently returns 0) is the syntax reference.

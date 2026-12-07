@@ -33,6 +33,12 @@ countries, two dioceses and four languages over 150 years, and records are filed
 4. **Do not automate Geneteka.** It serves scrambled decoy rows to automated requests (WebFetch,
    curl, scripted browser fetches) and repeated attempts get the user's own IP throttled. Give the
    user ready-made links and parse what they send back (see `search-recipes.md`).
+4a. **Ask the automation approach once** and keep it in `findings.json` → `meta.automation`: `strict` (respect
+   robots.txt and terms everywhere; give links and query URLs instead of fetching), `explicit` (fetch except where
+   robots.txt names Claude's agents or closes the whole site; the default) or `ignore` (the user takes
+   responsibility for robots.txt and terms). It applies to WebFetch, the browser and the side skills' scripts
+   (`--robots`). In every mode CAPTCHAs, logins, paywalls, geoblocks and Geneteka stop automation
+   (`search-recipes.md` §10).
 5. **When you ask the user to do something, make it one click**: exact URLs (from
    `geneteka_url.py` etc.), what to look for, and why. Never just list searches to run.
 6. **Never end a turn silently when blocked** (CAPTCHA, login, rate limit). Say exactly what the
