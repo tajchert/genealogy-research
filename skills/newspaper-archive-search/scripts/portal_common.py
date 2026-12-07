@@ -61,6 +61,7 @@ import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
+import urllib.robotparser
 import zlib
 from dataclasses import asdict, dataclass, field
 from typing import Any
@@ -178,6 +179,21 @@ def request_key(method, url, body=None):
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
 
 
+def robots_allows(rp, url, agents):
+    """Explicit-blocks-only robots.txt policy (see Http._robots_ok). rp: a parsed RobotFileParser or None."""
+    if rp is None:
+        return True
+    parts = urllib.parse.urlsplit(url)
+    path = urllib.parse.quote(parts.path or "/") + ("?" + parts.query if parts.query else "")
+    for entry in list(rp.entries) + ([rp.default_entry] if rp.default_entry else []):
+        names = {ua.lower().split("/")[0].strip() for ua in entry.useragents}
+        if names & set(agents) and not entry.allowance(path):
+            return False
+        if "*" in names and not entry.allowance("/") and not entry.allowance(path):
+            return False                                   # whole site closed to every agent
+    return True
+
+
 class Http:
     """One per run. Thread-safe; pacing is per host.
 
@@ -189,7 +205,7 @@ class Http:
 
     def __init__(self, cache_dir=None, min_interval=1.0, timeout=90, retries=3, offline=False,
                  fixtures_dir=None, record_dir=None, backoff=(10, 30, 60), cache_ttl=7 * 86400,
-                 user_agent=USER_AGENT, verbose=False, patient=False):
+                 user_agent=USER_AGENT, verbose=False, patient=False, respect_robots=True):
         self.cache_dir, self.min_interval, self.timeout, self.retries = cache_dir, min_interval, timeout, retries
         self.offline, self.fixtures_dir, self.record_dir = offline, fixtures_dir, record_dir
         self.backoff, self.cache_ttl, self.user_agent, self.verbose = tuple(backoff), cache_ttl, user_agent, verbose
@@ -201,6 +217,8 @@ class Http:
         self.notes = {}                 # portal id -> [partial-run notes] (see note())
         self._notes_lock = threading.Lock()
         self._browser = None
+        self.respect_robots = respect_robots   # live requests honour robots.txt (see _robots_ok)
+        self._robots = {}
         self.stats = {"requests": 0, "cache_hits": 0, "retries": 0}
         if offline and not fixtures_dir:
             raise ValueError("offline=True needs fixtures_dir")
@@ -254,6 +272,7 @@ class Http:
             fx = self._fixture_read(key, url)
             return BrowserResult(fx["html"], fx["text"], [tuple(x) for x in fx.get("json_responses", [])],
                                  fx.get("url", url), fx.get("extra"))
+        self._robots_check(url)
         self._pace(url)
         if self._browser is None:
             with self._host_lock:
@@ -290,6 +309,38 @@ class Http:
                 time.sleep(wait)
             self._last[host] = time.monotonic()
 
+    # -- robots.txt, explicit blocks only: the site disallows the path for our agent or Claude's agents by
+    #    name, or disallows the whole site for every agent ("User-agent: *" + "Disallow: /"). Such a site is
+    #    treated like a wall (one-click link for the user). Path-level rules for "*" alone don't stop us.
+    #    Agents = this tool and Claude's user-initiated agents; training-crawler tokens (ClaudeBot,
+    #    anthropic-ai, Claude-Web) are about bulk collection, which this tool doesn't do.
+    ROBOTS_AGENTS = ("genealogy-research-skill", "claude-user", "claude-code", "claude-searchbot")
+
+    def _robots_check(self, url):
+        if self.respect_robots and not self.offline and not self._robots_ok(url):
+            raise WallError(url, "robots.txt blocks this site for automated clients")
+
+    def _robots_ok(self, url):
+        parts = urllib.parse.urlsplit(url)
+        origin = f"{parts.scheme}://{parts.netloc}"
+        with self._host_lock:
+            rp = self._robots.get(origin, False)
+        if rp is False:
+            rp = urllib.robotparser.RobotFileParser()
+            try:
+                req = urllib.request.Request(origin + "/robots.txt",      # honest UA: Anubis challenges "Mozilla"
+                                             headers={"User-Agent": "genealogy-research-skill/1.0"})
+                with urllib.request.urlopen(req, timeout=20) as r:
+                    raw = r.read(500_000)
+                    if r.headers.get("Content-Encoding") == "gzip":
+                        raw = gzip.decompress(raw)
+                    rp.parse(raw.decode("utf-8", "replace").splitlines())
+            except Exception:
+                rp = None        # no robots.txt, blocked fetch or unreachable: no rules (the request reports it)
+            with self._host_lock:
+                self._robots[origin] = rp
+        return robots_allows(rp, url, self.ROBOTS_AGENTS)
+
     def _request(self, method, url, body, headers):
         key = request_key(method, url, body)
         if self.offline:
@@ -299,6 +350,7 @@ class Http:
         if cached is not None:
             self.stats["cache_hits"] += 1
             return cached
+        self._robots_check(url)
         data = None
         if body is not None:
             data = body if isinstance(body, (bytes, str)) else json.dumps(body, ensure_ascii=False)

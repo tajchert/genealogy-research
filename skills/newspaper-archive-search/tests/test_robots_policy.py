@@ -1,0 +1,42 @@
+"""robots.txt policy in portal_common: explicit blocks only (our agent / Claude's user agents, or whole site)."""
+import os, sys, unittest, urllib.robotparser
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
+import portal_common as pc
+
+
+def allows(lines, url="https://example.org/search?q=Wrobel"):
+    rp = urllib.robotparser.RobotFileParser()
+    rp.parse(lines)
+    return pc.robots_allows(rp, url, pc.Http.ROBOTS_AGENTS)
+
+
+class RobotsPolicy(unittest.TestCase):
+    def test_whole_site_closed(self):
+        self.assertFalse(allows(["User-agent: *", "Disallow: /"]))
+
+    def test_whole_site_closed_with_other_allows(self):            # USHMM style
+        self.assertFalse(allows(["User-agent: *", "Disallow: /", "Allow: /search/catalog/"],
+                                "https://example.org/search/?q=x"))
+
+    def test_path_rule_for_all_agents_does_not_stop(self):         # DigiPress style
+        self.assertTrue(allows(["User-agent: *", "Disallow: /search"]))
+
+    def test_named_claude_user_agent(self):
+        self.assertFalse(allows(["User-agent: Claude-User", "Disallow: /"]))
+
+    def test_named_tool_agent_path(self):
+        self.assertFalse(allows(["User-agent: genealogy-research-skill", "Disallow: /search"]))
+
+    def test_training_crawler_tokens_ignored(self):                # fotopolska blocks anthropic-ai
+        self.assertTrue(allows(["User-agent: anthropic-ai", "Disallow: /", "", "User-agent: *", "Allow: /"]))
+
+    def test_no_robots(self):
+        self.assertTrue(pc.robots_allows(None, "https://example.org/x", pc.Http.ROBOTS_AGENTS))
+
+    def test_offline_never_checks(self):
+        h = pc.Http(offline=True, fixtures_dir=os.path.dirname(__file__))
+        h._robots_check("https://example.org/anything")             # no network, no raise
+
+
+if __name__ == "__main__":
+    unittest.main()
