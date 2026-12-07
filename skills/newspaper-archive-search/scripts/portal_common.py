@@ -136,6 +136,7 @@ _WALL_BODY = [
     r"<title>\s*Access denied", r"<title>\s*Access Denied", r"<title>[^<]*captcha", r"datadome",
     r"geo\.captcha-delivery\.com", r"hcaptcha\.com/1/api\.js", r"Please verify you are a human",
     r"Pardon Our Interruption", r"/_sec/cp_challenge", r"perimeterx", r"px-captcha",
+    r"Making sure you(?:&#39;|')re not a bot", r"anubis_challenge", r"within\.website/x/cmd/anubis",  # Anubis PoW
 ]
 _WALL_RE = re.compile("|".join(_WALL_BODY), re.I)
 _RECAPTCHA_RE = re.compile(r"g-recaptcha|recaptcha/api\.js|recaptcha/enterprise\.js", re.I)
