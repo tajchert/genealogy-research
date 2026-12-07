@@ -140,6 +140,7 @@ skills/newspaper-archive-search/
 | `newspaper_search.py` | Runs the automatable newspaper portals for a name and years, marks name matches, and saves the OCR of the top hits. Advanced search (phrase, proximity, boolean, wildcards, exact date range, title, place of publication, language, sort) is translated into each portal's own syntax; `--explain` shows it |
 | `photo_search_links.py` | Numbered photo-search links across portals for a place (old and new names) and years; `--fetch` adds Europeana and Commons hits |
 | `photo_catalog.py` | Lists a folder of your scanned photos, pairs fronts with backs, and reads scan dates and sizes |
+| `gov_places.py` | Historical names of a place (German, Polish, Russian…) from the GOV gazetteer; used by `newspaper_search.py --place-forms` |
 | `name_forms.py` | Every form of a name to search for: case endings, maiden names, old spellings, German and Cyrillic forms, OCR misreadings |
 | `newspaper_links.py` | Numbered newspaper-search links across portals with reachability notes; `--fetch` queries Europeana's newspaper collection |
 

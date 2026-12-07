@@ -36,7 +36,9 @@ Works standalone ("pictures of Siedlce before 1939") and inside a genealogy sess
    or `photo_log.md` first and read its `log` for negatives. For a user's photo ask for **front + back scans**,
    provenance and what the giver said.
 2. **Run `photo_search.py` first** (§Scripts): it searches polona, europeana, commons, fbc_dlibra, fotopolska,
-   deutsche_fotothek, bundesarchiv_bild and ushmm, plus nac when Playwright is installed. Show the user the top hits.
+   deutsche_fotothek, bundesarchiv_bild, ushmm, pastvu (photos around a place; `--place lat,lon[,radius_m]` works too),
+   herder (East-Central Europe, German names), ostpreussen (East Prussia) and wienmuseum (Vienna, Galicia), plus nac
+   when Playwright is installed. Show the user the top hits.
    Then run `photo_search_links.py` only for portals marked manual or WALL, to get their links.
 3. **Search in the ladder order**: federated (FBC, Europeana, Commons) → big archives (NAC, state archives)
    → place/community sites (fotopolska.eu, polska-org.pl by user) → objects (church, school, station) →
@@ -57,6 +59,7 @@ Works standalone ("pictures of Siedlce before 1939") and inside a genealogy sess
 | `references/dating-and-identifying.md` | The user has a photo to date or identify: formats (CDV, cabinet card, tintype), postcards, studio marks, clothing, uniforms (careful labels), inscriptions. |
 | `references/handling-and-rights.md` | Intake of the user's scans, AI-restoration limits, living people, reuse checklist, credit lines, requesting a copy from an archive. |
 | `references/automation.md` | Which portals the runner automates, speed, quirks, manual fallbacks (checked Dec 2026). |
+| `references/automation-more.md` | PastVu, Herder-Institut, Bildarchiv Ostpreußen, Wien Museum: routing by region, geo search, quirks (checked Dec 2026). |
 
 ## Scripts (Python 3 stdlib only; run them, don't re-implement)
 

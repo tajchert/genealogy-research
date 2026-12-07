@@ -32,7 +32,11 @@ render. Sites change; if a recipe fails twice, stop, note it, and give the user 
 | Latvia `periodika.lv` | 200 (JS) | Browser/User | |
 | Estonia `dea.digar.ee` | 403 | User/Browser | Veridian system; works in a normal browser. |
 | Ukraine `libraria.ua` | 200 | Browser/User | Periodicals browsable by title; weak full-text. |
-| Russia `nlr.ru`, `prlib.ru` | dead (timeout) | User | Unverified from here; Russian sites often refuse foreign IPs. |
+| Russia: NLR catalogue `primo.nlr.ru`, Nekrasovka `electro.nekrasovka.ru` | 200 (Dec 2026) | **Script** (`nlr`, `nekrasovka`) | See `automation-ru.md`. NLR gives catalogue records (which titles/years exist), Nekrasovka gives OCR. |
+| Russia: `prlib.ru`, `rusneb.ru`, `gwar.mil.ru`, `pamyat-naroda.ru` | JS check / 403 VPN page / TLS stall / 403 (Dec 2026) | User | Geoblocked or challenged; one-click links only, never via proxy. |
+| CompGen Verlustlisten, Adressbücher `des.genealogy.net`, `adressbuecher.genealogy.net` | 200 (Dec 2026) | **Script** (`compgen_verlustlisten`, `adressbuecher`) | Prussian WWI loss lists; German city address books. See `automation-de-at.md`. |
+| DigiPress (BSB) `digipress.digitale-sammlungen.de` | 200 (Dec 2026) | **Script** (`digipress`) | Bavarian and other German papers, full text. |
+| Lehmann (Wienbibliothek), Hungaricana | proof-of-work page / 403 (Dec 2026) | User | Vienna address books 1859–1942; Hungarian archives and libraries. |
 | Gallica `gallica.bnf.fr` | 403 Cloudflare (SRU too) | User/Browser | The SRU API is fine in a browser; scripts get the challenge page. |
 | RetroNews `retronews.fr` | 200 (JS) | Browser/User | Mostly paid subscription; free search results show snippets. |
 | Chronicling America | `chroniclingamerica.loc.gov` redirects to `loc.gov`; `loc.gov` 403 Cloudflare to curl | User/Browser | The JSON API (`?fo=json`) is also challenged. |
