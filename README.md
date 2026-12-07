@@ -26,6 +26,15 @@ Most AI genealogy help comes down to "try FamilySearch and Ancestry". This skill
 
 **Coverage:** today's Poland (all three partitions, Upper Silesia, post-1945 resettlement), the former Kresy, Galicia, Ukraine, Belarus, Lithuania, Latvia, Estonia, Czech lands, Austria, Germany (including the former German East), and Polish emigrants to France, Belgium and Germany.
 
+## Side skills: old photos and newspapers
+
+Two smaller skills ship alongside it and use the same `findings.json`, so anything they find lands in your tree with a citation. Each one also works on its own.
+
+- **`old-photo-search`** finds photos of an ancestor's village, church, school, fire brigade or army unit in NAC, Polona, the regional digital libraries, fotopolska.eu, Europeana, Wikimedia Commons, the Bundesarchiv, the ÖNB, USHMM and others. It dates a family photo from its format, studio stamp, clothing and the writing on the back. It says who might be in it and on what basis, never from resemblance alone, and checks whether you may reuse a photo before it goes into a book.
+  > "Find old photos of Biała Podlaska's railway station before 1939." · "Here's the front and back of a studio portrait from my grandmother. When and where was it taken?"
+- **`newspaper-archive-search`** looks for obituaries, wedding notices, court reports and emigrant-press mentions in Polona and the regional digital libraries, ANNO, Deutsches Zeitungsportal, Kramerius, epaveldas, Gallica, Chronicling America, Trove, Delpher, JPress and more. It builds every form of a name you need to search for (Polish case endings such as *Kowalskiego*, pre-1936 spelling, German and pre-1918 Cyrillic forms, common OCR misreadings), reads the whole page around each hit and cites title, date, issue, page and column.
+  > "Was my great-uncle Stanisław Wróbel's death in 1931 in the Siedlce papers?" · "Search the Polish-American press for my family in Chicago, 1905–1925."
+
 ## Install
 
 ### Claude Desktop / claude.ai
@@ -36,11 +45,15 @@ Most AI genealogy help comes down to "try FamilySearch and Ancestry". This skill
 
 If your Claude asks for a `.zip`, download [genealogy-research.zip](https://github.com/tajchert/genealogy-research/releases/latest/download/genealogy-research.zip) instead. It's the same file.
 
+The side skills are separate uploads: [old-photo-search.skill](https://github.com/tajchert/genealogy-research/releases/latest/download/old-photo-search.skill) and [newspaper-archive-search.skill](https://github.com/tajchert/genealogy-research/releases/latest/download/newspaper-archive-search.skill) (`.zip` copies are attached to the release too).
+
 ### Claude Code, Cursor, Codex and other agents ([skills CLI](https://github.com/vercel-labs/skills))
 
 ```bash
 npx skills@latest add tajchert/genealogy-research
 ```
+
+This offers all three skills. The plugin below installs all three.
 
 ### Claude Code plugin marketplace
 
@@ -51,7 +64,7 @@ npx skills@latest add tajchert/genealogy-research
 
 ### Manual
 
-Copy `skills/genealogy-research/` into your agent's skills folder, for example `~/.claude/skills/`.
+Copy `skills/genealogy-research/` (and, if you want them, `skills/old-photo-search/` and `skills/newspaper-archive-search/`) into your agent's skills folder, for example `~/.claude/skills/`.
 
 **Works best with** a browser tool (Claude in Chrome, or computer use) so Claude can page through archive scans, and Python 3 for the bundled scripts. Both are optional: without a browser, Claude hands you links and reads the screenshots or PDFs you send back.
 
@@ -94,6 +107,16 @@ skills/genealogy-research/
 │   └── ai-tools.md                  # Gramps/GEDCOM/WikiTree MCP servers
 ├── scripts/                 # Python 3, standard library only (extras optional)
 └── assets/browser/          # JS helpers for archive scan viewers
+
+skills/old-photo-search/
+├── SKILL.md
+├── references/              # sources by region, search recipes, dating & identifying, handling & rights
+└── scripts/                 # photo_search_links.py, photo_catalog.py
+
+skills/newspaper-archive-search/
+├── SKILL.md
+├── references/              # portal routing, sources (Poland & East, West & diaspora), OCR & names, citing
+└── scripts/                 # name_forms.py, newspaper_links.py
 ```
 
 ### Scripts
@@ -109,6 +132,15 @@ skills/genealogy-research/
 | `record_access.py` | Says whether a record is archival or still at the civil registry, and who may order it |
 | `gedcom_photos.py` | Lists photos attached in a GEDCOM export, with the people on them |
 
+**Side skills:**
+
+| Script | What it does |
+|---|---|
+| `photo_search_links.py` | Numbered photo-search links across portals for a place (old and new names) and years; `--fetch` adds Europeana and Commons hits |
+| `photo_catalog.py` | Lists a folder of your scanned photos, pairs fronts with backs, and reads scan dates and sizes |
+| `name_forms.py` | Every form of a name to search for: case endings, maiden names, old spellings, German and Cyrillic forms, OCR misreadings |
+| `newspaper_links.py` | Numbered newspaper-search links across portals with reachability notes; `--fetch` queries Europeana's newspaper collection |
+
 Optional extras: `openpyxl` for `.xlsx` output (without it the workbook is written as CSV files), and `pdftotext` (poppler) or `pdfplumber` for parsing PDFs.
 
 ### Privacy
@@ -120,11 +152,11 @@ Optional extras: `openpyxl` for `.xlsx` output (without it the workbook is writt
 ## Development
 
 ```bash
-./scripts/build-skill.sh       # builds dist/genealogy-research.skill (+ .zip) for Claude Desktop
+./scripts/build-skill.sh       # builds dist/<skill>.skill (+ .zip) for every skill in skills/
 claude plugin validate .       # checks the plugin marketplace manifest
 ```
 
-Pushing a `v*` tag runs `.github/workflows/release.yml`, which smoke-tests the scripts, builds the bundle and attaches it to the GitHub release. The download links above point there.
+Pushing a `v*` tag runs `.github/workflows/release.yml`, which smoke-tests the scripts, builds the bundles and attaches them to the GitHub release. The download links above point there.
 
 Contributions are welcome, especially source notes for regions the skill covers thinly, corrections to archive URLs that have moved, and lessons from your own research sessions. Please keep changes to `SKILL.md` short: detail belongs in `references/`.
 

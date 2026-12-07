@@ -1,6 +1,6 @@
 {
   "name": "genealogy-research",
-  "description": "Genealogy research skills for Claude: record-backed ancestor research in Poland and Central/Eastern Europe.",
+  "description": "Genealogy research skills for Claude: record-backed ancestor research, old photo search and historical newspaper search for Poland and Central/Eastern Europe.",
   "owner": {
     "name": "Michal Tajchert"
   },
@@ -8,11 +8,13 @@
     {
       "name": "genealogy-research",
       "source": "./",
-      "description": "Record-backed ancestor research for Poland and Central/Eastern Europe: finds parish and civil records, reads the scans, cites every fact and extends your tree generation by generation.",
+      "description": "Record-backed ancestor research for Poland and Central/Eastern Europe (parish and civil records, cited facts, GEDCOM), plus side skills for finding and dating old photos and for searching digitised historical newspapers.",
       "license": "MIT",
       "strict": false,
       "skills": [
-        "./skills/genealogy-research"
+        "./skills/genealogy-research",
+        "./skills/old-photo-search",
+        "./skills/newspaper-archive-search"
       ]
     }
   ]

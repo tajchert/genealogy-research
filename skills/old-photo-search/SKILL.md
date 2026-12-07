@@ -69,7 +69,7 @@ scripts are in `$S/scripts/`.
 
 ## findings.json integration
 
-Schema: `skills/genealogy-research/references/findings-schema.md`. Without a `findings.json`, keep `photo_log.md`
+Schema: `references/findings-schema.md` in the genealogy-research skill, if installed; the fields below are enough without it. Without a `findings.json`, keep `photo_log.md`
 (one dated line per query and per find) and offer to start one if the user is doing genealogy. With one, append only to
 existing keys — never add new top-level keys:
 

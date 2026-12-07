@@ -87,7 +87,7 @@ Find the skill folder first: `S=$(dirname "$(find / -path '*newspaper-archive-se
 
 ## findings.json integration (do not invent top-level keys)
 
-If `findings.json` exists, append (schema: `skills/genealogy-research/references/findings-schema.md`):
+If `findings.json` exists, append (schema: `references/findings-schema.md` in the genealogy-research skill, if installed; the fields below are enough without it):
 - `sources[]`: newspaper + date + page as one source (`repository` = digitising library, `citation`, `url`).
 - `records[]`: type `EVEN` with `label` (Obituary, Wedding notice, Emigration notice, Court report, Probate
   summons, School result, Name change), or BIRT/DEAT/MARR when the item reports one; `people[]` with roles,

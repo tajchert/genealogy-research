@@ -66,6 +66,11 @@ countries, two dioceses and four languages over 150 years, and records are filed
 | `references/deliverables.md` | Building a tree page, poster, family book (architecture, gallery, album, stories, print rules), and the **verification brief, report and change-log templates**. |
 | `references/ai-tools.md` | Gramps Web / GEDCOM / WikiTree MCP integration, other genealogy skills. |
 
+**Side skills** (separate skills in the same plugin; use them when installed and they share `findings.json`):
+`old-photo-search` for photos of an ancestor's village, school, parish or unit, and for dating or identifying a
+family photo; `newspaper-archive-search` for obituaries, wedding, court and emigrant notices in digitised
+newspapers (name forms, OCR variants, portal routing).
+
 ## Scripts (Python 3; run them, don't re-implement)
 
 Find the skill folder first: `S=$(dirname "$(find / -path '*genealogy-research/SKILL.md' 2>/dev/null | head -1)")`.
