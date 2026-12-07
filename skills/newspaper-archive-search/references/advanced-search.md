@@ -35,6 +35,12 @@ rest is post-filtered. With `--name` alone they keep the tuned name strings.
 `--name "Given Surname"` gives up to `--max-queries` queries, most specific first: `NEAR/3(given surname)`,
 the same in the genitive, the maiden name, then one `any` group of surname forms (Wróbel, Wróbla, Wróblowa…).
 
+**Places decline too.** Notices say "zam. w Siedlcach", "z Siedlec", "pod Siedlcami", not "Siedlce". A `--near`
+with the nominative misses them. Put place forms in an `--any` group (`--any "Siedlce,Siedlec,Siedlcach,Siedlcami"`),
+or use a stem wildcard (`Siedl*`) on portals that declare `wildcard`. Wildcards inside a proximity phrase
+generally don't work. Run `--explain` first to see what each portal will receive, then narrow: date range →
+title or place of publication → proximity.
+
 ## Examples
 
 ```bash

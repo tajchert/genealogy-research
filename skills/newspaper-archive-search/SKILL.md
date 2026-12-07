@@ -60,6 +60,10 @@ cite → record (including negatives) → next variant or portal.**
    `place only` hit is not about the person. Walled portals (chronam, gallica, paperspast, digar, jpress) print a
    one-click link for the user; trove needs `TROVE_API_KEY`. For the rest, use `newspaper_links.py` for the link table;
    a screenshot or page citation per link number, and no screenshot means zero hits (log it).
+   **Narrow on the server, not in the results.** When a name is common, add `--near "Wróbel Siedl*" --distance 10`,
+   `--date-from/--date-to` (day precision), `--title`, `--pub-place`, `--lang`, `--not Wróblewski` or `--sort date_asc`.
+   Each portal gets these in its own syntax and filters. Run `--explain` to see the native query and manual URL.
+   Hits are marked with a `check` column for anything a portal couldn't do itself (`references/advanced-search.md`).
 5. **Open and read.** Page image, whole notice, neighbours, masthead (title, date, issue number, page, column,
    edition). Transcribe verbatim, mark uncertain readings [?]. Compare with a second paper for the same event.
 6. **Cite and record** (`references/item-types-and-citation.md` §4-5): `sources`, `records`, `log`, `todo` in
@@ -79,6 +83,7 @@ cite → record (including negatives) → next variant or portal.**
 | `references/ocr-and-names.md` | Names don't hit: OCR confusions (incl. Fraktur), declension, spelling by era, Cyrillic pre-1918, search strategy when stuck. |
 | `references/item-types-and-citation.md` | What a hit can tell you, evidence quality, how to cite, how to write it into findings.json. |
 | `references/automation-east.md` | Which Polish, Central and East European portals the runner automates, speed, quirks, manual links (checked Dec 2026). |
+| `references/advanced-search.md` | Narrowing a search: flags, examples, per-portal capability matrix (phrase, proximity, boolean, wildcard, fuzzy, date, title, place, language, sort), declined place names. |
 | `references/automation-west.md` | Which Western and diaspora portals the runner automates, speed, quirks, walls, manual links (checked Dec 2026). |
 
 ## Scripts (Python 3 stdlib only; run them, don't re-implement)

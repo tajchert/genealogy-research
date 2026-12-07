@@ -137,7 +137,7 @@ skills/newspaper-archive-search/
 | Script | What it does |
 |---|---|
 | `photo_search.py` | Runs the automatable photo portals for a place and years in parallel and prints one numbered, cited hit list; walled portals get a one-click link |
-| `newspaper_search.py` | Runs the automatable newspaper portals for a name and years, marks name matches, and saves the OCR of the top hits |
+| `newspaper_search.py` | Runs the automatable newspaper portals for a name and years, marks name matches, and saves the OCR of the top hits. Advanced search (phrase, proximity, boolean, wildcards, exact date range, title, place of publication, language, sort) is translated into each portal's own syntax; `--explain` shows it |
 | `photo_search_links.py` | Numbered photo-search links across portals for a place (old and new names) and years; `--fetch` adds Europeana and Commons hits |
 | `photo_catalog.py` | Lists a folder of your scanned photos, pairs fronts with backs, and reads scan dates and sizes |
 | `name_forms.py` | Every form of a name to search for: case endings, maiden names, old spellings, German and Cyrillic forms, OCR misreadings |
