@@ -35,7 +35,9 @@ Works standalone ("pictures of Siedlce before 1939") and inside a genealogy sess
    years, all name forms (modern, old Polish, German, Russian, Yiddish, Ukrainian…). Look for `findings.json`
    or `photo_log.md` first and read its `log` for negatives. For a user's photo ask for **front + back scans**,
    provenance and what the giver said.
-2. **Generate the link table** (one command, §Scripts) and the API hits; show the user the most promising 5.
+2. **Run `photo_search.py` first** (§Scripts): it searches polona, europeana, commons, fbc_dlibra, fotopolska,
+   deutsche_fotothek, bundesarchiv_bild and ushmm, plus nac when Playwright is installed. Show the user the top hits.
+   Then run `photo_search_links.py` only for portals marked manual or WALL, to get their links.
 3. **Search in the ladder order**: federated (FBC, Europeana, Commons) → big archives (NAC, state archives)
    → place/community sites (fotopolska.eu, polska-org.pl by user) → objects (church, school, station) →
    people. Detail in `references/search-recipes.md`.
@@ -54,6 +56,7 @@ Works standalone ("pictures of Siedlce before 1939") and inside a genealogy sess
 | `references/search-recipes.md` | Before searching: tool-routing table, query ladder, name forms, event/studio queries, reverse image search, aerial photos, **tested API calls**, Facebook groups. |
 | `references/dating-and-identifying.md` | The user has a photo to date or identify: formats (CDV, cabinet card, tintype), postcards, studio marks, clothing, uniforms (careful labels), inscriptions. |
 | `references/handling-and-rights.md` | Intake of the user's scans, AI-restoration limits, living people, reuse checklist, credit lines, requesting a copy from an archive. |
+| `references/automation.md` | Which portals the runner automates, speed, quirks, manual fallbacks (checked Dec 2026). |
 
 ## Scripts (Python 3 stdlib only; run them, don't re-implement)
 
@@ -62,10 +65,11 @@ scripts are in `$S/scripts/`.
 
 | Script | Does |
 |---|---|
+| `photo_search.py --place X [--alt …] --years A-B [--md hits.md] [--findings findings.json] [--patient] [--list]` | Runs the automatable portals in parallel, politely paced (≥1 s per host), and prints one numbered, cited hit list with photos and postcards first. A portal that shows a bot wall prints `WALL → open <url>`: give that one-click URL to the user and never bypass it. Slow portals are retried; `--patient` waits longer. Every query is logged to `findings.json`. Playwright is optional, for NAC (`pip install playwright && python -m playwright install chromium`). See `references/automation.md`. |
 | `photo_search_links.py --place Siedlce --alt "Седлец,Sedlez" --years 1900-1939 [--extra "straż pożarna"] [--markdown]` | Numbered link table across ~30 portals per name (Polona, FBC, six regional dLibra libraries, fotopolska.eu, Commons, Europeana, DDB, Deutsche Fotothek, Wien Museum, USHMM, NYPL, LoC, NARA, Google/Bing Images, Geoportal, Mapire, Street View), each marked `open`/`browser`/`user`. `--fetch` also queries the Europeana and Commons APIs and prints title, credit, licence, link. `--studio "Name"` for a photographer. |
 | `photo_catalog.py scans/ [--out work/album] [--print]` | Manifest (JSON + CSV) of the user's scans: size, pixel dimensions, EXIF scan date, sha256, **front/back pairing** (`x_front`/`x_back`, `_awers/_rewers`, `_a/_b`), duplicates, and empty columns for provenance, inscription, studio, date estimate and basis, people and ID basis, rights. Re-running keeps typed notes. Never modifies files. |
 
-`--help` on either. Don't fetch Geneteka, NAC, polska-org.pl or szukajwarchiwach from scripts.
+`--help` on either. Scripts never bypass a bot wall: on a challenge they stop and print the link. Never automate Geneteka or polska-org.pl.
 
 ## findings.json integration
 

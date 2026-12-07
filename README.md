@@ -30,9 +30,9 @@ Most AI genealogy help comes down to "try FamilySearch and Ancestry". This skill
 
 Two smaller skills ship alongside it and use the same `findings.json`, so anything they find lands in your tree with a citation. Each one also works on its own.
 
-- **`old-photo-search`** finds photos of an ancestor's village, church, school, fire brigade or army unit in NAC, Polona, the regional digital libraries, fotopolska.eu, Europeana, Wikimedia Commons, the Bundesarchiv, the ÖNB, USHMM and others. It dates a family photo from its format, studio stamp, clothing and the writing on the back. It says who might be in it and on what basis, never from resemblance alone, and checks whether you may reuse a photo before it goes into a book.
+- **`old-photo-search`** finds photos of an ancestor's village, church, school, fire brigade or army unit in NAC, Polona, the regional digital libraries, fotopolska.eu, Europeana, Wikimedia Commons, the Bundesarchiv, the ÖNB, USHMM and others. Claude now runs the searches itself on the portals that allow it (Polona, Europeana, Wikimedia Commons, fotopolska.eu and Deutsche Fotothek are the biggest) and hands you links only for the walled ones. It dates a family photo from its format, studio stamp, clothing and the writing on the back. It says who might be in it and on what basis, never from resemblance alone, and checks whether you may reuse a photo before it goes into a book.
   > "Find old photos of Biała Podlaska's railway station before 1939." · "Here's the front and back of a studio portrait from my grandmother. When and where was it taken?"
-- **`newspaper-archive-search`** looks for obituaries, wedding notices, court reports and emigrant-press mentions in Polona and the regional digital libraries, ANNO, Deutsches Zeitungsportal, Kramerius, epaveldas, Gallica, Chronicling America, Trove, Delpher, JPress and more. It builds every form of a name you need to search for (Polish case endings such as *Kowalskiego*, pre-1936 spelling, German and pre-1918 Cyrillic forms, common OCR misreadings), reads the whole page around each hit and cites title, date, issue, page and column.
+- **`newspaper-archive-search`** looks for obituaries, wedding notices, court reports and emigrant-press mentions in Polona and the regional digital libraries, ANNO, Deutsches Zeitungsportal, Kramerius, epaveldas, Gallica, Chronicling America, Trove, Delpher, JPress and more. Claude now runs the searches itself on the portals that allow it (Delpher, ANNO, Kramerius, the Deutsche Digitale Bibliothek newspaper portal and Internet Archive are the biggest) and hands you links only for the walled ones. It builds every form of a name you need to search for (Polish case endings such as *Kowalskiego*, pre-1936 spelling, German and pre-1918 Cyrillic forms, common OCR misreadings), reads the whole page around each hit and cites title, date, issue, page and column.
   > "Was my great-uncle Stanisław Wróbel's death in 1931 in the Siedlce papers?" · "Search the Polish-American press for my family in Chicago, 1905–1925."
 
 ## Install
@@ -66,7 +66,7 @@ This offers all three skills. The plugin below installs all three.
 
 Copy `skills/genealogy-research/` (and, if you want them, `skills/old-photo-search/` and `skills/newspaper-archive-search/`) into your agent's skills folder, for example `~/.claude/skills/`.
 
-**Works best with** a browser tool (Claude in Chrome, or computer use) so Claude can page through archive scans, and Python 3 for the bundled scripts. Both are optional: without a browser, Claude hands you links and reads the screenshots or PDFs you send back.
+**Works best with** a browser tool (Claude in Chrome, or computer use) so Claude can page through archive scans, and Python 3 for the bundled scripts. Both are optional: without a browser, Claude hands you links and reads the screenshots or PDFs you send back. Playwright (`pip install playwright && python -m playwright install chromium`) is optional too; it lets the side-skill runners search the browser-only portals such as NAC and periodika.lv.
 
 ---
 
@@ -136,6 +136,8 @@ skills/newspaper-archive-search/
 
 | Script | What it does |
 |---|---|
+| `photo_search.py` | Runs the automatable photo portals for a place and years in parallel and prints one numbered, cited hit list; walled portals get a one-click link |
+| `newspaper_search.py` | Runs the automatable newspaper portals for a name and years, marks name matches, and saves the OCR of the top hits |
 | `photo_search_links.py` | Numbered photo-search links across portals for a place (old and new names) and years; `--fetch` adds Europeana and Commons hits |
 | `photo_catalog.py` | Lists a folder of your scanned photos, pairs fronts with backs, and reads scan dates and sizes |
 | `name_forms.py` | Every form of a name to search for: case endings, maiden names, old spellings, German and Cyrillic forms, OCR misreadings |
@@ -154,6 +156,8 @@ Optional extras: `openpyxl` for `.xlsx` output (without it the workbook is writt
 ```bash
 ./scripts/build-skill.sh       # builds dist/<skill>.skill (+ .zip) for every skill in skills/
 claude plugin validate .       # checks the plugin marketplace manifest
+./scripts/check-shared.sh      # shared portal files identical in both side skills
+python3 -m unittest discover -s skills/<skill>/tests   # offline tests for a side skill
 ```
 
 Pushing a `v*` tag runs `.github/workflows/release.yml`, which smoke-tests the scripts, builds the bundles and attaches them to the GitHub release. The download links above point there.

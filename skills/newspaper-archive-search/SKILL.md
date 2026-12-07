@@ -53,10 +53,13 @@ cite → record (including negatives) → next variant or portal.**
    `references/sources-poland-east.md` and `references/sources-west-diaspora.md`.
 3. **Name forms.** `name_forms.py "Jan Kowalski" --lang pl,de --ocr [--maiden "Anna Wróbel"]`. Pick a short
    stem (`Kowalsk*`), the genitive and the oblique forms for notices, and one OCR variant per portal.
-4. **Link table.** `newspaper_links.py -q 'Kowalsk*' -q '"z Kowalskich"' --place Siedlce --years 1900-1939
-   --regions pl,at --markdown`. Give the user the numbered table; with `--fetch`, Europeana's newspaper API
-   answers from scripts (open API, tested). Everything else is a hand-off: a screenshot or page
-   citation per link number; no screenshot = zero hits (log it).
+4. **Run `newspaper_search.py` first** (§Scripts): `--name "Jan Kowalski" [--maiden …] --place Siedlce --years 1900-1939
+   --fetch-text 3`. It searches each name form in every portal's own syntax and marks each hit's `match`
+   (name / surname only / place only). Name matches are listed first, and the OCR text of the top pages is
+   saved to `texts/` with the passage around the name printed. Read those passages before you cite them: a
+   `place only` hit is not about the person. Walled portals (chronam, gallica, paperspast, digar, jpress) print a
+   one-click link for the user; trove needs `TROVE_API_KEY`. For the rest, use `newspaper_links.py` for the link table;
+   a screenshot or page citation per link number, and no screenshot means zero hits (log it).
 5. **Open and read.** Page image, whole notice, neighbours, masthead (title, date, issue number, page, column,
    edition). Transcribe verbatim, mark uncertain readings [?]. Compare with a second paper for the same event.
 6. **Cite and record** (`references/item-types-and-citation.md` §4-5): `sources`, `records`, `log`, `todo` in
@@ -75,6 +78,8 @@ cite → record (including negatives) → next variant or portal.**
 | `references/sources-west-diaspora.md` | Austria, Czech lands, Germany incl. the former German East, France/Belgium (Polish emigrant press), USA/Canada, UK/Australia/NZ, NL/Brazil/Argentina, paid aggregators. |
 | `references/ocr-and-names.md` | Names don't hit: OCR confusions (incl. Fraktur), declension, spelling by era, Cyrillic pre-1918, search strategy when stuck. |
 | `references/item-types-and-citation.md` | What a hit can tell you, evidence quality, how to cite, how to write it into findings.json. |
+| `references/automation-east.md` | Which Polish, Central and East European portals the runner automates, speed, quirks, manual links (checked Dec 2026). |
+| `references/automation-west.md` | Which Western and diaspora portals the runner automates, speed, quirks, walls, manual links (checked Dec 2026). |
 
 ## Scripts (Python 3 stdlib only; run them, don't re-implement)
 
@@ -82,6 +87,7 @@ Find the skill folder first: `S=$(dirname "$(find / -path '*newspaper-archive-se
 
 | Script | Does |
 |---|---|
+| `newspaper_search.py --name "Given Surname" [--maiden "Given Surname"] [--place X] [--years A-B] [--fetch-text N] [--portals a,b] [--md hits.md] [--findings findings.json] [--patient] [--list]` | Runs the automatable portals in parallel, politely paced, and prints one numbered, cited hit list with `match` marks, name matches first. `--fetch-text N` saves OCR of the top N hits to `texts/` and prints the context. Walled portals print a one-click URL, never a bypass. Slow portals are retried; `--patient` waits longer. Every query is logged to `findings.json`. Playwright is optional for browser portals (`pip install playwright && python -m playwright install chromium`). See `references/automation-east.md` and `automation-west.md`. |
 | `name_forms.py "Jan Kowalski" --lang pl,de,ru,en --ocr [--maiden "Anna Wróbel"] [--json]` | Declined and gender forms, wildcard stems, pre-1936 and German/French/English/Russian respellings, given-name equivalents (Latin, German, Russian), OCR misreads, paste-ready OR-queries. |
 | `newspaper_links.py -q '<query>' [-q …] --place X --years 1900-1939 --regions pl,at,us [--portals a,b] [--markdown] [--fetch] [--start-no N] [--list-portals]` | Numbered link table across portals with reach status (ok / bot wall); `--fetch` queries the Europeana newspaper API and prints hits. |
 
