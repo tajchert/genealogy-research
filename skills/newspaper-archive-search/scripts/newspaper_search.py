@@ -266,6 +266,9 @@ def main(argv=None):
     adv.add_argument("--sort", choices=pc.SORTS, default="relevance")
     adv.add_argument("--raw", action="append", metavar="PORTAL=QUERY",
                      help="native query for one portal (repeatable); replaces the compiled text there")
+    adv.add_argument("--strict", action="store_true",
+                     help="drop hits whose snippet fails a check the portal could not apply (default: keep them, "
+                          "marked pass / unchecked / fail:<features> and sorted last; snippets are partial)")
     adv.add_argument("--explain", action="store_true",
                      help="print the native query and a manual URL per portal, without searching")
     pc.add_common_args(ap)
@@ -309,9 +312,10 @@ def main(argv=None):
     shown = []          # (hit, path, level, snippets) of the texts fetched
     with pc.make_http(a) as http:
         hits, statuses = pc.run_portals(http, portals, queries_for, years=years, place=a.place,
-                                        limit=a.limit, mode="newspaper")
+                                        limit=a.limit, mode="newspaper", strict=a.strict)
         if matcher:
             hits = pc.sort_by_match(annotate(hits, matcher))     # name matches first; unmatched are kept
+        hits = pc.sort_by_post_filter(hits)                      # then pass > unchecked > fail (stable)
         if a.fetch_text and hits:
             os.makedirs(a.texts_dir, exist_ok=True)
             done = 0
@@ -335,6 +339,8 @@ def main(argv=None):
                 with open(path, "w", encoding="utf-8") as f:
                     f.write(f"# {h.title} | {h.date} | {h.page} | {h.url}\n\n{text}")
                 done += 1
+                if pc.recheck(h, text) and a.strict and pc.pf_state(h) == "fail":
+                    h.extra["dropped_by_strict"] = True      # full text fails a check: removed below
                 level, snips = None, None
                 if matcher:               # re-check the whole text; centre the excerpt on the name
                     level, spans = matcher(text)
@@ -347,6 +353,13 @@ def main(argv=None):
                 shown.append((h, path, level, snips))
             if matcher:
                 hits = pc.sort_by_match(hits)
+            hits = pc.sort_by_post_filter(hits)                  # marks may have changed after the re-check
+            if a.strict:
+                gone = [h for h in hits if h.extra.get("dropped_by_strict")]
+                hits = [h for h in hits if not h.extra.get("dropped_by_strict")]
+                shown = [s for s in shown if s[0] not in gone]
+                if gone:
+                    print(f"--strict: {len(gone)} fetched hit(s) dropped, the full text fails the check")
         print()
         print(pc.write_outputs(hits, a.json, a.md) if hits else "No hits.")
         for h, path, level, snips in shown:

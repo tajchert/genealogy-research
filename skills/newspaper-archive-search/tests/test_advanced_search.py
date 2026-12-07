@@ -103,6 +103,193 @@ class DdbCompileTest(unittest.TestCase):
         self.assertFalse([x for x in p if "1800" in str(x[1])])          # years ignored when q is given
 
 
+class WestCompileTest(unittest.TestCase):
+    """delpher, europeana_news, internet_archive, belgicapress, trove, chronam, gallica, paperspast (pure functions).
+
+    Delpher / Europeana / Internet Archive / BelgicaPress are proved live (counts in their docstrings); trove,
+    chronam, gallica and paperspast are walled or key-only: these tests pin the documented request format.
+    """
+    FULL = dict(all=["Wróbl*"], phrases=["Jana Kowalskiego"], any=[["Jan", "Jana"]], exclude=["Nowak"],
+                date_from="1925-03-10", date_to="1925-03-12", sort="date_desc")
+
+    def c(self, pid, **kw):
+        return portal(pid).compile_query(Q(**{**self.FULL, **kw}))
+
+    def test_delpher_cql(self):
+        c = self.c("delpher", titles=["424436442"], pub_place="Semarang", language="nl", near=[(["a", "b"], 2)])
+        self.assertEqual(c["params"]["query"],
+                         '(Wróbl* AND "Jana Kowalskiego" AND (Jan OR Jana) AND a AND b NOT Nowak) AND '
+                         'dc.date>=1925-03-10 AND dc.date<=1925-03-12 AND ppn=424436442 AND '
+                         'dcx.spatialCreation="Semarang" sortby dc.date/sort.descending')
+        self.assertEqual(c["unsupported"], ["language", "near"])
+        self.assertEqual(self.c("delpher", titles=["Het Volk"])["unsupported"], ["title"])
+
+    def test_europeana_lucene_and_qf(self):
+        c = self.c("europeana_news", near=[(["Jan", "Wróbel"], 3)], language="de", region="de", titles=["Volkszeitung"])
+        self.assertEqual(c["params"][0], ("query", 'Wróbl* AND "Jana Kowalskiego" AND (Jan OR Jana) AND '
+                                                   '"Jan Wróbel"~3 NOT Nowak'))
+        self.assertIn(("qf", "proxy_dcterms_issued:[1925-03-10 TO 1925-03-12]"), c["params"])
+        self.assertIn(("qf", 'title:("Volkszeitung")'), c["params"])
+        self.assertIn(("qf", "LANGUAGE:de"), c["params"])
+        self.assertIn(("qf", "COUNTRY:Germany"), c["params"])
+        self.assertEqual(c["params"][-1], ("sort", "proxy_dcterms_issued desc"))
+        self.assertEqual(self.c("europeana_news", pub_place="Wien")["unsupported"], ["pub_place"])
+
+    def test_internet_archive_user_query(self):
+        c = self.c("internet_archive", language="nl", titles=["FinancialTimes1992UKEnglish"], fuzzy=True)
+        self.assertEqual(c["params"]["user_query"],
+                         '(Wróbl* "Jana Kowalskiego" (Jan OR Jana) -Nowak) year:[1925 TO 1925] '
+                         'identifier:FinancialTimes1992UKEnglish language:Dutch')
+        self.assertEqual(c["params"]["sort"], "date:desc")
+        self.assertEqual(c["unsupported"], ["date_day"])             # year precision only: checked on hit.date
+
+    def test_belgicapress_form(self):
+        c = self.c("belgicapress", titles=["15438406"], language="nl")
+        self.assertEqual(c["params"], {"all_q": "Wróbl", "any_q": "Jan Jana", "exact_q": "Jana Kowalskiego",
+                                       "none_q": "Nowak", "from_d": "1925-03-10", "to_d": "1925-03-12",
+                                       "per": "15438406", "per_lang": "nl"})
+        self.assertEqual(c["unsupported"], ["sort", "wildcard"])
+        self.assertIn("exact_q=Jana+Kowalskiego", c["url"])
+        self.assertEqual(self.c("belgicapress", titles=["Le Soir"])["unsupported"], ["sort", "title", "wildcard"])
+
+    def test_trove_v3_params(self):
+        c = self.c("trove", titles=["35"], region="nsw", language="en", near=[(["Jan", "Wróbel"], 2)])
+        self.assertEqual(c["params"][0][1], 'Wróbl* AND "Jana Kowalskiego" AND (Jan OR Jana) AND "Jan Wróbel"~2 '
+                                            'NOT Nowak AND date:[1925-03-10T00:00:00Z TO 1925-03-12T23:59:59Z]')
+        self.assertIn(("l-title", "35"), c["params"])
+        self.assertIn(("l-state", "New South Wales"), c["params"])
+        self.assertEqual(c["params"][-1], ("sortby", "dateDesc"))
+        self.assertEqual(c["unsupported"], ["language"])
+        self.assertIn("trove.nla.gov.au/search/category/newspapers?keyword=", c["url"])
+
+    def test_chronam_loc_params(self):
+        c = self.c("chronam", titles=["sn83045462"], language="pl", region="IL")
+        self.assertEqual(c["params"], [
+            ("q", 'Wróbl* "Jana Kowalskiego" (Jan OR Jana) -Nowak'), ("fo", "json"),
+            ("dates", "1925-03-10/1925-03-12"), ("fa", "number_lccn:sn83045462"), ("fa", "language:polish"),
+            ("fa", "location_state:il"), ("sb", "date_desc")])
+        self.assertEqual(c["unsupported"], ["wildcard"])
+        self.assertNotIn("fo=json", c["url"])
+
+    def test_gallica_cql(self):
+        c = self.c("gallica", titles=["Le Figaro"], language="fr")
+        self.assertEqual(c["params"]["query"],
+                         '(gallica all "Wróbl*" and gallica adj "Jana Kowalskiego" and (gallica all "Jan" or '
+                         'gallica all "Jana") not gallica all "Nowak") and dc.type all "fascicule" and '
+                         'gallicapublication_date>="1925/03/10" and gallicapublication_date<="1925/03/12" and '
+                         'dc.title all "Le Figaro" and dc.language all "fre" sortby dc.date/sort.descending')
+        self.assertEqual(c["unsupported"], ["wildcard"])
+
+    def test_paperspast_manual_url(self):
+        c = self.c("paperspast", titles=["NZH"], any=[["a", "b"]])
+        self.assertEqual(c["params"], [("query", 'Wróbl* "Jana Kowalskiego" a'), ("start_date", "10-03-1925"),
+                                       ("end_date", "12-03-1925"), ("title", "NZH")])
+        self.assertEqual(c["unsupported"], ["group", "not", "sort", "wildcard"])
+        self.assertTrue(c["url"].startswith("https://paperspast.natlib.govt.nz/newspapers?query="))
+
+    def test_capabilities_declared_and_listed_in_unsupported_consistently(self):
+        for pid in ("delpher", "europeana_news", "internet_archive", "belgicapress", "trove", "chronam", "gallica",
+                    "paperspast"):
+            caps = portal(pid).PORTAL["capabilities"]
+            self.assertTrue(caps <= set(pc.FEATURES), pid)
+            c = self.c(pid, fuzzy=True, near=[(["Jan", "Wróbel"], 2)], pub_place="Wien", region="de", language="de")
+            for feat in ("near", "fuzzy", "pub_place", "region", "language"):
+                if feat in caps:
+                    self.assertNotIn(feat, c["unsupported"], (pid, feat))
+
+    def test_search_sends_exactly_the_compiled_request(self):
+        q = Q(all=["Wróbel"], date_from="1925", date_to="1926", sort="date_asc")
+        seen = {}
+
+        class Http:
+            def get_text(self, url, params=None, headers=None):
+                seen["get_text"] = (url, params)
+                return "<x/>"
+
+            def get_json(self, url, params=None, headers=None):
+                seen["get_json"] = (url, params)
+                return {}
+
+            def post_form(self, url, form):
+                seen["post_form"] = (url, form)
+                return "[]"
+        for pid, kind, key in (("delpher", "get_text", "query"), ("belgicapress", "post_form", None),
+                               ("europeana_news", "get_json", None), ("internet_archive", "get_json", None),
+                               ("trove", "get_json", None)):
+            seen.clear()
+            mod = portal(pid)
+            try:
+                mod.search(Http(), "ignored", years=(1800, 1801), limit=5, q=q)
+            except Exception:
+                pass
+            sent = seen[kind][1]
+            comp = mod.compile_query(q)["params"]
+            if pid == "delpher":
+                self.assertEqual(sent["query"], comp["query"])
+            elif pid == "belgicapress":
+                self.assertEqual({k: v for k, v in sent.items() if v}, {**{k: v for k, v in comp.items()},
+                                 "lang": "en", "per_type": "0", "per_sel": "0"})
+            elif pid == "internet_archive":
+                self.assertEqual(sent["user_query"], comp["user_query"])
+                self.assertEqual(sent["sort"], comp["sort"])
+            else:
+                items = sent if isinstance(sent, list) else list(sent.items())
+                for kv in (comp if isinstance(comp, list) else list(comp.items())):
+                    self.assertIn(tuple(kv), [tuple(x) for x in items], pid)
+            self.assertNotIn("1800", str(sent), pid)                  # years ignored when q is given
+
+
+class PostFilterRunnerTest(unittest.TestCase):
+    """newspaper_search marks hits (pass / unchecked / fail:<features>) and --strict drops the fails."""
+
+    def run_fake(self, *extra):
+        class Fake:
+            PORTAL = {"id": "fake", "name": "Fake", "kinds": ["newspaper"], "regions": [], "needs": "api",
+                      "key_env": None, "status": "", "manual_url": "https://f/?q={q}",
+                      "syntax": {"or": None, "wildcard": None, "phrase": True}}
+
+            def search(self, http, query, *, years=None, place=None, limit=20):
+                return [pc.Hit("fake", query, "A", "https://f/1", snippet="Jan Kowalski i Wróbel"),
+                        pc.Hit("fake", query, "B", "https://f/2", snippet="zmarł Jan Wróbel"),
+                        pc.Hit("fake", query, "C", "https://f/3", snippet=""),
+                        pc.Hit("fake", query, "D", "https://f/4", snippet="Wróbel i Jan")]
+
+            def fetch_text(self, http, hit):
+                return "Dzisiaj zmarł Jan Wróbel w Siedlcach" if hit.url.endswith("1") else "Jan z daleka i Wróbel"
+        orig = ns.pc.select_portals
+        ns.pc.select_portals = lambda kind, spec: {"fake": Fake()}
+        try:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                rc = ns.main(["--near", "Jan Wróbel", "--distance", "0", "--offline", "/nonexistent", "--no-cache",
+                              *extra])
+            return rc, out.getvalue()
+        finally:
+            ns.pc.select_portals = orig
+
+    def test_marks_sorted_and_counted_by_default(self):
+        rc, out = self.run_fake()
+        self.assertEqual(rc, 0)
+        rows = [x for x in out.splitlines() if x.startswith("| ") and "| fake |" in x]
+        self.assertEqual(len(rows), 4)                                    # nothing dropped
+        self.assertIn("| check |", out)
+        self.assertEqual([("pass" in r, "unchecked" in r, "fail:near" in r) for r in rows],
+                         [(True, False, False), (False, True, False), (False, False, True), (False, False, True)])
+        self.assertIn("near post-checked: 1 pass, 2 fail, 1 unchecked", out)
+
+    def test_strict_drops_fails_and_fetch_text_rechecks(self):
+        rc, out = self.run_fake("--strict")
+        rows = [x for x in out.splitlines() if x.startswith("| ") and "| fake |" in x]
+        self.assertEqual(len(rows), 2)
+        self.assertIn("2 dropped by --strict", out)
+        rc, out = self.run_fake("--fetch-text", "4")                      # full text of A passes, D still fails
+        rows = [x for x in out.splitlines() if x.startswith("| ") and "| fake |" in x]
+        self.assertEqual(len(rows), 4)
+        # A: snippet failed, full text passes -> pass (now first); B: snippet passed, full text fails
+        self.assertEqual([r.count("fail:near") for r in rows], [0, 1, 1, 1])
+        self.assertEqual(rows[0].split("|")[5].strip(), "pass")
+
+
 class RunnerTest(unittest.TestCase):
     def run_main(self, *argv):
         out = io.StringIO()

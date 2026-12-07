@@ -286,28 +286,63 @@ class QueryTest(unittest.TestCase):
         self.assertEqual(pc.common_stem(["Wróbel", "Wróbla", "Wróblowa"]), "Wrób*")
         self.assertEqual(pc.common_stem(["Jan", "Jana"]), "")
 
-    def test_post_filter_text_features(self):
+    def test_post_filter_marks_text_features(self):
         hits = [self.hit("zmarł **Jan** **Wróbel** w Siedlcach"), self.hit("Jan Kowalski i Wróbel"),
                 self.hit("Jan Wróblewski"), self.hit("Jan Wr0bel, Nowak"), self.hit("")]
         near = pc.Query(near=[(["Jan", "Wróbel"], 1)])
-        self.assertEqual([h.snippet for h in pc.post_filter(near, hits, features=["near"])],
-                         ["zmarł **Jan** **Wróbel** w Siedlcach", "Jan Wr0bel, Nowak", ""])   # OCR 0/o; no text kept
+        out = pc.post_filter(near, hits, features=["near"])
+        self.assertEqual(len(out), 5)                                       # nothing dropped by default
+        marks = {h.snippet: h.extra["post_filter"] for h in out}
+        self.assertEqual(marks["zmarł **Jan** **Wróbel** w Siedlcach"], "pass")
+        self.assertEqual(marks["Jan Wr0bel, Nowak"], "pass")               # OCR 0/o
+        self.assertEqual(marks["Jan Kowalski i Wróbel"], "fail:near")
+        self.assertEqual(marks["Jan Wróblewski"], "fail:near")
+        self.assertEqual(marks[""], "unchecked")                           # no text: cannot judge
+        self.assertEqual([h.extra["post_filter"].split(":")[0] for h in out],
+                         ["pass", "pass", "unchecked", "fail", "fail"])    # pass > unchecked > fail
+        self.assertEqual([h.snippet for h in pc.post_filter(near, hits, features=["near"], strict=True)],
+                         ["zmarł **Jan** **Wróbel** w Siedlcach", "Jan Wr0bel, Nowak", ""])
         grp = pc.Query(any=[["Wróbel", "Wróbla"]], exclude=["Nowak"])
-        self.assertEqual(len(pc.post_filter(grp, hits, features=["group", "not"])), 3)
-        phr = pc.Query(phrases=["Jan Wróbel"])
-        self.assertEqual(len(pc.post_filter(phr, hits, features=["phrase"])), 3)   # markup between words ok
-        self.assertEqual(len(pc.post_filter(pc.Query(all=["Wróbl*"]), hits, features=["wildcard"])), 2)   # Wróblewski + no text
-        self.assertEqual(len(pc.post_filter(near, hits, features=["fuzzy"])), 5)   # not checkable: nothing dropped
-        self.assertEqual(pc.post_filter(near, hits[:1], features=["near"])[0].extra["post_filter"], ["near"])
+        out = pc.post_filter(grp, hits, features=["group", "not"], strict=True)
+        self.assertEqual(len(out), 3)
+        self.assertEqual(len(pc.post_filter(pc.Query(phrases=["Jan Wróbel"]), hits, features=["phrase"], strict=True)), 3)
+        wild = pc.post_filter(pc.Query(all=["Wróbl*"]), hits, features=["wildcard"], strict=True)
+        self.assertEqual(len(wild), 2)                                      # Wróblewski + no text
+        self.assertEqual(len(pc.post_filter(near, hits, features=["fuzzy"])), 5)   # not checkable: no marks
+        self.assertEqual(pc.pf_counts(pc.post_filter(near, hits, features=["near"])),
+                         {"pass": 2, "unchecked": 1, "fail": 2})
 
     def test_post_filter_dates_titles_sort(self):
         hits = [self.hit("a", "1925-03-11"), self.hit("b", "1925"), self.hit("c", "1926-01-02"),
                 self.hit("d", "bez daty"), self.hit("e", "1925-03-09", title="Gazeta Świąteczna R. 9")]
         q = pc.Query(date_from="1925-03-10", date_to="1925-03-12", sort="date_desc")
         out = pc.post_filter(q, hits, features=["date_day", "sort"])
-        self.assertEqual([h.snippet for h in out], ["a", "b", "d"])         # year-only date kept, undated last
+        self.assertEqual([(h.snippet, h.extra["post_filter"]) for h in out],
+                         [("a", "pass"), ("b", "unchecked"), ("d", "unchecked"), ("c", "fail:date_day"),
+                          ("e", "fail:date_day")])
+        self.assertEqual([h.snippet for h in pc.post_filter(q, hits, features=["date_day"], strict=True)],
+                         ["a", "b", "d"])                                    # year-only date kept, undated last
         t = pc.Query(titles=["gazeta swiateczna"])
-        self.assertEqual([h.snippet for h in pc.post_filter(t, hits, features=["title"])], ["e"])
+        out = pc.post_filter(t, hits, features=["title"])
+        self.assertEqual(out[0].snippet, "e")
+        self.assertEqual([h.snippet for h in pc.post_filter(t, hits, features=["title"], strict=True)], ["e"])
+
+    def test_recheck_updates_mark_from_full_text(self):
+        near = pc.Query(near=[(["Jan", "Wróbel"], 0)])
+        h = self.hit("Jan ... Kowalski")
+        pc.post_filter(near, [h], features=["near"])
+        self.assertEqual(h.extra["post_filter"], "fail:near")
+        self.assertEqual(pc.recheck(h, "Dziś zmarł Jan Wróbel w Siedlcach"), "pass")
+        self.assertEqual(h.extra["post_filter"], "pass")
+        self.assertEqual(pc.recheck(h, "Jan poszedł, a Wróbel został daleko za nim w polu"), "fail:near")
+        self.assertEqual(pc.recheck(self.hit("x"), "text"), "")            # never post-filtered: no mark
+
+    def test_write_outputs_shows_mark(self):
+        h = self.hit("Jan Kowalski")
+        pc.post_filter(pc.Query(near=[(["Jan", "Wróbel"], 0)]), [h], features=["near"])
+        md = pc.write_outputs([h])
+        self.assertIn("| check |", md)
+        self.assertIn("fail:near", md)
 
     def test_compile_fallback_and_run_portals_post_filter(self):
         class Mod:
@@ -327,9 +362,14 @@ class QueryTest(unittest.TestCase):
         self.assertEqual(c["url"], "https://m/?q=Jan%20Wr%C3%B3bel")
         self.assertEqual(pc.compile_for(Mod(), pc.Query(any=[["Wróbel", "Wróbla"]]))["query"], "Wróbel OR Wróbla")
         hits, st = pc.run_portals(_NullHttp(),{"m": Mod()}, lambda m: [q], log=lambda s: None)
+        self.assertEqual([h.url for h in hits], ["https://m/1", "https://m/2"])    # marked, not dropped
+        self.assertEqual([h.extra["post_filter"] for h in hits], ["pass", "fail:near"])
+        self.assertEqual(Mod.calls[0], ("Jan Wróbel", (1925, 1925), "Siedlce"))
+        self.assertIn("2 hits · not, near, date_day post-checked: 1 pass, 1 fail", st["m"]["msg"])
+        hits, st = pc.run_portals(_NullHttp(), {"m": Mod()}, lambda m: [q], log=lambda s: None, strict=True)
         self.assertEqual([h.url for h in hits], ["https://m/1"])
-        self.assertEqual(Mod.calls, [("Jan Wróbel", (1925, 1925), "Siedlce")])
-        self.assertIn("1 hits · not, near, date_day post-filtered (1 dropped)", st["m"]["msg"])
+        self.assertIn("1 hits · not, near, date_day post-checked: 1 pass, 0 fail (1 dropped by --strict)",
+                      st["m"]["msg"])
         self.assertIn("sent", pc.findings_log_entries(st, "x", "t")[0]["params"])
 
 

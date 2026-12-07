@@ -7,11 +7,18 @@ hands the user the one-click URL; nothing is bypassed. The SRU parsing follows t
 hand-written fixture only. If your connection is let through, search and fetch_text work as written.
 fetch_text() downloads the issue's plain OCR (`<ark>.texteBrut`) and the runner prints the context.
 Query: CQL, `gallica all "Jan Kowalski"`; use "quoted phrases".
+
+Advanced search (compile_query; NOT PROVEN LIVE - walled, built from the BnF SRU documentation, Dec 2026):
+`gallica all "w"` = word, `gallica adj "a b"` = phrase, and / or / not with parentheses, `dc.type all "fascicule"`
+(issues), `dc.language all "fre"` (ISO 639-2), `dc.title all "..."` (paper), `gallicapublication_date>="YYYY/MM/DD"`
+(day precision), `sortby dc.date/sort.ascending|descending`. Wildcards and fuzzy are not in the SRU; proximity,
+place of publication and region are not applied.
 """
 import re
+import urllib.parse
 import xml.etree.ElementTree as ET
 
-from portal_common import Hit, WallError, detect_wall
+from portal_common import LANG3, Hit, WallError, date_bounds, detect_wall, fold
 
 SRU = "https://gallica.bnf.fr/SRU"
 PORTAL = {
@@ -19,7 +26,10 @@ PORTAL = {
     "needs": "api", "key_env": None,
     "status": "checked Dec 2026: Cloudflare block for scripts -> WallError + manual URL; SRU parser untested live",
     "manual_url": "https://gallica.bnf.fr/services/engine/search/sru?operation=searchRetrieve&query=(gallica%20all%20{q})%20and%20dc.type%20all%20%22fascicule%22",
-    "syntax": {"or": None, "wildcard": None, "phrase": True, "max_terms": 4},
+    "syntax": {"or": "or", "wildcard": None, "phrase": True, "max_terms": 4},
+    # declared from the documentation only (walled, not proven live)
+    "capabilities": {"phrase", "boolean", "group", "not", "date_day", "date_year", "title", "language", "sort"},
+    "proven_live": False,
 }
 NS = {"srw": "http://www.loc.gov/zing/srw/", "dc": "http://purl.org/dc/elements/1.1/",
       "oai": "http://www.openarchives.org/OAI/2.0/oai_dc/"}
@@ -35,9 +45,58 @@ def _cql(query, years, place):
     return cql
 
 
-def search(http, query, *, years=None, place=None, limit=20):
-    text = http.get_text(SRU, params={"operation": "searchRetrieve", "version": "1.2",
-                                      "query": _cql(query, years, place),
+def _gt(t):
+    t = t.strip().replace('"', "")
+    return f'gallica all "{t}"'
+
+
+def compile_query(q):
+    """Query -> CQL for gallica.bnf.fr/SRU: `gallica all "w"` per term, `gallica adj "phrase"`, and/or/not,
+    dc.type all "fascicule" (issues), dc.language, dc.title, gallicapublication_date day range, sortby.
+    Wildcards, fuzzy, proximity, place of publication and region are not applied. Not proven live (walled)."""
+    uns = set()
+    parts = [_gt(t) for t in q.all] + [f'gallica adj "{p}"' for p in q.phrases]
+    for g in (g for g in q.any if g):
+        parts.append("(" + " or ".join(_gt(t) for t in g) + ")" if len(g) > 1 else _gt(g[0]))
+    for terms, _ in q.near:
+        parts += [_gt(t) for t in terms]
+        uns.add("near")
+    if q.place and fold(q.place) not in fold(" ".join(parts)):
+        parts.append(_gt(q.place))
+    if any(re.search(r"[*?]", t) for t in q.all + [x for g in q.any for x in g]):
+        uns.add("wildcard")
+    text = q.raw or " and ".join(parts) or 'gallica all "*"'
+    if not q.raw:
+        text += "".join(f" not {_gt(t)}" for t in q.exclude)
+    flt = ['dc.type all "fascicule"']
+    lo, hi = date_bounds(q)
+    if lo:
+        flt.append(f'gallicapublication_date>="{lo.replace("-", "/")}"')
+    if hi:
+        flt.append(f'gallicapublication_date<="{hi.replace("-", "/")}"')
+    if q.titles:
+        ts = ['dc.title all "' + t.replace('"', "") + '"' for t in q.titles]
+        flt.append("(" + " or ".join(ts) + ")" if len(ts) > 1 else ts[0])
+    if q.language:
+        flt.append(f'dc.language all "{LANG3.get(q.language.lower(), q.language.lower())}"')
+    for feat, v in (("fuzzy", q.fuzzy), ("pub_place", q.pub_place), ("region", q.region)):
+        if v:
+            uns.add(feat)
+    cql = " and ".join([f"({text})"] + flt)
+    if q.sort in ("date_asc", "date_desc"):
+        cql += " sortby dc.date/sort." + ("ascending" if q.sort == "date_asc" else "descending")
+    url = "https://gallica.bnf.fr/services/engine/search/sru?" + urllib.parse.urlencode(
+        {"operation": "searchRetrieve", "query": cql})
+    return {"query": text, "params": {"query": cql}, "unsupported": sorted(uns), "url": url}
+
+
+def search(http, query, *, years=None, place=None, limit=20, q=None):
+    if q is not None:
+        c = compile_query(q)
+        cql, query = c["params"]["query"], c["query"]
+    else:
+        cql = _cql(query, years, place)
+    text = http.get_text(SRU, params={"operation": "searchRetrieve", "version": "1.2", "query": cql,
                                       "maximumRecords": max(1, min(limit, 50))})
     if detect_wall(text, {}):
         raise WallError(SRU)

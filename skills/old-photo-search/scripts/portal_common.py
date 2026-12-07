@@ -21,7 +21,8 @@ Contract (do not change without updating every adapter):
   Query(...)              portal-neutral advanced query (terms, groups, phrases, near, dates, filters, sort)
   query_to_text(q)        human-readable form for logs
   compile_for(mod, q)     the adapter's compile_query(q), or a generic fallback for adapters without one
-  post_filter(q, hits, text_of=None, features=None)   client-side check of features the portal could not apply
+  post_filter(q, hits, text_of=None, features=None, strict=False)   MARK (pass|fail:<f>|unchecked) hits for features
+                               the portal could not apply; strict drops the fails. recheck(hit, text) after a fetch
 
 Adapter module:
   PORTAL = {"id", "name", "kinds": ["photo"|"newspaper"], "regions", "needs": "api"|"browser"|"key"|"manual",
@@ -602,7 +603,8 @@ def skip_reason(mod):
     return None
 
 
-def run_portals(http, portals, queries_for, *, years=None, place=None, limit=20, mode=None, log=print):
+def run_portals(http, portals, queries_for, *, years=None, place=None, limit=20, mode=None, log=print,
+                strict=False):
     """Run each portal in its own thread over its queries. Returns (merged_hits, statuses).
 
     queries_for(mod) -> list of query strings or Query objects for that portal. A Query is compiled with
@@ -610,7 +612,9 @@ def run_portals(http, portals, queries_for, *, years=None, place=None, limit=20,
     apply are checked by post_filter() and named in the status line. A WallError or FetchError stops that portal.
     statuses: {id: {"state": ok|none|wall|error|skipped, "n", "msg", "url", "queries": [(q, result)],
                     "partial": [notes], "sent": {q: compiled}, "post": [features], "ignored": [features],
-                    "dropped": n}}
+                    "dropped": n (--strict only), "pf": {"pass": n, "unchecked": n, "fail": n}}
+    Features the portal could not apply are MARKED on each hit (extra["post_filter"], see post_filter) and the hits
+    ordered pass > unchecked > fail; strict=True drops the fails instead.
     """
     statuses, per_portal = {}, {}
 
@@ -635,8 +639,10 @@ def run_portals(http, portals, queries_for, *, years=None, place=None, limit=20,
                                   q=item if comp is not None else None)
                 if comp is not None and comp["unsupported"]:
                     feats = comp["unsupported"]
-                    kept = post_filter(item, res, features=feats)
+                    kept = post_filter(item, res, features=feats, strict=strict)
                     st["dropped"] += len(res) - len(kept)
+                    for k, v in pf_counts(kept).items():
+                        st["pf"][k] += v
                     res = kept
                     for f in feats:
                         lst = st["post"] if f in POST_FILTERABLE else st["ignored"]
@@ -675,8 +681,10 @@ def run_portals(http, portals, queries_for, *, years=None, place=None, limit=20,
         if st["partial"] and st["state"] in ("ok", "none"):
             st["msg"] += f" (partial: {'; '.join(dict.fromkeys(st['partial']))}; rerun with --patient to wait longer)"
         if st["post"]:
-            st["msg"] += f" · {', '.join(st['post'])} post-filtered" + (
-                f" ({st['dropped']} dropped)" if st["dropped"] else "")
+            pf = st["pf"]
+            parts = [f"{pf[k]} {k}" for k in ("pass", "fail", "unchecked") if pf[k] or k != "unchecked"]
+            st["msg"] += f" · {', '.join(st['post'])} post-checked: {', '.join(parts)}" + (
+                f" ({st['dropped']} dropped by --strict)" if st["dropped"] else "")
         if st["ignored"]:
             st["msg"] += f" · {', '.join(st['ignored'])} not applied"
         st["n"] = len(hits)
@@ -684,7 +692,8 @@ def run_portals(http, portals, queries_for, *, years=None, place=None, limit=20,
     threads = []
     for pid, mod in portals.items():
         statuses[pid] = {"state": "pending", "n": 0, "msg": "", "url": "", "queries": [], "partial": [],
-                         "sent": {}, "post": [], "ignored": [], "dropped": 0}
+                         "sent": {}, "post": [], "ignored": [], "dropped": 0,
+                         "pf": {"pass": 0, "unchecked": 0, "fail": 0}}
         why = skip_reason(mod)
         if why:
             first = (queries_for(mod) or [""])[0]
@@ -1017,14 +1026,71 @@ def _hit_date(s):
     return "-".join(x for x in (y, mo, d) if x), "day" if d else "month" if mo else "year"
 
 
-def post_filter(q, hits, text_of=None, features=None):
-    """Keep the hits that satisfy the parts of q the portal could not apply on its side.
+PF_RANK = {"pass": 0, "unchecked": 1, "fail": 2}
+
+
+def pf_state(h):
+    """'pass' | 'unchecked' | 'fail' from hit.extra['post_filter'] ('' when the portal applied everything)."""
+    return str(h.extra.get("post_filter") or "").split(":")[0]
+
+
+def sort_by_post_filter(hits):
+    """Stable sort: pass (and hits the portal fully applied) > unchecked > fail."""
+    return sorted(hits, key=lambda h: PF_RANK.get(pf_state(h), 0))
+
+
+def _judge(q, h, feats, text, lo, hi):
+    """(failed_features, n_judged, n_unjudged) for hit h; each requested check is True / False / None."""
+    folded = fold(text or "")
+    can_text = bool(folded.strip()) and not q.raw
+    failed, judged, unjudged = [], 0, 0
+
+    def verdict(feat, ok):
+        nonlocal judged, unjudged
+        if ok is None:
+            unjudged += 1
+        else:
+            judged += 1
+            if not ok and feat not in failed:
+                failed.append(feat)
+
+    def textual(feat, fn):
+        verdict(feat, fn() if can_text else None)
+    if "phrase" in feats and q.phrases:
+        textual("phrase", lambda: all(_has(folded, p) for p in q.phrases))
+    grp = "group" if "group" in feats else "boolean"
+    if feats & {"boolean", "group"} and any(q.any):
+        textual(grp, lambda: all(any(_has(folded, t) for t in g) for g in q.any if g))
+    wild = [t for t in q.all if "*" in t or "?" in t]
+    if "wildcard" in feats and wild:
+        textual("wildcard", lambda: all(_has(folded, t) for t in wild))
+    if "not" in feats and q.exclude:
+        textual("not", lambda: not any(_has(folded, t) for t in q.exclude))
+    if "near" in feats and q.near:
+        textual("near", lambda: all(_near_ok(folded, ts, d) for ts, d in q.near))
+    if feats & {"date_day", "date_year"} and (lo or hi):
+        feat = "date_day" if "date_day" in feats else "date_year"
+        d, prec = _hit_date(h.date)
+        if not d:
+            verdict(feat, None)
+        else:
+            n = {"year": 4, "month": 7, "day": 10}[prec]
+            ok = (not lo or d >= lo[:n]) and (not hi or d <= hi[:n])
+            verdict(feat, None if ok and feat == "date_day" and prec != "day" else ok)   # coarse date: can't confirm
+    if "title" in feats and q.titles:
+        verdict("title", any(fold(t) in fold(h.title) for t in q.titles) if h.title else None)
+    return failed, judged, unjudged
+
+
+def post_filter(q, hits, text_of=None, features=None, strict=False):
+    """Check the parts of q the portal could not apply, and MARK each hit instead of dropping it.
 
     features: the compile result's "unsupported" list (default: every feature q uses). Checked on
-    text_of(hit) (default title + snippet, only when there is a snippet; accent-folded, OCR-tolerant):
-    phrases, any-groups, exclusions, near distance; on hit.date: the date range; on hit.title: titles;
-    "sort" orders by hit.date. A hit with no text (or no parseable date) is kept: we cannot judge it. Kept hits get
-    extra["post_filter"] = the features checked. Never touches the network.
+    text_of(hit) (default title + snippet; accent-folded, OCR-tolerant): phrases, any-groups, exclusions, near
+    distance; on hit.date: the date range; on hit.title: titles; "sort" orders by hit.date. Snippets are partial,
+    so a failed check is not proof: hit.extra["post_filter"] = "pass" (every check judged true), "fail:<features>"
+    (a check judged false) or "unchecked" (no text / no parseable date to judge). The result is ordered
+    pass > unchecked > fail (stable); strict=True drops the fails. Never touches the network.
     """
     feats = set(query_features(q) if features is None else features) & POST_FILTERABLE
     if not feats:
@@ -1033,34 +1099,38 @@ def post_filter(q, hits, text_of=None, features=None):
     lo, hi = date_bounds(q)
     out = []
     for h in hits:
-        folded = fold(text_of(h) or "")
-        ok = True
-        if folded.strip() and not q.raw:
-            if "phrase" in feats:
-                ok = ok and all(_has(folded, p) for p in q.phrases)
-            if feats & {"boolean", "group", "wildcard"}:
-                ok = ok and all(any(_has(folded, t) for t in g) for g in q.any if g)
-                if "wildcard" in feats:
-                    ok = ok and all(_has(folded, t) for t in q.all if "*" in t or "?" in t)
-            if "not" in feats:
-                ok = ok and not any(_has(folded, t) for t in q.exclude)
-            if "near" in feats:
-                ok = ok and all(_near_ok(folded, ts, d) for ts, d in q.near)
-        if ok and feats & {"date_day", "date_year"} and (lo or hi):
-            d, prec = _hit_date(h.date)
-            if d:
-                n = {"year": 4, "month": 7, "day": 10}[prec]
-                ok = (not lo or d >= lo[:n]) and (not hi or d <= hi[:n])
-        if ok and "title" in feats and q.titles and h.title:
-            ok = any(fold(t) in fold(h.title) for t in q.titles)
-        if ok:
-            h.extra["post_filter"] = sorted(feats, key=FEATURES.index)
+        failed, judged, unjudged = _judge(q, h, feats, text_of(h) or "", lo, hi)
+        if failed:
+            h.extra["post_filter"] = "fail:" + ",".join(sorted(failed, key=FEATURES.index))
+        else:
+            h.extra["post_filter"] = "pass" if judged and not unjudged else "unchecked"
+        h._pf = (q, sorted(feats, key=FEATURES.index))     # for recheck() after the full text is fetched
+        if not (strict and failed):
             out.append(h)
     if "sort" in feats and q.sort in ("date_asc", "date_desc"):
         dated = sorted((h for h in out if _hit_date(h.date)[0]), key=lambda h: _hit_date(h.date)[0],
                        reverse=q.sort == "date_desc")
         out = dated + [h for h in out if not _hit_date(h.date)[0]]
-    return out
+    return sort_by_post_filter(out)
+
+
+def recheck(h, text):
+    """Re-judge a post-filtered hit against its fetched full text; updates and returns the mark ('' if none)."""
+    pf = getattr(h, "_pf", None)
+    if not pf or not text:
+        return h.extra.get("post_filter", "")
+    post_filter(pf[0], [h], text_of=lambda _h: text, features=pf[1])
+    return h.extra["post_filter"]
+
+
+def pf_counts(hits):
+    """{'pass': n, 'unchecked': n, 'fail': n} over the hits that carry a mark."""
+    c = {"pass": 0, "unchecked": 0, "fail": 0}
+    for h in hits:
+        s = pf_state(h)
+        if s in c:
+            c[s] += 1
+    return c
 
 
 # ----------------------------------------------------------------------------- relevance
@@ -1206,12 +1276,15 @@ def _cell(s, n=None):
 def write_outputs(hits, json_path=None, md_path=None):
     """Numbered markdown table of hits (returned and optionally written); JSONL with one hit per line."""
     has_match = any(h.extra.get("match") for h in hits)
-    lines = ["| # | portal | date | kind |" + (" match |" if has_match else "") + " title | snippet | "
-             "holder / signature | link |", "|---|---|---|---|" + ("---|" if has_match else "") + "---|---|---|---|"]
+    has_pf = any(h.extra.get("post_filter") for h in hits)
+    lines = ["| # | portal | date | kind |" + (" match |" if has_match else "") + (" check |" if has_pf else "")
+             + " title | snippet | holder / signature | link |",
+             "|---|---|---|---|" + ("---|" if has_match else "") + ("---|" if has_pf else "") + "---|---|---|---|"]
     for i, h in enumerate(hits, 1):
         hold = " / ".join(x for x in (h.holder, h.signature) if x)
         page = f" p. {h.page}" if h.page else ""
-        mcell = f" {h.extra.get('match', '')} |" if has_match else ""
+        mcell = (f" {h.extra.get('match', '')} |" if has_match else "") + (
+            f" {_cell(h.extra.get('post_filter', ''))} |" if has_pf else "")
         lines.append(f"| {i} | {h.portal} | {_cell(h.date, 20)} | {h.kind} |{mcell} {_cell(h.title, 90)}{page} | "
                      f"{_cell(h.snippet, 160)} | {_cell(hold, 50)} | [open]({h.url}) |")
     md = "\n".join(lines) + "\n"

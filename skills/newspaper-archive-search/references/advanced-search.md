@@ -2,10 +2,11 @@
 
 `newspaper_search.py` builds one portal-neutral query (`portal_common.Query`) from the flags below. Each
 adapter that has `compile_query` turns it into its own syntax and server-side filters. Whatever a portal
-cannot do is checked afterwards on the hit's title, snippet and date (post-filter) and named in its status line:
+cannot do is checked afterwards on the hit's title, snippet and date (post-filter). Hits are marked, not dropped,
+and the status line counts the marks:
 
 ```
-polona: 6 hits · near, group post-filtered (24 dropped)
+polona: 30 hits · near, group post-checked: 6 pass, 24 fail
 ddb_zeitungsportal: 2 hits
 ```
 
@@ -27,6 +28,7 @@ rest is post-filtered. With `--name` alone they keep the tuned name strings.
 | `--pub-place`, `--lang`, `--region` | place of publication; ISO 639-1 language; country/state code |
 | `--sort` | `relevance` (default), `date_asc`, `date_desc` |
 | `--raw portal=QUERY` | native query for one portal; replaces the compiled text, filters still apply |
+| `--strict` | drop hits whose snippet fails a check the portal could not apply (default: keep and mark them) |
 | `--explain` | print each portal's native query, request and manual URL; no search |
 
 `--query "…"` alone is sent as is. With advanced flags it is split into words, `"phrases"` and `-exclusions`.
@@ -50,9 +52,15 @@ and the manual URL, so anyone can repeat the search by hand.
 
 Can be checked on title + snippet: phrases, any-groups, exclusions, near distance and wildcards. Matching
 ignores accents and tolerates common OCR slips. The date range is checked on the hit date and titles on the
-hit title. Sort orders by hit date. A hit without a snippet or a parseable date is kept, because it can't be
-judged. Fuzzy, place of publication, language and region can't be checked: the status line says
-"not applied". A snippet is short, so `--fetch-text` and the name re-check stay the real proof.
+hit title. Sort orders by hit date. Fuzzy, place of publication, language and region can't be checked: the status
+line says "not applied".
+
+A snippet is short, so a failed check is not proof. Each hit gets `extra["post_filter"]` (a `check` column in the
+md table and a field in the JSONL): `pass` (every check true), `fail:<features>` (e.g. `fail:near,not`) or
+`unchecked` (no snippet or no parseable date to judge). Hits are listed pass, then unchecked, then fail. When
+`--fetch-text` downloads the full text of a hit, the checks are re-run on it and the mark is updated.
+`--strict` drops the fails instead (also those whose fetched text fails). `--fetch-text` and the name re-check
+stay the real proof.
 
 ## Capability matrix
 
@@ -74,6 +82,14 @@ judged. Fuzzy, place of publication, language and region can't be checked: the s
 | jpress (manual) | query text only | pf | pf | pf | pf | pf | pf | pf | pf | pf | – | pf |
 <!-- /EAST -->
 <!-- WEST -->
+| delpher (Dec 2026) | ✓ | ✓ AND, OR, groups | ✓ | ✓ `*` | – | pf | day ✓ | ✓ PPN id only | ✓ | – | – | ✓ |
+| europeana_news (Dec 2026) | ✓ | ✓ | ✓ | ✓ | ✓ `~1` | ✓ `"a b"~N` | day ✓ | ✓ | – | ✓ | ✓ country | ✓ |
+| internet_archive (Dec 2026) | ✓ | ✓ | ✓ | ✓ | ✓ `~` | pf | year ✓, day pf | ✓ title or identifier | – | ✓ | – | ✓ |
+| belgicapress (Dec 2026) | ✓ one phrase | AND ✓; one OR group | ✓ | – | – | pf | day ✓ | ✓ one paper id | – | ✓ nl/fr/de | – | – |
+| trove (not proven live: key) | ✓ | ✓ | ✓ | ✓ | ✓ `~` | ✓ `"a b"~N` | day ✓ | ✓ title id | – | – | ✓ state | ✓ |
+| chronam (not proven live: wall) | ✓ | AND, OR, groups ✓ | ✓ `-` | – | – | pf | day ✓ | ✓ LCCN | – | ✓ | ✓ state | ✓ |
+| gallica (not proven live: wall) | ✓ `adj` | ✓ | ✓ | – | – | pf | day ✓ | ✓ name | – | ✓ ISO 639-2 | – | ✓ |
+| paperspast (manual link only) | ✓ | AND only | – | – | – | pf | day ✓ | ✓ paper code | – | – | – | – |
 <!-- /WEST -->
 
 ### Notes per portal
@@ -108,6 +124,24 @@ judged. Fuzzy, place of publication, language and region can't be checked: the s
   URL parameters could not be checked (no documentation, no scripted access), so none are sent.
 <!-- /EAST-NOTES -->
 <!-- WEST-NOTES -->
+- **delpher**: SRU CQL on `jsru.kb.nl`. Booleans need explicit `AND` / `OR` and parentheses; NOT is `a NOT b`
+  (`AND NOT` is a syntax error). Dates must be full days (`dc.date>=1925-03-10`); a month-only value is ignored.
+  Paper filter is `ppn=<id>` (no title-name index), place of publication `dcx.spatialCreation="…"`, sort is
+  `sortby dc.date/sort.ascending|descending`. Proximity, fuzzy and language have no working index.
+- **europeana_news**: Lucene `query` plus `qf` facets on `newspapers.eanadev.org`: `proxy_dcterms_issued:[a TO b]`
+  (day precision; the YEAR fields match nothing), `title:(…)`, `LANGUAGE:xx`, `COUNTRY:Name`. `~` on some words can
+  answer HTTP 504, so a `--fuzzy` run may need a retry. No place-of-publication field.
+- **internet_archive**: `user_query` in the page_production search service; `year:[a TO b]` is year precision only
+  (a `date:` range answers 400), so day dates are post-checked. A plain `OR` binds the year filter to the last
+  clause, so the compile wraps the text in parentheses. `title:"…"` or `identifier:…`, `language:Dutch`.
+  Unfiltered counts are capped, so compare counts inside a `year:` subset.
+- **belgicapress**: the advanced form's fields `all_q`, `any_q`, `exact_q`, `none_q`, `from_d`/`to_d` (ISO days),
+  `per` (one paper's idn), `per_lang` (nl|fr|de). One hit is one newspaper title with its page-hit count, not a page.
+  Only one phrase, one OR group and one paper can be sent; the rest is post-filtered or reported as not applied.
+- **trove, chronam, gallica, paperspast**: the site or API is behind a key or a bot wall, so the request format is
+  taken from each portal's own documentation (Trove v3 OpenAPI `q` + `l-*` + `sortby`; loc.gov `q`, `dates`, `fa`,
+  `sb`; BnF SRU `gallica all|adj`; Papers Past advanced-search form). Treat them as **not proven live**: use
+  `--explain`, open the manual URL and compare the count by hand before relying on a filter.
 <!-- /WEST-NOTES -->
 
 ## Writing compile_query (for adapter authors)
