@@ -13,7 +13,7 @@ import html as _html
 import re
 import time
 
-from portal_common import FetchError, Hit, WallError
+from portal_common import FetchError, Hit, WallError, classify_kind
 
 HOME = "https://www.szukajwarchiwach.gov.pl/"
 PORTAL = {
@@ -59,10 +59,13 @@ def parse_results(page_html, query):
         img = re.search(r'<img[^>]*src="([^"]+)"', blk)
         scans = re.search(r"Liczba skan[^<]*<strong>(\d+)", blk)
         unit = "/jednostka/" in href
+        title = _txt(a.group(2))
+        # archival units are also land records, minutes, maps ...: only units that read as photos are "photo"
+        kind = classify_kind(f"{title} {fields.get('opis', '')}", default="photo") if unit else "other"
         hits.append(Hit(
-            portal="nac", query=query, title=_txt(a.group(2)), url=_html.unescape(HOME.rstrip("/") + href)
+            portal="nac", query=query, title=title, url=_html.unescape(HOME.rstrip("/") + href)
             if href.startswith("/") else _html.unescape(href),
-            date=fields.get("rok/lata", ""), kind="photo" if unit else "other",
+            date=fields.get("rok/lata", ""), kind=kind,
             snippet=(fields.get("opis") or "")[:300], image_url=img.group(1) if img else "",
             holder=fields.get("archiwum", ""), signature=fields.get("sygnatura", ""),
             extra={"scans": int(scans.group(1)) if scans else 0, "level": "unit" if unit else "fonds",

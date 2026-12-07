@@ -22,6 +22,34 @@ PORTAL = {
 }
 
 
+_SPACE_TOKEN = re.compile(r"<\s*space\s*>", re.I)
+
+
+def normalise_ocr(text):
+    """Undo the portal's letter-spaced OCR: "n < space > d e r < space > B r i e f" -> "n der Brief".
+
+    Runs of single characters (3+ letters) are joined, "< space >" tokens inside them become real spaces;
+    stray tokens elsewhere are replaced by a plain space. Normal text is left alone.
+    """
+    toks = _SPACE_TOKEN.sub(" \x00 ", text or "").split()
+    out, run = [], []
+
+    def flush():
+        if sum(1 for t in run if t.isalpha()) >= 3:
+            out.append(re.sub(r" +", " ", "".join(" " if t == "\x00" else t for t in run)).strip())
+        else:
+            out.extend(" " if t == "\x00" else t for t in run)
+        run.clear()
+    for t in toks:
+        if len(t) == 1:
+            run.append(t)
+        else:
+            flush()
+            out.append(t)
+    flush()
+    return re.sub(r"\s+", " ", " ".join(out)).strip()
+
+
 def _solr_q(query, place):
     q = query.strip()
     if place and place.lower() not in q.lower():
@@ -49,7 +77,7 @@ def search(http, query, *, years=None, place=None, limit=20):
         if page is None:                       # id looks like <issue>-FILE_0004_DDB_FULLTEXT
             m = re.search(r"FILE_0*(\d+)", d["id"])
             page = int(m.group(1)) if m else ""
-        snippet = " … ".join(clean_html(s) for s in (hl.get(d["id"], {}).get("plainpagefulltext") or []))
+        snippet = normalise_ocr(" … ".join(clean_html(s) for s in (hl.get(d["id"], {}).get("plainpagefulltext") or [])))
         place_d = ", ".join(d.get("place_of_distribution") or [])
         hits.append(Hit(
             portal="ddb_zeitungsportal", query=query, kind="newspaper-page", snippet=snippet,
@@ -70,4 +98,4 @@ def fetch_text(http, hit):
     data = http.get_json(SOLR, params={"q": f'id:"{doc_id}"', "fl": "plainpagefulltext", "rows": 1, "wt": "json"})
     docs = data.get("response", {}).get("docs") or [{}]
     txt = docs[0].get("plainpagefulltext", "")
-    return txt if isinstance(txt, str) else " ".join(txt)
+    return normalise_ocr(txt if isinstance(txt, str) else " ".join(txt))

@@ -125,7 +125,8 @@ def _search_html(http, lib, query, years, size):
     return out
 
 
-GRACE = 75   # seconds to wait for the slower libraries after the first one has answered
+GRACE = 75            # seconds to wait for the slower libraries after the first one has answered
+PATIENT_GRACE = 300   # same, with --patient
 
 
 def search(http, query, *, years=None, place=None, limit=20):
@@ -143,19 +144,25 @@ def search(http, query, *, years=None, place=None, limit=20):
     for lib in LIBRARIES:
         threading.Thread(target=one, args=(lib,), daemon=True).start()
     results, errors, pending, deadline = {}, [], len(LIBRARIES), None
+    grace = max(GRACE, getattr(http, "patient", False) and PATIENT_GRACE or 0)
+    answered = set()
     while pending:
         try:
             lib, hits, err = done.get(timeout=1 if deadline is None else max(0.1, deadline - time.monotonic()))
         except queue.Empty:
             if deadline is not None and time.monotonic() >= deadline:
+                slow = [x[0] for x in LIBRARIES if x[0] not in answered]
                 print(f"  dlibra_fulltext: {pending} slow librar{'y' if pending == 1 else 'ies'} still retrying after "
-                      f"{GRACE}s - left out of this run", file=sys.stderr)
+                      f"{grace}s - left out of this run (use --patient to wait longer)", file=sys.stderr)
+                if hasattr(http, "note"):
+                    http.note(f"slow libraries {', '.join(slow)} not searched")
                 break
             continue
         pending -= 1
+        answered.add(lib[0])
         if err is None:
             results[lib[0]] = hits
-            deadline = deadline or time.monotonic() + GRACE
+            deadline = deadline or time.monotonic() + grace
         else:
             errors.append((lib, err))
             print(f"  dlibra_fulltext: {lib[0]} skipped: {type(err).__name__}: {str(err)[:120]}", file=sys.stderr)

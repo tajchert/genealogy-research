@@ -7,7 +7,7 @@ have a thumbnail; `years` becomes a YEAR range filter. Newspaper full text is a 
 """
 import os
 
-from portal_common import Hit
+from portal_common import Hit, classify_kind
 
 API = "https://api.europeana.eu/record/v2/search.json"
 PORTAL = {
@@ -32,6 +32,14 @@ def _rights(url):
     return u
 
 
+def _kind(it, title):
+    """photo | postcard | other: TYPE:IMAGE also holds maps, plans and scanned documents, so read the
+    Europeana concept labels (e.g. "Map", "Photograph"), title and description."""
+    concepts = " ".join(str(x) for v in (it.get("edmConceptPrefLabelLangAware") or {}).values() for x in v)
+    concepts += " " + " ".join(str(x) for x in it.get("edmConceptLabel") or [] if isinstance(x, str))
+    return classify_kind(f"{concepts} {title} {_first(it.get('dcDescription'))}", default="photo")
+
+
 def search(http, query, *, years=None, place=None, limit=20):
     params = [("wskey", os.environ.get("EUROPEANA_API_KEY") or "api2demo"), ("query", query),
               ("media", "true"), ("thumbnail", "true"), ("rows", max(1, min(limit, 100))),
@@ -45,7 +53,7 @@ def search(http, query, *, years=None, place=None, limit=20):
         date = _first(it.get("year")) or _first([x.get("def") for x in it.get("edmTimespanLabel", [])])
         hits.append(Hit(
             portal="europeana", query=query, title=title, url=_first(it.get("guid")).split("?")[0],
-            date=date, kind="photo", snippet=_first(it.get("dcDescription")),
+            date=date, kind=_kind(it, title), snippet=_first(it.get("dcDescription")),
             image_url=_first(it.get("edmIsShownBy")) or _first(it.get("edmPreview")),
             holder=_first(it.get("dataProvider")), rights=_rights(it.get("rights")),
             extra={"id": it.get("id"), "provider": _first(it.get("provider")), "country": _first(it.get("country")),

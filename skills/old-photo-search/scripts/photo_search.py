@@ -15,6 +15,8 @@ Examples:
 
 Output: per-portal status lines (`polona: 24 hits`, `nac: WALL → open <url>`,
 `anno: error after 4 tries (slow) → <url>`, `fotopolska: skipped (needs browser)`), then the table.
+Photos and postcards are listed first; maps, plans and documents (kind `other`) come after.
+--patient waits longer for slow portals (per-request timeout and slow-library grace 300 s).
 Exit code 0 if any portal ran, 1 if none could. Standard library only.
 """
 import argparse
@@ -46,6 +48,7 @@ def main(argv=None):
     with pc.make_http(a) as http:
         hits, statuses = pc.run_portals(http, portals, lambda mod: forms, years=years, place=a.place,
                                         limit=a.limit, mode="photo")
+    hits = pc.sort_photos_first(hits)     # photos and postcards before maps, plans and documents
     ran = [s for s in statuses.values() if s["state"] in ("ok", "none")]
     print()
     print(pc.write_outputs(hits, a.json, a.md) if hits else "No hits.")

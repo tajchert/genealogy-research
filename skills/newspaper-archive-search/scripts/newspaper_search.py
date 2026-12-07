@@ -6,6 +6,12 @@ the portal's own syntax (phrases, OR, wildcards: PORTAL["syntax"] in each adapte
 downloads the OCR text of the top N hit pages to texts/<portal>_<n>.txt and prints the context
 around the name, so the notice can be read and cited without opening the viewer.
 
+Relevance: every hit is scored against the name forms (accent-folded, tolerant to OCR confusions such
+as rn/m, l/1/i, long s) in its title and snippet: match = name | surname only | place only | unknown.
+Name matches are listed first, nothing is dropped, --fetch-text takes matched hits first, re-checks the
+fetched text and centres the printed context on the name, not on the place. --patient waits longer
+for slow portals (300 s per request; slow dLibra libraries get 300 s instead of 75 s).
+
 Polite by design: >=1 s between requests per host, 90 s timeout, 3 retries with backoff on slow
 portals ("slow - retried 3x", not "dead"), on-disk cache. Bot walls are never bypassed: the portal
 stops and you get a one-click URL. Browser portals need Playwright
@@ -59,6 +65,61 @@ def name_queries(name, maiden=None, syntax=None, max_queries=3):
     return list(dict.fromkeys(out))[:max_queries]
 
 
+def person_forms(name):
+    """(surname_forms, given_forms) for one "Given Surname", for pc.match_spans: declined, old-spelling,
+    German, English/French and Russian forms. Search wildcards (Wróbl*) are not used for matching: they
+    would accept other surnames (Wróblewski)."""
+    parts = name.split()
+    sur, given = parts[-1], parts[:-1]
+    sf = name_forms.surname_forms(sur)
+    surs = [x for k, v in sf.items() if k != "wildcard" for x in v]
+    for fn in (name_forms.old_spelling, name_forms.german, name_forms.english_french, name_forms.russian):
+        surs += fn(sur)
+    givens = []
+    if given:
+        g = given[0]
+        givens = [g, g[0] + "."] + name_forms.decline_noun(g)
+        for fn in (name_forms.old_spelling, name_forms.german, name_forms.english_french, name_forms.russian):
+            givens += fn(g)
+    return list(dict.fromkeys(surs)), list(dict.fromkeys(givens))
+
+
+def place_forms(place):
+    if not place:
+        return []
+    forms = [place]
+    if len(place) > 5:
+        forms.append(place[:-1] + "*")     # Siedlce -> Siedlc* (locative Siedlcach)
+    return list(dict.fromkeys(forms))
+
+
+def make_matcher(name, maiden=None, place=None):
+    persons = [person_forms(n) for n in (name, maiden) if n and n.strip()]
+    places = place_forms(place)
+    return lambda text: pc.match_spans(text, persons, places)
+
+
+def annotate(hits, matcher):
+    """Set hit.extra["match"] from title + snippet (never drops a hit)."""
+    for h in hits:
+        h.extra["match"] = matcher(f"{h.title} {h.snippet}")[0]
+    return hits
+
+
+def centred_context(text, spans, width=220, max_snips=3):
+    """Excerpts centred on the given (start, end) spans of text (the name evidence), no overlaps."""
+    out, taken = [], []
+    for a, b in spans:
+        lo, hi = max(0, a - width), min(len(text), b + width)
+        if any(lo < y and hi > x for x, y in taken):
+            continue
+        taken.append((lo, hi))
+        out.append(re.sub(r"\s+", " ", text[lo:hi]).strip())
+        if len(out) >= max_snips:
+            break
+    return out
+
+
 def context(text, query, width=220, max_snips=3):
     """Snippets of text around the query's words (wildcards honoured, quotes ignored)."""
     words = [w for w in re.findall(r"[\w*]+", query) if len(w.strip("*")) >= 3 and w.upper() not in ("OR", "AND")]
@@ -106,15 +167,17 @@ def main(argv=None):
             return [a.query]
         return name_queries(a.name, a.maiden, mod.PORTAL.get("syntax"), a.max_queries)
 
+    matcher = make_matcher(a.name, a.maiden, a.place) if a.name else None
+    shown = []          # (hit, path, level, snippets) of the texts fetched
     with pc.make_http(a) as http:
         hits, statuses = pc.run_portals(http, portals, queries_for, years=years, place=a.place,
                                         limit=a.limit, mode="newspaper")
-        print()
-        print(pc.write_outputs(hits, a.json, a.md) if hits else "No hits.")
+        if matcher:
+            hits = pc.sort_by_match(annotate(hits, matcher))     # name matches first; unmatched are kept
         if a.fetch_text and hits:
             os.makedirs(a.texts_dir, exist_ok=True)
             done = 0
-            for n, h in enumerate(hits, 1):
+            for h in list(hits):                                  # already in match order
                 if done >= a.fetch_text:
                     break
                 mod = portals.get(h.portal)
@@ -124,18 +187,41 @@ def main(argv=None):
                 try:
                     text = mod.fetch_text(http, h)
                 except (pc.WallError, pc.FetchError) as e:
-                    print(f"#{n} {h.portal}: text not fetched ({e}) → {h.url}")
+                    shown.append((h, None, None, [f"text not fetched ({e}) → {h.url}"]))
                     done += 1
                     continue
                 if not text:
                     continue
-                path = os.path.join(a.texts_dir, f"{h.portal}_{n}.txt")
+                n_file = len(shown) + 1
+                path = os.path.join(a.texts_dir, f"{h.portal}_{n_file}.txt")
                 with open(path, "w", encoding="utf-8") as f:
                     f.write(f"# {h.title} | {h.date} | {h.page} | {h.url}\n\n{text}")
                 done += 1
-                print(f"\n#{n} {h.portal} — {h.title} ({h.date}, {h.page}) → {path}")
-                for s in context(text, h.query) or [text[:400]]:
-                    print(f"   … {s} …")
+                level, snips = None, None
+                if matcher:               # re-check the whole text; centre the excerpt on the name
+                    level, spans = matcher(text)
+                    if pc.MATCH_RANK[level] < pc.match_rank(h):
+                        h.extra["match"] = level
+                    h.extra["text_match"] = level
+                    snips = centred_context(text, spans)
+                if not snips:
+                    snips = context(text, h.query) or [text[:400]]
+                shown.append((h, path, level, snips))
+            if matcher:
+                hits = pc.sort_by_match(hits)
+        print()
+        print(pc.write_outputs(hits, a.json, a.md) if hits else "No hits.")
+        for h, path, level, snips in shown:
+            n = hits.index(h) + 1
+            if path is None:
+                print(f"#{n} {h.portal}: {snips[0]}")
+                continue
+            tag = f" [match: {h.extra.get('match')}; in full text: {level}]" if level else ""
+            print(f"\n#{n} {h.portal} — {h.title} ({h.date}, {h.page}){tag} → {path}")
+            if level in ("place only", "unknown"):
+                print("   (name not found in the fetched text; excerpt is not about the person)")
+            for sn in snips:
+                print(f"   … {sn} …")
     ran = [s for s in statuses.values() if s["state"] in ("ok", "none")]
     if a.findings:
         params = f"years {a.years or 'any'}; place {a.place or '-'}; limit {a.limit}"

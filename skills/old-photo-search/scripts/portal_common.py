@@ -15,6 +15,9 @@ Contract (do not change without updating every adapter):
   load_portals(kind) -> {id: module}
   write_outputs(hits, json_path=None, md_path=None) -> markdown table
   append_findings(findings_path, log_entries, sources=None, records=None)
+  match_spans(text, persons, places) -> (level, spans)   name relevance of a text (OCR tolerant)
+  classify_kind(text, default) -> photo|postcard|other   map/document words demote "photo" to "other"
+  http.note(msg)          adapter says "this run was partial" (shown in the status line and findings log)
 
 Adapter module:
   PORTAL = {"id", "name", "kinds": ["photo"|"newspaper"], "regions", "needs": "api"|"browser"|"key"|"manual",
@@ -42,6 +45,7 @@ import socket
 import sys
 import threading
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -51,6 +55,7 @@ from typing import Any
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 USER_AGENT = "Mozilla/5.0 (compatible; genealogy-research-skill/1.0; polite research tool)"
+PATIENT_TIMEOUT = 300   # --patient: seconds per request / grace for slow sub-portals
 PLAYWRIGHT_HINT = "pip install playwright && python -m playwright install chromium"
 
 
@@ -171,7 +176,7 @@ class Http:
 
     def __init__(self, cache_dir=None, min_interval=1.0, timeout=90, retries=3, offline=False,
                  fixtures_dir=None, record_dir=None, backoff=(10, 30, 60), cache_ttl=7 * 86400,
-                 user_agent=USER_AGENT, verbose=False):
+                 user_agent=USER_AGENT, verbose=False, patient=False):
         self.cache_dir, self.min_interval, self.timeout, self.retries = cache_dir, min_interval, timeout, retries
         self.offline, self.fixtures_dir, self.record_dir = offline, fixtures_dir, record_dir
         self.backoff, self.cache_ttl, self.user_agent, self.verbose = tuple(backoff), cache_ttl, user_agent, verbose
@@ -179,6 +184,9 @@ class Http:
         self._host_locks = {}
         self._last = {}
         self._local = threading.local()
+        self.patient = patient          # --patient: adapters may wait longer for slow portals
+        self.notes = {}                 # portal id -> [partial-run notes] (see note())
+        self._notes_lock = threading.Lock()
         self._browser = None
         self.stats = {"requests": 0, "cache_hits": 0, "retries": 0}
         if offline and not fixtures_dir:
@@ -191,6 +199,15 @@ class Http:
     @property
     def portal(self):
         return getattr(self._local, "portal", None)
+
+    def note(self, msg):
+        """Record that the current portal's answer is partial (e.g. slow libraries left out)."""
+        with self._notes_lock:
+            self.notes.setdefault(self.portal, []).append(msg)
+
+    def take_notes(self, portal_id=None):
+        with self._notes_lock:
+            return self.notes.pop(portal_id or self.portal, [])
 
     # -- public API
     def get_text(self, url, params=None, headers=None):
@@ -572,7 +589,8 @@ def run_portals(http, portals, queries_for, *, years=None, place=None, limit=20,
     """Run each portal in its own thread over its queries. Returns (merged_hits, statuses).
 
     queries_for(mod) -> list of query strings for that portal. A WallError or FetchError stops that portal.
-    statuses: {id: {"state": ok|none|wall|error|skipped, "n", "msg", "url", "queries": [(q, result)]}}
+    statuses: {id: {"state": ok|none|wall|error|skipped, "n", "msg", "url", "queries": [(q, result)],
+                    "partial": [notes]}}
     """
     statuses, per_portal = {}, {}
 
@@ -599,7 +617,13 @@ def run_portals(http, portals, queries_for, *, years=None, place=None, limit=20,
                 st.update(state="error", msg=f"error ({type(e).__name__}: {e}) → {manual_url(mod, q)}")
                 st["queries"].append((q, "error"))
                 break
-            st["queries"].append((q, f"{len(res)} hits" if res else "none"))
+            partial = http.take_notes(pid)
+            if partial:
+                note = "; ".join(partial)
+                st["partial"].extend(partial)
+                st["queries"].append((q, f"partial: {note}; {len(res)} hits"))
+            else:
+                st["queries"].append((q, f"{len(res)} hits" if res else "none"))
             for h in res:
                 if h.url not in seen:
                     seen.add(h.url)
@@ -607,11 +631,13 @@ def run_portals(http, portals, queries_for, *, years=None, place=None, limit=20,
         per_portal[pid] = hits
         if st["state"] == "pending":
             st.update(state="ok" if hits else "none", msg=f"{len(hits)} hits" if hits else "none")
+        if st["partial"] and st["state"] in ("ok", "none"):
+            st["msg"] += f" (partial: {'; '.join(dict.fromkeys(st['partial']))}; rerun with --patient to wait longer)"
         st["n"] = len(hits)
 
     threads = []
     for pid, mod in portals.items():
-        statuses[pid] = {"state": "pending", "n": 0, "msg": "", "url": "", "queries": []}
+        statuses[pid] = {"state": "pending", "n": 0, "msg": "", "url": "", "queries": [], "partial": []}
         why = skip_reason(mod)
         if why:
             statuses[pid].update(state="skipped", msg=f"skipped ({why})" + (
@@ -652,6 +678,9 @@ def add_common_args(ap):
     ap.add_argument("--min-interval", type=float, default=1.0, help="seconds between requests per host")
     ap.add_argument("--timeout", type=int, default=90, help="seconds per request (default 90)")
     ap.add_argument("--retries", type=int, default=3, help="retries on timeout/5xx/429 (default 3)")
+    ap.add_argument("--patient", action="store_true",
+                    help=f"wait longer for slow portals: per-request timeout {PATIENT_TIMEOUT} s and slow "
+                         f"libraries get {PATIENT_TIMEOUT} s instead of 75 s")
     ap.add_argument("-v", "--verbose", action="store_true")
 
 
@@ -660,8 +689,9 @@ def make_http(args):
     if args.offline is not None:
         fixtures = args.offline or os.path.join(os.path.dirname(HERE), "tests", "fixtures")
     return Http(cache_dir=None if (args.no_cache or args.offline is not None or args.record) else args.cache,
-                min_interval=args.min_interval, timeout=args.timeout, retries=args.retries,
-                offline=args.offline is not None, fixtures_dir=fixtures, record_dir=args.record,
+                min_interval=args.min_interval, retries=args.retries,
+                timeout=max(args.timeout, PATIENT_TIMEOUT) if args.patient else args.timeout,
+                patient=bool(args.patient), offline=args.offline is not None, fixtures_dir=fixtures, record_dir=args.record,
                 verbose=args.verbose)
 
 
@@ -689,8 +719,143 @@ def findings_log_entries(statuses, params, by, person=None, question=""):
         for q, res in st["queries"]:
             out.append(log_entry(pid, q, f"automated: query {q!r}; {params}", res, by,
                                  question=question, person=person,
-                                 next_step=f"open {st['url']}" if res in ("wall", "error") and st["url"] else ""))
+                                 next_step=f"open {st['url']}" if res in ("wall", "error") and st["url"] else (
+                                     "rerun with --patient (waits longer for slow libraries)"
+                                     if res.startswith("partial") else "")))
     return out
+
+
+# ----------------------------------------------------------------------------- relevance
+
+_FOLD_EXTRA = {"ł": "l", "ß": "ss", "ſ": "s", "æ": "ae", "œ": "oe", "đ": "d", "ø": "o", "ı": "i"}
+# letters OCR commonly confuses (Fraktur/Antiqua, long s, 1/l/I, rn/m ...): each class matches any member
+_OCR_CLASS = {"l": "[li1|!]", "i": "[li1|!]", "1": "[li1|!]", "o": "[o0]", "0": "[o0]", "e": "[ec]",
+              "c": "[ec]", "u": "[un]", "n": "[un]", "s": "[sf]", "f": "[sf]", "h": "[hb]", "b": "[hb]",
+              "m": "(?:m|rn)", "w": "(?:w|vv)"}
+
+
+def _fold_char(ch):
+    ch = ch.lower()
+    if ch in _FOLD_EXTRA:
+        return _FOLD_EXTRA[ch]
+    return "".join(c for c in unicodedata.normalize("NFKD", ch) if not unicodedata.combining(c))
+
+
+def fold_map(s):
+    """Lower-case, accent-folded copy of s plus, for every folded char, its index in s."""
+    out, idx = [], []
+    for i, ch in enumerate(s or ""):
+        f = _fold_char(ch)
+        out.append(f)
+        idx.extend([i] * len(f))
+    return "".join(out), idx
+
+
+def fold(s):
+    return fold_map(s)[0]
+
+
+def form_regex(form):
+    """Regex for one name form on accent-folded text, tolerant to common OCR confusions.
+
+    "Siedlc*" matches the word plus up to 3 more letters (declension endings); an initial ("S.") needs
+    its period, so "S-ka" does not count.
+    """
+    stem = form.endswith("*")
+    f = re.sub(r"\s+", " ", fold(form.rstrip("*").rstrip("."))).strip()
+    if not f:
+        return None
+    body = "".join(_OCR_CLASS.get(c, re.escape(c)) if c != " " else r"\s+" for c in f)
+    if len(f) == 1:
+        return re.compile(r"(?<!\w)" + body + r"\.")
+    return re.compile(r"(?<!\w)" + body + (r"\w{0,3}" if stem else "") + r"(?!\w)")
+
+
+def find_forms(folded, forms):
+    """Sorted (start, end) spans in folded text of any of the name forms."""
+    spans = []
+    for f in dict.fromkeys(forms):
+        rx = form_regex(f)
+        if rx:
+            spans.extend(m.span() for m in rx.finditer(folded))
+    return sorted(set(spans))
+
+
+def match_spans(text, persons, places=(), window=45):
+    """How well a text matches a person: (level, [spans in text]).
+
+    persons: [(surname_forms, given_forms), ...]; a form ending in * matches the word plus up to 3 letters.
+    level: "name" (surname with a given name/initial within `window` chars), "surname only",
+    "place only" (a place form, no surname) or "unknown". Spans are positions in the ORIGINAL text of the
+    strongest evidence, so callers can centre a context excerpt on the person rather than the place.
+    """
+    folded, idx = fold_map(text)
+    name_sp, sur_sp = [], []
+    for surs, givens in persons:
+        ss = find_forms(folded, surs)
+        gs = find_forms(folded, givens) if givens else []
+        for a, b in ss:
+            sur_sp.append((a, b))
+            if not givens or any(ga < b + window and gb > a - window for ga, gb in gs):
+                name_sp.append((a, b))
+    place_sp = find_forms(folded, places) if places else []
+
+    def orig(spans):
+        return [(idx[a], idx[min(b, len(idx)) - 1] + 1) for a, b in spans]
+    if name_sp:
+        return "name", orig(name_sp)
+    if sur_sp:
+        return "surname only", orig(sur_sp)
+    if place_sp:
+        return "place only", orig(place_sp)
+    return "unknown", []
+
+
+MATCH_RANK = {"name": 0, "surname only": 1, "place only": 2, "unknown": 3}
+
+
+def match_rank(hit):
+    return MATCH_RANK.get(hit.extra.get("match"), 3)
+
+
+def sort_by_match(hits):
+    """Stable sort: name matches first, then surname only, place only, unknown."""
+    return sorted(hits, key=match_rank)
+
+
+_MAP_WORDS = re.compile(r"\b(map[ayęe]?|mapa|plan(?:u|y|ie|em)?|karte|atlas|kartograf\w*|cartograph\w*|"
+                        r"plans?|taktyczn\w*|topograf\w*|szkic|situationsplan)\b", re.I)
+_DOC_WORDS = re.compile(r"(\bakta\b|\bakt\b|ksi[eę]g[aię]|ksi[aą]g|protok[oó]|rejestr|wykaz|kataster|grunt|"
+                        r"nieruchomo|dokument|korespondencj|sprawozdan|bud[zż]et|rachun|umow|wniosek|uchwa[lł]|"
+                        r"\bspis\b|repertori|inwentarz|hipotecz|wieczyst|r[eę]kopis|manuscript|register|ledger|"
+                        r"\bdeed|sygn\.|zarz[aą]d|magistrat|urz[aą]d)", re.I)
+_POSTCARD_WORDS = re.compile(r"(poc[zź]t[oó]wk|carte postale|postcard|ansichtskarte|korrespondenzkarte|"
+                             r"post card)", re.I)
+_PHOTO_WORDS = re.compile(r"(fotograf|photograph|zdj[eę]ci|\bfoto\b|\bfot\.|negatyw|negative|\balbum|"
+                          r"portret|portrait|\bwidok\b|view of|vue de|aufnahme|lichtbild|daguerreo)", re.I)
+
+
+def classify_kind(text, default="photo"):
+    """photo | postcard | other from catalogue words. Maps/plans and archival documents are "other".
+
+    Postcard and photo words win over map/document words (a photograph OF a plan is still a photograph).
+    """
+    t = text or ""
+    if _POSTCARD_WORDS.search(t):
+        return "postcard"
+    if _PHOTO_WORDS.search(t):
+        return "photo"
+    if _MAP_WORDS.search(t) or _DOC_WORDS.search(t):
+        return "other"
+    return default
+
+
+KIND_RANK = {"photo": 0, "postcard": 0}
+
+
+def sort_photos_first(hits):
+    """Stable sort: photo/postcard kinds first, then everything else (maps, documents ...)."""
+    return sorted(hits, key=lambda h: KIND_RANK.get(h.kind, 1))
 
 
 # ----------------------------------------------------------------------------- outputs
@@ -702,12 +867,14 @@ def _cell(s, n=None):
 
 def write_outputs(hits, json_path=None, md_path=None):
     """Numbered markdown table of hits (returned and optionally written); JSONL with one hit per line."""
-    lines = ["| # | portal | date | kind | title | snippet | holder / signature | link |",
-             "|---|---|---|---|---|---|---|---|"]
+    has_match = any(h.extra.get("match") for h in hits)
+    lines = ["| # | portal | date | kind |" + (" match |" if has_match else "") + " title | snippet | "
+             "holder / signature | link |", "|---|---|---|---|" + ("---|" if has_match else "") + "---|---|---|---|"]
     for i, h in enumerate(hits, 1):
         hold = " / ".join(x for x in (h.holder, h.signature) if x)
         page = f" p. {h.page}" if h.page else ""
-        lines.append(f"| {i} | {h.portal} | {_cell(h.date, 20)} | {h.kind} | {_cell(h.title, 90)}{page} | "
+        mcell = f" {h.extra.get('match', '')} |" if has_match else ""
+        lines.append(f"| {i} | {h.portal} | {_cell(h.date, 20)} | {h.kind} |{mcell} {_cell(h.title, 90)}{page} | "
                      f"{_cell(h.snippet, 160)} | {_cell(hold, 50)} | [open]({h.url}) |")
     md = "\n".join(lines) + "\n"
     if md_path:

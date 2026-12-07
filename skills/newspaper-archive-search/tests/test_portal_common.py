@@ -194,6 +194,81 @@ class HelpersTest(unittest.TestCase):
         logs = pc.findings_log_entries(st, "years any", "test")
         self.assertEqual([e["result"] for e in logs], ["2 hits", "2 hits", "wall", "error"])
 
+    def test_match_spans_levels_and_ocr_tolerance(self):
+        persons = [(["Wróbel", "Wróbla", "Wróbl*", "Wrobel"], ["Stanisław", "Stanisława", "S."])]
+        places = ["Siedlce", "Siedlc*"]
+        ms = lambda t: pc.match_spans(t, persons, places)  # noqa: E731
+        self.assertEqual(ms("Stanisław Wróbel z Siedlec")[0], "name")
+        self.assertEqual(ms("zmarł Stanisława Wróbla, lat 60")[0], "name")          # genitive forms
+        self.assertEqual(ms("STANISLAW WROBEL")[0], "name")                          # accent-folded
+        self.assertEqual(ms("S. Wrobei kupił dom")[0], "name")                       # OCR l -> i, initial
+        self.assertEqual(ms("Wilhelm Wrobel mit Frau")[0], "surname only")
+        self.assertEqual(ms("Pożar w Siedlcach")[0], "place only")
+        self.assertEqual(ms("Der Plan der Heerstraße")[0], "unknown")
+        self.assertEqual(ms("Wróbelek śpiewa")[0], "unknown")                        # not a word-prefix hit
+        level, spans = ms("xx Stanisław Wróbel yy")
+        self.assertEqual("xx Stanisław Wróbel yy"[spans[0][0]:spans[0][1]], "Wróbel")  # span in original text
+        # surname far from the given name is only a surname match
+        self.assertEqual(ms("Stanisław " + "x " * 60 + "Wróbel")[0], "surname only")
+
+    def test_sort_by_match_is_stable_and_keeps_all(self):
+        mk = lambda n, m: pc.Hit("p", "q", n, "u" + n, extra={"match": m} if m else {})  # noqa: E731
+        hits = [mk("1", "unknown"), mk("2", "name"), mk("3", "place only"), mk("4", "name"), mk("5", "surname only"),
+                mk("6", None)]
+        self.assertEqual([h.title for h in pc.sort_by_match(hits)], ["2", "4", "5", "3", "1", "6"])
+
+    def test_write_outputs_has_match_column_only_when_scored(self):
+        h = pc.Hit("p", "q", "T", "https://u", extra={"match": "surname only"})
+        self.assertIn("| match |", pc.write_outputs([h]))
+        self.assertIn("| surname only |", pc.write_outputs([h]))
+        self.assertNotIn("match", pc.write_outputs([pc.Hit("p", "q", "T", "https://u")]))
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "o.jsonl")
+            pc.write_outputs([h], json_path=path)
+            with open(path, encoding="utf-8") as f:
+                self.assertEqual(json.loads(f.read())["extra"]["match"], "surname only")
+
+    def test_classify_kind_and_photos_first(self):
+        self.assertEqual(pc.classify_kind("Mapa taktyczna Polski : Siedlce"), "other")
+        self.assertEqual(pc.classify_kind("Plan miasta Siedlce."), "other")
+        self.assertEqual(pc.classify_kind("Akta miasta Siedlce"), "other")
+        self.assertEqual(pc.classify_kind("Pocztówka. Siedlce, Rynek"), "postcard")
+        self.assertEqual(pc.classify_kind("Fotografia planu miasta"), "photo")        # photo words win
+        self.assertEqual(pc.classify_kind("Rynek w Siedlcach"), "photo")
+        mk = lambda n, k: pc.Hit("p", "q", n, "u" + n, kind=k)  # noqa: E731
+        hits = [mk("1", "other"), mk("2", "photo"), mk("3", "other"), mk("4", "postcard")]
+        self.assertEqual([h.title for h in pc.sort_photos_first(hits)], ["2", "4", "1", "3"])
+
+    def test_partial_notes_reach_status_and_findings_log(self):
+        class Slow:
+            PORTAL = {"id": "slowlib", "needs": "api", "manual_url": "https://m/?q={q}"}
+
+            def search(self, http, query, *, years=None, place=None, limit=20, mode=None):
+                http.note("slow libraries wbc, kpbc not searched")
+                return [pc.Hit("slowlib", query, "t", "https://x/1")]
+        http = pc.Http(min_interval=0)
+        lines = []
+        hits, st = pc.run_portals(http, {"slowlib": Slow()}, lambda m: ["a"], log=lines.append)
+        self.assertEqual(len(hits), 1)
+        self.assertIn("partial: slow libraries wbc, kpbc not searched", st["slowlib"]["msg"])
+        self.assertIn("--patient", st["slowlib"]["msg"])
+        e = pc.findings_log_entries(st, "years any", "test")[0]
+        self.assertTrue(e["result"].startswith("partial: slow libraries wbc, kpbc not searched"))
+        self.assertIn("--patient", e["next"])
+        self.assertEqual(http.take_notes("slowlib"), [])                              # drained
+
+    def test_patient_flag(self):
+        import argparse
+        ap = argparse.ArgumentParser()
+        pc.add_common_args(ap)
+        a = ap.parse_args(["--patient"])
+        http = pc.make_http(a)
+        self.assertTrue(http.patient)
+        self.assertEqual(http.timeout, pc.PATIENT_TIMEOUT)
+        a = ap.parse_args([])
+        self.assertFalse(pc.make_http(a).patient)
+        self.assertEqual(pc.make_http(a).timeout, 90)
+
 
 if __name__ == "__main__":
     unittest.main()

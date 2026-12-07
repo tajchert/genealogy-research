@@ -4,6 +4,7 @@ import unittest
 
 from harness import FIXTURES
 import newspaper_search as ns
+import portal_common as pc
 
 
 class NewspaperSearchTest(unittest.TestCase):
@@ -22,6 +23,73 @@ class NewspaperSearchTest(unittest.TestCase):
         snips = ns.context(text, '"Jana Kowalskiego"', width=40)
         self.assertEqual(len(snips), 1)
         self.assertIn("Kowalskiego", snips[0])
+
+    def test_person_forms_cover_declension_and_ocr(self):
+        surs, givens = ns.person_forms("Stanisław Wróbel")
+        self.assertIn("Wróbla", surs)
+        self.assertIn("Stanisława", givens)
+        self.assertIn("S.", givens)
+        self.assertFalse([x for x in surs if x.endswith("*")])         # Wróbl* would accept Wróblewski
+        m = ns.make_matcher("Stanisław Wróbel", place="Siedlce")
+        self.assertEqual(m("Zygmunt Wróblewski i S-ka, Siedlce")[0], "place only")
+        self.assertEqual(m("Karszo-Siedlewski")[0], "unknown")
+        self.assertEqual(m("w Siedlcach")[0], "place only")
+
+    def test_annotate_marks_and_sorts_without_dropping(self):
+        m = ns.make_matcher("Stanisław Wróbel", place="Siedlce")
+        mk = lambda t, s: pc.Hit("p", "q", t, "u" + t, snippet=s)  # noqa: E731
+        hits = [mk("a", "Pożar w Siedlcach"), mk("b", "Anna Nowak"), mk("c", "kupił Stanisław Wr0bel dom"),
+                mk("d", "Jan Wróbel")]
+        out = pc.sort_by_match(ns.annotate(hits, m))
+        self.assertEqual([(h.title, h.extra["match"]) for h in out],
+                         [("c", "name"), ("d", "surname only"), ("a", "place only"), ("b", "unknown")])
+
+    def test_centred_context_is_on_the_name_not_the_place(self):
+        text = "Siedlce " + "x " * 200 + "tu mieszkał Stanisław Wróbel i jego żona " + "y " * 200 + "Siedlce"
+        level, spans = ns.make_matcher("Stanisław Wróbel", place="Siedlce")(text)
+        self.assertEqual(level, "name")
+        snip = ns.centred_context(text, spans, width=40)[0]
+        self.assertIn("Stanisław Wróbel", snip)
+        self.assertNotIn("Siedlce", snip)
+
+    def test_fetch_text_prefers_matched_hits_and_rechecks_text(self):
+        import tempfile
+        import types
+        import sys
+        calls = []
+
+        class Fake:
+            PORTAL = {"id": "fake", "needs": "api", "manual_url": "https://m/?q={q}"}
+
+            def search(self, http, query, *, years=None, place=None, limit=20, mode=None):
+                return [pc.Hit("fake", query, "no person here", "https://f/1", snippet="coś o Siedlcach"),
+                        pc.Hit("fake", query, "match", "https://f/2", snippet="Stanisław Wróbel zmarł"),
+                        pc.Hit("fake", query, "other", "https://f/3", snippet="nic")]
+
+            def fetch_text(self, http, hit):
+                calls.append(hit.url)
+                return "Dzisiaj " + "z " * 100 + "pogrzeb Stanisława Wróbla odbył się" if hit.url.endswith("1") else "Siedlce"
+        orig = ns.pc.select_portals
+        ns.pc.select_portals = lambda kind, spec: {"fake": Fake()}
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                out = io.StringIO()
+                md = d + "/o.md"
+                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                    rc = ns.main(["--name", "Stanisław Wróbel", "--place", "Siedlce", "--fetch-text", "2",
+                                  "--texts-dir", d, "--md", md, "--no-cache", "--offline", FIXTURES])
+                self.assertEqual(rc, 0)
+                self.assertEqual(calls[0], "https://f/2")                       # matched hit first
+                text = out.getvalue()
+                self.assertIn("in full text: name", text)                       # hit 1 upgraded after re-check
+                self.assertIn("[match: name; in full text: name]", text)
+                self.assertIn("pogrzeb Stanisława Wróbla", text)
+                self.assertIn("| match |", open(md, encoding="utf-8").read())
+                self.assertEqual(len(calls), 2)
+                rows = [x for x in text.splitlines() if x.startswith("| ") and "| fake |" in x]
+                self.assertEqual(len(rows), 3)                                  # nothing dropped
+        finally:
+            ns.pc.select_portals = orig
 
     def test_offline_run(self):
         out = io.StringIO()

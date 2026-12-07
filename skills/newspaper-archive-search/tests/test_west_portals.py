@@ -52,6 +52,13 @@ class DdbTest(unittest.TestCase):
         self.assertIn("?issuepage=4", h.url)
         self.assertIn("Kowalski", mod.fetch_text(http, h))
 
+    def test_letter_spaced_ocr_is_normalised(self):
+        mod = portal("ddb_zeitungsportal")
+        raw = "ist n < space > d e r < space > B r i e f < space > i n s < space > A u s l a n d < space > g e l a n g t ."
+        self.assertEqual(mod.normalise_ocr(raw), "ist n der Brief ins Ausland gelangt.")
+        plain = "Bergmann Wilhelm Wrobel mit Fran ka Wietho , a b"
+        self.assertEqual(mod.normalise_ocr(plain), plain)                       # ordinary text untouched
+
     def test_key_is_optional(self):
         self.assertEqual(portal("ddb_zeitungsportal").PORTAL["needs"], "api")
         self.assertIsNone(pc.skip_reason(portal("ddb_zeitungsportal")))

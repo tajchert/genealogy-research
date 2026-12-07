@@ -35,6 +35,34 @@ class EastPortalsTest(unittest.TestCase):
         # the wbc fixture is a "High Load - Verifying Browser" page: that library is skipped, others answer
         self.assertTrue(portal("dlibra_fulltext").search(self.http, "Siedlce", years=Y, limit=3))
 
+    def test_dlibra_slow_libraries_are_noted_and_patient_waits(self):
+        import threading
+        mod = portal("dlibra_fulltext")
+        gate = threading.Event()
+        old = (mod.LIBRARIES, mod._search_gql, mod.GRACE, mod.PATIENT_GRACE)
+
+        def fake(http, lib, query, years, size):
+            if lib[0] == "b":
+                gate.wait(2.0)
+            return [pc.Hit("dlibra_fulltext", query, lib[0], f"https://{lib[2]}/x")]
+        try:
+            mod.LIBRARIES = [("a", "A", "a.example", "gql"), ("b", "B", "b.example", "gql")]
+            mod._search_gql, mod.GRACE, mod.PATIENT_GRACE = fake, 0.2, 3.0
+            http = pc.Http(min_interval=0)
+            http.set_portal("dlibra_fulltext")
+            hits = mod.search(http, "x", limit=5)
+            self.assertEqual([h.title for h in hits], ["a"])
+            self.assertEqual(http.take_notes(), ["slow libraries b not searched"])
+            gate.clear()
+            threading.Timer(0.6, gate.set).start()
+            patient = pc.Http(min_interval=0, patient=True)
+            patient.set_portal("dlibra_fulltext")
+            self.assertEqual(sorted(h.title for h in mod.search(patient, "x", limit=5)), ["a", "b"])
+            self.assertEqual(patient.take_notes(), [])
+        finally:
+            gate.set()
+            mod.LIBRARIES, mod._search_gql, mod.GRACE, mod.PATIENT_GRACE = old
+
     def test_anno_and_fetch_text(self):
         mod = portal("anno")
         hits = self.search("anno")
