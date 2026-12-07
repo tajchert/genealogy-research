@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json; charset=utf-8"
+ },
+ "body": "{\"result\":{\"photo\":{\"type\":1,\"user\":{\"login\":\"Goharskiy\",\"disp\":\"Goharskiy\",\"ranks\":[],\"sex\":\"m\"},\"s\":5,\"cid\":1741925,\"file\":\"6/d/b/6dbux9lbtr0eqwwyqu.jpg\",\"ldate\":\"2023-02-11T20:04:31.201Z\",\"mime\":\"image/jpeg\",\"size\":1925875,\"r2d\":[20.47816670572662,43.4859753827846],\"title\":\"Siedlce. Mecz piłki nożnej Wojskowy Klub Sportowy 22 pp - Pogoń Lwów\",\"frags\":[],\"watersignText\":\"uploaded by Goharskiy\",\"h\":2220,\"hs\":650,\"w\":3500,\"waterh\":52,\"waterhs\":16,\"watersignTextApplied\":\"2023-02-11T20:04:36.165Z\",\"ws\":1050,\"source\":\"<a href=\\\"https://audiovis.nac.gov.pl/obraz/190711/b8280682180d4a639e6ab2d673202e5f/\\\" rel=\\\"nofollow noopener\\\" target=\\\"_blank\\\">https://audiovis.nac.gov.pl/obraz/190711/b8280682180d4a639e6ab2d673202e5f/</a>\",\"y\":\"1932\",\"year\":1932,\"year2\":1932,\"desc\":\"Fotografia grupowa zawodników obu drużyn..\",\"dir\":\"e\",\"geo\":[52.169312,22.271538],\"cdate\":\"2023-02-11T20:26:32.297Z\",\"stdate\":\"2023-02-11T20:26:32.297Z\",\"ucdate\":\"2023-02-11T20:26:28.651Z\",\"adate\":\"2023-02-11T20:26:32.297Z\",\"vcount\":248,\"vdcount\":2,\"vwcount\":2,\"regions\":[{\"cid\":23,\"title_en\":\"Poland\",\"title_local\":\"Польша\",\"phc\":16714,\"pac\":402,\"cc\":4233},{\"cid\":1012,\"title_en\":\"Masovian Voivodeship\",\"title_local\":\"Мазовецкое воеводство\",\"phc\":4444,\"pac\":88,\"cc\":1695}]},\"can\":{\"download\":\"login\"},\"forEdit\":false},\"rid\":\"b9vq9ji61j\"}",
+ "request": {
+  "method": "GET",
+  "url": "https://pastvu.com/api2?method=photo.giveForPage&params=%7B%22cid%22%3A1741925%7D",
+  "body": null
+ }
+}

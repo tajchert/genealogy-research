@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json; charset=utf-8"
+ },
+ "body": "{\"result\":{\"photo\":{\"type\":1,\"user\":{\"login\":\"mazarb\",\"avatar\":\"n/q/nq5sa7ofyv.jpg\",\"disp\":\"mazarb\",\"ranks\":[],\"sex\":\"m\"},\"s\":5,\"cid\":1892749,\"file\":\"f/u/q/fuqbhrh182l2c9m3o4.jpg\",\"ldate\":\"2023-09-08T13:16:46.002Z\",\"mime\":\"image/jpeg\",\"size\":1242044,\"r2d\":[62.58269988816334,46.64219942841286],\"title\":\"Synagoga w Siedlcach\",\"frags\":[],\"h\":1149,\"hs\":658,\"w\":1789,\"waterh\":27,\"waterhs\":16,\"ws\":1050,\"dir\":\"s\",\"geo\":[52.169368,22.278097],\"source\":\"<a href=\\\"https://commons.wikimedia.org/wiki/File:Siedlce_destroyed_synagogue_1939.jpg\\\" rel=\\\"nofollow noopener\\\" target=\\\"_blank\\\">https://commons.wikimedia.org/wiki/File:Siedlce_destroyed_synagogue_1939.jpg</a>\",\"y\":\"1939\",\"year\":1939,\"year2\":1939,\"cdate\":\"2023-09-08T14:51:08.894Z\",\"stdate\":\"2023-09-08T14:51:08.894Z\",\"adate\":\"2023-09-08T14:51:08.894Z\",\"vcount\":283,\"vdcount\":2,\"vwcount\":2,\"regions\":[{\"cid\":23,\"title_en\":\"Poland\",\"title_local\":\"Польша\",\"phc\":16714,\"pac\":402,\"cc\":4233},{\"cid\":1012,\"title_en\":\"Masovian Voivodeship\",\"title_local\":\"Мазовецкое воеводство\",\"phc\":4444,\"pac\":88,\"cc\":1695}]},\"can\":{\"download\":\"login\"},\"forEdit\":false},\"rid\":\"xydv2bz8n0\"}",
+ "request": {
+  "method": "GET",
+  "url": "https://pastvu.com/api2?method=photo.giveForPage&params=%7B%22cid%22%3A1892749%7D",
+  "body": null
+ }
+}

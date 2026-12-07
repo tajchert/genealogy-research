@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json; charset=utf-8"
+ },
+ "body": "{\"result\":{\"photos\":[{\"s\":5,\"cid\":1892749,\"file\":\"f/u/q/fuqbhrh182l2c9m3o4.jpg\",\"title\":\"Synagoga w Siedlcach\",\"dir\":\"s\",\"geo\":[52.169368,22.278097],\"year\":1939},{\"s\":5,\"cid\":1741963,\"file\":\"l/4/n/l4n5zjznh58dc7jh9d.jpg\",\"title\":\"Siedlce. Ratusz\",\"year\":1931,\"ccount\":6,\"dir\":\"se\",\"geo\":[52.16831,22.280147]},{\"s\":5,\"cid\":1741925,\"file\":\"6/d/b/6dbux9lbtr0eqwwyqu.jpg\",\"title\":\"Siedlce. Mecz piłki nożnej Wojskowy Klub Sportowy 22 pp - Pogoń Lwów\",\"year\":1932,\"dir\":\"e\",\"geo\":[52.169312,22.271538]}]},\"rid\":\"v6zvfojihg\"}",
+ "request": {
+  "method": "GET",
+  "url": "https://pastvu.com/api2?method=photo.giveNearestPhotos&params=%7B%22geo%22%3A%5B52.183333333333%2C22.283333333333%5D%2C%22distance%22%3A5000%2C%22year%22%3A1900%2C%22year2%22%3A1939%2C%22limit%22%3A3%2C%22skip%22%3A0%7D",
+  "body": null
+ }
+}
