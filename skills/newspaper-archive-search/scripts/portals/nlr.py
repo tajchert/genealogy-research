@@ -37,8 +37,11 @@ ISO3 = {"ru": "rus", "pl": "pol", "uk": "ukr", "en": "eng", "de": "ger", "fr": "
 SORTS = {"date_desc": "date", "date_asc": "dateAsc"}
 
 
-def _bucket():
-    """Token cache key: the guest token lives ~24 h and responses are cached 7 days, so ask anew every 12 h."""
+def _bucket(http=None):
+    """Token cache key: the guest token lives ~24 h and responses are cached 7 days, so ask anew every 12 h.
+    Offline replay and --record use the fixed key 0, so a recorded fixture can be replayed on any later day."""
+    if http is not None and (getattr(http, "offline", False) or getattr(http, "record_dir", None)):
+        return 0
     return int(time.time() // 43200)
 
 
@@ -79,7 +82,7 @@ def compile_query(q):
 
 def _token(http):
     tok = http.get_json(f"{REST}/v1/guestJwt/07NLR", params={"isGuest": "true", "lang": "ru_RU", "viewId": VID,
-                                                             "t": _bucket()})
+                                                             "t": _bucket(http)})
     return tok if isinstance(tok, str) else ""
 
 

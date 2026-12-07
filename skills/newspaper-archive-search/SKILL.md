@@ -57,8 +57,8 @@ cite → record (including negatives) → next variant or portal.**
    --fetch-text 3`. It searches each name form in every portal's own syntax and marks each hit's `match`
    (name / surname only / place only). Name matches are listed first, and the OCR text of the top pages is
    saved to `texts/` with the passage around the name printed. Read those passages before you cite them: a
-   `place only` hit is not about the person. Walled portals (chronam, gallica, paperspast, digar, jpress, prlib, rusneb, gwar, lehmann,
-   hungaricana) print a
+   `place only` hit is not about the person. Walled and robots-closed portals (chronam, gallica, paperspast, digar, jpress, prlib, rusneb, gwar, lehmann,
+   hungaricana, delpher, adressbuecher) print a
    one-click link for the user; trove needs `TROVE_API_KEY`. For the rest, use `newspaper_links.py` for the link table;
    a screenshot or page citation per link number, and no screenshot means zero hits (log it).
    **Narrow on the server, not in the results.** When a name is common, add `--near "Stanisław Wróbel" --distance 3`, place forms as `--any "Siedlce,Siedlec,Siedlcach"`,
@@ -66,7 +66,7 @@ cite → record (including negatives) → next variant or portal.**
    Each portal gets these in its own syntax and filters. Run `--explain` to see the native query and manual URL.
    Hits are marked with a `check` column for anything a portal couldn't do itself (`references/advanced-search.md`).
    **Lists and directories:** Prussian WWI loss lists → `compgen_verlustlisten`; Austro-Hungarian ones →
-   `--portals anno --title Verlustliste --years 1914-1919`; German city address books → `adressbuecher`.
+   `--portals anno --title Verlustliste --years 1914-1919`; German city address books → `adressbuecher` (manual link: robots.txt closes the site to scripts).
    Russian Empire: `nlr` (which titles/years exist) then `nekrasovka` (OCR); search both orthographies (Сѣдлецъ/Седлец).
    `--place-forms` adds historical place names (Lemberg/Львів/Lviv) from the GOV gazetteer.
 5. **Open and read.** Page image, whole notice, neighbours, masthead (title, date, issue number, page, column,

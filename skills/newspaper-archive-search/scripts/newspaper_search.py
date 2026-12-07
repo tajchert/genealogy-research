@@ -328,6 +328,9 @@ def main(argv=None):
         if base:
             return named or [base]
         if a.query:
+            if forms:                   # --place-forms must survive --query: keep the OR group of place forms
+                words, phrases, excl = split_query(a.query)
+                return [replace(plain, all=words, phrases=phrases, exclude=excl)]
             return [a.query]
         if hasattr(mod, "compile_query"):
             return named

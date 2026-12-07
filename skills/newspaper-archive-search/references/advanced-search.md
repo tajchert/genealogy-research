@@ -88,7 +88,7 @@ stay the real proof.
 | jpress (manual) | query text only | pf | pf | pf | pf | pf | pf | pf | pf | pf | – | pf |
 <!-- /EAST -->
 <!-- WEST -->
-| delpher (Dec 2026) | ✓ | ✓ AND, OR, groups | ✓ | ✓ `*` | – | pf | day ✓ | ✓ PPN id only | ✓ | – | – | ✓ |
+| delpher (manual: robots.txt; link carries the query text only, CQL below is the syntax for the user's form) | ✓ | ✓ AND, OR, groups | ✓ | ✓ `*` | – | pf | day ✓ | ✓ PPN id only | ✓ | – | – | ✓ |
 | europeana_news (Dec 2026) | ✓ | ✓ | ✓ | ✓ | ✓ `~1` | ✓ `"a b"~N` | day ✓ | ✓ | – | ✓ | ✓ country | ✓ |
 | internet_archive (Dec 2026) | ✓ | ✓ | ✓ | ✓ | ✓ `~` | pf | year ✓, day pf | ✓ title or identifier | – | ✓ | – | ✓ |
 | belgicapress (Dec 2026) | ✓ one phrase | AND ✓; one OR group | ✓ | – | – | pf | day ✓ | ✓ one paper id | – | ✓ nl/fr/de | – | – |
@@ -130,7 +130,7 @@ stay the real proof.
   URL parameters could not be checked (no documentation, no scripted access), so none are sent.
 <!-- /EAST-NOTES -->
 <!-- WEST-NOTES -->
-- **delpher**: SRU CQL on `jsru.kb.nl`. Booleans need explicit `AND` / `OR` and parentheses; NOT is `a NOT b`
+- **delpher** (manual since Dec 2026: robots.txt closes `jsru.kb.nl`; `--explain` still prints the CQL): SRU CQL on `jsru.kb.nl`. Booleans need explicit `AND` / `OR` and parentheses; NOT is `a NOT b`
   (`AND NOT` is a syntax error). Dates must be full days (`dc.date>=1925-03-10`); a month-only value is ignored.
   Paper filter is `ppn=<id>` (no title-name index), place of publication `dcx.spatialCreation="…"`, sort is
   `sortby dc.date/sort.ascending|descending`. Proximity, fuzzy and language have no working index.

@@ -213,7 +213,7 @@ class WestCompileTest(unittest.TestCase):
             def post_form(self, url, form):
                 seen["post_form"] = (url, form)
                 return "[]"
-        for pid, kind, key in (("delpher", "get_text", "query"), ("belgicapress", "post_form", None),
+        for pid, kind, key in (("belgicapress", "post_form", None),
                                ("europeana_news", "get_json", None), ("internet_archive", "get_json", None),
                                ("trove", "get_json", None)):
             seen.clear()
@@ -224,9 +224,7 @@ class WestCompileTest(unittest.TestCase):
                 pass
             sent = seen[kind][1]
             comp = mod.compile_query(q)["params"]
-            if pid == "delpher":
-                self.assertEqual(sent["query"], comp["query"])
-            elif pid == "belgicapress":
+            if pid == "belgicapress":
                 self.assertEqual({k: v for k, v in sent.items() if v}, {**{k: v for k, v in comp.items()},
                                  "lang": "en", "per_type": "0", "per_sel": "0"})
             elif pid == "internet_archive":

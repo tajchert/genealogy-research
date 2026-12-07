@@ -25,15 +25,21 @@ class FakeHttp:
 
 
 class DelpherTest(unittest.TestCase):
-    def test_search_and_text(self):
-        mod, http = portal("delpher"), offline_http()
-        hits = mod.search(http, '"Jan Kowalski"', years=(1900, 1980), limit=3)
-        self.assertEqual(len(hits), 3)
-        h = hits[0]
-        self.assertEqual((h.kind, h.date, h.page), ("article", "1975-06-04", "17"))
-        self.assertIn("De Telegraaf", h.title)
-        self.assertTrue(h.url.startswith("https://www.delpher.nl/"))
-        self.assertIn("Kowalski", mod.fetch_text(http, h))
+    def test_manual_only_robots_closed(self):
+        mod = portal("delpher")
+        self.assertEqual(mod.PORTAL["needs"], "manual")
+        self.assertEqual(pc.skip_reason(mod), "manual only")
+        self.assertIn("robots.txt", mod.PORTAL["status"])
+        for kw in ({}, {"q": pc.Query(phrases=["Jan Kowalski"], date_from="1925")}):
+            with self.assertRaises(pc.WallError) as cm:         # no fixture needed: no network is attempted
+                mod.search(offline_http(), '"Jan Kowalski"', **kw)
+            self.assertTrue(cm.exception.url.startswith("https://www.delpher.nl/nl/kranten/results?query="))
+            self.assertIn("Kowalski", cm.exception.url)
+
+    def test_explain_still_compiles(self):
+        c = portal("delpher").compile_query(pc.Query(phrases=["Jan Kowalski"], date_from="1925"))
+        self.assertIn("dc.date>=1925", c["params"]["query"])
+        self.assertTrue(c["url"].startswith("https://www.delpher.nl/"))
 
     def test_cql_year_syntax(self):
         cql = portal("delpher")._cql('"Jan Kowalski"', (1900, 1939), "Siedlce")

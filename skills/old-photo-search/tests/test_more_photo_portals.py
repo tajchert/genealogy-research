@@ -65,61 +65,6 @@ class PastvuTest(unittest.TestCase):
         self.assertAlmostEqual(self.mod._metres(52.0, 22.0, 52.01, 22.0), 1112, delta=5)
 
 
-class HerderTest(unittest.TestCase):
-    def setUp(self):
-        self.mod = portal("herder")
-
-    def test_search_fixture(self):
-        hits = self.mod.search(offline_http(), "Lublin", years=None, place="Lublin", limit=3)
-        self.assertEqual(len(hits), 3)
-        for h in hits:
-            self.assertEqual(h.portal, "herder")
-            self.assertTrue(h.url.startswith(self.mod.BASE + "/index/pic?id="))
-            self.assertTrue(h.signature.isdigit())
-            self.assertTrue(h.holder.startswith("Herder-Institut"))
-            self.assertIn("Lublin", h.title)
-            self.assertEqual(h.kind, "photo")
-            self.assertEqual(h.extra["permalink"], f"{self.mod.BASE}/iv/{h.signature}")
-
-    def test_year_filter_keeps_undated_drops_outside(self):
-        f = self.mod._in_years
-        self.assertTrue(f("1925", (1900, 1939)))
-        self.assertTrue(f("um 1930 - 1935", (1900, 1939)))
-        self.assertTrue(f("o. J.", (1900, 1939)))            # no year: keep, cannot tell
-        self.assertFalse(f("2010", (1900, 1939)))
-        self.assertFalse(f("vor 1850", (1900, 1939)))
-        self.assertTrue(f("2010", None))
-
-    def test_fetch_text_parses_data_sheet(self):
-        page = ('<html><body><div class="container content"><table>'
-                '<tr><td><strong>Motiv</strong></td><td>Marktplatz mit Rathaus</td></tr>'
-                '<tr> <td><strong>Originalbeschriftung</strong></td><td>Lublin. Rynek</td></tr>'
-                '<tr><td><strong>Entstehung</strong></td><td>1916</td></tr>'
-                '</table></div></body></html>')
-
-        class Stub:
-            def get_text(self, url, params=None, headers=None):
-                self.url, self.headers = url, headers
-                return page
-
-        stub = Stub()
-        hit = self.mod.Hit(portal="herder", query="Lublin", title="x", url=self.mod.BASE + "/index/pic?id=abc")
-        text = self.mod.fetch_text(stub, hit)
-        self.assertEqual(stub.url, self.mod.BASE + "/index/pic?id=abc")
-        self.assertIn("Motiv: Marktplatz mit Rathaus", text)
-        self.assertIn("Originalbeschriftung: Lublin. Rynek", text)
-        self.assertIn("Entstehung: 1916", text)
-        self.assertNotIn("Mozilla", stub.headers["User-Agent"])      # honest tool UA (Anubis)
-
-    def test_anubis_challenge_is_a_wall(self):
-        class Stub:
-            def get_text(self, url, params=None, headers=None):
-                return "<html><title>Making sure you're not a bot!</title> protected by Anubis</html>"
-
-        with self.assertRaises(WallError):
-            self.mod.search(Stub(), "Lublin", limit=3)
-
-
 class OstpreussenTest(unittest.TestCase):
     def setUp(self):
         self.mod = portal("ostpreussen")

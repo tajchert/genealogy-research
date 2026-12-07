@@ -3,7 +3,7 @@
 All checked Dec 2026 from one machine (Poland, plain Python `urllib`, polite 1 s pacing). Run with
 `scripts/newspaper_search.py --name "Jan Kowalski" --years 1900-1939 --portals <id,id> --fetch-text 3`.
 `--fetch-text N` saves the OCR of the top N hits to `texts/<portal>_<n>.txt` and prints the context.
-Portal ids: `chronam europeana_news ddb_zeitungsportal gallica delpher trove paperspast belgicapress internet_archive`.
+Portal ids: `chronam europeana_news ddb_zeitungsportal gallica delpher (manual) trove paperspast belgicapress internet_archive`.
 
 Contents: status table, per-portal notes, walls, what to do when a portal is walled.
 
@@ -11,7 +11,7 @@ Contents: status table, per-portal notes, walls, what to do when a portal is wal
 
 | id | needs | what works | observed speed | fetch_text | manual URL |
 |---|---|---|---|---|---|
-| delpher | api | NL newspaper articles 1618-1995, OCR hit per article (paper, date, page) | ~0.3 s | yes, article OCR | delpher.nl/nl/kranten/results?query=… |
+| delpher | manual | nothing: robots.txt closes `jsru.kb.nl` and `resolver.kb.nl` to automated clients (checked Dec 2026); Dutch press still reachable via `europeana_news` | n/a | no | delpher.nl/nl/kranten/results?query=… |
 | ddb_zeitungsportal | api (key optional) | German-language press, page-level OCR hits with highlights | ~0.2 s | yes, full page OCR | deutsche-digitale-bibliothek.de/search/newspaper?query=… |
 | europeana_news | api (demo key) | OCR hits across ~25 national libraries (ANNO, Delpher, Latvia, Estonia, Finland …), issue level | ~1-2 s | contexts only | europeana.eu/en/search?query=…&qf=collection:newspaper&api=fulltext |
 | internet_archive | api | OCR page hits in the `newspapers` collection (Polish-American, Odsiecz, Chicago Tribune …) | ~1-3 s | yes, text around the match | archive.org/search?query=…&sin=TXT |
@@ -23,10 +23,11 @@ Contents: status table, per-portal notes, walls, what to do when a portal is wal
 
 ## Per-portal notes
 
-**delpher** — SRU at `jsru.kb.nl/sru/sru`, `x-collection=DDD_artikel`, `recordSchema=ddd`. Date filter must be
-`dc.date>=1900 AND dc.date<=1939` (year granularity); the documented `dc.date within "…"` silently returns 0.
-Hit = article; `fetch_text` resolves the `…:ocr` identifier (XML `<text><p>`). Only articles, so a name in a
-list of names or an advert is found as its own article.
+**delpher** — manual since Dec 2026: robots.txt closes `jsru.kb.nl` and `resolver.kb.nl`, the hosts the old adapter
+used, so the runner prints the delpher.nl link instead. The user searches there (Delpher articles are single OCR'd
+articles, so a name in a list or advert is found as its own article). The CQL that `--explain` prints
+(`dc.date>=1900 AND dc.date<=1939`, year granularity; `dc.date within` silently returns 0) is the syntax reference.
+`europeana_news` also indexes part of the Dutch press.
 
 **ddb_zeitungsportal** — the website is behind an Anubis "not a bot" proof-of-work page and is never touched.
 The Solr index (`api.deutsche-digitale-bibliothek.de/search/index/newspaper-issues/select`, field

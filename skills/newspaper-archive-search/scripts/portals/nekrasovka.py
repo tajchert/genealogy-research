@@ -15,11 +15,15 @@ post-filtered. Declared: wildcard (Седле* 3657; the * is a prefix match), d
 sort (book_year asc/desc re-orders; there is no relevance order, default is date added), language (ISO 639-2 codes:
 Варшава pol 2, eng 21, ukr 5, ger 0). Date filter works on whole years only.
 PRE-1918 ORTHOGRAPHY: the OCR keeps the old spelling, so send both forms ("Сѣдлецъ" 36 hits, "Седлец" 227, "Седльце" 16).
+No OR, so an any-group of forms with no shared stem is FANNED OUT: one request per form (at most MAX_FANOUT = 4),
+results merged round-robin and de-duplicated. A null or missing OCR text is empty text; a response that is not the
+documented shape raises FetchError (the runner reports the portal as failed, it never crashes).
 """
 import re
 import urllib.parse
+from itertools import zip_longest
 
-from portal_common import FEATURES, Hit, clean_html, date_bounds, query_features
+from portal_common import FEATURES, FetchError, Hit, clean_html, common_stem, date_bounds, query_features
 
 SITE = "https://electro.nekrasovka.ru"
 API = "https://api.electro.nekrasovka.ru/api"
@@ -33,6 +37,7 @@ PORTAL = {
 }
 ISO3 = {"ru": "rus", "pl": "pol", "uk": "ukr", "en": "eng", "de": "ger", "fr": "fre", "be": "bel", "lt": "lit",
         "la": "lat", "it": "ita", "es": "spa", "cs": "cze", "yi": "yid", "he": "heb"}
+MAX_FANOUT = 4
 _ID = re.compile(r"/books/(\d+)(?:/pages/(\d+))?")
 
 
@@ -52,60 +57,103 @@ def _body(text, years=None, language="", sort="relevance", limit=12, offset=0):
             "offset": offset, "common_type": ""}
 
 
-def compile_query(q):
-    """Query -> POST body. The engine ANDs words: terms, phrase words, the first form of every any-group (or a
-    shared-stem wildcard when the forms share a prefix) and the place are sent; date_from/date_to (whole years),
-    language and sort go to filters. Phrase, OR groups, NOT, near, fuzzy, day dates, title, place, region are
-    post-filtered."""
-    from portal_common import common_stem
-    uns = query_features(q) - {"wildcard", "date_year", "sort", "language"}
+def _texts(q):
+    """Request texts for q: one, or one per form of the first any-group that has no shared-stem wildcard."""
+    if q.raw:
+        return [q.raw]
     words = list(q.all) + [w for p in q.phrases for w in p.split()] + [w for ts, _ in q.near for t in ts for w in t.split()]
+    slots, fan = list(words), None
     for g in (g for g in q.any if g):
-        words.append(g[0] if len(g) == 1 else (common_stem(g) or g[0]))
-    if q.place and q.place.lower() not in " ".join(words).lower():
-        words.append(q.place)
-    text = q.raw or " ".join(dict.fromkeys(w for t in words for w in t.split()))
+        stem = g[0] if len(g) == 1 else common_stem(g)
+        if stem:
+            slots.append(stem)
+        elif fan is None:
+            fan = g[:MAX_FANOUT]
+            slots.append(None)
+        else:
+            slots.append(g[0])
+    out = []
+    for form in (fan or [None]):
+        ws = [form if w is None else w for w in slots]
+        if q.place and q.place.lower() not in " ".join(ws + (fan or [])).lower():
+            ws.append(q.place)
+        out.append(" ".join(dict.fromkeys(w for t in ws for w in t.split())))
+    return list(dict.fromkeys(out))
+
+
+def compile_query(q):
+    """Query -> POST body. The engine ANDs words: terms, phrase words, the place and, per any-group, a shared-stem
+    wildcard (or the first form); a group without a shared stem is fanned out into one request per form (`variants`,
+    at most MAX_FANOUT; `body`/`query` are the first). date_from/date_to (whole years), language and sort go to
+    filters. Phrase, OR groups, NOT, near, fuzzy, day dates, title, region are post-filtered."""
+    uns = query_features(q) - {"wildcard", "date_year", "sort", "language"}
+    variants = _texts(q)
+    text = variants[0]
     lo, hi = date_bounds(q)
     years = (int(lo[:4]) if lo else None, int(hi[:4]) if hi else None)
     body = _body(text, years, q.language, q.sort)
     url = PORTAL["manual_url"].format(q=urllib.parse.quote(text))
     if lo or hi:
         url += "&dates=" + f"{years[0] or 1564},{years[1] or 2026}"
-    return {"query": text, "body": body, "params": body, "unsupported": sorted(uns, key=FEATURES.index), "url": url}
+    return {"query": text, "body": body, "params": body, "variants": variants,
+            "bodies": [_body(t, years, q.language, q.sort) for t in variants],
+            "unsupported": sorted(uns, key=FEATURES.index), "url": url}
+
+
+def _items(resp, url):
+    """The documented response['items'] list, or FetchError when the shape is something else."""
+    if not isinstance(resp, dict) or not isinstance(resp.get("response"), dict):
+        raise FetchError(url, "unexpected response shape (no 'response' object)")
+    items = resp["response"].get("items")
+    if items is None:
+        items = []
+    if not isinstance(items, list) or not all(isinstance(i, dict) for i in items):
+        raise FetchError(url, "unexpected response shape ('items' is not a list of objects)")
+    return resp["response"], items
+
+
+def _hit(it, body, total):
+    m = _ID.search(it.get("url") or "")
+    if not m:
+        return None
+    bid, pg = m.group(1), m.group(2) or ""
+    crumbs = [c for c in (it.get("breadcrumbs") or []) if c]
+    periodical = bool(crumbs and crumbs[0].get("url") == "/editions")
+    kind = {"visuals": "photo"}.get(it.get("type"), "newspaper-page" if periodical and pg else "issue"
+                                    if periodical else "other")
+    ed = it.get("edition") or {}
+    title = re.sub(r"\s+", " ", clean_html(it.get("title") or "")).strip()
+    return Hit(
+        portal="nekrasovka", query=body["query"], title=title[:200], url=SITE + it["url"],
+        date=str(it.get("year") or ""), kind=kind, page=pg,
+        image_url=API + it["image"] if it.get("image") else "", holder="Nekrasov Library, Moscow",
+        signature=f"books/{bid}" + (f"/pages/{pg}" if pg else ""),
+        extra={"book_id": bid, "type": it.get("type"), "edition": ed.get("title", ""), "total": total,
+               "section": " / ".join(c.get("title", "") for c in crumbs if c.get("title"))})
 
 
 def search(http, query, *, years=None, place=None, limit=20, q=None):
     if q is not None:
-        c = compile_query(q)
-        text, body = c["query"], c["body"]
+        bodies = compile_query(q)["bodies"]
     else:
         text = f"{query} {place}" if place and place.lower() not in query.lower() else query
         text = re.sub(r'["()]', " ", text)
-        body = _body(" ".join(text.split()), years)
-    body = dict(body, limit=min(max(limit, 1), 50), offset=0)
-    resp = http.post_json(f"{API}/search/books", body).get("response") or {}
-    hits = []
-    for it in resp.get("items") or []:
-        m = _ID.search(it.get("url") or "")
-        if not m:
-            continue
-        bid, pg = m.group(1), m.group(2) or ""
-        crumbs = [c for c in (it.get("breadcrumbs") or []) if c]
-        periodical = bool(crumbs and crumbs[0].get("url") == "/editions")
-        kind = {"visuals": "photo"}.get(it.get("type"), "newspaper-page" if periodical and pg else "issue"
-                                        if periodical else "other")
-        ed = it.get("edition") or {}
-        title = re.sub(r"\s+", " ", clean_html(it.get("title") or "")).strip()
-        hits.append(Hit(
-            portal="nekrasovka", query=body["query"], title=title[:200], url=SITE + it["url"],
-            date=str(it.get("year") or ""), kind=kind, page=pg,
-            image_url=API + it["image"] if it.get("image") else "", holder="Nekrasov Library, Moscow",
-            signature=f"books/{bid}" + (f"/pages/{pg}" if pg else ""),
-            extra={"book_id": bid, "type": it.get("type"), "edition": ed.get("title", ""), "total": resp.get("items_count"),
-                   "section": " / ".join(c.get("title", "") for c in crumbs if c.get("title"))}))
-        if len(hits) >= limit:
-            break
-    return hits
+        bodies = [_body(" ".join(text.split()), years)]
+    url, lists = f"{API}/search/books", []
+    for body in bodies:
+        body = dict(body, limit=min(max(limit, 1), 50), offset=0)
+        resp, items = _items(http.post_json(url, body), url)
+        try:
+            lists.append([h for h in (_hit(it, body, resp.get("items_count")) for it in items) if h])
+        except (AttributeError, TypeError, KeyError) as e:
+            raise FetchError(url, f"unexpected item shape ({type(e).__name__}: {e})")
+    hits, seen = [], set()
+    for row in zip_longest(*lists):                       # round-robin: every form is represented
+        for h in row:
+            if h and h.url not in seen:
+                seen.add(h.url)
+                hits.append(h)
+    return hits[:limit]
 
 
 def fetch_text(http, hit):
@@ -113,7 +161,16 @@ def fetch_text(http, hit):
     bid, pg = hit.extra.get("book_id"), hit.page
     if not (bid and pg):
         return ""
-    data = http.get_json(f"{API}/books/{bid}/pages", params={"limit": 1, "offset": int(pg) - 1})
-    items = (data.get("response") or {}).get("items") or []
-    text = items[0].get("text", "") if items else ""
+    url = f"{API}/books/{bid}/pages"
+    try:
+        offset = int(pg) - 1
+    except ValueError:
+        return ""
+    data = http.get_json(url, params={"limit": 1, "offset": offset})
+    _resp, items = _items(data, url)
+    text = items[0].get("text") if items else ""
+    if text is None:
+        text = ""
+    if not isinstance(text, str):
+        raise FetchError(url, "unexpected response shape ('text' is not a string)")
     return re.sub(r"[ \t]+", " ", clean_html(re.sub(r"<br\s*/?>", "\n", text))).strip()

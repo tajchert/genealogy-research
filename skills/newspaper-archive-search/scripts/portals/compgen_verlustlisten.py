@@ -17,11 +17,18 @@ pageValue02=1915 -> 319 (year), 191* -> 1 224 (decade). Not usable: firstname Ja
 form Johann), a day (1915-03* gave no count). Diacritics do not match: Wróbel -> 0, so names are folded to ASCII
 (ł -> l, ó -> o); the place must be the German name of the time (Kattowitz, Lemberg, Posen), see --place-forms.
 Detail page /search/show/<id> carries the entry; the scan is files.genealogy.net/verlustlisten/<page>.jpeg.
+Paging: 50 rows per page; search() pages (at most MAX_PAGES) until `limit` hits survive the date filter or the
+results end. Dates: the form takes one year or a decade only, so a wider or finer range (1917-1918, a day) is
+applied here on each row's printed date (rows without a usable date stay, marked "unchecked").
+Recording fixtures: the pages carry a per-session CSRF token; `scrub()` replaces it with a placeholder and
+`search()` / `fetch_text()` re-save the recorded fixture scrubbed (see _scrub_recording).
 """
+import json
+import os
 import re
 import urllib.parse
 
-from portal_common import Hit, clean_html, fold
+from portal_common import Hit, _canon_url, clean_html, date_bounds, date_precision, fold, request_key
 
 BASE = "https://des.genealogy.net/eingabe-verlustlisten/search/index"
 SHOW = "https://des.genealogy.net/search/show/"
@@ -38,6 +45,31 @@ PORTAL = {
 FIELDS = ("lastname", "firstname", "value01", "value02", "value03", "value04", "value05", "value06", "value08",
           "value09", "pageValue01", "pageValue02", "pageName")
 MAX_PLACES = 3
+MAX_PAGES = 5
+PAGE_ROWS = 50
+CSRF = "CSRF-TOKEN-PLACEHOLDER"
+
+
+def scrub(body):
+    """Replace per-session secrets (the Spring CSRF token) with a fixed placeholder, for fixtures."""
+    return re.sub(r'(<meta\s+name="_csrf"\s+content=")[^"]*', r"\g<1>" + CSRF, body or "")
+
+
+def _scrub_recording(http, url, params=None):
+    """When the runner records fixtures (--record), rewrite the one just saved with the secrets scrubbed."""
+    rec = getattr(http, "record_dir", None)
+    if not rec:
+        return
+    path = os.path.join(rec, getattr(http, "portal", None) or "misc",
+                        request_key("GET", _canon_url(url, params)) + ".json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            fx = json.load(f)
+        fx["body"] = scrub(fx.get("body"))
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(fx, f, ensure_ascii=False, indent=1)
+    except (OSError, ValueError):
+        pass
 
 
 def _ascii(s):
@@ -46,7 +78,9 @@ def _ascii(s):
 
 def names_from(query=None, q=None):
     """(surname, given) from an advanced Query (near / any / all) or a legacy '"Given Surname"' string."""
-    if q is not None:
+    if q is not None and q.raw:                    # portal-native text beats the structured terms (filters still apply)
+        query = q.raw
+    elif q is not None:
         for terms, _d in q.near:
             if len(terms) >= 2:
                 return terms[-1], terms[0]
@@ -58,8 +92,6 @@ def names_from(query=None, q=None):
             return q.all[-1], (q.all[0] if len(q.all) > 1 else "")
         if q.phrases:
             query = q.phrases[0]
-        elif q.raw:
-            query = q.raw
     parts = re.sub(r'["()]', " ", query or "").replace(" OR ", " ").split()
     return (parts[-1], parts[0]) if len(parts) > 1 else ((parts[0], "") if parts else ("", ""))
 
@@ -105,6 +137,8 @@ def compile_query(q):
     uns = set()
     if wide:
         uns.add("date_year")
+    if {date_precision(q.date_from), date_precision(q.date_to)} - {"", "year"}:
+        uns.add("date_day")                         # the form knows years only: the day is checked on each row
     for feat, bad in (("not", q.exclude), ("title", q.titles), ("language", q.language), ("region", q.region)):
         if bad:
             uns.add(feat)
@@ -133,7 +167,37 @@ def parse_rows(html):
 
 
 def _get(http, params):
-    return http.get_text(BASE, params=params)
+    body = http.get_text(BASE, params=params)
+    _scrub_recording(http, BASE, params)
+    return body
+
+
+def _bounds(q, years):
+    """(lo, hi) as ISO days ('' = open) from the Query, else from the legacy years tuple."""
+    if q is not None:
+        return date_bounds(q)
+    if years and (years[0] or years[1]):
+        return (f"{years[0]:04d}-01-01" if years[0] else ""), (f"{years[1]:04d}-12-31" if years[1] else "")
+    return "", ""
+
+
+def _need_len(q):
+    """Characters of an ISO date the query's dates are given to: 4 (year), 7 (month), 10 (day)."""
+    if q is None:
+        return 4
+    return {"": 4, "year": 4, "month": 7, "day": 10}[max((date_precision(q.date_from), date_precision(q.date_to)),
+                                                         key=lambda p: ("", "year", "month", "day").index(p))]
+
+
+def _in_range(date, lo, hi, need=4):
+    """(ok, exact): ok False = the row's date lies outside [lo, hi]; exact False = no usable date, or one coarser
+    than the precision asked (`need` characters), so the row is kept but cannot be confirmed."""
+    m = re.match(r"\s*(\d{4})(?:-(\d\d)(?:-(\d\d))?)?", date or "")
+    if not m:
+        return True, False
+    d = "-".join(x for x in m.groups() if x)
+    n = len(d)
+    return ((not lo or d >= lo[:n]) and (not hi or d <= hi[:n])), n >= need
 
 
 def search(http, query, *, years=None, place=None, limit=20, q=None):
@@ -141,31 +205,48 @@ def search(http, query, *, years=None, place=None, limit=20, q=None):
     if not sur:
         return []
     year, _wide = _year_arg(q, years)
+    lo, hi = _bounds(q, years)
+    need = _need_len(q)
     places = _places(q, place) or [""]
     seen, hits, total = set(), [], 0
     for pl in places:
-        html = _get(http, _params(sur, given, pl, year)) if given else ""
-        if given and not _num(html):          # the lists use German first names (Jan -> Johann): retry without
-            html = ""
-        if not html:
-            html = _get(http, _params(sur, "", pl, year))
-        total += _num(html)
-        for r in parse_rows(html):
-            if r["id"] in seen:
-                continue
-            seen.add(r["id"])
-            full = " ".join(x for x in (r["firstname"], r["lastname"]) if x)
-            where = r["place"] + (f" [{r['regiment']}]" if r["regiment"] else "")
-            bits = [b for b in (r["status"], r["list"], r["rank"], r["note1"], r["note2"], f"b. {r['born']}" if r["born"] else "") if b]
-            hits.append(Hit(
-                portal="compgen_verlustlisten", query=f"{given} {sur}".strip(), title=f"{full}, {where}",
-                url=SHOW + r["id"], date=r["date"], kind="list-entry", snippet="; ".join(bits),
-                image_url=SCAN.format(page=r["page"]) if r["page"] else "", holder="CompGen / DES",
-                signature=r["gov_id"], page=r["page"],
-                extra={"name": full, "lastname": r["lastname"], "firstname": r["firstname"], "place": r["place"],
-                       "regiment": r["regiment"], "list": r["list"], "status": r["status"], "year": r["date"][:4],
-                       "page": r["page"], "issue": r["issue"], "gov_id": r["gov_id"], "total": total,
-                       "query_place": pl}))
+        use_given = given
+        for page in range(MAX_PAGES):
+            html = _get(http, _params(sur, use_given, pl, year, page))
+            if page == 0 and use_given and not _num(html):   # the lists use German first names (Jan -> Johann)
+                use_given = ""
+                html = _get(http, _params(sur, "", pl, year, page))
+            n = _num(html)
+            if page == 0:
+                total += n
+            rows = parse_rows(html)
+            for r in rows:
+                if r["id"] in seen:
+                    continue
+                seen.add(r["id"])
+                ok, exact = _in_range(r["date"], lo, hi, need)
+                if not ok:
+                    continue
+                full = " ".join(x for x in (r["firstname"], r["lastname"]) if x)
+                where = r["place"] + (f" [{r['regiment']}]" if r["regiment"] else "")
+                bits = [b for b in (r["status"], r["list"], r["rank"], r["note1"], r["note2"],
+                                    f"b. {r['born']}" if r["born"] else "") if b]
+                h = Hit(
+                    portal="compgen_verlustlisten", query=f"{given} {sur}".strip(), title=f"{full}, {where}",
+                    url=SHOW + r["id"], date=r["date"], kind="list-entry", snippet="; ".join(bits),
+                    image_url=SCAN.format(page=r["page"]) if r["page"] else "", holder="CompGen / DES",
+                    signature=r["gov_id"], page=r["page"],
+                    extra={"name": full, "lastname": r["lastname"], "firstname": r["firstname"],
+                           "place": r["place"], "regiment": r["regiment"], "list": r["list"],
+                           "status": r["status"], "year": r["date"][:4], "page": r["page"], "issue": r["issue"],
+                           "gov_id": r["gov_id"], "total": total, "query_place": pl})
+                if (lo or hi) and not exact:
+                    h.extra["post_filter"] = "unchecked"      # no usable / too coarse a date for the range asked
+                hits.append(h)
+                if len(hits) >= limit:
+                    break
+            if len(hits) >= limit or len(rows) < PAGE_ROWS or (page + 1) * PAGE_ROWS >= n:
+                break
         if len(hits) >= limit:
             break
     return hits[:limit]
@@ -174,5 +255,6 @@ def search(http, query, *, years=None, place=None, limit=20, q=None):
 def fetch_text(http, hit):
     """The entry page as plain text (the page number, issue, date and every field of the row)."""
     html = http.get_text(hit.url)
+    _scrub_recording(http, hit.url)
     m = re.search(r"Page Number.*?(?=Report a transcription)", clean_html(html), re.S)
     return (m.group(0) if m else clean_html(html)[:800]).strip() + f"\nScan: {hit.image_url}"

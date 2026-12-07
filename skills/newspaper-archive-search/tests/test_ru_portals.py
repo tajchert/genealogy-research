@@ -8,8 +8,7 @@ import portal_common as pc  # noqa: E402  (harness puts scripts/ on sys.path)
 class RuPortalsTest(unittest.TestCase):
     def setUp(self):
         self.http = offline_http()
-        self.nlr = portal("nlr")         # load_portals returns a fresh module object per call: patch the one we use
-        self.nlr._bucket = lambda: 0     # the recorded guest-token URL carries t=0
+        self.nlr = portal("nlr")         # offline replay keys the guest token on t=0 (no monkeypatching needed)
 
     def test_meta(self):
         for pid, needs in [("nekrasovka", "api"), ("nlr", "api"), ("prlib", "manual"), ("gwar", "manual"),

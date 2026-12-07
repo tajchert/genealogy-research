@@ -34,7 +34,8 @@ render. Sites change; if a recipe fails twice, stop, note it, and give the user 
 | Ukraine `libraria.ua` | 200 | Browser/User | Periodicals browsable by title; weak full-text. |
 | Russia: NLR catalogue `primo.nlr.ru`, Nekrasovka `electro.nekrasovka.ru` | 200 (Dec 2026) | **Script** (`nlr`, `nekrasovka`) | See `automation-ru.md`. NLR gives catalogue records (which titles/years exist), Nekrasovka gives OCR. |
 | Russia: `prlib.ru`, `rusneb.ru`, `gwar.mil.ru`, `pamyat-naroda.ru` | JS check / 403 VPN page / TLS stall / 403 (Dec 2026) | User | Geoblocked or challenged; one-click links only, never via proxy. |
-| CompGen Verlustlisten, Adressbücher `des.genealogy.net`, `adressbuecher.genealogy.net` | 200 (Dec 2026) | **Script** (`compgen_verlustlisten`, `adressbuecher`) | Prussian WWI loss lists; German city address books. See `automation-de-at.md`. |
+| CompGen Verlustlisten `des.genealogy.net` | 200 (Dec 2026) | **Script** (`compgen_verlustlisten`) | Prussian WWI loss lists. See `automation-de-at.md`. |
+| CompGen Adressbücher `adressbuecher.genealogy.net` | 200, but robots.txt `Disallow: /` (Dec 2026) | User (`adressbuecher` prints the link) | German city address books; robots.txt closes the whole site to automated clients. |
 | DigiPress (BSB) `digipress.digitale-sammlungen.de` | 200 (Dec 2026) | **Script** (`digipress`) | Bavarian and other German papers, full text. |
 | Lehmann (Wienbibliothek), Hungaricana | proof-of-work page / 403 (Dec 2026) | User | Vienna address books 1859–1942; Hungarian archives and libraries. |
 | Gallica `gallica.bnf.fr` | 403 Cloudflare (SRU too) | User/Browser | The SRU API is fine in a browser; scripts get the challenge page. |
@@ -45,7 +46,7 @@ render. Sites change; if a recipe fails twice, stop, note it, and give the user 
 | Trove `trove.nla.gov.au` | 200 (JS); API v3 `api.trove.nla.gov.au/v3/result` 401 | Browser/User | API needs a free key (user registers). |
 | Papers Past | 200 but "Making sure you're not a bot" page to curl | User/Browser | |
 | British Newspaper Archive | 403 | User | Search free, reading pages paid. |
-| Delpher | 200 to plain curl, 403 with a browser user agent | Browser/User | Result pages are JS; the response varies with the client, so don't rely on it. |
+| Delpher, `jsru.kb.nl`, `resolver.kb.nl` | robots.txt closes the hosts to automated clients (Dec 2026) | User (`delpher` prints the link) | Result pages are JS; the old SRU adapter was withdrawn. |
 | Belgicapress `belgicapress.be` | dead (timeout) | User | Unverified. |
 | Hemeroteca Digital Brasileira `bndigital.bn.gov.br/hemeroteca-digital/` | 403 | User/Browser | |
 | JPress / NLI `nli.org.il/en/newspapers/` | 403 | User/Browser | Old `web.nli.org.il/.../JPress` links are gone (410). |

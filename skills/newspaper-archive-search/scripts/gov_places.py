@@ -129,9 +129,12 @@ def select_objects(objs, name):
 
 def forms_from_objects(objs, name):
     keep = select_objects(objs, name)
+    # Settlements (cities, towns, villages) count; districts, Kreise, parishes (lesser tiers than the best match) do
+    # not. A village that is the only exact match (Nowa Wieś -> Neudorf) is the best match, so its aliases stay.
+    cap = max(1, min((_tier(o) for o in keep), default=1))
     seen, found = set(), []
     for o in keep:
-        if _tier(o) > 1:                                        # districts, Kreise, parishes: other names
+        if _tier(o) > cap:
             continue
         for lang, v in o["names"]:
             v = _clean(v)

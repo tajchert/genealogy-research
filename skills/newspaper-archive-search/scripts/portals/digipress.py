@@ -13,12 +13,20 @@ Siedl* 14 994; "Siedlce Lublin"~5 106; (a OR b) groups; fromYear=1914&untilYear=
 publication) 85; 20-30 Nov 1864 7, 26-30 Nov 1864 6 (day dates); sort=chroasc starts with 1804. Send BOTH from and
 until: a from alone acts as that one year. Anubis challenges "Mozilla" agents, so requests send an honest tool UA. Not supported: title (the multi-select field's name was not found),
 fuzzy, language, region. The Fraktur long s (ſ) is in the OCR: search the plain spelling, the index folds it.
+Paging (proved live Dec 2026): `start` is the page index in pages of `rows` (start=1 is the second page); rows is
+capped at 20, so search() pages (at most MAX_PAGES) until `limit` hits are in or the results end.
+Lucene reserved characters in structured terms and phrases (+ - ! ( ) { } [ ] ^ " ~ : \\ /) are escaped; the
+wildcards * ? are kept and a raw query (--raw) passes unchanged.
+Recording fixtures: result links carry a `;jsessionid=...`; `scrub()` replaces it with a placeholder and search()
+re-saves the recorded fixture scrubbed (see _scrub_recording).
 """
 import html as _html
+import json
+import os
 import re
 import urllib.parse
 
-from portal_common import Hit, WallError, clean_html, date_bounds, fold
+from portal_common import Hit, WallError, _canon_url, clean_html, date_bounds, fold, request_key
 
 BASE = "https://digipress.digitale-sammlungen.de"
 PORTAL = {
@@ -32,25 +40,63 @@ PORTAL = {
 }
 SORTS = {"date_asc": "chroasc", "date_desc": "chrodesc"}
 MAX_ROWS = 20
+MAX_PAGES = 5
 # Anubis proof-of-work page for "Mozilla/..." agents (the runner's default); an honest tool agent is let through.
 UA = {"User-Agent": "genealogy-research-skill/1.0 (polite research tool)"}
 
 
+def scrub(body):
+    """Replace the servlet session id in result links with a fixed placeholder, for fixtures."""
+    return re.sub(r"(?i)(;jsessionid=)[^?\"'&\s<>;]+", r"\g<1>SESSIONID", body or "")
+
+
+def _scrub_recording(http, url, params=None):
+    """When the runner records fixtures (--record), rewrite the one just saved with the session id scrubbed."""
+    rec = getattr(http, "record_dir", None)
+    if not rec:
+        return
+    path = os.path.join(rec, getattr(http, "portal", None) or "misc",
+                        request_key("GET", _canon_url(url, params)) + ".json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            fx = json.load(f)
+        fx["body"] = scrub(fx.get("body"))
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(fx, f, ensure_ascii=False, indent=1)
+    except (OSError, ValueError):
+        pass
+
+
 def _get(http, url, params=None):
     body = http.get_text(url, params=params, headers=UA)
+    _scrub_recording(http, url, params)
     if "Making sure you" in body[:3000] and "not a bot" in body[:3000]:     # Anubis still challenges: a real wall
         raise WallError(url, "Anubis proof-of-work challenge")
     return body
 
 
+_LUCENE = re.compile(r'([+\-!(){}\[\]^"~:\\/&|])')
+
+
+def _esc(t):
+    """Escape Lucene reserved characters in a term; the wildcards * and ? stay."""
+    return _LUCENE.sub(r"\\\1", t)
+
+
+def _phr(t):
+    """A quoted phrase: inside quotes only " and \\ need escaping."""
+    return '"' + re.sub(r'(["\\])', r"\\\1", t) + '"'
+
+
 def _t(t):
-    return f'"{t}"' if " " in t.strip() else t.strip()
+    t = t.strip()
+    return _phr(t) if " " in t else _esc(t)
 
 
 def compile_query(q):
     """Query -> /search/extended params (content is Lucene: AND / OR / NOT, groups, "phrase", "a b"~N, wildcards).
     Not applied: title, fuzzy, language, region (post-filtered)."""
-    uns, cl = set(), [_t(t) for t in q.all] + [f'"{p}"' for p in q.phrases]
+    uns, cl = set(), [_t(t) for t in q.all] + [_phr(p) for p in q.phrases]
     for g in (g for g in q.any if g):
         cl.append("(" + " OR ".join(_t(t) for t in g) + ")" if len(g) > 1 else _t(g[0]))
     for terms, dist in q.near:
@@ -58,7 +104,7 @@ def compile_query(q):
             cl.append("(" + " AND ".join(_t(t) for t in terms) + ")")
             uns.add("near")
         else:
-            cl.append('"' + " ".join(terms) + '"' + (f"~{int(dist)}" if dist else ""))
+            cl.append(_phr(" ".join(terms)) + (f"~{int(dist)}" if dist else ""))
     if q.place and fold(q.place) not in fold(" ".join(cl)):
         cl.append(_t(q.place))
     text = q.raw or (" AND ".join(cl) + "".join(f" NOT {_t(t)}" for t in q.exclude)).strip()
@@ -123,20 +169,27 @@ def search(http, query, *, years=None, place=None, limit=20, q=None):
             params += [("fromDay", 1), ("fromMonth", 1), ("fromYear", years[0] or 1500),
                        ("untilDay", 31), ("untilMonth", 12), ("untilYear", years[1] or 2025)]
     rows = max(1, min(limit, MAX_ROWS))
-    page = _get(http, BASE + "/search/extended", params + [("rows", rows)])
-    total, items = parse_results(page)
     text = dict(params)["content"]
-    hits = []
-    for it in items[:limit]:
-        f = it["fields"]
-        hits.append(Hit(
-            portal="digipress", query=text, title=it["title"], url=BASE + it["href"] + (f"?page={it['page']}" if it["page"] else ""), date=_iso(it["date"]),
-            kind="issue", snippet=" … ".join(it["snippets"][:2])[:500], image_url=it["image"],
-            holder="BSB Digipress", signature=it["href"].rsplit("/", 1)[-1].split("?")[0], page=it["page"],
-            extra={"published": f.get("Erschienen", ""), "distribution": f.get("Verbreitungsort(e)", ""),
-                   "hitsInIssue": it["hits"], "snippets": it["snippets"], "total": total, "query": text,
-                   "advanced": advanced}))
-    return hits
+    hits, seen = [], set()
+    for pg_no in range(MAX_PAGES):
+        page = _get(http, BASE + "/search/extended", params + [("rows", rows)] + ([("start", pg_no)] if pg_no else []))
+        total, items = parse_results(page)
+        for it in items:
+            if it["href"] in seen:
+                continue
+            seen.add(it["href"])
+            f = it["fields"]
+            hits.append(Hit(
+                portal="digipress", query=text, title=it["title"],
+                url=BASE + it["href"] + (f"?page={it['page']}" if it["page"] else ""), date=_iso(it["date"]),
+                kind="issue", snippet=" … ".join(it["snippets"][:2])[:500], image_url=it["image"],
+                holder="BSB Digipress", signature=it["href"].rsplit("/", 1)[-1].split("?")[0], page=it["page"],
+                extra={"published": f.get("Erschienen", ""), "distribution": f.get("Verbreitungsort(e)", ""),
+                       "hitsInIssue": it["hits"], "snippets": it["snippets"], "total": total, "query": text,
+                       "advanced": advanced}))
+        if len(hits) >= limit or len(items) < rows or (pg_no + 1) * rows >= total:
+            break
+    return hits[:limit]
 
 
 def fetch_text(http, hit):

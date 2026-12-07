@@ -13,9 +13,9 @@ a one-click link for the user. All statuses below: **checked Dec 2026**.
 | fbc_dlibra | api | open Solr (`/index/select`): regional digital libraries, photos and postcards | <1 s | the FBC web UI sits behind a proof-of-work page (a wall); Polona records excluded as duplicates | https://fbc.pionier.net.pl/search#/results?q={q} | Dec 2026 |
 | nac | browser | szukajwarchiwach (NAC) scans search, Playwright headless | ~3 s page, ~10-20 s per query | curl gets an Incapsula page, a real browser passes without tricks; slow, retried 3 times; years filtered client-side | https://www.szukajwarchiwach.gov.pl/ | Dec 2026 |
 | fotopolska | api | POST `nowa/search.php`: places, streets, buildings with thumbnails | ~1 s | no date filter; hits are pages of a place, not single photos; Polish names | https://fotopolska.eu/nowa/search.php | Dec 2026 |
-| deutsche_fotothek | api | free-text gallery page, 25 items | ~2 s | page is ISO-8859-1; no date filter (years applied to the date in the text); German terms; first page only | https://www.deutschefotothek.de/gallery/freitext/{q} | Dec 2026 |
+| deutsche_fotothek | manual | nothing (robots.txt closes the site to automated clients) | n/a | free-text gallery page 25 per page; no date filter; German terms | https://www.deutschefotothek.de/gallery/freitext/{q} | Dec 2026 |
 | bundesarchiv_bild | api | HTML search with JSON in `data-image-info`, `yearfrom`/`yearto` | ~2 s | 24 per page; 1939-45 Wehrmacht and Weimar material; German queries; result link is a signature search | https://bild.bundesarchiv.de/dba/de/search/?query={q} | Dec 2026 |
-| ushmm | api | plain HTML search, photo records | ~1-2 s | facet URLs get HTTP 418 (treated as a wall, not used); rights often restricted | https://collections.ushmm.org/search/?q={q} | Dec 2026 |
+| ushmm | manual | nothing (robots.txt closes the search pages; only /search/catalog/ records are open) | n/a | facet URLs get HTTP 418; rights often restricted | https://collections.ushmm.org/search/?q={q} | Dec 2026 |
 | onb | manual | nothing | n/a | PictureMaxx JS session app, no stable URL, no API | https://onb.wg.picturemaxx.com/ | Dec 2026 |
 
 Not automated here (hand the user the link, see `sources-by-region.md`): WBC and the FBC UI (proof-of-work

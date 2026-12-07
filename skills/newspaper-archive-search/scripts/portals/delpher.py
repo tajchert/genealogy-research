@@ -1,8 +1,10 @@
-"""Delpher (Koninklijke Bibliotheek, NL) — Dutch newspapers 1618-1995, article-level OCR search.
+"""Delpher (Koninklijke Bibliotheek, NL) — Dutch newspapers 1618-1995, article-level OCR search. MANUAL ONLY.
 
-Open SRU endpoint (jsru.kb.nl), no key: one hit = one OCR'd article with paper, date, page. fetch_text()
-resolves the article's `...:ocr` identifier to plain text. Fast (~1 s). Checked Dec 2026.
-Query syntax: CQL words ANDed, "quoted phrases", trailing wildcard (Kowalsk*); no OR in our adapter.
+Manual since Dec 2026: robots.txt on jsru.kb.nl and resolver.kb.nl closes both hosts to automated clients (the SRU
+endpoint this adapter used to call), so search() makes no request: it raises WallError with the one-click
+delpher.nl results URL for the user's own browser. compile_query() is kept so --explain still prints the native
+query and link. The CQL notes below were proved live before the robots.txt policy was read and are kept as the
+syntax reference for the user's own search form.
 
 Advanced search (compile_query = CQL; proved live Dec 2026, numberOfRecords, collection DDD_artikel):
   Wilhelmina 1 345 033; "Koningin Wilhelmina" 249 961 < Koningin AND Wilhelmina 362 193; Wilhelm* 3 467 250;
@@ -17,22 +19,18 @@ Advanced search (compile_query = CQL; proved live Dec 2026, numberOfRecords, col
 """
 import re
 import urllib.parse
-import xml.etree.ElementTree as ET
 
-from portal_common import Hit, date_bounds, fold
+from portal_common import WallError, date_bounds, fold
 
-SRU = "https://jsru.kb.nl/sru/sru"
 PORTAL = {
     "id": "delpher", "name": "Delpher (KB, NL)", "kinds": ["newspaper"], "regions": ["nl", "be", "world"],
-    "needs": "api", "key_env": None,
-    "status": "checked Dec 2026: open SRU (jsru.kb.nl), article-level OCR hits, ~1 s per call",
+    "needs": "manual", "key_env": None,
+    "status": "checked Dec 2026: robots.txt closes the site to automated clients — user link only",
     "manual_url": "https://www.delpher.nl/nl/kranten/results?query={q}&coll=ddd",
     "syntax": {"or": None, "wildcard": "*", "phrase": True, "max_terms": 4},
     "capabilities": {"phrase", "boolean", "group", "not", "wildcard", "date_day", "date_year", "title",
                      "pub_place", "sort"},
 }
-NS = {"srw": "http://www.loc.gov/zing/srw/", "dc": "http://purl.org/dc/elements/1.1/",
-      "ddd": "http://www.kb.nl/ddd"}
 
 
 def _cql(query, years, place):
@@ -94,39 +92,6 @@ def compile_query(q):
 
 
 def search(http, query, *, years=None, place=None, limit=20, q=None):
-    cql = compile_query(q)["params"]["query"] if q is not None else _cql(query, years, place)
-    text = http.get_text(SRU, params={
-        "version": "1.2", "operation": "searchRetrieve", "x-collection": "DDD_artikel",
-        "recordSchema": "ddd", "maximumRecords": max(1, min(limit, 50)), "query": cql})
-    root = ET.fromstring(text)
-    total = (root.findtext("srw:numberOfRecords", "", NS) or "").strip()
-    hits = []
-    for rec in root.findall(".//srw:recordData", NS)[:limit]:
-        g = lambda tag: (rec.findtext(tag, "", NS) or "").strip()  # noqa: E731
-        ident = g("dc:identifier")                       # http://resolver.kb.nl/resolve?urn=ddd:...:ocr
-        urn = re.search(r"urn=(ddd:[^&]+?)(?::ocr)?$", ident)
-        article = urn.group(1) if urn else ""
-        date = g("dc:date")[:10].replace("/", "-")
-        paper = g("ddd:papertitle")
-        page = g("ddd:page")
-        hits.append(Hit(
-            portal="delpher", query=query, kind="article",
-            title=f"{g('dc:title') or '(no title)'} — {paper}".strip(" —"),
-            url=f"https://www.delpher.nl/nl/kranten/view?coll=ddd&identifier={article}" if article else ident,
-            date=date, page=page, holder=g("dc:source"), rights=g("ddd:rights"),
-            signature=g("ddd:metadataKey"),
-            extra={"ocr_url": ident, "paper": paper, "place": g("ddd:spatialCreation"), "total": total}))
-    return hits
-
-
-def fetch_text(http, hit):
-    """OCR of the whole article (the `:ocr` resolver URL returns <text><title/><p>…</p></text>)."""
-    url = hit.extra.get("ocr_url")
-    if not url:
-        return ""
-    body = http.get_text(url.replace("http://", "https://", 1))
-    try:
-        root = ET.fromstring(body)
-        return "\n\n".join(" ".join("".join(p.itertext()).split()) for p in root.iter("p"))
-    except ET.ParseError:
-        return re.sub(r"<[^>]+>", " ", body)
+    url = (compile_query(q)["url"] if q is not None
+           else PORTAL["manual_url"].format(q=urllib.parse.quote(query)))
+    raise WallError(url, "manual portal (robots.txt closes jsru.kb.nl / resolver.kb.nl to automated clients)")

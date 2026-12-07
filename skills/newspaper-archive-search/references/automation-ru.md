@@ -32,6 +32,9 @@ documented search path. If one lands on a blank form, tell the user to type the 
   `language` (`Варшава` pol 2, eng 21, ukr 5).
 - Not supported, so post-filtered: phrase, AND/OR/NOT, group, near. All words are ANDed (`Седлец Варшава` 3), quotes
   change nothing, operators are read as words and give 0 hits. Other sort types answer HTTP 500.
+- No OR, so an any-group of forms with no shared stem (`Львов / Лемберг / Лвів`) is fanned out: one request per form,
+  at most 4, merged round-robin and de-duplicated. A null OCR text is empty text; an unexpected response shape is a
+  FetchError (reported per portal, never a crash).
 - Holdings are mostly Moscow and Soviet-era titles. For the Warsaw gubernia only one issue of "Варшавский
   дневник" (1901) was found; Siedlce and Lublin vedomosti and calendars are not here.
 
@@ -40,6 +43,8 @@ documented search path. If one lands on a blank form, tell the user to type the 
 - Two plain GETs, no cookie: `/primo_library/libweb/webservices/rest/v1/guestJwt/07NLR?isGuest=true&lang=ru_RU&viewId=07NLR_VU1`
   returns an anonymous token (the one every visitor gets), then `.../primo-explore/v1/pnxs` with
   `Authorization: Bearer <token>`. `viewId` is required (without it: HTTP 500).
+  The token URL carries a 12-hour cache bucket `t=`; with `--offline` and `--record` it is fixed at `t=0`, so a recorded
+  fixture replays on any day.
 - Proved on "Седлец" (496 records): `phrase` (`"Седлец Варшава"` 86 -> 1), `boolean` OR (2163), `group`, `not`
   (`NOT` works, `AND NOT` gives 0), `wildcard` (`Седлецк*` 3707), `date_year` (facet
   `facet_searchcreationdate,exact,[1900 TO 1917]`: 142), `title` (`;title,contains,календарь`: 32), `language`
