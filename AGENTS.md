@@ -1,0 +1,29 @@
+# Genealogy research skills — agent guide
+
+## Layout
+- `skills/<name>/` — one folder per skill: `SKILL.md` (workflow, short), `references/*.md` (detail, loaded on
+  demand), `scripts/*.py` (Python 3, standard library only; optional extras degrade gracefully),
+  `assets/` (browser JS helpers, templates).
+- Skills: `genealogy-research` (main: parish/civil records, findings.json, GEDCOM), `old-photo-search`
+  (historical photos of people and places), `newspaper-archive-search` (digitised newspapers and periodicals).
+- `.claude-plugin/marketplace.json` — one plugin listing every skill.
+- `scripts/build-skill.sh` — builds `dist/<skill>.skill` (+ `.zip`) for every skill folder.
+- `.github/workflows/release.yml` — on `v*` tag: smoke-tests scripts, builds and attaches bundles.
+
+## Commands
+```bash
+for f in skills/*/scripts/*.py; do python3 "$f" --help > /dev/null || echo "FAIL $f"; done   # smoke test
+./scripts/build-skill.sh                                                                      # bundles
+claude plugin validate .                                                                      # manifest
+```
+
+## Conventions
+- `findings.json` (schema: `skills/genealogy-research/references/findings-schema.md`) is the shared
+  record for all skills; side skills append to its `sources`, `records`, `log` and `todo`, never fork it.
+- Confidence labels: proven, almost_certain, probable, lead, user_tree, disproven.
+- Privacy: deceased people only; living people reduced to name/birth year/relationship in family
+  outputs, omitted from public ones.
+- Keep `SKILL.md` short; detail belongs in `references/`. Reference files over ~150 lines get a contents line.
+- Every site status note says when it was checked (e.g. "checked Dec 2026") and how it is reachable
+  (WebFetch / browser / user only).
+- Respect site terms: no scraping behind bot walls; hand the user one-click links instead.
