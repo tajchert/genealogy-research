@@ -124,6 +124,6 @@ permission to reuse. Treat as `lead` until a caption or provenance is verified.
 
 ## 9. Logging
 
-Log every search, **including zero hits**, in `findings.json` → `log` (or `photo_log.md`): portal, query
-string, years, date, result ("0 hits", "12 hits, 2 relevant"), `coverage_checked` (yes when the portal's
-collection description includes that region/period; no otherwise). A zero on Polona does not mean "no photo exists".
+Log each search in the project's research log, `findings.json` → `log`, or `photo_log.md`: portal,
+route, query, years, date, result and coverage. Use zero only for a completed query. Record a blocked
+route, missing coverage or partial results separately and carry material gaps into the to-do list.

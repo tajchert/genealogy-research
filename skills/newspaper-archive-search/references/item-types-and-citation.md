@@ -26,7 +26,8 @@ Hits in **advertisements** are easy to miss and genealogically strong (a firm's 
 
 ## 2. Reading the full page
 
-1. Open the **page image**, not only the OCR hit. Zoom to the column.
+1. Open the **page image** in the viewer or read a full-resolution copy from the archive's supported
+   download or IIIF route. Zoom to the column. See `portals-routing.md` §3 for Polona.
 2. Read the notice slowly; copy the transcription exactly (spelling, abbreviations, line breaks marked `/`).
 3. Note surrounding context: other notices on the same page (relatives sometimes appear nearby), the paper's
    section, the date line.
@@ -84,5 +85,5 @@ top-level keys.
 - Confidence: newspaper notice = **probable** (secondary information, OCR-dependent) unless corroborated by a
   record; a death date from a funeral notice is usually **probable** until the parish/civil act is read.
   Never **proven** from a newspaper alone.
-- Without findings.json: keep `newspaper_log.md` with the same fields (portal, query, date range, result,
-  citation, next step) and offer to start findings.json if the user is doing genealogy.
+- Use the established project's log or standalone `newspaper_log.md` for the same fields (portal,
+  query, date range, result, citation, next step) when the project does not use this schema.

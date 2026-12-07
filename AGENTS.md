@@ -20,8 +20,9 @@ for s in old-photo-search newspaper-archive-search; do python3 -m unittest disco
 ```
 
 ## Conventions
-- `findings.json` (schema: `skills/genealogy-research/references/findings-schema.md`) is the shared
-  record for all skills; side skills append to its `sources`, `records`, `log` and `todo`, never fork it.
+- The skills share the project's documented research record. For standalone work using
+  `findings.json` (schema: `skills/genealogy-research/references/findings-schema.md`), side skills
+  append to its `sources`, `records`, `log` and `todo`.
 - Confidence labels: proven, almost_certain, probable, lead, user_tree, disproven.
 - Privacy: deceased people only; living people reduced to name/birth year/relationship in family
   outputs, omitted from public ones.

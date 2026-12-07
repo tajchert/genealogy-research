@@ -1,7 +1,7 @@
 # findings.json — the single source of truth
 
-Create it at the first new fact; update it after every result (including negatives); regenerate every
-output from it (`findings_to_xlsx.py`, `findings_to_gedcom.py`, tree page, book). Validate with
+Use this schema for standalone research or a project that already uses it. Update it with findings,
+confirmed negatives and coverage gaps. Generate outputs from it and validate with
 `findings_to_gedcom.py findings.json --check`.
 
 `meta.automation` — the user's choice of automation approach (`strict` | `explicit` | `ignore`), asked once

@@ -1,22 +1,23 @@
 # Deliverables: workbook, GEDCOM, tree page, posters, family book, verification outputs
 
-Contents: 1. Always · 2. Generate, don't patch (book architecture) · 3. Tree page · 4. Posters & figures ·
+Contents: 1. Project and standalone outputs · 2. Generate, don't patch (book architecture) · 3. Tree page · 4. Posters & figures ·
 5. Family book (chronicle) · 6. Print rules · 7. Verification: brief, report, change log
 
 Users of this skill have asked for: an interactive tree page, a GEDCOM to re-import, PDF family books in
 Polish (and English), posters (fan chart, classic tree, ancestor list), a gallery of records, a family photo
 album, a stories chapter, a verification report and a change log for whoever keeps the tree.
 
-## 1. Always (every session)
+## 1. Project and standalone outputs
 
-- Workbook (`findings_to_xlsx.py` or a Sheets artifact); GEDCOM — the user's own tree corrected in place
-  with `gedcom_patch.py --apply` (or a findings-only file with `findings_to_gedcom.py`); drafted letters;
-  `research_bundle.zip` with findings.json.
-- Validate every GEDCOM before handing it over: `gedcom_patch.py file.ged --validate` (0 problems).
+- In an established project, use its research log, authoritative data and documented commands.
+  Update the outputs in scope and link them in the handoff.
+- For standalone work, deliver the relevant workbook, GEDCOM, drafted letters or research bundle
+  described in the skill. Validate changes with the project checker or
+  `gedcom_patch.py file.ged --validate`.
 
 ## 2. Generate, don't patch (book architecture)
 
-- One data file (findings.json, or a `book_data.json` derived from it) holds people, events, confidence,
+- The project's authoritative data, or `findings.json` for standalone work, holds people, events, confidence,
   citations, occupations, negatives and to-dos. Narrative lives in `chapters/<nn>_<slug>.<lang>.md` with
   placeholders for facts (`{{P:I12.birth}}`, `{{CONF:I12}}`), so a corrected date changes every
   chapter, table, figure and the GEDCOM at once.

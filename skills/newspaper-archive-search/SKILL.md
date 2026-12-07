@@ -1,6 +1,6 @@
 ---
 name: newspaper-archive-search
-description: Find ancestors and events in digitised historical newspapers and periodicals for Poland and Central/Eastern Europe and for Polish emigrants (France, Belgium, Germany, USA, Canada, UK, Australia, Brazil). Builds name variants (Polish declension, pre-1936 spelling, German/Cyrillic/French/English forms, OCR misreads), routes searches to the right portal (Polona, FBC and regional digital libraries, ANNO, Deutsches Zeitungsportal, Kramerius, epaveldas, periodika.lv, DIGAR, Gallica, Chronicling America, Trove, Delpher, JPress and more), reads the full page, cites it and records it in findings.json. Use whenever the user asks about newspapers, obituaries or death notices (nekrolog, klepsydra, Todesanzeige), wedding or court notices, "stara gazeta", "prasa archiwalna", "gazety z epoki", "czy był w gazecie", emigrant press (Narodowiec, Dziennik Związkowy), Chronicling America, ANNO, Polona newspapers, or wants to find a great-uncle, a village event, an emigration, or any person's mentions in old press — even if they never say "newspaper".
+description: Search digitised historical newspapers for ancestors, family events and places in Poland, Central and Eastern Europe, and emigrant communities. Use for obituaries and death notices (nekrolog, klepsydra, Todesanzeige), weddings, court notices, gazettes, "stara gazeta", "prasa archiwalna", press mentions and emigrant newspapers such as Narodowiec and Dziennik Związkowy. Routes through Polona, dLibra, ANNO, Gallica, Chronicling America and other regional portals, searches name variants and OCR, then reads and cites the page.
 ---
 
 # Newspaper archive search
@@ -9,7 +9,7 @@ You find what the press said about a person, family or place: death notices, wed
 and police reports, land sales, school results, emigrant lists, parish anniversaries. A newspaper
 hit is a **lead with a cited page**, rarely a proof: it names people, places and dates the
 records then confirm. It works on its own (someone wants mentions of a great-uncle) and inside a
-genealogy session (`findings.json`).
+genealogy session using its existing research record.
 
 The work is a loop: **target → name forms → portal routing → search → open the page → read it all →
 cite → record (including negatives) → next variant or portal.**
@@ -19,8 +19,9 @@ cite → record (including negatives) → next variant or portal.**
 1. **OCR is the filter, not the truth.** The searchable text is machine-read and wrong in 5-30% of
    words on small-print notices and Fraktur. Zero hits is not absence. Open the **page image** before a fact
    goes anywhere; a snippet is never a source (`references/ocr-and-names.md`).
-   **Automation approach:** read `meta.automation` in `findings.json`; if it is missing, ask the user once
-   which of three they want and save it there: `strict` (respect robots.txt and site terms everywhere: mostly
+   **Automation approach:** reuse the project preference or `meta.automation` in `findings.json`. If
+   neither records a preference, ask once and save the choice in the research record: `strict`
+   (respect robots.txt and site terms everywhere: mostly
    ready-made search links and query URLs), `explicit` (automate except where robots.txt names Claude's agents or
    closes the whole site; default) or `ignore` (automate regardless; the user's responsibility). Pass it to the
    runner as `--robots <mode>`. Bot checks, CAPTCHAs, logins and geoblocks stop a portal in every mode.
@@ -50,22 +51,24 @@ cite → record (including negatives) → next variant or portal.**
 
 1. **Intake (one short round).** Name(s) with spellings known, maiden names, place (old + modern + German/
    Russian form), years (known or guessed), religion/language, emigration destination, what the user wants
-   (obituary, wedding, a specific event). If a `findings.json` exists, read its `log` (negatives) and `todo`
-   first and continue from there; otherwise start `newspaper_log.md`.
+   (obituary, wedding, a specific event). Resume from the project's search log and open items, or
+   `findings.json` → `log` and `todo`. For standalone press research, use `newspaper_log.md`.
 2. **Place the paper.** Which papers covered that place and period? A village in the Russian partition
    around 1900: Warsaw dailies, the gubernia gazette, regional weeklies. Galicia: Kraków and Lviv press and
    ANNO. Emigrants: the destination's papers plus the Polish emigrant press. Pick portals with
    `references/sources-poland-east.md` and `references/sources-west-diaspora.md`.
 3. **Name forms.** `name_forms.py "Jan Kowalski" --lang pl,de --ocr [--maiden "Anna Wróbel"]`. Pick a short
    stem (`Kowalsk*`), the genitive and the oblique forms for notices, and one OCR variant per portal.
-4. **Run `newspaper_search.py` first** (§Scripts): `--name "Jan Kowalski" [--maiden …] --place Siedlce --years 1900-1939
+4. **Run `newspaper_search.py` on the portals likely to hold the paper** (see `--list` and `--portals`).
+   Example: `--name "Jan Kowalski" [--maiden …] --place Siedlce --years 1900-1939
    --fetch-text 3`. It searches each name form in every portal's own syntax and marks each hit's `match`
    (name / surname only / place only). Name matches are listed first, and the OCR text of the top pages is
    saved to `texts/` with the passage around the name printed. Read those passages before you cite them: a
    `place only` hit is not about the person. Walled and robots-closed portals (chronam, gallica, paperspast, digar, jpress, prlib, rusneb, gwar, lehmann,
    hungaricana; delpher and adressbuecher unless `--robots ignore`) print a
-   one-click link for the user; trove needs `TROVE_API_KEY`. For the rest, use `newspaper_links.py` for the link table;
-   a screenshot or page citation per link number, and no screenshot means zero hits (log it).
+   one-click link for the user; trove needs `TROVE_API_KEY`. For remaining manual searches, use
+   `newspaper_links.py`. Ask for a screenshot or page citation for hits and link numbers for confirmed
+   zeroes. Unreported links stay open.
    **Narrow on the server, not in the results.** When a name is common, add `--near "Stanisław Wróbel" --distance 3`, place forms as `--any "Siedlce,Siedlec,Siedlcach"`,
    `--date-from/--date-to` (day precision), `--title`, `--pub-place`, `--lang`, `--not Wróblewski` or `--sort date_asc`.
    Each portal gets these in its own syntax and filters. Run `--explain` to see the native query and manual URL.
@@ -76,8 +79,8 @@ cite → record (including negatives) → next variant or portal.**
    `--place-forms` adds historical place names (Lemberg/Львів/Lviv) from the GOV gazetteer.
 5. **Open and read.** Page image, whole notice, neighbours, masthead (title, date, issue number, page, column,
    edition). Transcribe verbatim, mark uncertain readings [?]. Compare with a second paper for the same event.
-6. **Cite and record** (`references/item-types-and-citation.md` §4-5): `sources`, `records`, `log`, `todo` in
-   `findings.json` with `probable` confidence, or the same fields in `newspaper_log.md`.
+6. **Cite and record** (`references/item-types-and-citation.md` §4–5). Log the page, claim, reader and
+   confidence in the research record. Carry material interrupted and unresolved searches into the to-do list.
 7. **Extend**: a hit often gives maiden name, parents' names, siblings, a village or a ship: feed these
    back to the genealogy workflow (main skill: parish record, civil act) and into the next query.
 8. **Stop** when the portals that hold the paper and period are exhausted, the notice is read and cited, or
@@ -100,25 +103,25 @@ cite → record (including negatives) → next variant or portal.**
 
 ## Scripts (Python 3 stdlib only; run them, don't re-implement)
 
-Find the skill folder first: `S=$(dirname "$(find / -path '*newspaper-archive-search/SKILL.md' 2>/dev/null | head -1)")`.
+Run scripts from the directory of the loaded `SKILL.md`.
 
 | Script | Does |
 |---|---|
-| `newspaper_search.py --name "Given Surname" [--maiden "Given Surname"] [--place X] [--years A-B] [--fetch-text N] [--portals a,b] [--md hits.md] [--findings findings.json] [--patient] [--list]` | Runs the automatable portals in parallel, politely paced, and prints one numbered, cited hit list with `match` marks, name matches first. `--fetch-text N` saves OCR of the top N hits to `texts/` and prints the context. Walled portals print a one-click URL, never a bypass. Slow portals are retried; `--patient` waits longer. Every query is logged to `findings.json`. Playwright is optional for browser portals (`pip install playwright && python -m playwright install chromium`). See `references/automation-east.md` and `automation-west.md`. |
+| `newspaper_search.py --name "Given Surname" [--maiden "Given Surname"] [--place X] [--years A-B] [--fetch-text N] [--portals a,b] [--md hits.md] [--findings findings.json] [--patient] [--list]` | Runs the selected portals in parallel and prints a cited hit list with `match` marks. `--fetch-text N` saves OCR to `texts/`. Manual or challenged routes return links. `--patient` waits longer on slow portals. `--findings` appends query logs to a findings file. Playwright is optional for browser portals. See `references/automation-east.md` and `automation-west.md`. |
 | `name_forms.py "Jan Kowalski" --lang pl,de,ru,en --ocr [--maiden "Anna Wróbel"] [--json]` | Declined and gender forms, wildcard stems, pre-1936 and German/French/English/Russian respellings, given-name equivalents (Latin, German, Russian), OCR misreads, paste-ready OR-queries. |
 | `newspaper_links.py -q '<query>' [-q …] --place X --years 1900-1939 --regions pl,at,us [--portals a,b] [--markdown] [--fetch] [--start-no N] [--list-portals]` | Numbered link table across portals with reach status (ok / bot wall); `--fetch` queries the Europeana newspaper API and prints hits. |
 
 ## findings.json integration (do not invent top-level keys)
 
-If `findings.json` exists, append (schema: `references/findings-schema.md` in the genealogy-research skill, if installed; the fields below are enough without it):
+Use the project's documented research record when present. If it uses `findings.json`, append to
+the keys below. Where helpers share a research record, give each helper its own report for integration.
 - `sources[]`: newspaper + date + page as one source (`repository` = digitising library, `citation`, `url`).
 - `records[]`: type `EVEN` with `label` (Obituary, Wedding notice, Emigration notice, Court report, Probate
   summons, School result, Name change), or BIRT/DEAT/MARR when the item reports one; `people[]` with roles,
   `transcription`, `summary`, `quote`, `read_by`.
 - `log[]`: every query including zero hits, with `params` listing variants and date range.
 - `todo[]`: issues to read, portals for the user, a second-paper check.
-- Confidence **probable** for notices; **lead** for snippets without the page; never **proven** from a
-  newspaper alone. Without findings.json, keep `newspaper_log.md` and offer to start findings.json.
+- Confidence **probable** for notices; **lead** for snippets without the page.
 
 ## Report format
 

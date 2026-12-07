@@ -15,10 +15,13 @@ Ask once, in one short round (then proceed with what you have):
 Write what is visible first (`description_visible`), then the user's identification **with its basis**
 (`id_basis`: caption on photo, inscription on back, family tradition from X, comparison with dated photo Y).
 Keep the user's wording in quotes; add your reading separately.
+For an example supplied from the internet, record the source if known and carry any unknown provenance
+into the caption. Use a family-collection credit only when the collection is identified.
 
 ## 2. Scanning and files
 
-- Keep originals untouched. Work on copies; never overwrite, crop or "enhance" the master.
+- Keep original files, including archive downloads, untouched. Save rotated, cropped or enhanced
+  versions as derivatives and record the source file and transformation.
 - Archival scan: 600 dpi for prints up to ~13×18 cm (1200 for small CDVs), TIFF or high-quality JPEG, colour
   mode even for black-and-white (shows foxing and tint), no sharpening. Include a ruler or the card edge for scale.
 - Name files so front/back pair up: `<id>_front.jpg`, `<id>_back.jpg`. Then run `scripts/photo_catalog.py` to

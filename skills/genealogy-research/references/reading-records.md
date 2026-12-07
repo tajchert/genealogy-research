@@ -142,6 +142,7 @@ not proof.
 
 ```
 Source: <archive>, <fonds/parish>, <book: type + year>, act <no.>, scan <no.>, <URL>
+On the page: <year header and act or row boundaries>
 Record type / date of record / date of event (Gregorian):
 Principal(s): name, age, residence, birthplace, status/occupation
 Father: name, age, occupation, living/deceased
@@ -149,11 +150,12 @@ Mother: given name, maiden name, age, living/deceased
 Spouse (marriage): …; their parents …
 Godparents / witnesses / declarants (with ages, residences, relationships if stated):
 House number:
-Marginal notes:
+Marginal notes (including death annotations on births/baptisms):
 Language and anything uncertain (mark [?] or give alternatives):
 ```
-Always give the user both a faithful transcription (original language, spelling as written) and an
-English summary. Mark illegible parts instead of guessing.
+For a key addition or correction, re-read the date words, identities, ages and roles that support it.
+Give a faithful transcription (original language, spelling as written) and a summary in the user's
+language. Mark illegible parts instead of guessing.
 
 ## 8. Place names in Russian-era acts (1868–1917): ambiguity rules
 

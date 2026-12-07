@@ -66,12 +66,13 @@ real and fake rows mixed. Treat **all** automated rows in that session as void a
    given-name filter once hid every result for "Anna Wróbel".
 3. Ask the user to open each link in their own browser (click "Szukaj" if empty), **set "Pokaż 100" (or
    more) before printing**, check "Pozycje od … do … z N" and print every page if N exceeds one page, save
-   as PDF **named by the link number** (uploads get random prefixes), and agree up front that "no PDF = zero
-   hits". (A round was lost once because only page 1 of multi-page results was printed.)
+   as PDF **named by the link number** (uploads get random prefixes). For zero hits, a list of the
+   completed link numbers is enough. (A round was lost once because only page 1 of multi-page results
+   was printed.)
 4. Parse and reconcile: `parse_geneteka_pdf.py *.pdf --links links.md --json rows.json` (pdftotext, with a
    pdfplumber fallback; also reads pasted text). It recovers each query and "Pozycje … z N", warns when
    fewer rows were parsed than the count, and lists numbered links with no PDF. Log every query, including
-   zero hits — and remember a zero only counts for parishes/years Geneteka indexes.
+   confirmed zero hits. Leave unreported links open. A zero only counts for parishes/years Geneteka indexes.
 
 URL parameters (for the builder): `op=gt`, `lang=pol|eng`, `bdm` and `rid` = `B` births, `S`
 marriages, `D` deaths; `w` = region (01ds dolnośląskie · 02kp kujawsko-pomorskie · 03lb lubelskie ·
@@ -103,12 +104,17 @@ indexed as a birth) — verify on the scan.
   range (`077-078.jpg`). Images only in the browser (`assets/browser/metryki.js`). Often holds the
   *parish* copy when szukajwarchiwach has the state duplicate — use it when the gutter hides a word.
 - metryki.genbaza.pl: free account; the user signs in; browse archive → fonds → year.
+- Skanoteka: when a scan permalink works, follow its breadcrumbs or use the site's collection search
+  to recover the book list. Keep archive fonds numbers, site collection IDs and unit signatures
+  distinct. If the list cannot be opened, log a navigation gap and retain the working scan citation.
 
 ## 5. FamilySearch
 
 - The user signs in in the browser pane (never type their password). Then use
   `assets/browser/familysearch.js` to list a film's images and open them full size.
-- Catalogue: click through Places (URL parameters are unreliable); note film/DGS numbers and padlocks.
+- Catalogue: click through Places (URL parameters are unreliable). Before assigning scan work, match
+  the item's locality/district, rite, event type and actual year span to the target, then note the
+  film/DGS, item or image range and access. A catalogue heading can cover years missing from the item.
   werelate.org mirrors many catalogue entries and gives film numbers without login.
 - Padlocked films ("view at a FamilySearch centre/affiliate library") — say so, offer the archive's own
   copy or a request letter instead.
@@ -191,6 +197,5 @@ Geneo (JZI), Galicia Genealogy: each has its own form — browser, or give the u
 
 ## 12. Logging
 
-Log every query in `findings.json` → `log` (source, region, type, names, years, mode, hits, coverage
-checked, by whom), including zero results. Scan-by-scan negatives: year · unit · scans · entries seen
-under the letter · unread rows.
+Log each query in the project's research log or `findings.json` → `log` (source, region, type, names,
+years, route, result, coverage, reader). Keep unchecked links and incomplete scans open.

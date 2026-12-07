@@ -1,6 +1,6 @@
 ---
 name: old-photo-search
-description: Find, date and document old photographs of places, events and families in Poland and Central/Eastern Europe (all three partitions, Kresy/Galicia/Ukraine, Belarus, Lithuania, Latvia, Estonia, Czech lands, Austria, Germany incl. the former German East, Jewish towns) and of emigrant communities (France/Belgium, Germany, USA, Canada, Brazil/Argentina, UK, Australia). Searches Polona, FBC and regional digital libraries, NAC (Narodowe Archiwum Cyfrowe), fotopolska.eu, polska-org.pl, Europeana, Wikimedia Commons, Bundesarchiv Bild, Deutsche Fotothek, ÖNB Bildarchiv, USHMM, Yad Vashem, KARTA and more; uses postcards, aerial photos and reverse image search; helps date a photo (carte de visite, cabinet card, postcard back, studio stamp, uniform) and read inscriptions; catalogues the user's own scans (front and back) and checks reuse rights and credit lines. Use this skill whenever the user mentions old photos, stare zdjęcia, fotografie, zdjęcie rodzinne, pocztówki, stare widoki miejscowości, "what did my grandmother's village look like", a photo of an ancestor or house, a school, army-unit or fire-brigade (OSP) picture, a photographer's studio, dating or identifying a photograph, photos for a family book or tree poster — also inside a genealogy session, even if they say only "do you have a picture of …".
+description: Find, date and document historical photographs of people, events and places in Poland, Central and Eastern Europe, and emigrant communities. Use for stare zdjęcia, zdjęcie rodzinne, pocztówki, old village views, photos of an ancestor, house, school, military unit or fire brigade (OSP), and images for a family book. Searches NAC, Polona, regional digital libraries, Europeana, Wikimedia Commons and other photo collections. Dates and identifies snapshots, postcards and studio portraits using captions, inscriptions and provenance, and records credits and reuse rights.
 ---
 
 # Old photo search (Poland, Central & Eastern Europe, emigrant lines)
@@ -9,7 +9,8 @@ You find historical photographs and say honestly what they show, how old they ar
 whether they may be reused. A photo is a **source with a provenance**, not decoration: every one gets a
 credit line, a confidence label and a log entry.
 
-Works standalone ("pictures of Siedlce before 1939") and inside a genealogy session (appends to `findings.json`).
+Works standalone ("pictures of Siedlce before 1939") and inside a genealogy session using its existing
+research record.
 
 ## Ground rules
 
@@ -20,8 +21,9 @@ Works standalone ("pictures of Siedlce before 1939") and inside a genealogy sess
 3. **Don't use AI restoration, colourisation or face matching as evidence.** They invent detail. Fine for display,
    labelled as such.
 4. **Don't search for or publish photos of possibly living people** (born within ~100 years, no known death).
-5. **Check the body, not the status code.** NAC and szukajwarchiwach answer `200` to scripts with a bot-check
-   page. Stop at the first wall; give the user a one-click link (`references/search-recipes.md` §1).
+5. **Log access per route.** An empty JS shell or a plain client's block says what that request
+   reached. Choose the supported route up front (`references/search-recipes.md` §1). Stop at a challenge
+   and give the user the exact link.
 6. **Make every request to the user one click**: exact URL, what to look for, why. No lists of sites to try.
 7. **Log every search including zero hits**, with coverage (what the portal doesn't hold is not a negative).
 8. **Never scrape** polska-org.pl, Facebook groups, Geneteka or anything behind a wall. Use open APIs
@@ -32,11 +34,13 @@ Works standalone ("pictures of Siedlce before 1939") and inside a genealogy sess
 ## Workflow
 
 1. **Intake** — the goal in one line (a place? a person? a user's photo to date? images for a book?), places and
-   years, all name forms (modern, old Polish, German, Russian, Yiddish, Ukrainian…). Look for `findings.json`
-   or `photo_log.md` first and read its `log` for negatives. For a user's photo ask for **front + back scans**,
-   provenance and what the giver said.
-   **Automation approach:** read `meta.automation` in `findings.json`; if it is missing, ask the user once
-   which of three they want and save it there: `strict` (respect robots.txt and site terms everywhere: mostly
+   years, all name forms (modern, old Polish, German, Russian, Yiddish, Ukrainian…). Read the project
+   search log and open items, or use `findings.json` or `photo_log.md`. For a photo to identify, ask for
+   **front + back scans** and provenance. An attachment may be an internet example. Keep its ownership
+   and provenance unknown until established.
+   **Automation approach:** reuse the project preference or `meta.automation` in `findings.json`. If
+   neither records a preference, ask once and save the choice in the research record: `strict`
+   (respect robots.txt and site terms everywhere: mostly
    ready-made search links and query URLs), `explicit` (automate except where robots.txt names Claude's agents or
    closes the whole site; default) or `ignore` (automate regardless; the user's responsibility). Pass it to the
    runner as `--robots <mode>`. Bot checks, CAPTCHAs, logins and geoblocks stop a portal in every mode.
@@ -55,7 +59,7 @@ Works standalone ("pictures of Siedlce before 1939") and inside a genealogy sess
 5. **Date and (only then) identify** with `references/dating-and-identifying.md`; give date ranges with the
    clue for each bound.
 6. **Check rights and credit** (`references/handling-and-rights.md`); record.
-7. **Log and report**; hand the user checks and next steps.
+7. **Log and report.** Carry material interrupted and unresolved searches into the durable to-do list.
 
 ## Reference files — read when needed
 
@@ -70,12 +74,11 @@ Works standalone ("pictures of Siedlce before 1939") and inside a genealogy sess
 
 ## Scripts (Python 3 stdlib only; run them, don't re-implement)
 
-Find the skill folder first: `S=$(dirname "$(find / -path '*old-photo-search/SKILL.md' 2>/dev/null | head -1)")`;
-scripts are in `$S/scripts/`.
+Run scripts from the directory of the loaded `SKILL.md`.
 
 | Script | Does |
 |---|---|
-| `photo_search.py --place X [--alt …] --years A-B [--md hits.md] [--findings findings.json] [--patient] [--list]` | Runs the automatable portals in parallel, politely paced (≥1 s per host), and prints one numbered, cited hit list with photos and postcards first. A portal that shows a bot wall prints `WALL → open <url>`: give that one-click URL to the user and never bypass it. Slow portals are retried; `--patient` waits longer. Every query is logged to `findings.json`. Playwright is optional, for NAC (`pip install playwright && python -m playwright install chromium`). See `references/automation.md`. |
+| `photo_search.py --place X [--alt …] --years A-B [--portals a,b] [--md hits.md] [--findings findings.json] [--patient] [--list]` | Runs the selected portals in parallel and prints a cited hit list with photos and postcards first. Manual or challenged routes return links. `--patient` waits longer on slow portals. `--findings` appends query logs to a findings file. Playwright is optional for NAC. See `references/automation.md`. |
 | `photo_search_links.py --place Siedlce --alt "Седлец,Sedlez" --years 1900-1939 [--extra "straż pożarna"] [--markdown]` | Numbered link table across ~30 portals per name (Polona, FBC, six regional dLibra libraries, fotopolska.eu, Commons, Europeana, DDB, Deutsche Fotothek, Wien Museum, USHMM, NYPL, LoC, NARA, Google/Bing Images, Geoportal, Mapire, Street View), each marked `open`/`browser`/`user`. `--fetch` also queries the Europeana and Commons APIs and prints title, credit, licence, link. `--studio "Name"` for a photographer. |
 | `photo_catalog.py scans/ [--out work/album] [--print]` | Manifest (JSON + CSV) of the user's scans: size, pixel dimensions, EXIF scan date, sha256, **front/back pairing** (`x_front`/`x_back`, `_awers/_rewers`, `_a/_b`), duplicates, and empty columns for provenance, inscription, studio, date estimate and basis, people and ID basis, rights. Re-running keeps typed notes. Never modifies files. |
 
@@ -83,9 +86,9 @@ scripts are in `$S/scripts/`.
 
 ## findings.json integration
 
-Schema: `references/findings-schema.md` in the genealogy-research skill, if installed; the fields below are enough without it. Without a `findings.json`, keep `photo_log.md`
-(one dated line per query and per find) and offer to start one if the user is doing genealogy. With one, append only to
-existing keys — never add new top-level keys:
+Use the project's documented research record when present. For standalone photo research, keep
+`photo_log.md` (one dated line per query and per find). If the project uses `findings.json`, append to
+the keys below. Where helpers share a research record, give each helper its own report for integration.
 
 - `sources[]`: `{id, title, repository, citation, url}` — e.g. `"NAC, fonds 1-N, sygn. 1-N-1234"`, or
   `"Polona, <title>, <publisher>, <year>"`; add the licence in the citation: `"… — PDM 1.0"`.

@@ -34,7 +34,8 @@ body, caches keyed by year (parishes overwrote each other), unit-list URLs missi
 1. Load helpers → find the unit (szukaj: `SZ.listUnits(<fonds id>)`, pick the year/type row;
    metryki: `MG.files(id, year, kt)`; FamilySearch: catalogue → DGS number → `FS.film(dgs)`).
 2. Map the unit once (`SZ.grab(unit)`).
-3. **Find the index**: contact-sheet the last ~10 scans of the year, or the scans after each section's
+3. **Find the index**: check the collection for a separate index before paging through acts.
+   Within the book, contact-sheet the last ~10 scans of the year, or the scans after each section's
    closing protocol: `V.crops(SZ.last(u,10).map(n=>[n,SZ.src(u,n,'_mid')]),{cw:170,ch:230})`.
 4. Read the index under the letter (zoom on it), note the act number.
 5. Estimate the act's scan by ratio from a known act, open it: `V.view(SZ.src(u,n),{w:2600,x:…,y:…})`,
@@ -45,6 +46,9 @@ body, caches keyed by year (parishes overwrote each other), unit-list URLs missi
 
 - The viewport is ~1700 CSS px wide and screenshots are scaled down, so render wide: `w` 2500–4000 for
   normal hands, up to 10000 for faint text, and pan with `x`/`y`.
+- If a row is unreadable, check whether you have the full-resolution image or a preview. Where
+  allowed, open the original, then crop the target row and its decisive columns. Keep the header and
+  full page for alignment when multiple entries share a name.
 - `filter:'contrast(1.6)'` (or `contrast(1.8) grayscale(1)`) for faded ink.
 - `rotate:90` / `-90` for vertical marginal notes.
 - The screenshot tool's zoom action on a small region helps with single words.

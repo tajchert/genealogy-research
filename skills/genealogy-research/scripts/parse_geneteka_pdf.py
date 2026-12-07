@@ -117,7 +117,7 @@ def reconcile(results, links_path):
             print(f"- #{no:02d} {label}: {hit['file']} → {hit['count'] if hit['count'] is not None else '?'} hits, "
                   f"{len(hit['rows'])} rows{' — ' + hit['warning'] if hit['warning'] else ''}")
         else:
-            print(f"- #{no:02d} {label}: NO PDF → zero hits if the user said 'no PDF = no result'; log it as a negative")
+            print(f"- #{no:02d} {label}: NO PDF (unreported unless the user confirmed the result)")
     for r in results:
         if r["file"] not in used:
             print(f"- unmatched PDF {r['file']} (query {r['query']}) — match it by hand")
@@ -130,7 +130,7 @@ def main(argv=None):
     ap.add_argument("--tsv")
     ap.add_argument("--links", help="the link table you sent (markdown from geneteka_url.py --batch/--markdown): "
                                     "reconcile every numbered link with a PDF; links without a PDF are listed as "
-                                    "'no PDF' (ask/record: zero hits if the user said so)")
+                                    "'no PDF', with coverage unconfirmed")
     a = ap.parse_args(argv)
     results = [parse(f) for f in a.files]
     if a.links:

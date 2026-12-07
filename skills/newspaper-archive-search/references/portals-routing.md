@@ -3,35 +3,34 @@
 Contents: 1. How to read the status columns · 2. Tool-routing table · 3. Recipes with exact URLs
 (tested vs documented) · 4. Search syntax per portal · 5. Politeness
 
-Status: checked Dec 2026 from a Bash sandbox with internet (`curl -L`, desktop Chrome user agent). The sandbox
-sees what a plain HTTP client sees: a 200 on a JavaScript app proves the site is up, not that results
-render. Sites change; if a recipe fails twice, stop, note it, and give the user the link.
+Browser and plain HTTP observations are from Dec 2026. For scripted queries, start with
+`newspaper_search.py --list` for the installed adapters and their requirements. A JavaScript shell from
+the public search page says nothing about whether a documented API or the page image works.
 
 ## 1. Reading the table
 
 - **curl**: HTTP status a plain client got. `200` = answers; `403/challenge` = bot wall (Cloudflare etc.);
   `dead` = no connection in 12 s (could be the sandbox, not the site: say "unverified" in reports);
   `401` = needs an API key.
-- **Route**: WebFetch (page text readable by the web tool), Browser (JS, built-in browser), User (the person
-  runs it: login, CAPTCHA, bot wall, payment). Search pages of nearly all portals are JS apps: WebFetch sees an
-  empty shell, so the default route is Browser or User.
+- **Route**: Script (bundled adapter), Browser (interactive site), User (manual handoff). Log which
+  route failed. A challenge ends automated use of that route. Use the one-click handoff for a wall.
 
 ## 2. Tool-routing table
 
 | Portal | curl | Route | Notes |
 |---|---|---|---|
-| Polona `polona.pl` | 200 (JS app) | Browser/User | The old `/api/entities/` returns 404; the `search-service` endpoints answer 400 to every guessed body: no usable open API found. |
-| FBC `fbc.pionier.net.pl` | 200 (JS app) | Browser/User | One search over ~hundreds of Polish dLibra libraries; results link to the host library. |
-| dLibra hosts (JBC `jbc.bj.uj.edu.pl`, MBC Mazowsze `mbc.cyfrowemazowsze.pl`, ŚBC `sbc.org.pl`, WBC `wbc.poznan.pl`, Pomorska `pbc.gda.pl`, Lublin `bc.wbp.lublin.pl`, RCIN `rcin.org.pl`, Podkarpacka `pbc.rzeszow.pl`, Zielona Góra `zbc.uz.zgora.pl`, Szczecin `zbc.ksiaznica.szczecin.pl`, Academica `academica.edu.pl`, UW `pbc.uw.edu.pl`) | 200 | Browser/User | Same URL scheme everywhere (§3). Not reachable in Dec 2026: `kpbc.umk.pl`, `lbc.lodz.pl`, `wbc.lodz.pl` (timeouts: unverified, try in a browser). MBC Małopolska `mbc.malopolska.pl` answers 200 but the dLibra search path 404s: use its own search box. |
-| ANNO `anno.onb.ac.at` | 200 (JS app) | Browser/User | Austrian + Galician + Bukovinian press 1700s-1950; free. |
-| Deutsches Zeitungsportal (DDB) | 200 (page loads) | Browser/User | Search results are JS; the DDB API needs a free key (untested). |
+| Polona `polona.pl` | 200 (JS app) | Script (`polona`), Browser | API full-text/OCR search. Hits identify a scan and include a IIIF manifest (§3). |
+| FBC `fbc.pionier.net.pl` | 200 (JS app) | Browser/User | Federated catalogue hits link to the host library. The bundled FBC adapter handles photos. |
+| dLibra hosts (JBC `jbc.bj.uj.edu.pl`, MBC Mazowsze `mbc.cyfrowemazowsze.pl`, ŚBC `sbc.org.pl`, WBC `wbc.poznan.pl`, Pomorska `pbc.gda.pl`, Lublin `bc.wbp.lublin.pl`, RCIN `rcin.org.pl`, Podkarpacka `pbc.rzeszow.pl`, Zielona Góra `zbc.uz.zgora.pl`, Szczecin `zbc.ksiaznica.szczecin.pl`, Academica `academica.edu.pl`, UW `pbc.uw.edu.pl`) | 200 | Script (`dlibra_fulltext`) for supported hosts, Browser/User elsewhere | See `automation-east.md` for the adapter's library list and partial coverage. MBC Małopolska `mbc.malopolska.pl` uses its own search box. |
+| ANNO `anno.onb.ac.at` | 200 (JS app) | Script (`anno`), User for restricted reader pages | Search REST API and page snippets for Austrian, Galician and Bukovinian press. |
+| Deutsches Zeitungsportal (DDB) | 200 (page loads) | Script (`ddb_zeitungsportal`) | The adapter queries the public Solr index. |
 | ZEFYS `zefys.staatsbibliothek-berlin.de` | 200 root, subpages 404 | Browser | Folded into the DDB newspaper portal: start at DDB. |
 | Compact Memory (Frankfurt) | 200 | Browser/User | German-Jewish periodicals. |
-| Czech `digitalniknihovna.cz`, `ndk.cz`, Kramerius hosts | 200 (JS) | Browser/User | Open Solr API exists, see §3. Much post-1900 material is "reading room only" (DNNT labels). |
-| Lithuania `epaveldas.lt` | 200 (JS) | Browser/User | |
-| Latvia `periodika.lv` | 200 (JS) | Browser/User | |
+| Czech `digitalniknihovna.cz`, `ndk.cz`, Kramerius hosts | 200 (JS) | Script (`kramerius`), Browser | Solr (§3). Much post-1900 material is "reading room only" (DNNT labels). |
+| Lithuania `epaveldas.lt` | 200 (JS) | Script (`epaveldas`), Browser | Search API returns item-level hits. |
+| Latvia `periodika.lv` | 200 (JS) | Script with Playwright (`periodika`), Browser | |
 | Estonia `dea.digar.ee` | 403 | User/Browser | Veridian system; works in a normal browser. |
-| Ukraine `libraria.ua` | 200 | Browser/User | Periodicals browsable by title; weak full-text. |
+| Ukraine `libraria.ua` | 200 | Script (`libraria`), Browser | Article hits include snippets and page links. |
 | Russia: NLR catalogue `primo.nlr.ru`, Nekrasovka `electro.nekrasovka.ru` | 200 (Dec 2026) | **Script** (`nlr`, `nekrasovka`) | See `automation-ru.md`. NLR gives catalogue records (which titles/years exist), Nekrasovka gives OCR. |
 | Russia: `prlib.ru`, `rusneb.ru`, `gwar.mil.ru`, `pamyat-naroda.ru` | JS check / 403 VPN page / TLS stall / 403 (Dec 2026) | User | Geoblocked or challenged; one-click links only, never via proxy. |
 | CompGen Verlustlisten `des.genealogy.net` | 200 (Dec 2026) | **Script** (`compgen_verlustlisten`) | Prussian WWI loss lists. See `automation-de-at.md`. |
@@ -46,11 +45,11 @@ render. Sites change; if a recipe fails twice, stop, note it, and give the user 
 | Trove `trove.nla.gov.au` | 200 (JS); API v3 `api.trove.nla.gov.au/v3/result` 401 | Browser/User | API needs a free key (user registers). |
 | Papers Past | 200 but "Making sure you're not a bot" page to curl | User/Browser | |
 | British Newspaper Archive | 403 | User | Search free, reading pages paid. |
-| Delpher, `jsru.kb.nl`, `resolver.kb.nl` | robots.txt closes the hosts to automated clients (Dec 2026) | User (`delpher` prints the link; runs with `--robots ignore`) | Result pages are JS; the old SRU adapter was withdrawn. |
-| Belgicapress `belgicapress.be` | dead (timeout) | User | Unverified. |
+| Delpher, `jsru.kb.nl`, `resolver.kb.nl` | robots.txt closes the hosts to automated clients (Dec 2026) | User (`delpher` prints the link; runs with `--robots ignore`) | The adapter uses SRU. |
+| Belgicapress `belgicapress.be` | UI timed out | Script (`belgicapress`) | Search endpoint returns counts by title. |
 | Hemeroteca Digital Brasileira `bndigital.bn.gov.br/hemeroteca-digital/` | 403 | User/Browser | |
 | JPress / NLI `nli.org.il/en/newspapers/` | 403 | User/Browser | Old `web.nli.org.il/.../JPress` links are gone (410). |
-| Europeana | 200; **API 200** | **Bash/WebFetch** | The only open newspaper API that worked from scripts (§3). |
+| Europeana | 200; API 200 | Script (`europeana_news`) | Federated newspaper search (§3). |
 | Newspapers.com, GenealogyBank, MyHeritage, Findmypast, Ancestry | 200/403 | User only | Paid; free search shows counts or snippets only. |
 | Fulton History `fultonhistory.com` | 200 | User | NY State papers incl. Polish-American; Google-style search, clumsy. |
 
@@ -75,8 +74,11 @@ returns page-level documents (`PID`, `rok`, `parent_pid`); open the item at
 `https://<host>/dlibra/results?q=<query>&action=SimpleSearchAction&type=-6&p=0`. Example:
 `https://jbc.bj.uj.edu.pl/dlibra/results?q=Kowalski&action=SimpleSearchAction&type=-6&p=0`. Hosts: see §2.
 
-**Polona.** `https://polona.pl/search/?query=Kowalski+Siedlce&filters=public:1` (public-domain/open items only;
-200, JS). Set the date facet and "Czasopisma/periodicals" type in the UI.
+**Polona.** For OCR hits, run `newspaper_search.py --name "Jan Kowalski" --portals polona --json hits.jsonl`.
+Each hit's `iiif_manifest` identifies the issue and `extra.pageIndex` is the zero-based scan index.
+For an open issue, use the matching canvas's advertised image URL to save and read the complete page.
+Check the page heading and printed number, especially when covers or supplements offset the scan index.
+The manual search is `https://polona.pl/search/?query=Kowalski+Siedlce&filters=public:1`.
 
 **FBC (all Polish dLibra at once).** `https://fbc.pionier.net.pl/search#/results?q=Kowalski` (200, JS).
 

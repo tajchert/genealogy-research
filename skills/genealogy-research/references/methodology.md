@@ -1,5 +1,8 @@
 # Methodology
 
+Contents: proof standard · evidence · identity · confidence · ambiguous readings · kinship · citations ·
+search log · corrections · conflicts · date ranges · tree verification · privacy.
+
 ## Genealogical Proof Standard (GPS), applied
 
 1. **Reasonably exhaustive search** — search every source likely to hold the answer for that place and
@@ -58,7 +61,7 @@ When two candidates fit, keep both as leads, list what distinguishes them, and l
   ours") so nobody re-adds it.
 
 A person can be Proven while her birth date is a Lead. Store confidence on each event in
-findings.json. Prose must not outrun the label: no "almost certainly" / "z pewnością" for a
+the research record. Prose must not outrun the label: no "almost certainly" / "z pewnością" for a
 Probable link. GEDCOM QUAY mapping: Proven 3, Almost certain 2, Probable 2, Lead/User tree 1, Disproven 0.
 
 ## Ambiguous readings are working hypotheses
@@ -99,11 +102,13 @@ For FamilySearch images: collection or catalogue title, film/DGS number, image n
 
 ## Research log row
 
-`date | person (ID) | question | source | parameters (region, type, names, years, mode) | result (n hits / none) | index coverage checked? | conclusion | next step | by (main/helper)`
+`date | person (ID) | question | source | parameters (region, type, names, years, mode) | result | coverage | next step | by (main/helper)`
 
 For scan-by-scan negatives: `year · unit · scans checked · entries seen under the letter · unread/illegible rows`.
 
-**A negative is per site and per index.** Write "not on metryki.genealodzy.pl", never "not online",
+**A negative is per site and per index.** Use it for completed searches with relevant coverage.
+Record a time-out, access restriction, unreadable page, partial sweep or missing user response as
+such and keep the remainder open. Write "not on metryki.genealodzy.pl", never "not online",
 until every host listed in sources-*.md for that parish and year has been checked (szukajwarchiwach,
 metryki, regional digital libraries, FamilySearch). A Geneteka zero in a parish Geneteka doesn't index
 (e.g. Biała Podlaska) is not a negative at all — log it as "not indexed". (A helper's "not on metryki"
@@ -112,13 +117,17 @@ sent to a paid request for nothing.)
 
 ## Verification and corrections
 
-- Before a fact found by a helper or an index becomes Proven, the main researcher opens the scan
-  and confirms it; the citation says who read it.
-- When a conclusion is overturned, correct findings.json, regenerate every output, update helper
-  briefs and drafted letters, tell the user, and keep the withdrawn version as Disproven.
+- When a helper or index supplies a key addition or correction, the main researcher re-reads the
+  decisive fields in the exact act or row. Cite the reader and assess the identity link separately.
+- When a conclusion is overturned, update the authoritative research record, affected outputs,
+  active briefs and drafted letters. Keep the withdrawn version with its reason and a pointer
+  to the correction where it was originally reported.
 
 ## Conflicts — common patterns
 
+- When a record conflicts with a family account, capture the wording and the claim it conflicts
+  with. A possible explanation for what the informant or clerk wrote stays a hypothesis.
+  Identify the independent source that could resolve it before changing confidence.
 - Different ages across records → with two or three records, prefer the one closest to the event;
   with many, take the birth year most of them agree on and flag outliers (one "37" against seven
   records pointing to c. 1809 is a clerk's error). Always ranges, not points.

@@ -11,6 +11,7 @@ Politeness: 1 s between requests per host, retries 10/30/60 s, responses cached 
 
 | id | needs | what works | speed | manual URL (the user opens it) |
 |---|---|---|---|---|
+| `polona` | api | full-text OCR hits by scan and page text, with IIIF manifests | ~1 s per call | `https://polona.pl/search/?query={q}` |
 | `dlibra_fulltext` | api | full-text search over periodicals in 10 dLibra libraries at once; OCR context per page | 1-5 s per library, dead ones wait out the 75 s grace | `https://jbc.bj.uj.edu.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0` |
 | `anno` | api | ÖNB ANNO full text 1700-1950 (Galicia in Austrian papers), snippets with page number; `fetch_text` = snippets of top 5 hits | 1-3 s | `https://anno.onb.ac.at/anno-suche#searchMode=simple&query={q}` |
 | `kramerius` | api | Czech Digital Library, public periodical pages, OCR highlights; `fetch_text` = full page OCR | 0.5-3 s | `https://ndk.cz/search?q={q}&availability=public` |
@@ -20,7 +21,7 @@ Politeness: 1 s between requests per host, retries 10/30/60 s, responses cached 
 | `digar` | manual | none (Cloudflare challenge) | - | `https://dea.digar.ee/?q={q}` |
 | `jpress` | manual | none (Cloudflare block) | - | `https://www.nli.org.il/en/newspapers/jpress?query={q}` |
 
-Polona (national library, Poland) is in `portals/polona.py`, written in the foundation wave.
+For full-page images from open Polona hits, see `portals-routing.md` §3.
 
 ## dlibra_fulltext
 

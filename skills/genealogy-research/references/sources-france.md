@@ -46,6 +46,8 @@ Status checked December 2026.
 - Nominal censuses 1921–1936 on the AD sites list them by household with birthplace and nationality.
 - **Tables des successions et absences** (enregistrement, série Q at the AD) list deaths with heirs —
   a good death-finder for migrants who died single or far from family.
+  If a marital-status entry conflicts with family evidence, quote the entry and keep the conflict open.
+  Use the table to locate the civil death act and seek the marriage record to test the relationship.
 - Prefecture foreigners' files (dossiers d'étrangers), registres des étrangers in town halls,
   naturalisation files (Archives nationales).
 - Access: état civil over 75 years at the AD (often online); death records are communicable at once —

@@ -19,7 +19,7 @@ Most AI genealogy help comes down to "try FamilySearch and Ancestry". This skill
 - **Built for the hard part of Eastern European research.** The same village may have been in three countries, two dioceses and four languages within 150 years. The skill places each person in the right partition, parish, rite and archive before searching, and it knows the region's sources: Geneteka, Szukaj w Archiwach, metryki.genealodzy.pl, FamilySearch, Archion, Matricula, Czech, Lithuanian and Ukrainian portals, Arolsen, French *état civil* and more.
 - **Proof, not name matches.** Every fact gets a confidence label (Proven, Almost certain, Probable, Lead, Disproven) and a full citation: archive, fonds, unit, act number, scan link and who read it. An uncertain reading stays a hypothesis.
 - **It reads the scans.** It covers handwritten Latin, Polish, Russian (with Julian/Gregorian dates) and German records, with vocabulary lists, name equivalents (Adalbertus = Войцех = Wojciech) and rules for ambiguous place names.
-- **It never loses work between sessions.** Everything goes into one `findings.json`, including searches that found nothing. Next time you attach the research bundle and Claude picks up where it stopped.
+- **Research carries over between sessions.** The skill resumes from your project's research log or a standalone bundle with `findings.json`, including completed searches and gaps still to check.
 - **You get files you can use.** It corrects your own GEDCOM in place (same IDs, old values kept as notes, plus a change log) and also produces an Excel workbook, letters to archives and, if you want, a tree page, poster or family book.
 - **It respects the sites.** It never scrapes Geneteka, which serves decoy rows to bots and throttles your IP. Instead you get one-click links to run yourself, and Claude parses the PDFs you send back.
 - **Privacy is built in.** It researches deceased people only, and living relatives are reduced or left out of anything you share.
@@ -28,7 +28,7 @@ Most AI genealogy help comes down to "try FamilySearch and Ancestry". This skill
 
 ## Side skills: old photos and newspapers
 
-Two smaller skills ship alongside it and use the same `findings.json`, so anything they find lands in your tree with a citation. Each one also works on its own.
+Two smaller skills ship alongside it and use the same research record. Each one also works on its own.
 
 - **`old-photo-search`** finds photos of an ancestor's village, church, school, fire brigade or army unit in NAC, Polona, the regional digital libraries, fotopolska.eu, Europeana, Wikimedia Commons, the Bundesarchiv, the ÖNB, USHMM and others. Claude now runs the searches itself on the portals that allow it (Polona, Europeana, Wikimedia Commons, fotopolska.eu and the Bundesarchiv are the biggest) and hands you links only for the walled or robots-closed ones (Deutsche Fotothek, USHMM, Herder-Institut) (see [Automated access](#automated-access-robotstxt-and-site-terms)). It dates a family photo from its format, studio stamp, clothing and the writing on the back. It says who might be in it and on what basis, never from resemblance alone, and checks whether you may reuse a photo before it goes into a book.
   > "Find old photos of Biała Podlaska's railway station before 1939." · "Here's the front and back of a studio portrait from my grandmother. When and where was it taken?"
@@ -37,7 +37,7 @@ Two smaller skills ship alongside it and use the same `findings.json`, so anythi
 
 ## Automated access, robots.txt and site terms
 
-Many of the archives and libraries these skills search don't approve automated traffic. Some say so in their `robots.txt`, some in their terms of use, and a few block Claude's agents by name. Whether to automate searches on them is **your decision**, so every skill asks once, at the start, which approach you want and saves it in `findings.json` (`meta.automation`) so all three skills follow it:
+Many of the archives and libraries these skills search don't approve automated traffic. Some say so in their `robots.txt`, some in their terms of use, and a few block Claude's agents by name. The skills reuse your project's automation preference or ask once and save the choice in the research record (`meta.automation` in `findings.json`).
 
 | Approach | `meta.automation` / `--robots` | What Claude does |
 |---|---|---|
@@ -88,13 +88,13 @@ Copy `skills/genealogy-research/` (and, if you want them, `skills/old-photo-sear
 resume → intake → place the person → search indexes → open the scan → extract everything → correlate → record → next generation
 ```
 
-1. **Resume.** Claude looks for an earlier `research_bundle.zip` or `findings.json` so it doesn't repeat searches.
+1. **Resume.** Read the project's current tree, search log and open items, or resume from a standalone `research_bundle.zip` or `findings.json`.
 2. **Intake.** It takes names, a GEDCOM, a spreadsheet, documents or a family story. With a GEDCOM it builds a research queue and shows the top 5 gaps on your direct line.
 3. **Place the person.** It pins down the village by county, the partition and era, which parish or civil office served it that year (for each rite), and which archive holds the book now.
 4. **Search indexes first.** You get a numbered table of Geneteka links to open in your own browser. Regional indexes and FamilySearch come next, then the scans themselves.
 5. **Extract everything.** From each record it takes the parents, the mother's maiden name, ages, godparents and witnesses, marginal notes and a full citation.
-6. **Decide and record.** Confidence is set per fact, and findings go into `findings.json`.
-7. **Deliver.** You get the workbook, the corrected GEDCOM, letters, a "checks for you to run" list and the research bundle for next time.
+6. **Decide and record.** Set confidence per fact and save findings in the project's research record or `findings.json`.
+7. **Deliver.** Update the project's requested outputs or produce the relevant standalone workbook, GEDCOM, letters and research bundle.
 
 It also has a **verification mode** for checking someone else's tree or chronicle against the records. Each item gets a verdict (✔ confirmed, ✎ corrected, ✗ refuted, ⚠ identity, ⌂ offline, ∅ not found).
 
