@@ -42,6 +42,7 @@ import sys
 from dataclasses import replace
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gov_places  # noqa: E402
 import name_forms  # noqa: E402
 import portal_common as pc  # noqa: E402
 
@@ -103,9 +104,9 @@ def place_forms(place):
     return list(dict.fromkeys(forms))
 
 
-def make_matcher(name, maiden=None, place=None):
+def make_matcher(name, maiden=None, place=None, extra_places=()):
     persons = [person_forms(n) for n in (name, maiden) if n and n.strip()]
-    places = place_forms(place)
+    places = list(dict.fromkeys(place_forms(place) + [f for f in extra_places if f]))
     return lambda text: pc.match_spans(text, persons, places)
 
 
@@ -204,6 +205,26 @@ def name_query_list(name, maiden=None, base=None, max_queries=3):
     return out[:max_queries]
 
 
+def resolve_place_forms(a):
+    """--place-forms: GOV historical names of --place (Lwów -> Lemberg, Львів ...). [] on failure, with a
+    warning on stderr, so the search runs unchanged."""
+    if not a.place:
+        print("warning: --place-forms needs --place; ignored", file=sys.stderr)
+        return []
+    try:
+        with pc.make_http(a) as http:
+            forms = gov_places.place_forms(a.place, http=http)
+    except Exception as e:  # noqa: BLE001 - GOV is optional: warn and carry on
+        print(f"warning: --place-forms: GOV lookup for {a.place!r} failed ({e}); searching with {a.place!r} only",
+              file=sys.stderr)
+        return []
+    if len(forms) < 2:
+        print(f"note: GOV knows no other name for {a.place!r}", file=sys.stderr)
+        return []
+    print(f"place forms (GOV): {', '.join(forms)}", file=sys.stderr)
+    return forms
+
+
 def parse_raw(values, portals):
     out = {}
     for v in values or []:
@@ -243,6 +264,9 @@ def main(argv=None):
     ap.add_argument("--query", help="raw query, sent as is to every portal (instead of --name); with advanced "
                                     'flags it is split into words, "phrases" and -exclusions')
     ap.add_argument("--place", help="place name; adapters that can will narrow to it")
+    ap.add_argument("--place-forms", action="store_true",
+                    help="also search the historical names of --place from GOV (Lwów -> Lemberg, Львів; "
+                         "one OR group); on a GOV failure it warns and searches --place only")
     ap.add_argument("--max-queries", type=int, default=3, help="max queries per portal (default 3)")
     ap.add_argument("--fetch-text", type=int, default=0, metavar="N",
                     help="save OCR text of the top N hits to texts/<portal>_<n>.txt and print the context")
@@ -279,6 +303,7 @@ def main(argv=None):
         return 0
     raws = parse_raw(a.raw, portals)
     years = pc.parse_years(a.years)
+    forms = resolve_place_forms(a) if a.place_forms else []
     base = base_query(a, years)
     if base and not (a.name or base.all or base.any or base.phrases or base.near):
         if not raws:
@@ -288,6 +313,10 @@ def main(argv=None):
         ap.error("give --name, --query or advanced terms (--all, --phrase, --near, ...)")
     plain = pc.Query(date_from=str(years[0]) if years and years[0] else "",
                      date_to=str(years[1]) if years and years[1] else "", place=a.place or "")
+    if forms:                          # one OR group: any historical form of the place
+        plain = replace(plain, any=plain.any + [forms])
+        if base:
+            base = replace(base, any=base.any + [forms])
     named = name_query_list(a.name, a.maiden, base or plain, a.max_queries) if a.name else None
 
     def queries_for(mod):
@@ -308,7 +337,7 @@ def main(argv=None):
         explain(portals, queries_for)
         return 0
 
-    matcher = make_matcher(a.name, a.maiden, a.place) if a.name else None
+    matcher = make_matcher(a.name, a.maiden, a.place, forms) if a.name else None
     shown = []          # (hit, path, level, snippets) of the texts fetched
     with pc.make_http(a) as http:
         hits, statuses = pc.run_portals(http, portals, queries_for, years=years, place=a.place,
