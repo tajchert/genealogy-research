@@ -68,6 +68,7 @@ countries, two dioceses and four languages over 150 years, and records are filed
 | `references/reading-records.md` | Before reading a record: formats by era, **place-name ambiguity rules**, vocabulary (Latin/Polish/Russian/German), names, dates, occupations. |
 | `references/methodology.md` | Identity decisions, per-fact confidence labels (incl. "almost certain"), kinship re-reads, hypotheses, conflicts, bracketing dates, compiled-tree errors, citations, privacy. |
 | `references/parallel-work.md` | The user asks for subagents / parallel work: who owns which site, brief template, verification. |
+| `references/model-choice.md` | Before handing scans to a helper: which model and effort to use per provider (Gemini / Claude / GPT), ranking with run times. |
 | `references/findings-schema.md` | Writing or updating `findings.json`. |
 | `references/deliverables.md` | Building a tree page, poster, family book (architecture, gallery, album, stories, print rules), and the **verification brief, report and change-log templates**. |
 | `references/ai-tools.md` | Gramps Web / GEDCOM / WikiTree MCP integration, other genealogy skills. |
@@ -235,6 +236,11 @@ catalogues and narrative sources, never scan reading; browser helpers get a brie
 own tab; the main session alone merges into `findings.json` and re-opens every key scan a helper
 reports before marking it Proven; redirect helpers with a message as soon as a place hypothesis
 changes; mention helpers still running when you report.
+
+**Model for scan-reading helpers** (`references/model-choice.md`, checked Dec 2026): use the best one the
+user has: **Gemini 4 Hydrogen low** (92%, 72 s for 8 scans), **Sonnet 5.5 medium** (71%, 54 s) or **GPT-6.1
+Terra medium** (72%, 34 s). Low or medium effort is enough; keep high for one hard scan (Kurrent, faded) or
+a final re-read. Never let Haiku or GPT-6 Luna read handwriting; they invent names and record types.
 
 ## Verification mode (checking a tree or chronicle against records)
 

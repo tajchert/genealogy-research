@@ -98,6 +98,20 @@ resume → intake → place the person → search indexes → open the scan → 
 
 It also has a **verification mode** for checking someone else's tree or chronicle against the records. Each item gets a verdict (✔ confirmed, ✎ corrected, ✗ refuted, ⚠ identity, ⌂ offline, ∅ not found).
 
+## Which model should read the scans
+
+Blind test on 8 handwritten register scans (Latin, Polish, Russian, German Kurrent; Dec 2026). Use whichever
+your subscription has, at low or medium effort, which is faster and cheaper than high and just as good:
+
+| Provider | Pick | Score | Time for 8 scans |
+|---|---|---|---|
+| Google | Gemini 4 Hydrogen · low | 92% | 72 s |
+| Anthropic | Claude Sonnet 5.5 · medium | 71% | 54 s |
+| OpenAI | GPT-6.1 Terra · medium | 72% | 34 s |
+
+Haiku 5.5 and GPT-6 Luna invent names and records, so don't use them for reading. Full ranking:
+[`model-choice.md`](skills/genealogy-research/references/model-choice.md).
+
 ## What's inside
 
 ```
@@ -116,6 +130,7 @@ skills/genealogy-research/
 │   ├── findings-schema.md           # the findings.json format
 │   ├── deliverables.md              # tree page, poster, book, report templates
 │   ├── parallel-work.md             # running research with subagents
+│   ├── model-choice.md              # which model/effort reads scans best (ranking, run times)
 │   └── ai-tools.md                  # Gramps/GEDCOM/WikiTree MCP servers
 ├── scripts/                 # Python 3, standard library only (extras optional)
 └── assets/browser/          # JS helpers for archive scan viewers

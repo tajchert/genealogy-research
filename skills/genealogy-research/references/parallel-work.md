@@ -15,6 +15,9 @@ What worked and what failed in real multi-helper sessions.
   surname distribution, request letters — never scan reading (they read zero scans in a real session:
   unit pages, metbox images and FamilySearch are browser-only). Give them a "needs browser" output list
   instead of letting them prove sites are blocked.
+- **Pick the reading model per helper** (`model-choice.md`): Gemini 4 Hydrogen low, Sonnet 5.5 medium or
+  GPT-6.1 Terra medium, depending on the user's subscription; set the model and effort explicitly on every
+  helper. Cheap models (Haiku, GPT-6 Luna) may do link tables and catalogue work, never scan reading.
 - **Route each record to the site that holds it before assigning it** (sources-poland.md §2d, the Geneteka
   row's scan link, the metryki collection list). A record given to the wrong site's helper comes back as a
   false "not online" — a 1907 birth was reported "not online" by the metryki helper while it sat on
