@@ -72,10 +72,12 @@ and used by all skills; see the genealogy-research SKILL.md rule 4a.
 Rules:
 - `confidence` (on events, families, assumptions): `proven` | `almost_certain` | `probable` | `lead` | `user_tree` | `disproven`.
 - `quote` (on records and on facts used in a kinship argument): the original words of the act.
-- `read_by` (on records): every reading, e.g. `"main; blind: gemini-low, gpt-medium; judge: main"`
-  (`model-choice.md` → blind double reading). Check it before ordering another re-read.
+- `read_by` (on records): free text listing every reading, e.g. `"main; blind: gemini-low, gpt-medium; judge: main"`
+  (`model-choice.md` → blind double reading); add `same-family` when both readers came from one model family.
+  Check it before ordering another re-read.
 - `negative` (on log rows with no hit): `full` | `partial` | `non_informative` | `retry` — only `full` is a
-  negative; timeouts and 503s are `retry` (`methodology.md` → research log and negatives).
+  negative; timeouts and 503/429 are `retry`; geo-blocks and bot checks go to `todo` with `needs`
+  (`methodology.md` → research log and negatives).
 - `was` (optional, on events): the value in the user's tree before correction (for the change log);
   `reason` (optional): why it changed ("trzynastego read as trzydziestego").
 - `item` (optional): the commission item this fact answers (e.g. "A7").

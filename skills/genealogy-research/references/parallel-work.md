@@ -7,7 +7,8 @@ What worked and what failed in real multi-helper sessions.
 - **Split by source or site, not by person.** A "Biała books 1857–1880" helper and a "FamilySearch
   Łomża Lutheran films" helper work; a "find everything about Adam" helper duplicates others.
 - **One owner per rate-limited resource**, per session (all helpers share one IP):
-  - Geneteka: nobody automates it — the main session prepares the link table for the user.
+  - Geneteka: never a helper. The main session prepares the link table for the user, or in `ignore` mode
+    searches it itself at human pace (search-recipes.md §2).
   - szukajwarchiwach, grobonet: one owner each, serial, with gaps.
   - The user's browser: a single shared resource. Each browser helper opens **its own tab** and touches
     no other tab; at most two browser helpers at once; never use the user's tab to get round throttling.
@@ -17,9 +18,11 @@ What worked and what failed in real multi-helper sessions.
   instead of letting them prove sites are blocked. **Check each helper's tools before assigning portal
   work**: subagents, other providers' agents and other harnesses may lack the browser. A whole wave once came
   back "BLOCKED" because the delegated agents had no browser. Say in the brief whether the helper has one.
-- **Big unindexed books**: fix an image → year map first, then split into chunks of about 70 images per
-  reader, with a blind second reader on the key acts (`model-choice.md`). Reading a short parish range in
-  full (all deaths over decades) gave negatives, unexpected relatives and exact dates from margin notes.
+- **Big unindexed books**: fix an image → year map first, then split into chunks of about 30 images per
+  reader (helpers hit their turn limit after about 35), with a blind second reader on the key acts.
+- **Blind readers are not briefed helpers.** A blind second reader never gets the brief, the tree or earlier
+  readings: only neutral file names, a locator (act number, year, page; no expected first words) and the field
+  list (`model-choice.md`).
 - **Pick the reading model per helper** (`model-choice.md`): Gemini 4 Hydrogen low, Sonnet 5.5 medium or
   GPT-6.1 Terra medium, depending on the user's subscription; set the model and effort explicitly on every
   helper. Cheap models (Haiku, GPT-6 Luna) may do link tables and catalogue work, never scan reading.
@@ -59,15 +62,17 @@ Template:
 ## Your task
 - source/site, years, record types; deliver: output file path
 ## Rules
-- No Geneteka automation. No passwords. Never solve CAPTCHAs: stop and report 'BLOCKED'.
+- No Geneteka. No passwords. Never solve CAPTCHAs: stop and report 'BLOCKED'.
 - Allowed tool per site: <site>: browser only (no curl/fetch: it trips the bot wall for hours) · <site>: WebFetch ok
-- Budget: about 50 page loads (or <n> scans) per site; when it runs out, stop and list the items not done.
-  Four items done properly beat ten skimmed.
+- Budget: <n> page loads (or scans) on <site>. Budgets are a session total per site, split across helpers
+  (szukajwarchiwach shows its check after ~40 rapid loads); when yours runs out, stop and list what's not
+  done. Four items done properly beat ten skimmed.
 - Files: the browser tool can only save inside its allowed folders (<path>); return small results inline
   instead. "Path not within configured roots" was about 70% of all browser errors in one project.
 - Save notes every few images: helpers hit their turn limit after about 35 images, and a restart without notes
   lost about 20.
-- Timeouts, 503s and geo-blocks are "retry later", never negatives.
+- Timeouts and 503/429: retry once with a longer timeout, then log `retry`. Geo-blocks and bot checks: no
+  retry, report 'BLOCKED' with the URL. Neither is a negative.
 - Never mark anything Proven: propose a label; the main session decides.
 - Browser: load all browser tools in ONE ToolSearch call (e.g. query "mcp__remote-devices__Claude_Browser__",
   max_results 64, or the claude-in-chrome equivalent); open your OWN tab (preview_start / tabs_create) and

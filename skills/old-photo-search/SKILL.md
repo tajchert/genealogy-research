@@ -24,7 +24,7 @@ Works standalone ("pictures of Siedlce before 1939") and inside a genealogy sess
    page. Stop at the first wall; give the user a one-click link (`references/search-recipes.md` §1).
 6. **Make every request to the user one click**: exact URL, what to look for, why. No lists of sites to try.
 7. **Log every search including zero hits**, with coverage (what the portal doesn't hold is not a negative;
-   a timeout, 503 or bot check is "retry later", not a zero).
+   a timeout or 503 is `retry`; a bot check or geo-block is blocked, a todo for the user; neither is a zero).
 8. **Never scrape** polska-org.pl, Facebook groups, Geneteka or anything behind a wall. Use open APIs
    (Europeana, Commons, Wikidata, Internet Archive) or hand over links.
 9. **Rights before reuse.** Before a photo goes into a book or public page, check author/date and the holding
@@ -80,7 +80,7 @@ scripts are in `$S/scripts/`.
 | `photo_search_links.py --place Siedlce --alt "Седлец,Sedlez" --years 1900-1939 [--extra "straż pożarna"] [--markdown]` | Numbered link table across ~30 portals per name (Polona, FBC, six regional dLibra libraries, fotopolska.eu, Commons, Europeana, DDB, Deutsche Fotothek, Wien Museum, USHMM, NYPL, LoC, NARA, Google/Bing Images, Geoportal, Mapire, Street View), each marked `open`/`browser`/`user`. `--fetch` also queries the Europeana and Commons APIs and prints title, credit, licence, link. `--studio "Name"` for a photographer. |
 | `photo_catalog.py scans/ [--out work/album] [--print]` | Manifest (JSON + CSV) of the user's scans: size, pixel dimensions, EXIF scan date, sha256, **front/back pairing** (`x_front`/`x_back`, `_awers/_rewers`, `_a/_b`), duplicates, and empty columns for provenance, inscription, studio, date estimate and basis, people and ID basis, rights. Re-running keeps typed notes. Never modifies files. |
 
-`--help` on either. Scripts never bypass a bot wall: on a challenge they stop and print the link. Never automate Geneteka or polska-org.pl.
+`--help` on either. Scripts never bypass a bot wall: on a challenge they stop and print the link. Never script Geneteka or polska-org.pl.
 
 ## findings.json integration
 
@@ -97,7 +97,8 @@ existing keys — never add new top-level keys:
 - A person-level event `{"type": "EVEN", "label": "Photographed", "date": "ABT 1925"}` **only** when identification
   has a caption, back inscription or named provenance. A photo of a group where someone is "probably" the ancestor
   stays in `records` and `hypotheses`, not in `people[].events`.
-- `log[]`: every query `{date, person, question, source, params, result, coverage_checked, by, next}` — including zero hits.
+- `log[]`: every query `{date, person, question, source, params, result, negative, coverage_checked, by, next}` — including
+  zero hits; `negative` is `full`, `partial`, `non_informative` or `retry`.
 - `todo[]`: follow-ups `{rank, question, where, site, needs, direct_line, status}` — e.g. "ask the OSP for the 1938 jubilee
   album", "reproduction order NAC sygn. …".
 - Confidence: caption/provenance-based ID → `probable`; face-/inscription-by-descendant only → `lead`; never

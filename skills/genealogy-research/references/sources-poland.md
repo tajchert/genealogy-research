@@ -165,7 +165,9 @@ Partitions are approximate — borders moved; check the specific village.
    genealogical queries (many diocesan archives don't), and what are its fees and backlog? If unsure, the
    first mail is a short holdings inquiry.
 3. **Escalate in order** when one level can't help: State Archive reading room → its branch → diocesan
-   archive → parish office → central church archive (e.g. EZA Berlin for Lutheran books) → FamilySearch centre.
+   archive → parish office → central church archive (e.g. EZA Berlin for Protestant books of the former
+   Prussian eastern provinces; Congress Poland Lutheran books are in the state archives or AGAD) →
+   FamilySearch centre.
 4. **Keep it narrow**: act type, name variants in every script used, an act number or exact date if an index
    gives one, otherwise a small year window. Add "please also tell us whether the surname appears at all".
    A request narrowed from ten years to one date gets answered faster.

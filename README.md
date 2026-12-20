@@ -21,7 +21,7 @@ Most AI genealogy help comes down to "try FamilySearch and Ancestry". This skill
 - **It reads the scans.** It covers handwritten Latin, Polish, Russian (with Julian/Gregorian dates) and German records, with vocabulary lists, name equivalents (Adalbertus = Войцех = Wojciech) and rules for ambiguous place names.
 - **It never loses work between sessions.** Everything goes into one `findings.json`, including searches that found nothing. Next time you attach the research bundle and Claude picks up where it stopped.
 - **You get files you can use.** It corrects your own GEDCOM in place (same IDs, old values kept as notes, plus a change log) and also produces an Excel workbook, letters to archives and, if you want, a tree page, poster or family book.
-- **It respects the sites.** It never scrapes Geneteka, which serves decoy rows to bots and throttles your IP. Instead you get one-click links to run yourself, and Claude parses the PDFs you send back.
+- **It respects the sites.** It never scripts Geneteka, which serves decoy rows to bots and throttles your IP. By default you get one-click links to run yourself, and Claude parses the PDFs you send back; with the `ignore` approach Claude may also search it slowly in your own browser, one tab at a time.
 - **Privacy is built in.** It researches deceased people only, and living relatives are reduced or left out of anything you share.
 
 **Coverage:** today's Poland (all three partitions, Upper Silesia, post-1945 resettlement), the former Kresy, Galicia, Ukraine, Belarus, Lithuania, Latvia, Estonia, Czech lands, Austria, Germany (including the former German East), and Polish emigrants to France, Belgium and Germany.
@@ -45,7 +45,7 @@ Many of the archives and libraries these skills search don't approve automated t
 | Automate where Claude isn't limited | `explicit` (default) | Searches automatically except where `robots.txt` names Claude's agents or closes the whole site; those get one-click links. |
 | Your responsibility | `ignore` | Ignores `robots.txt` and doesn't check terms of use. You are responsible for how the sites are used. |
 
-In every approach, CAPTCHAs, bot checks, logins, paywalls and country blocks still stop a search and you get a link instead: the skills never get round them. Geneteka is never automated, because it serves scrambled decoy rows to scripts and throttles your IP. Requests are always paced politely (at least 1 s per site).
+In every approach, CAPTCHAs, bot checks, logins, paywalls and country blocks still stop a search and you get a link instead: the skills never get round them. Geneteka is never scripted (no fetches or scripted form submits), because it serves scrambled decoy rows to scripts and throttles your IP; only with `ignore` may Claude search it at human pace in your own logged-in browser, stopping at the first CAPTCHA or throttle. Requests are always paced politely (at least 1 s per site).
 
 ## Install
 

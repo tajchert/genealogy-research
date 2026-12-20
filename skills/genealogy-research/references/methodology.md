@@ -9,17 +9,19 @@ conditions · Privacy
 
 1. **Reasonably exhaustive search** — search every source likely to hold the answer for that place and
    period (index *and* scans; parish *and* civil copies; neighbouring parishes), and log negatives.
-   Climb in this order:
-   - **Marriages first.** A marriage act gives ages, birthplaces, both sets of parents and witnesses, so it
-     jumps a generation. Then fill in siblings from baptisms: a full-sibship pass over all children of the
+   Reading a short parish range in full (all deaths over a few decades) gives real negatives, unexpected
+   relatives and exact dates from margin notes. Climb in this order:
+   - **Marriages first.** In narrative-format acts (Duchy of Warsaw/Congress Poland from 1808) a marriage act
+     gives ages, birthplaces, both sets of parents and witnesses, so it jumps a generation. Then fill in siblings from baptisms: a full-sibship pass over all children of the
      couple shows a first marriage, the naming pattern and the move between villages.
    - **Use the person's later documents as anchors.** A marriage act saying "born in X, parish Y" beats an
      assumed birth parish. Witnesses and godparents who share the bride's or groom's surname point to
      siblings and in-laws.
    - **No Catholic marriage where expected?** Check the other confessions that served the place (Lutheran,
      Orthodox, Greek Catholic, Jewish), including their parishes in neighbouring towns. German-named
-     families in Congress Poland usually sit in a Lutheran parish that served the whole county, often in
-     another town, and its books may be in a diocesan or national archive and missing from the indexes.
+     families in Congress Poland may sit in a Lutheran parish, often in another town and serving a whole
+     county; check it when the Catholic search is a full negative. Its books may be in a state archive or
+     AGAD and missing from the indexes.
 2. **Complete, accurate citations** — enough for anyone to find the same page again.
 3. **Analysis and correlation** — classify each piece of evidence and compare them.
 4. **Resolution of conflicts** — explain why one version wins, don't ignore the other.
@@ -64,7 +66,7 @@ When two candidates fit, keep both as leads, list what distinguishes them, and l
   miller).
 - **Namesakes inside the family.** An uncle and a nephew, or a grandfather and a grandson, often share a
   given name and surname. List such pairs and check each fact against both people. Family memory and
-  earlier reports merge them: a "war veteran" legend belonged to the man's uncle, a career officer.
+  earlier reports merge them: a story told of one man often belongs to his namesake uncle.
 - **Find the target's own act before attaching to a look-alike.** A "father" with the right name found in
   another parish turned out to be someone else. The question closed only when the target's own baptism
   turned up.
@@ -77,7 +79,9 @@ When two candidates fit, keep both as leads, list what distinguishes them, and l
 ## Confidence labels — per FACT, not per person
 
 - **Proven** — original record seen and read, and the information is primary or corroborated (a
-  father reporting his child's birth; two independent records agree).
+  father reporting his child's birth; two independent records agree). Identity-critical fields (ages,
+  maiden names, parents, spelled-out numbers, double dates) also need a blind second reading
+  (`model-choice.md`).
 - **Almost certain (Prawie pewne)** — several independent records point the same way, nothing
   contradicts them, but no record states it outright (e.g. brother-in-law as godfather + matching age
   + same suburb). Users asked for this level to separate strong FAN conclusions from weak ones. Still
@@ -142,7 +146,7 @@ For FamilySearch images: collection or catalogue title, film/DGS number, image n
 
 ## Research log and negatives
 
-`date | person (ID) | question | source | parameters (region, type, names, years, mode) | result (n hits / none) | index coverage checked? | conclusion | next step | by (main/helper)`
+`date | person (ID) | question | source | parameters (region, type, names, years, mode) | result (n hits / none) | negative (full/partial/non_informative/retry) | index coverage checked? | conclusion | next step | by (main/helper)`
 
 For scan-by-scan negatives: `year · unit · scans checked · entries seen under the letter · unread/illegible rows`.
 
@@ -153,8 +157,10 @@ For scan-by-scan negatives: `year · unit · scans checked · entries seen under
   "Only the last index file opened" was written up as a negative and had to be withdrawn.
 - `non_informative`: the source can't answer the question. The parish or years aren't indexed, the book isn't
   online, the portal search covers only page text or is a catalogue rather than a name index.
-- `retry`: timeout, HTTP 503/429, geo-block, bot check. **Never a negative**: retry once with a longer
-  timeout, then log "retry later" with the URL. Early timeouts were read as empty results more than once.
+- `retry`: timeout, HTTP 503/429. **Never a negative**: retry once with a longer timeout, then log
+  "retry later" with the URL. Early timeouts were read as empty results more than once.
+- Blocked (geo-block, bot check) is not a zero at all: no retry; it goes to `todo` with `needs` (the user's own
+  connection or a click), see `search-recipes.md` §10.
 
 **Check the log before every search and every brief.** List the surname, place and years already done in the
 brief as "already searched, don't repeat". In one project a brief re-ordered a marriage search finished three
@@ -246,19 +252,18 @@ parents had been swapped with another's. Typical errors found:
   one project such a history was attributed to the wrong writer and then counted twice. Later, an
   "independent version" of a legend turned out to be a second-hand phone summary of the same text.
 - **Split a legend into clauses** (who, what, when, where, which war or job) and test each clause against a
-  timeline of the named person's records. Legends often merge two people or two generations. "Railwayman
-  and war veteran" combined a railway worker and an uncle with an army career. A man born two decades
-  after a war can't have fought in it, so look for the relative the story fits (same given name, one
-  generation up or down).
+  timeline of the named person's records. Legends often merge two people or two generations: one man's
+  job and a relative's war service end up in one story. A man born two decades after a war can't have
+  fought in it, so look for the relative the story fits (same given name, one generation up or down).
 - **Typical distortions**: the wrong war (a better-known one named), the wrong generation, a shared given
-  name, a province named instead of a town (or the reverse), a wartime codename that sounds like a place or
-  surname. List every place in a story and test it against the documented residences first.
-- **Noble-origin stories** ("land from the king 300 years ago") are tested by status words in the acts
+  name, a province named instead of a town (or the reverse), a nickname or alias that sounds like a place
+  or surname. List every place in a story and test it against the documented residences first.
+- **Noble-origin stories** (an ennobled ancestor, land granted long ago) are tested by status words in the acts
   (szlachetny/urodzony/nobilis vs sławetny/civis/мѣщанинъ), occupations and heraldic sources. A typical
   honest result is "cannot be confirmed; the acts show townspeople and artisans". That is absence of
   evidence, not disproof: say so.
-- **Job and journey stories** (a railway in the east, a mine abroad) are tested by the occupation ladder in
-  the children's acts (carpenter → railway agent → engine driver), by gaps with no record, and by
+- **Job and journey stories** (work in a distant province, a stint abroad) are tested by the occupation
+  ladder in the children's acts (labourer → clerk → official), by gaps with no record, and by
   professional lists: railway and forestry yearbooks, officer and promotion lists, official gazettes,
   directories (often full-text searchable; Probable until a second identifier matches). Don't infer where
   someone went from an occupation alone.

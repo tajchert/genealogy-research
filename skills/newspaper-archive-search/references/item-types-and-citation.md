@@ -78,7 +78,8 @@ top-level keys.
   Name change. Use `type` BIRT/DEAT/MARR with the same fields when the item *reports* the vital event.
 - `log[]`: every query including zero hits: `{"date":"2026-12-07","person":"P_MARIA","question":"obituary 1927",
   "source":"JBC","params":"IKC, Mar 1927, 'Nowak*' 'z Kowalskich'","result":"1 hit","coverage_checked":true,
-  "by":"main","next":"check 16 Mar issue, funeral report"}`.
+  "by":"main","next":"check 16 Mar issue, funeral report"}`. A zero adds `"negative"`: `full`, `partial`,
+  `non_informative` or `retry` (OCR misses often make a newspaper zero `partial`).
 - `todo[]`: `{"rank":2,"question":"Read Kurier Warszawski 1927-03-16 p.12","where":"Polona","site":"polona",
   "needs":"user","direct_line":false,"status":"open"}`.
 - Confidence: newspaper notice = **probable** (secondary information, OCR-dependent) unless corroborated by a

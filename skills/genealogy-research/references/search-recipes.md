@@ -1,6 +1,6 @@
 # Search recipes
 
-Contents: 1. Tool routing (what works from where) · 2. Geneteka — hand-off, coverage, decoys ·
+Contents: 1. Tool routing (what works from where) · 2. Geneteka — hand-off, paced browser, decoys ·
 3. szukajwarchiwach · 4. metryki.genealodzy.pl / GenBaza · 5. FamilySearch · 6. Regional indexes ·
 7. 20th-century databases (browser recipes) · 8. Other portals · 9. Sources with real APIs ·
 10. Bot checks and politeness · 11. Name variants · 12. Logging
@@ -20,7 +20,7 @@ fonds, and use the portals for names. A compressed PDF the fetch tool can't read
 
 | Site | WebFetch | Browser (JS) | User | Notes |
 |---|---|---|---|---|
-| Geneteka | ✗ decoy rows | ✗ decoy rows / throttling | ✓ | Hand-off only (§2) |
+| Geneteka | ✗ decoy rows | scripted ✗; paced in the user's browser only in `ignore` mode | ✓ | Hand-off by default (§2) |
 | szukajwarchiwach fonds page | ✓ | ✓ | | Unit lists and unit pages: browser only ("Portlet tymczasowo niedostępny" via WebFetch) |
 | szukajwarchiwach scans | ✗ | ✓ | CAPTCHA | `scan-viewers.md`; Imperva check after bursts (§10) |
 | metryki.genealodzy.pl images | ✗ (metbox3 unreachable) | ✓ | | `scan-viewers.md` |
@@ -48,16 +48,23 @@ fonds, and use the portals for names. A compressed PDF the fetch tool can't read
 | nashipredki.com, Yandex Archive | ✓ / ✗ | ✓ | | Moscow archive inventories, handwriting-search |
 | nazwiska-polskie.pl | ✓ | | | Surname distribution — origin heuristic |
 
-## 2. Geneteka — hand-off, coverage, decoys
+## 2. Geneteka — hand-off, paced browser, coverage, decoys
 
-**Don't automate it.** In two separate sessions Geneteka returned scrambled decoy rows to WebFetch,
+**Never script it.** In two separate sessions Geneteka returned scrambled decoy rows to WebFetch,
 curl, in-page `fetch()` of `api/getAct.php` and scripted form submits; five helpers sharing one IP
 got throttled within ~200 queries, and routing round it through the user's in-app browser got the
-user's own connection throttled.
+user's own connection throttled. Those four methods stay banned in every mode.
 
 Decoy signature (if you ever see automated output): `recordsTotal` arriving as a quoted number around
 30–39k; random names and parishes unrelated to the query; a bare "Archiwum" note and no scan link;
 real and fake rows mixed. Treat **all** automated rows in that session as void and say so.
+
+**Who runs the searches:** `strict` and `explicit` → the hand-off below (the default). `ignore` → the agent
+may also drive Geneteka itself, only like this: in the user's own logged-in browser, one tab, human pace
+(several seconds per search, typing into the form and clicking "Szukaj" like a person), one agent at a
+time, never helpers in parallel. Start every batch with a **control link** (a query with a known hit); if
+its row is missing or scrambled, treat the batch as void and fall back to the hand-off. Stop at the first
+CAPTCHA, throttle page or empty-for-everything answer and switch to the hand-off.
 
 **The hand-off that works:**
 1. Check coverage first: on the region page, the parish list ("ladder" icon) shows which parishes and
@@ -84,9 +91,17 @@ marriages, `D` deaths; `w` = region (01ds dolnośląskie · 02kp kujawsko-pomors
 · 23lt Litwa · 25po Pozostałe); `search_lastname`, `search_name`, `search_lastname2`, `search_name2`,
 `from_date`, `to_date`, `exac=1` exact (default fuzzy).
 
-Search strategy for the user's links: fuzzy surname ± 10–15 years in the region and neighbouring ones;
+Search strategy (links or paced browser): fuzzy surname ± 10–15 years in the region and neighbouring ones;
 couple searches for children; marriages; deaths last. Geneteka indexes contain errors (a death once
 indexed as a birth) — verify on the scan.
+- Results come 50 rows per page by default: read "Pozycje od … do … z N" and page through (or raise the
+  page size) until every row is seen.
+- Run each surname twice, exact (`exac=1`) and fuzzy; fuzzy catches spelling drift, exact keeps a common
+  name readable.
+- A wide result (hundreds of rows): narrow by region, years, type or a given name, but keep one
+  surname-only run so the narrowing doesn't hide the target.
+- A row without a scan link can still be genuine (many indexes have no scans online); the decoy signature
+  above is about whole sessions of nonsense rows, not single rows without links.
 
 ## 3. szukajwarchiwach
 
@@ -121,8 +136,7 @@ indexed as a birth) — verify on the scan.
   copy or a request letter instead. Checked Dec 2026 (browser, after login): **an image count in the catalogue
   does not mean the images are open.** All nine films in one brief turned out padlocked. Check the padlock (or
   one image) before planning work on a film. Keep **one ranked list of locked films** for a centre visit
-  (biggest gain first, with the film, image range and what to look for). A visit gives 1–2 hours, and one such
-  visit answered a family's origin question.
+  (biggest gain first, with the film, image range and what to look for).
 - **A catalogue entry is not a map of the film.** Image counts and year ranges from the catalogue or a
   helper's estimate were wrong (a "421-image" film had 905; ranges shifted by 13–24 images). Check the first
   and last image, write down the verified ranges separately from assumed ones, and note duplicate frames. DGS
@@ -182,8 +196,8 @@ Geneo (JZI), Galicia Genealogy: each has its own form — browser, or give the u
 - `explicit` (default): fetch unless `robots.txt` names `Claude-User`/`Claude-Code`/`Claude-SearchBot` (or this
   tool) for that path, or is `User-agent: *` + `Disallow: /`.
 - `ignore`: don't check `robots.txt` or terms; the user has taken responsibility.
-- All modes: no CAPTCHA solving, no logging in for the user, no paywall or geoblock workarounds, no Geneteka
-  automation, polite pacing.
+- All modes: no CAPTCHA solving, no logging in for the user, no paywall or geoblock workarounds, no scripted
+  Geneteka access (only the paced browser use in §2, and only in `ignore`), polite pacing.
 
 - **szukajwarchiwach (Imperva/Incapsula)**: the check appears after ~40 rapid page loads, 100+
   thumbnails at once, or probing sequential unit ids. Rules: list units once per fonds; map each needed
@@ -194,11 +208,12 @@ Geneo (JZI), Galicia Genealogy: each has its own form — browser, or give the u
 - **grobonet**: CAPTCHA after bursts — same hand-off.
 - **Parallel helpers share one IP**: budgets are per session, not per helper. One owner per site.
 - Never use the user's own browser to get round throttling.
-- **Timeouts and errors are not results.** On a navigation timeout, retry once with a longer timeout, then
-  log `retry` (not a negative) and move on. HTTP 503/429 means retry later.
-- **Geo-blocks (403 from Russian or Belarusian portals, for example)**: one check per site, then put the URL
-  in a "needs VPN or user" list with a priority. Never try other domains or proxies to get round it. A domain
-  that doesn't resolve is dead, not blocked: check DNS before listing it.
+- **Timeouts and errors are not results** (`retry`): on a navigation timeout or HTTP 503/429, retry once with
+  a longer timeout, then log `retry` (not a negative) and come back later.
+- **Blocked is different** (geo-block, bot check): don't retry. Checked Dec 2026: Russian and Belarusian
+  portals answered 403 from outside those countries. One check per site, then a todo with `needs` on a
+  "needs user (own connection)" list with a priority. Never try other domains or proxies to get round it. A
+  domain that doesn't resolve is dead, not blocked: check DNS before listing it.
 - Don't leave a bot-check page as the selected tab (close it or navigate away); it confused later steps.
   Before asking the user to clear a check, confirm the challenge is really on screen.
 
@@ -214,12 +229,13 @@ Geneo (JZI), Galicia Genealogy: each has its own form — browser, or give the u
   `findings.json` notes. Run it as one structured pass per portal rather than separate trips per spelling.
 - **Cyrillic and Russian portals**: search the Cyrillic form of a Polish name for Russian-partition acts.
   OCR'd Russian portals need old and new orthography (with and without the final ъ, ѣ vs е), several
-  given-name forms (Ludovik/Ludwig/Ludvik) and patronymic variants, and exact phrases in quotes.
-- **Similar-looking German and Polish forms can be separate name families** (an "-ert" occupational name vs an
-  "-er" form). Check that a form actually occurs in the target region's indexes before building a link on it.
+  given-name forms (Józef/Iosif/Osip) and patronymic variants, and exact phrases in quotes.
+- **Similar-looking German and Polish forms can be separate name families** (e.g. Hofman vs
+  Hofer). Check that a form actually occurs in the target region's indexes before building a link on it.
 
 ## 12. Logging
 
 Log every query in `findings.json` → `log` (source, region, type, names, years, mode, hits, coverage
-checked, by whom), including zero results. Scan-by-scan negatives: year · unit · scans · entries seen
+checked, by whom), including zero results. A zero gets `negative`: `full`, `partial`, `non_informative` or
+`retry` (`findings-schema.md`). Scan-by-scan negatives: year · unit · scans · entries seen
 under the letter · unread rows.

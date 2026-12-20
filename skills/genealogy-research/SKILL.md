@@ -26,23 +26,20 @@ countries, two dioceses and four languages over 150 years, and records are filed
 2. **Secure the direct line before going sideways.** Every parent–child link from the user down
    to the earliest ancestor should rest on a record naming the parents. Collateral branches are
    valuable (they often break brick walls) but come second.
-3. **An uncertain reading is a hypothesis, not a fact.** A half-legible place, an occupation
-   marked [?], a merged identity — never build on it, never put it in a headline, and give helpers
-   the alternatives, not your favourite. One misread county adjective (Бѣльскій: Biała *or* Bielsk)
-   once sent a whole session and a helper to the wrong governorate. Ages, maiden names, number words and
-   double dates get a second, **blind** reader from another model family (`model-choice.md`).
-4. **Do not automate Geneteka.** It serves scrambled decoy rows to automated requests (WebFetch,
-   curl, scripted browser fetches) and repeated attempts get the user's own IP throttled. Give the
-   user ready-made links and parse what they send back (see `search-recipes.md`).
+3. **An uncertain reading is a hypothesis, not a fact.** A half-legible place, an occupation marked [?], a
+   merged identity — never build on it, never put it in a headline, and give helpers the alternatives, not
+   your favourite. One misread county adjective (Бѣльскій: Biała *or* Bielsk) once sent a whole session and a
+   helper to the wrong governorate. Ages, maiden names, number words and double dates get a **blind** second
+   reader from another model family (one provider: other model or effort, max Almost certain; `model-choice.md`).
+4. **Never script Geneteka** (decoy rows, IP throttling). Default: numbered links for the user, then parse
+   their PDFs; only in `ignore` mode may you drive it in their browser at human pace (`search-recipes.md` §2).
 4a. **Ask the automation approach once** and keep it in `findings.json` → `meta.automation`: `strict` (respect
    robots.txt and terms everywhere; give links and query URLs instead of fetching), `explicit` (fetch except where
    robots.txt names Claude's agents or closes the whole site; the default) or `ignore` (the user takes
    responsibility for robots.txt and terms). It applies to WebFetch, the browser and the side skills' scripts
-   (`--robots`). In every mode CAPTCHAs, logins, paywalls, geoblocks and Geneteka stop automation
-   (`search-recipes.md` §10).
-5. **Do every lookup the automation mode allows yourself**; hand the user only Geneteka, logins, CAPTCHAs,
-   payments and letters (users found link lists for searches Claude could run tedious). Make each hand-off
-   one click (exact URL, what to look for, why) and keep them in `todo` with `needs`, not in every message.
+   (`--robots`). In every mode CAPTCHAs, logins, paywalls and geoblocks stop automation (`search-recipes.md` §10).
+5. **Do every lookup the automation mode allows yourself**; hand off only Geneteka (outside `ignore`),
+   logins, CAPTCHAs, payments and letters, each as one click (exact URL, what to look for, why) in `todo`.
 6. **Never end a turn silently when blocked** (CAPTCHA, login, rate limit). Say exactly what the
    user must do and where (which pane or tab), then continue as soon as they have.
 7. **Open the scan yourself** before a key fact from an index or a helper goes into the tree, and
@@ -53,14 +50,11 @@ countries, two dioceses and four languages over 150 years, and records are filed
 9. **Re-read the acts behind every kinship argument** and quote them before raising or printing a
    link. A summarised "Krzysztof as witness (1868)" carried an argument for five sessions; the act
    says "Krystian, carpenter, 60".
-10. **Negatives are per site, and most zeros aren't negatives.** Label each: full, partial (record the
-    coverage reached) or non-informative (not indexed, not online); a timeout, 503 or geo-block is "retry
-    later". "Not on metryki" is not "not online". Read the `log` before every search and every brief.
-11. **An act read is not an identity proven.** Attach a hit only on a second independent identifier
-    (parents, spouse, age, place), after checking for a same-name person in that parish and decade. Uncle
-    and nephew often share a name; legends and old reports merge them (`methodology.md`).
-12. **Family legends and papers are sources to test, not facts.** Split a legend into clauses and test
-    each against the records; note each document's author and copy chain (two copies are one source).
+10. **Negatives are per site, and most zeros aren't negatives.** Log `negative`: `full`, `partial` (with the
+    coverage reached), `non_informative` (not indexed, not online) or `retry` (timeout, 503/429); a geo-block
+    or bot check is blocked: a todo with `needs`. Read the `log` before every search and every brief.
+11. **An act read is not an identity proven**: a second identifier and a same-name check (`methodology.md`).
+12. **Legends and family papers are sources to test**, clause by clause (`methodology.md`).
 
 ## Reference files — read when needed
 
@@ -139,8 +133,7 @@ a spreadsheet, a photo of a document, or a story. Then:
   as name, birth year and relationship only — no exact dates, places, addresses, occupations or
   photos. Spouses of living people: name only.
 - Anything public: living people omitted entirely.
-- Record the user's own privacy decisions in `meta.privacy` and follow them literally: removing data they
-  chose to keep is an error too.
+- Follow the user's privacy decisions (`meta.privacy`) literally: removing data they chose to keep is an error.
 
 ## Step 2 — Place the person
 
@@ -164,11 +157,11 @@ For each target, establish before searching:
 ## Step 3 — Search indexes before scans
 
 Order of attack, adjusted by region (sources files). For emigrants, start in the destination
-country: its records usually name the Polish birth village. Use an index to get parish, year and act
-number, then read the act; an index hit alone is Probable at most (one death was indexed as a birth).
+country: its records usually name the Polish birth village. An index gives parish, year and act; read
+the act (an index hit alone is Probable at most).
 
-1. **Geneteka by hand-off**: generate the link table with `geneteka_url.py --markdown`, ask the
-   user to run it in their own browser and send print-to-PDF or screenshots, then
+1. **Geneteka by hand-off** (in `ignore` mode also paced by you, `search-recipes.md` §2): generate the
+   link table with `geneteka_url.py --markdown`, ask the user to run it and send print-to-PDF, then
    `parse_geneteka_pdf.py`. Do this in the **first** turn — it took 20 turns to fall back to it
    once, while the user's PDFs then answered in minutes what scan-paging had taken 50 calls to find.
 2. **Regional indexes**: BaSIA, Poznan Project, PTG, Lubgens, Geneo, Galicia Genealogy, JRI-Poland.
@@ -177,8 +170,7 @@ number, then read the act; an index hit alone is Probable at most (one death was
    Archion, Czech/Lithuanian portals) with the browser helpers in `scan-viewers.md`, using each
    year's index.
 5. **20th century**: cemetery databases, IPN databases, USC requests (`sources-20th-century.md`).
-6. **Population registers** (księgi ludności) when vital records run out or a household relationship is
-   unclear (`sources-poland.md` §1).
+6. **Population registers** (księgi ludności) for households when vital records run out (`sources-poland.md`).
 
 Check `search-recipes.md` → tool routing before trying a site: many sites block WebFetch and
 work only in the browser or only for the user; don't spend calls rediscovering that. Bash in this
@@ -201,13 +193,13 @@ point, not just the target:
 
 ## Step 5 — Correlate and decide
 
-Use `methodology.md`. Confidence is set **per fact**, not per person: Proven (original read,
-primary or corroborated information), Probable (index only, secondary information, or a sound FAN
-argument), Almost certain (several independent strands agree, nothing contradicts, but no record
-states it — users asked for this level), Lead (name fit; compiled online trees stay here until
-checked), User tree (from the user's own file), Disproven (kept so nobody re-adds it). Kinship inferred from shared trade,
-suburb and godparents is Probable at most. Prose must not outrun the label — no "almost
-certainly" or "z pewnością" for a Probable link.
+Use `methodology.md`. Confidence is set **per fact**, not per person: Proven (original read, primary or
+corroborated information; identity-critical fields read blind twice), Probable (index only, secondary
+information, or a sound FAN argument), Almost certain (several independent strands agree, nothing
+contradicts, but no record states it — users asked for this level), Lead (name fit; compiled online trees
+stay here until checked), User tree (from the user's own file), Disproven (kept so nobody re-adds it).
+Kinship inferred from shared trade, suburb and godparents is Probable at most. Prose must not outrun the
+label — no "almost certainly" or "z pewnością" for a Probable link.
 
 ## Step 6 — Record findings
 
@@ -237,25 +229,22 @@ Tree pages, posters and books: `references/deliverables.md` — generate them fr
 - **Tree verification sweep**: once the direct line is done, or when the user objects to
   "unverified tree" labels, verify the remaining "User tree" facts to the same standard (Verification
   mode below; methodology.md lists typical compiled-tree errors).
-- Stop and report when online records run out (say where the book physically is and how to
-  request it), at the earliest surviving book, or when evidence can't separate candidates. Give each
-  question its stop condition up front, and time-box one-name or surname-origin studies (`methodology.md`).
+- Stop and report when online records run out (say where the book is and how to request it), at the
+  earliest book, or when evidence can't separate candidates; time-box surname studies (`methodology.md`).
 
 ## Working in parallel
 
-When the user asks for subagents, follow `references/parallel-work.md`. In short: split helpers by
-source or site, not by person; one owner per rate-limited resource (Geneteka = nobody automated;
-szukajwarchiwach, grobonet, and the user's browser = one owner each); web-only helpers do
-catalogues and narrative sources, never scan reading; browser helpers get a brief file and their
-own tab; the main session alone merges into `findings.json` and re-opens every key scan a helper
-reports before marking it Proven; redirect helpers with a message as soon as a place hypothesis
-changes; mention helpers still running when you report. Before launch, verify the brief's ids, years, film
-numbers and addressees against the live portal, give each helper a page budget with a stop rule and an
-allowed save folder, and check its tools (no browser = no portal work). Check "finished" claims against files.
+When the user asks for subagents, follow `references/parallel-work.md`. In short: split helpers by source or
+site, not by person; one owner per rate-limited resource (Geneteka = main session only; szukajwarchiwach,
+grobonet, and the user's browser = one owner each); web-only helpers do catalogues and narrative sources,
+never scan reading; browser helpers get a brief file and their own tab; the main session alone merges into
+`findings.json` and re-opens every key scan a helper reports before marking it Proven; redirect helpers with a
+message as soon as a place hypothesis changes; mention helpers still running when you report; verify briefs,
+budgets and "finished" claims.
 
-**Model for scan-reading helpers** (`references/model-choice.md`, checked Dec 2026): **Gemini 4 Hydrogen
-low** (92%), **Sonnet 5.5 medium** (71%) or **GPT-6.1 Terra medium** (72%), whichever the user has; high
-effort only for one hard scan. Never let Haiku or GPT-6 Luna read handwriting; they invent names.
+**Model for scan-reading helpers** (`references/model-choice.md`, checked Dec 2026): **Gemini 4 Hydrogen low**
+(92%), **Sonnet 5.5 medium** (71%) or **GPT-6.1 Terra medium** (72%), whichever the user has; high effort only
+for one hard scan. Never let Haiku or GPT-6 Luna read handwriting; they invent names.
 
 ## Verification mode (checking a tree or chronicle against records)
 
