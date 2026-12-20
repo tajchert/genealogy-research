@@ -23,7 +23,8 @@ Works standalone ("pictures of Siedlce before 1939") and inside a genealogy sess
 5. **Check the body, not the status code.** NAC and szukajwarchiwach answer `200` to scripts with a bot-check
    page. Stop at the first wall; give the user a one-click link (`references/search-recipes.md` §1).
 6. **Make every request to the user one click**: exact URL, what to look for, why. No lists of sites to try.
-7. **Log every search including zero hits**, with coverage (what the portal doesn't hold is not a negative).
+7. **Log every search including zero hits**, with coverage (what the portal doesn't hold is not a negative;
+   a timeout, 503 or bot check is "retry later", not a zero).
 8. **Never scrape** polska-org.pl, Facebook groups, Geneteka or anything behind a wall. Use open APIs
    (Europeana, Commons, Wikidata, Internet Archive) or hand over links.
 9. **Rights before reuse.** Before a photo goes into a book or public page, check author/date and the holding

@@ -37,7 +37,7 @@ cite → record (including negatives) → next variant or portal.**
 6. **A newspaper notice is Probable** unless a record corroborates it. Death notices fix funeral dates well,
    death dates less well, kinship statements only as claims.
 7. **Log every query**, including zero hits, with the variants and date range tried. Negatives are per
-   portal, per paper, per year.
+   portal, per paper, per year; a timeout, 503 or bot check is "retry later", never a zero.
 8. **Two identifiers before merging namesakes** (place, occupation, spouse, age). A common surname in the
    same paper is a different family until proven otherwise.
 9. **Say what you cannot see**: paid sites (Newspapers.com, GenealogyBank, BNA pages, MyHeritage) and bot-wall
