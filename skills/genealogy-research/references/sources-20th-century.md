@@ -106,4 +106,8 @@ Under the threshold the person (or a relative) requests the copy; above it the r
 - **Oral history**: prepare 4–6 concrete questions for the oldest living relative (origin stories, where and
   when someone died, captioned photos, documents such as insurgent or railway papers, correct maiden names).
   Open questions, show photos, record if allowed. One answer in a real project fixed a garbled maiden name
-  and opened a whole new line.
+  and opened a whole new line. For follow-ups, send a short numbered list of closed questions, each naming the
+  answer sought ("Was X's mother née Y or Z?", "What does the back of the photo say?"), and keep unanswered ones
+  in `todo`. Papers a relative digs out (a death notice, a grave photo) beat memories: one bundle settled a
+  death that family accounts put in three different years. Handling accounts and legends:
+  `methodology.md` → family legends.

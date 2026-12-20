@@ -35,7 +35,8 @@ album, a stories chapter, a verification report and a change log for whoever kee
 Patterns the user liked: the direct line drawn as one strip (a "route" of generations, with places), record
 cards with transcriptions and citations, an ancestor explorer (person + parents + grandparents, search,
 breadcrumb down to the user), a colour or marker per grandparent line, confidence pills. Living people: name
-and birth year only. Keep it self-contained; check one screenshot before publishing.
+and birth year only. Keep it self-contained; check one screenshot before publishing. Before a call with
+relatives, a simple tree with the "to confirm" people marked worked better than a list of questions.
 
 ## 4. Posters & figures
 

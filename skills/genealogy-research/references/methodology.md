@@ -1,9 +1,25 @@
 # Methodology
 
+Contents: GPS · Classifying evidence · Identity rules · Confidence labels · Ambiguous readings and
+hypotheses · Kinship links · Citation · Research log and negatives · Verification and corrections ·
+Conflicts · Bracketing · Verifying compiled trees · Family legends, documents and memories · Scope and stop
+conditions · Privacy
+
 ## Genealogical Proof Standard (GPS), applied
 
 1. **Reasonably exhaustive search** — search every source likely to hold the answer for that place and
    period (index *and* scans; parish *and* civil copies; neighbouring parishes), and log negatives.
+   Climb in this order:
+   - **Marriages first.** A marriage act gives ages, birthplaces, both sets of parents and witnesses, so it
+     jumps a generation. Then fill in siblings from baptisms: a full-sibship pass over all children of the
+     couple shows a first marriage, the naming pattern and the move between villages.
+   - **Use the person's later documents as anchors.** A marriage act saying "born in X, parish Y" beats an
+     assumed birth parish. Witnesses and godparents who share the bride's or groom's surname point to
+     siblings and in-laws.
+   - **No Catholic marriage where expected?** Check the other confessions that served the place (Lutheran,
+     Orthodox, Greek Catholic, Jewish), including their parishes in neighbouring towns. German-named
+     families in Congress Poland usually sit in a Lutheran parish that served the whole county, often in
+     another town, and its books may be in a diocesan or national archive and missing from the indexes.
 2. **Complete, accurate citations** — enough for anyone to find the same page again.
 3. **Analysis and correlation** — classify each piece of evidence and compare them.
 4. **Resolution of conflicts** — explain why one version wins, don't ignore the other.
@@ -38,6 +54,26 @@ evidence that the scan contradicts.
 When two candidates fit, keep both as leads, list what distinguishes them, and look for the decisive record
 (marriage with parents, death with spouse).
 
+- **"The act is proven" and "this is my ancestor" are two separate facts.** An act can be read perfectly
+  while the identification stays Almost certain until a marriage act or a margin note ties it to the line.
+  Label each one separately.
+- **Write the identification test down**: do the names, ages, occupation, place, spouse, witnesses and
+  godparents match? And is there a **second person of the same name** in that parish within the year window?
+  Search for one before attaching a hit. A same-surname hit in the right region is a namesake until the
+  parents or spouse match: one project rejected more than ten of them (officers, a student in a newspaper, a
+  miller).
+- **Namesakes inside the family.** An uncle and a nephew, or a grandfather and a grandson, often share a
+  given name and surname. List such pairs and check each fact against both people. Family memory and
+  earlier reports merge them: a "war veteran" legend belonged to the man's uncle, a career officer.
+- **Find the target's own act before attaching to a look-alike.** A "father" with the right name found in
+  another parish turned out to be someone else. The question closed only when the target's own baptism
+  turned up.
+- **Do the age arithmetic before listing a candidate.** Could this man have been the father in that year?
+  Could the mother still bear a child? A re-read age (27, not 21) ruled out a proposed father outright.
+- **Conflict first.** Resolve any conflicting attribute (a wife's age that doesn't fit, a different spouse)
+  before extending the line another generation. In one project 2–3 days went into a branch that turned out
+  to be another family, and the signal had been in an early age conflict.
+
 ## Confidence labels — per FACT, not per person
 
 - **Proven** — original record seen and read, and the information is primary or corroborated (a
@@ -45,7 +81,8 @@ When two candidates fit, keep both as leads, list what distinguishes them, and l
 - **Almost certain (Prawie pewne)** — several independent records point the same way, nothing
   contradicts them, but no record states it outright (e.g. brother-in-law as godfather + matching age
   + same suburb). Users asked for this level to separate strong FAN conclusions from weak ones. Still
-  not Proven; in prose "prawie pewne", never "z pewnością".
+  not Proven; in prose "prawie pewne", never "z pewnością". Write down the reasons for and against it
+  and the single record that would upgrade it (`assumptions` → `evidence`, `would_refute`).
 - **Probable** — index only; or one original record whose information is secondary (parents of an
   elderly person named by non-kin declarants in a death act; age at death); or a sound indirect
   (FAN-club) argument with no conflict.
@@ -72,6 +109,12 @@ Probable link. GEDCOM QUAY mapping: Proven 3, Almost certain 2, Probable 2, Lead
   already hold: relatives found elsewhere, witnesses' residences, the person's railway line or
   trade, the governorate the act was written in, distances.
 - Confirm a place in a second record before committing a helper to it.
+- **Check every same-name place, not just the convenient one.** Pin a place by its parish, the neighbouring
+  villages named in the acts and the act's own county. A gazetteer alone can be wrong: one gave the wrong
+  county. Once, a place judged "almost certain" dropped to Probable after a town differing by one letter was
+  checked.
+- **Test a hypothesis by predicting** what the next record must say if it is true (ages, witnesses,
+  godparents, a margin note), then read for exactly that.
 
 ## Before raising a kinship link or printing it
 
@@ -97,11 +140,25 @@ Short and complete, original-language names of institutions:
 
 For FamilySearch images: collection or catalogue title, film/DGS number, image number, URL.
 
-## Research log row
+## Research log and negatives
 
 `date | person (ID) | question | source | parameters (region, type, names, years, mode) | result (n hits / none) | index coverage checked? | conclusion | next step | by (main/helper)`
 
 For scan-by-scan negatives: `year · unit · scans checked · entries seen under the letter · unread/illegible rows`.
+
+**Say which kind of zero it is** (`log` → `negative`):
+- `full`: the whole range was searched in a source that covers it (the index covers those years, or every
+  scan was read). Only this is a negative.
+- `partial`: only part was seen (one index file, letters A–K, 3 of 5 years). Write down the coverage reached.
+  "Only the last index file opened" was written up as a negative and had to be withdrawn.
+- `non_informative`: the source can't answer the question. The parish or years aren't indexed, the book isn't
+  online, the portal search covers only page text or is a catalogue rather than a name index.
+- `retry`: timeout, HTTP 503/429, geo-block, bot check. **Never a negative**: retry once with a longer
+  timeout, then log "retry later" with the URL. Early timeouts were read as empty results more than once.
+
+**Check the log before every search and every brief.** List the surname, place and years already done in the
+brief as "already searched, don't repeat". In one project a brief re-ordered a marriage search finished three
+weeks earlier, and 28 queries were re-run in later sessions.
 
 **A negative is per site and per index.** Write "not on metryki.genealodzy.pl", never "not online",
 until every host listed in sources-*.md for that parish and year has been checked (szukajwarchiwach,
@@ -119,12 +176,21 @@ sent to a paid request for nothing.)
 
 ## Conflicts — common patterns
 
-- Different ages across records → with two or three records, prefer the one closest to the event;
-  with many, take the birth year most of them agree on and flag outliers (one "37" against seven
-  records pointing to c. 1809 is a clerk's error). Always ranges, not points.
+- Different ages across records → collect **every** stated age (children's baptisms, marriages, deaths,
+  registers) and the birth year each implies. With two or three records, prefer the one closest to the
+  event; with many, take the cluster and flag outliers (one "37" against seven records pointing to
+  c. 1809 is a clerk's error). Always ranges, not points; never average.
+- **Never rule a person in or out on one age.** Use two ages from different dates. A mother judged "too
+  young" from one act was 28, 33 and 38 in three others. When a hypothesis hinges on one number, have that
+  number re-read first (`model-choice.md` → blind double reading) and say so in the brief.
 - One woman, several given names (Anna 1865/1877, Helena 1906, Marianna 1913) → merge only with at
   least two identifiers besides the surname (maiden name, husband, child, residence, consistent
-  age); record it under `assumptions`, keep the weakest instance Probable.
+  age); record it under `assumptions`, keep the weakest instance Probable. Before splitting one woman into
+  two because her maiden name is spelled differently, build a spelling table from all her acts and compare
+  ages, parents and witnesses.
+- A wife with a different given name in a later act → check for a **second marriage** (the husband is a
+  widower in a later act) before calling it a scribe's error. One man's first and second wives shared a
+  given name.
 - A direct statement ("born in Kolno") is not weakened by a pattern among other people with the
   surname (other Hoffmanns born in the same Prussian Kreis) — the pattern is a lead for the generation above.
 - Kinship from co-residence, shared trade and godparents is indirect evidence: Probable (at most Almost
@@ -143,14 +209,23 @@ sent to a paid request for nothing.)
   record) and **first seen dead** ("widow"/"wdowa" in the spouse's act, "late"/zm./покойный in a child's
   marriage act). Write both brackets and the record that would settle it into `todo`.
 - Absence from a grave database or one parish's index is not evidence of death elsewhere: say "not found
-  in X", not "most likely died elsewhere".
+  in X", not "most likely died elsewhere". Date grave and database negatives and re-check them when new
+  databases appear: a grave once logged as missing was found later.
+- When sources give conflicting years (three family accounts, three death years), store the bounds the
+  documents support ("after <year>", from the last yearbook entry naming him) plus the list of conflicting
+  claims, each with its source. Don't pick one and don't average.
+- Dates inferred from other people's events (a marriage year guessed from the first child) go into a
+  note as a Lead. Structured date fields need an act or a document.
 
 ## Verifying the user's tree and compiled trees (errors seen in practice)
 
 Once the direct line is secured, offer a verification sweep of everything still labelled "User tree":
 list each fact with the record that would prove it, grouped by branch, separating what is online from
 what needs a USC copy or archive request. Users want one standard and dislike "according to the family
-tree" inserts in a book. Typical errors found:
+tree" inserts in a book. For an online tree (MyHeritage, a relative's site), compare person by person
+against the evidence and class each difference "tree wrong / tree right / unknown". Tree values stay
+`user_tree` or `lead` until a record is read: in one comparison, birth years were off by 1–3 and one person's
+parents had been swapped with another's. Typical errors found:
 - number words misread: trzynastego ↔ trzydziestego / тринадцатаго ↔ тридцатаго (13 ↔ 30),
   dwunastego ↔ dwudziestego (12 ↔ 20); dates off by one (registration vs birth, "wczoraj");
 - generation slips: a mother-in-law or grandmother entered as the wife;
@@ -162,6 +237,51 @@ tree" inserts in a book. Typical errors found:
   her parents' marriage.
 - Different birth places → residence at the time vs. actual birth village; check neighbouring parishes.
 - Index says X, scan says Y → scan wins; report the index error to the index maintainer if the user wants.
+
+## Family legends, documents and memories
+
+- **Source card for every family document and account**: author, date written, medium (typed note,
+  letter, phone call, engraving), and the copy chain (who copied or retold it from what). Two copies of one
+  typed family history, or a relative retelling it, are **one source**, not independent confirmation. In
+  one project such a history was attributed to the wrong writer and then counted twice. Later, an
+  "independent version" of a legend turned out to be a second-hand phone summary of the same text.
+- **Split a legend into clauses** (who, what, when, where, which war or job) and test each clause against a
+  timeline of the named person's records. Legends often merge two people or two generations. "Railwayman
+  and war veteran" combined a railway worker and an uncle with an army career. A man born two decades
+  after a war can't have fought in it, so look for the relative the story fits (same given name, one
+  generation up or down).
+- **Typical distortions**: the wrong war (a better-known one named), the wrong generation, a shared given
+  name, a province named instead of a town (or the reverse), a wartime codename that sounds like a place or
+  surname. List every place in a story and test it against the documented residences first.
+- **Noble-origin stories** ("land from the king 300 years ago") are tested by status words in the acts
+  (szlachetny/urodzony/nobilis vs sławetny/civis/мѣщанинъ), occupations and heraldic sources. A typical
+  honest result is "cannot be confirmed; the acts show townspeople and artisans". That is absence of
+  evidence, not disproof: say so.
+- **Job and journey stories** (a railway in the east, a mine abroad) are tested by the occupation ladder in
+  the children's acts (carpenter → railway agent → engine driver), by gaps with no record, and by
+  professional lists: railway and forestry yearbooks, officer and promotion lists, official gazettes,
+  directories (often full-text searchable; Probable until a second identifier matches). Don't infer where
+  someone went from an occupation alone.
+- **Interviews**: a dated source with the interviewee, medium and direct quotes; everything in it is
+  `user_tree` until a document agrees. Mark errors in an automatic transcript. Ask for **documents and
+  objects** rather than memories (ID cards, military booklets, funeral cards, grave photos, notes, engraved
+  items), with an exact reading task for each. A date on a keepsake may be a gift date. When it conflicts
+  with an act, the act wins and the object goes in a note (`sources-20th-century.md` §8).
+
+## Scope and stop conditions
+
+- **Give each open question a stop condition before you search**: which record would answer it, which sources
+  could hold that record, and what happens when they are exhausted (archive letter, FamilySearch-centre visit,
+  or "unanswerable online"). First check that the record type survives and is online for those years
+  (catalogue, fonds description, the portal's year list). If it isn't, the next step is a letter or a visit,
+  not more searching. One project re-listed the same offline blockers as "most promising next searches"
+  in three rounds.
+- **Time-box one-name and surname-origin studies.** Set the budget (sessions, queries) and the question up
+  front ("which branches can't be ours?" or "where does the name first appear?"). Collect every mention with
+  its variants, cluster the mentions into persons and families, map first occurrences by region and decade,
+  and record rejected merges. A cluster of the surname in another region is a lead for the generation above,
+  never a link. A German form and a Polish form of a similar surname can be separate name families
+  (`search-recipes.md` §11).
 
 ## Privacy and ethics
 

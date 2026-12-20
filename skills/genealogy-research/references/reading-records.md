@@ -155,6 +155,17 @@ Language and anything uncertain (mark [?] or give alternatives):
 Always give the user both a faithful transcription (original language, spelling as written) and an
 English summary. Mark illegible parts instead of guessing.
 
+- **Confirm you are on the right act** first: act number, year and page header against the index or
+  locator. Then transcribe literally; normalising spellings and matching to a person come afterwards.
+- **Full page as well as the crop.** Save both and cite the scan number. An age read as "40" on a crop was
+  "49" on the full page. For a decisive letter or numeral, compare the same writer's hand elsewhere on the
+  page (his "l" vs "h", his 4 vs 9).
+- **Calibrate before reading an absence.** Before concluding anything from a missing word (no "deceased"
+  beside a parent, no "widow"), check another act in the same register for whether this clerk wrote it at all.
+- **OCR is for print only.** Handwriting is read from the image; identity-critical fields get a blind second
+  reader (`model-choice.md`). Even on print, check OCR numbers, ages and place names against the image: an
+  OCR hit put a business in the wrong town, and an OCR number differed from the page.
+
 ## 8. Place names in Russian-era acts (1868–1917): ambiguity rules
 
 - County and parish names appear as adjectives: "Бѣльскаго прихода и уѣзда" = "of the Б. parish and
@@ -191,7 +202,11 @@ English summary. Mark illegible parts instead of guessing.
 - Find an act fast: read the index under the letter, then estimate the scan from the act number by
   ratio ("act 265 on scan 100 → act 290 ≈ scan 109"); signatures above the next "№" end the previous act.
 - **Marginal notes** on baptisms record later marriages even far away (e.g. Moscow, 1914), deaths and
-  civil-registry annotations — always read and transcribe them (rotate the image if vertical).
+  civil-registry annotations — always read and transcribe them (rotate the image if vertical). Read the
+  whole note and work out **whose** event it records before using it: a helper took a note giving the
+  parents' marriage and the mother's death as the child's own birth date.
+- **Confirm the parish inside the volume** (title page, headers) before reading: films and units are
+  sometimes catalogued under the wrong parish.
 - **Late registration**: the act can come years after the birth ("born 1892", act of 1894) — search the
   next years' indexes too.
 - **Alegaty** (marriage supporting documents) are separate archive units, often only for some years;
@@ -209,6 +224,12 @@ English summary. Mark illegible parts instead of guessing.
   Австрійской Галиціи"). Use the circle (cyrkuł/Kreis) to choose between same-name places (Dzików by
   Tarnobrzeg vs Stary Dzików near Lubaczów); verify in a Galician gazetteer.
 - "Osada X" in Russian-era acts = a former town that lost town rights c. 1869–70.
+- **A place that won't resolve** in any gazetteer is probably a misreading (S/B, M/N and r/z are easily confused
+  in cursive). Compare the scribe's letter shapes in other words, check the neighbouring parishes' villages,
+  and keep it as "[?]" and a weak lead until a second record names it.
+- **Denomination comes from the act's wording and the book's fonds, not from a surname**: костелъ vs кирка
+  (Catholic church vs Lutheran church), a Catholic priest's title, the fonds name. A German surname married in
+  a Catholic church is common.
 - Post-war **USC annotations** on archival birth acts give death (and marriage) dates with the USC act
   number ("zmarła dnia 14 maja 1998 r. w Radomiu. Akt zgonu nr 321/1998 USC Radom" — invented example). Transcribe
   them; they are official (Proven for the date) and give the reference for an odpis.

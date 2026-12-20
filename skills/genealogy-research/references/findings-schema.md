@@ -52,7 +52,7 @@ and used by all skills; see the genealogy-research SKILL.md rule 4a.
   "log": [
     {"date": "2026-12-03", "person": "P_ADAM", "question": "marriage to Anna Wróbel",
      "source": "Biała RC marriages", "params": "1857–1867, every act read",
-     "result": "none", "coverage_checked": true, "by": "helper A", "next": "Anna's home parish"}
+     "result": "none", "negative": "full", "coverage_checked": true, "by": "helper A", "next": "Anna's home parish"}
   ],
   "todo": [
     {"rank": 1, "question": "Jan's birthplace (direct line)", "where": "FamilySearch DGS 00xxxxxxx img 44",
@@ -72,6 +72,10 @@ and used by all skills; see the genealogy-research SKILL.md rule 4a.
 Rules:
 - `confidence` (on events, families, assumptions): `proven` | `almost_certain` | `probable` | `lead` | `user_tree` | `disproven`.
 - `quote` (on records and on facts used in a kinship argument): the original words of the act.
+- `read_by` (on records): every reading, e.g. `"main; blind: gemini-low, gpt-medium; judge: main"`
+  (`model-choice.md` → blind double reading). Check it before ordering another re-read.
+- `negative` (on log rows with no hit): `full` | `partial` | `non_informative` | `retry` — only `full` is a
+  negative; timeouts and 503s are `retry` (`methodology.md` → research log and negatives).
 - `was` (optional, on events): the value in the user's tree before correction (for the change log);
   `reason` (optional): why it changed ("trzynastego read as trzydziestego").
 - `item` (optional): the commission item this fact answers (e.g. "A7").

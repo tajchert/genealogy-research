@@ -22,7 +22,35 @@ Users have different AI subscriptions, so use the best model the user actually h
   reading: file renaming, link tables, catalogue lookups.
 - If two providers are available, have a second model re-read every key fact (two independent readings
   catch different errors). The main session still re-opens the scan before marking it Proven
-  (`parallel-work.md`).
+  (`parallel-work.md`). For identity-critical fields, follow the blind protocol below.
+
+## Blind double reading (identity-critical fields)
+
+In one project a blind re-read of 65 acts that had already been "read" changed 13 of them. The worst errors
+were a spelled-out age (27 read as 21) and a double date. Either one would have changed an ancestor's birth
+year or ruled out the true father.
+
+- **Which fields**: mother's maiden name, ages, birth date and birthplace, parents' names, spelled-out
+  numerals ("dwudziestego siódmego", "двадцать семь") and double Julian/Gregorian dates. These always get a
+  second reader, and one reading never makes them Proven.
+- **Blind means blind**: neutral file names (`F01.jpg`, not `1871_Nowak_birth.jpg`), no tree values, no
+  earlier reading and no expected surname in the prompt. Give only the locator (act number, year, the
+  expected first words) and the fields to copy. A reader who knows the family name "corrects" the scan toward
+  it, and one copied an age from the tree (77 for a written 57).
+- **The reader confirms the act heading first** (number, year, page header) and reports any mismatch. One
+  blind reader landed on the wrong frame and transcribed an act from another year with full confidence.
+- **Different model families.** Two readers from one family are not independent: two runs of the same model
+  shared 15 errors, so a 2-of-3 majority from one family settles nothing. The best first pair was Gemini + GPT,
+  with Sonnet as a cheap third reader that honestly marks `[?]`.
+- **Literal first**: letter-by-letter transcription with `[?]`, no normalising and no inference. Matching the
+  reading to a person happens afterwards, in the main session.
+- **Decision rule**: if every reader agrees, accept. Any split, or a disagreement with the earlier reading,
+  goes to a judge (the strongest model available, with full context, normally the main session). The judge
+  re-reads the full page itself, writes its own letter-by-letter transcription of the field, compares the
+  writer's other letters and numerals on the page, and then rules. Fields still unresolved stay `[?]` with the
+  alternatives.
+- Record every reading in the record's `read_by` (e.g. `"main; blind: gemini-low, gpt-medium; judge: main"`),
+  and check it before ordering another re-read of the same act.
 
 ## Ranking (8 handwritten scans, 90 points)
 
