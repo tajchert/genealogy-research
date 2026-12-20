@@ -17,6 +17,7 @@ Status checked December 2026. Sites change — if a link fails, search for the s
 | **FamilySearch** – familysearch.org | "Poland, Church Books, 1568–1990" images + catalogue of microfilmed Polish registers, some indexes | Free login | API closed to individuals | Catalogue search by place ("Poland, <województwo>, <town>") finds microfilms of books whose originals are in diocesan archives and are otherwise offline. Some images viewable only at FamilySearch centres/affiliate libraries. |
 | **JRI-Poland** – jri-poland.org | Jewish vital-record index for all Poland | Free | None | |
 | **Diocesan archives** (archiwum diecezjalne / archidiecezjalne) | Original parish books not transferred to state archives | Varies; mostly reading room or by letter | None | Older Catholic books are often here, especially pre-1808 and outside the Russian partition. Some publish inventories and a few publish scans. |
+| **Population registers** (księgi ludności stałej / niestałej, księgi meldunkowe, with name indexes = skorowidze) | Households with relationships, birth dates and places, parents' names, moves in and out; a continuous 20–30-year view of a town or gmina | State Archives (town and gmina fonds); some units on szukajwarchiwach, many reading room only | None | The bridge when vital records are missing or a relationship is unclear: one register placed a supposed father and son in one household and ruled out "brothers". Search the fonds for "księga ludności" or "meldunk". |
 
 ## 2. By region
 
@@ -156,3 +157,20 @@ Partitions are approximate — borders moved; check the specific village.
   a donation is customary.
 - When the trail goes offline, the report should name the archive, the fonds/parish, years, and a
   short Polish request the user can send.
+
+**Requests that get answered** (in one project, three of the first three replies redirected the request):
+1. **Online check first.** Look on szukajwarchiwach, metryki, FamilySearch (including padlocked films for a
+   centre visit) and alegaty units. Mark drafts the check made unnecessary "outdated – do not send" and say why.
+2. **Check the addressee**: does this archive hold the book (inventory, fonds page), does it take private
+   genealogical queries (many diocesan archives don't), and what are its fees and backlog? If unsure, the
+   first mail is a short holdings inquiry.
+3. **Escalate in order** when one level can't help: State Archive reading room → its branch → diocesan
+   archive → parish office → central church archive (e.g. EZA Berlin for Lutheran books) → FamilySearch centre.
+4. **Keep it narrow**: act type, name variants in every script used, an act number or exact date if an index
+   gives one, otherwise a small year window. Add "please also tell us whether the surname appears at all".
+   A request narrowed from ten years to one date gets answered faster.
+5. **Verify the postal and e-mail address on the archive's official site**, quote that page in the draft header,
+   and log bounces (one address came from a decades-old article; one parish domain had changed).
+6. If the archive has a web form, match the draft to the form's real fields. The user signs and sends; the
+   draft has placeholders for address, relationship and fee, and `record_access.py` says who may order.
+   Keep a status table over all drafts (sent, reference number, reply, expected delay, next step).

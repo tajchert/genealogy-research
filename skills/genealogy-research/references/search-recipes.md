@@ -14,6 +14,9 @@ WebFetch = WebFetch or a web-only helper. Browser = the built-in browser / Claud
 JavaScript. User = only the person can do it (login, CAPTCHA, human-paced search). Bash/curl: this
 environment may reach only allowlisted hosts (in one session GitHub raw and PyPI worked — e.g. historical
 border GeoJSON for maps — but no archive or genealogy site); test once per host, don't retry per call.
+WebSearch is weak for names (dynamic indexes, bot walls, namesakes): use it for context, history and finding
+fonds, and use the portals for names. A compressed PDF the fetch tool can't read: download it and run
+`pdftotext`, noting the path.
 
 | Site | WebFetch | Browser (JS) | User | Notes |
 |---|---|---|---|---|
@@ -93,6 +96,8 @@ indexed as a birth) — verify on the scan.
 - Units and scans: browser only — use `assets/browser/szukaj.js` (`scan-viewers.md`): list all units
   of a fonds once (`_Zespol_delta=200`), map unit → scan hashes once, then read images from
   `photos.szukajwarchiwach.gov.pl/<hash>_max` (thumbnails `_mid`).
+- A year → unit table is only as good as its check: open the first and last unit and confirm the years on
+  the title pages before handing the table out. A table off by one year cost a whole helper round.
 - Citation: fonds number/unit signature, unit URL, scan number.
 - No scans online → note archive and signature for an offline request.
 
@@ -102,6 +107,8 @@ indexed as a birth) — verify on the scan.
   (1 births with index files `SkU-NN`, 2 marriages `SkM-NN`, 3 deaths `SkZ-NN`); act files named by act
   range (`077-078.jpg`). Images only in the browser (`assets/browser/metryki.js`). Often holds the
   *parish* copy when szukajwarchiwach has the state duplicate — use it when the gutter hides a word.
+  Checked Dec 2026 (browser): no bot wall over many sessions; full-page images fetched one at a time, 4–6 s
+  apart, all came through. The year's index (skorowidz) is usually the last file of that year.
 - metryki.genbaza.pl: free account; the user signs in; browse archive → fonds → year.
 
 ## 5. FamilySearch
@@ -111,7 +118,15 @@ indexed as a birth) — verify on the scan.
 - Catalogue: click through Places (URL parameters are unreliable); note film/DGS numbers and padlocks.
   werelate.org mirrors many catalogue entries and gives film numbers without login.
 - Padlocked films ("view at a FamilySearch centre/affiliate library") — say so, offer the archive's own
-  copy or a request letter instead.
+  copy or a request letter instead. Checked Dec 2026 (browser, after login): **an image count in the catalogue
+  does not mean the images are open.** All nine films in one brief turned out padlocked. Check the padlock (or
+  one image) before planning work on a film. Keep **one ranked list of locked films** for a centre visit
+  (biggest gain first, with the film, image range and what to look for). A visit gives 1–2 hours, and one such
+  visit answered a family's origin question.
+- **A catalogue entry is not a map of the film.** Image counts and year ranges from the catalogue or a
+  helper's estimate were wrong (a "421-image" film had 905; ranges shifted by 13–24 images). Check the first
+  and last image, write down the verified ranges separately from assumed ones, and note duplicate frames. DGS
+  numbers are zero-padded to 9 digits in URLs.
 - "Image Restricted" on a film image: try the collection's index search (e.g. Lublin RC books,
   `familysearch.org/en/search/collection/1867931`), then the archive's own copy, or the parish **alegaty**
   unit for the year on szukajwarchiwach — birth extracts filed for a marriage carry the marriage act number.
@@ -179,6 +194,13 @@ Geneo (JZI), Galicia Genealogy: each has its own form — browser, or give the u
 - **grobonet**: CAPTCHA after bursts — same hand-off.
 - **Parallel helpers share one IP**: budgets are per session, not per helper. One owner per site.
 - Never use the user's own browser to get round throttling.
+- **Timeouts and errors are not results.** On a navigation timeout, retry once with a longer timeout, then
+  log `retry` (not a negative) and move on. HTTP 503/429 means retry later.
+- **Geo-blocks (403 from Russian or Belarusian portals, for example)**: one check per site, then put the URL
+  in a "needs VPN or user" list with a priority. Never try other domains or proxies to get round it. A domain
+  that doesn't resolve is dead, not blocked: check DNS before listing it.
+- Don't leave a bot-check page as the selected tab (close it or navigate away); it confused later steps.
+  Before asking the user to clear a check, confirm the challenge is really on screen.
 
 ## 11. Name-variant strategy
 
@@ -188,6 +210,13 @@ Geneo (JZI), Galicia Genealogy: each has its own form — browser, or give the u
   transliteration (Гофманъ → Hofman, -скій → -ski).
 - Latin given names → Polish (reading-records.md §4); nicknames.
 - Geneteka's fuzzy mode covers many of these in the user's searches.
+- **One variant list per surname**, made once (Polish, German, Cyrillic, Hebrew-style spellings) and kept in
+  `findings.json` notes. Run it as one structured pass per portal rather than separate trips per spelling.
+- **Cyrillic and Russian portals**: search the Cyrillic form of a Polish name for Russian-partition acts.
+  OCR'd Russian portals need old and new orthography (with and without the final ъ, ѣ vs е), several
+  given-name forms (Ludovik/Ludwig/Ludvik) and patronymic variants, and exact phrases in quotes.
+- **Similar-looking German and Polish forms can be separate name families** (an "-ert" occupational name vs an
+  "-er" form). Check that a form actually occurs in the target region's indexes before building a link on it.
 
 ## 12. Logging
 
