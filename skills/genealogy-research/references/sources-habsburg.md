@@ -1,0 +1,135 @@
+# Sources: former Habsburg lands and the Balkans
+
+Contents: how to use, Czech lands, Austria, Slovakia, Hungary, Slovenia, Croatia, Romania, Serbia and Bosnia,
+back to a Polish village, not tested.
+
+Checked December 2026. Catalogue: `../assets/sources/habsburg.json` (query with `scripts/record_sources.py`).
+Newspapers are covered by the newspaper-archive-search skill (anno, kramerius, hungaricana).
+
+## How to use
+- Church registers are the main record everywhere until the state took over; there is almost no national birth,
+  marriage or death name index. Find the parish first, then read scans.
+- Name indexes that do exist here are mostly of soldiers, victims and graves. Use them to get a birthplace.
+- Historic names differ by language (German, Czech, Hungarian, Latin). Try each form of the village.
+- Registration history below is background knowledge, not checked in this run. Confirm dates on the register itself.
+
+## Czech lands
+Registration: church registers (Latin, German, Czech) from the 16th-17th century, official state records from 1784;
+Jewish registers kept separately; civil registers at district offices for non-church cases from 19th century;
+state registry offices from 1950. Closure stated by SOA Praha: 100 years after the last birth entry, 75 for others.
+
+Search this first:
+1. Region decides the portal. West: `cz-portafontium`. East: `cz-zamrsk-aron`. South Moravia: `cz-mza-matriky`.
+   Central: `cz-ebadatelna-prague`. Prague city: `cz-prague-ahmp`. South: `cz-trebon-digi`.
+   North: `cz-litomerice-digi`. Silesia and north Moravia: `cz-opava-digi`.
+2. Jewish registers and police files: `cz-nacr-jewish-registers`. Soldiers' registers: `cz-vua-military-registers`.
+3. Names: `cz-war-graves-fallen` (WWI and later), `cz-holocaust-victims`.
+
+Fast queries:
+- ARON: two full-text filters, collection name "Sbírka matrik" plus village in the description. Prefix the village
+  with NAROZENÝCH, ODDANÝCH or ZEMŘELÝCH (Skuteč: 190 books, 12 with the death word). Diacritics ignored.
+- MZA: village search gives one table with year ranges for entries and for indexes. Open the index book first.
+- Porta fontium: village in the second search field; add the register-type checkbox value to the URL.
+
+Traps:
+- actapublica.eu (still cited as the MZA address) returned a Cloudflare block; use mza.cz/actapublica.
+- Porta fontium is portafontium.eu.
+- Four portals refused the script (bot check, 403 or robots). Hand the user the link.
+
+## Austria
+Registration: Catholic registers generally from the 17th century; the church stayed the registrar for its members
+until 1938/1939, when civil registry offices (Standesamt) began. Burgenland was Hungarian until 1921.
+
+Search this first:
+1. `at-matricula` for the parish books (no name index).
+2. `at-friedhoefe-wien` for anyone buried in Vienna.
+3. `at-doew-victims` for 1938-1945 victims.
+4. `at-genteam` (login) for Vienna marriage, birth and death indexes.
+
+Tricks:
+- Friedhöfe Wien matches prefixes (Kowal = Kowalski...). A common surname times out unless you add a burial date
+  range; narrow with the given name inside `name` ("Nowak Josef"). Umlauts matter once a date is set.
+- DÖW treats Müller, Mueller and Muller alike; birthplace spelling is exact (Tarnow 245 hits, Tarnów 1).
+- Austrian WWI loss lists are in the newspaper skill (anno, kramerius); no separate entry here.
+
+## Slovakia
+Registration: Hungarian kingdom. Church registers (Latin, Hungarian, Slovak) until state civil registration on
+1 October 1895; scans of older books mainly through FamilySearch and the Slovak state archives.
+
+Search this first:
+1. `int-familysearch-habsburg` (free account) for registers.
+2. `sk-cintoriny` for graves: surname plus given name, or a town.
+3. `hu-katonahoseink-ww1` for soldiers born there under Hungary.
+4. `sk-minv-war-graves`, `sk-vhu-ww1`.
+
+Tricks and traps:
+- cintoriny.sk ignores diacritics (Kováč Ján = Kovac Jan, 750) and also returns Kovács.
+- Without a town it needs both surname and given name. Recent burials are included: use deceased people only.
+- Spiš and Orava were partly Polish-speaking; villages there may appear under Hungarian names before 1918.
+
+## Hungary
+Registration: church registers until civil registration on 1 October 1895; Latin and Hungarian, civil forms
+Hungarian.
+
+Search this first:
+1. `int-familysearch-habsburg` for registers.
+2. `hu-mnl-adatbazisok` for a name across about 148 archive databases.
+3. `hu-katonahoseink-ww1`, `hu-katonahoseink-ww2`.
+4. `hu-arcanum-maps` to locate places. Newspapers and books: hungaricana (newspaper skill).
+
+Fast queries:
+- katonahoseink is accent-strict (Kovacs finds 0 where Kovács János finds 2502). Add birth_year or birth_place
+  (Kovács János born 1890: 82). Only the first 10 hits come back to a script, so narrow until the count is under 10.
+- MNL: the URL needs `term`, the base64 of {"q":"...","fq":[],"sort":"score"}. Wildcards * and ?.
+- Names are written surname first.
+
+## Slovenia
+Registration: church registers in Austrian lands; civil registration from May 1946 (Prekmurje, formerly
+Hungarian, from 1895).
+
+Search this first:
+1. `si-sistory-ww2`, `si-sistory-ww1`: the richest name indexes here (birth date and place, parents).
+2. `at-matricula` (Slovenian dioceses) for registers.
+3. `si-zale-graves` for Ljubljana burials.
+
+Tricks: Sistory works only in a browser; its filters can be written into the URL (see the entry). Žale ignores
+diacritics and pages with `page` and `pageSize`.
+
+## Croatia
+Registration: church registers (Latin, Croatian, German, Hungarian) until civil registration in May 1946.
+
+1. `int-familysearch-habsburg` for registers (state archive HDA copies).
+2. `hr-gradska-groblja-zagreb`: the burial search is behind a Turnstile check; the user must run it.
+3. `hu-mnl-adatbazisok` for people in Hungarian-administered records.
+
+## Romania: Transylvania, Banat, southern Bukovina
+Registration: in Hungary-ruled parts civil registration from 1895; in Austrian Bukovina church and Jewish
+registers. Registers over about 100 years old are held by county archives.
+
+1. `int-familysearch-habsburg`. 2. `ro-jewishgen` for Jewish families (Bukovina).
+3. `ro-arhivele-nationale` shows a browser check to scripts. 4. Northern Bukovina is now Ukraine.
+
+## Serbia and Bosnia
+Registration: church registers; civil registration 1946 (Vojvodina, formerly Hungarian, 1895).
+
+1. `at-matricula` (Vojvodina archive, Subotica archive, Banja Luka diocese).
+2. `int-familysearch-habsburg`.
+3. No burial or victim database for these two passed testing.
+
+## Back to a Polish village
+Most Galicians met here are soldiers, war dead, victims, migrant workers in Vienna or Czech mining towns.
+- War graves (`cz-war-graves-fallen`) detail pages give unit and birth year; the unit points to a recruiting
+  district. Search the surname, then filter on birth location (form field ID_BirthLocation, not tested).
+- DÖW and holocaust.cz accept a birthplace filter: search the village or district town, without diacritics too.
+- Vienna graves give burial date and cemetery; take the date to the parish burial register for the birthplace.
+- Marriage entries name both spouses' birthplaces and parents; death entries usually name the birthplace.
+  Austrian-era entries often add house numbers and the district (Bezirk).
+- Sistory records on soldiers include place of birth and home parish.
+- Galician and Cieszyn places themselves belong to the Polish sources, not here.
+
+## Not tested
+- All entries with status unverified or blocked, and the filters marked "not tested" in the catalogue.
+- Scan viewing: only result lists were checked, not image downloads.
+- Slovak archive portals, slovakiana, Hungarian county archives, MACSE, Budapest and Belgrade cemetery searches
+  (no working search found in the time available; two Budapest sites did not answer).
+- Gazetteers for these countries.

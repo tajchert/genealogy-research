@@ -1,0 +1,935 @@
+[
+ {
+  "id": "se-riksarkivet-births",
+  "name": "Riksarkivet open data: birth register search",
+  "url": "https://data.riksarkivet.se/api/records/birthrecords",
+  "countries": [
+   "SE"
+  ],
+  "types": [
+   "birth"
+  ],
+  "content": "index+scans",
+  "coverage": "Indexed births 1600-1929 (nothing from 1930); mostly Skåne (823k) and Blekinge (211k), Stockholm 756, Göteborg 51, Norrbotten 0.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET with fathers_name or mothers_name (no child-surname parameter), add place and year_min/year_max. Open items[]._links.self for parents, occupations, residence, note and the IIIF scan.",
+  "query": {
+   "url": "https://data.riksarkivet.se/api/records/birthrecords?limit=100[[&fathers_name={surname}]][[&first_name={given}]][[&place={place}]][[&year_min={from}]][[&year_max={to}]]"
+  },
+  "filters": [
+   {
+    "param": "first_name / fathers_name / mothers_name / baptismal_witness",
+    "does": "name match; parents stored as 'Surname, Given'"
+   },
+   {
+    "param": "place",
+    "does": "county or place; Skåne and Blekinge hold most rows"
+   },
+   {
+    "param": "gender",
+    "does": "sex",
+    "values": "Kvinna, Man, Okänt"
+   },
+   {
+    "param": "year_min / year_max",
+    "does": "birth year range"
+   },
+   {
+    "param": "sort",
+    "does": "order",
+    "values": "first_name, date"
+   }
+  ],
+  "wildcards": "? works (Kowalsk?), ~ fuzzy; w/v are folded (Kovalski = Kowalski); ö and o are distinct.",
+  "paging": "offset + limit (0-1000, default 100; 2000 gives HTTP 400); offset 40000 works.",
+  "response": "JSON: totalHits, items[].metadata{date,childsName,fathersName,mothersName,parish}, items[]._links.self/image.",
+  "tricks": [
+   "fathers_name=Kowalski gives 4 rows, so search Polish surnames with no other filter first.",
+   "Dates can be '16??-04-21' or '0000-00-00'."
+  ],
+  "poland_tip": "The register note can name the parents' Galician or Polish birthplaces (e.g. 'Fadern är från Jaroslau i Galizien'): open every hit.",
+  "robots": "open (checked 2026-12)",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "Kowalski, "
+  }
+ },
+ {
+  "id": "se-riksarkivet-marriages",
+  "name": "Riksarkivet open data: marriage register search",
+  "url": "https://data.riksarkivet.se/api/records/marriagerecords",
+  "countries": [
+   "SE"
+  ],
+  "types": [
+   "marriage"
+  ],
+  "content": "index+scans",
+  "coverage": "Indexed marriages from 1600 (312,932), 12,197 from 1900, 1,121 from 1921; uneven by county (Skåne, Jämtland, Västernorrland tested).",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET with grooms_name or brides_name; county must be written in full, e.g. 'Skåne län'. Open the item's self link for detail.",
+  "query": {
+   "url": "https://data.riksarkivet.se/api/records/marriagerecords?limit=100[[&grooms_name={surname}]][[&parish={place}]][[&year_min={from}]][[&year_max={to}]]"
+  },
+  "filters": [
+   {
+    "param": "grooms_name / brides_name",
+    "does": "name match; wildcard such as *ska works (17 brides)"
+   },
+   {
+    "param": "grooms_home_place / brides_home_place",
+    "does": "residence (not count-tested)"
+   },
+   {
+    "param": "parish",
+    "does": "exact parish name (Offerdal 2077; Malmö 0)"
+   },
+   {
+    "param": "county",
+    "does": "full county name",
+    "values": "e.g. Skåne län, Jämtlands län, Västernorrlands län ('Skåne' gives 0)"
+   },
+   {
+    "param": "year_min / year_max",
+    "does": "year range"
+   },
+   {
+    "param": "sort",
+    "does": "order",
+    "values": "grooms_name, brides_name, date"
+   }
+  ],
+  "paging": "offset + limit as for births.",
+  "response": "JSON: totalHits, items[].metadata{groomsName,bridesName,parish,date}.",
+  "tricks": [
+   "Zero for a Polish name is common: index is small after 1900; try brides_name=*ska."
+  ],
+  "robots": "open (checked 2026-12)",
+  "test": {
+   "vars": {
+    "surname": "Johansson"
+   },
+   "expect": "Johansson"
+  }
+ },
+ {
+  "id": "se-riksarkivet-records",
+  "name": "Riksarkivet open data: archive search API with IIIF scans",
+  "url": "https://data.riksarkivet.se/api/records",
+  "countries": [
+   "SE"
+  ],
+  "types": [
+   "finding-aid",
+   "birth",
+   "census",
+   "court"
+  ],
+  "content": "index+scans",
+  "coverage": "Catalogue and indexed records of the Swedish National Archives; digitised volumes (e.g. husförhör) have IIIF manifests; partial transcriptions.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET with at least one of text, name, place or transcribed_text (else HTTP 400). For scans add only_digitised_materials=true and follow _links.image to the IIIF manifest. Images: https://lbiiif.riksarkivet.se/arkis!{volume}_{00001}/full/1200,/0/default.jpg",
+  "query": {
+   "url": "https://data.riksarkivet.se/api/records?limit=50&text={surname}[[&place={place}]][[&year_min={from}]][[&year_max={to}]]"
+  },
+  "filters": [
+   {
+    "param": "text / name / place",
+    "does": "free text, person name, place; terms are ANDed"
+   },
+   {
+    "param": "transcribed_text",
+    "does": "search transcriptions; requires only_digitised_materials=true"
+   },
+   {
+    "param": "facet",
+    "does": "restrict by facet",
+    "values": "Name:value"
+   },
+   {
+    "param": "sort",
+    "does": "order",
+    "values": "relevance, alphaAsc, alphaDesc, timeAsc, timeDesc"
+   }
+  ],
+  "paging": "offset + limit.",
+  "response": "JSON: totalHits, items[] (BirthRecord, volumes, maps) with _links.self and _links.image.",
+  "tricks": [
+   "'<parish> husförhörslängder' with only_digitised_materials=true finds the household examination volumes to read.",
+   "text=Galizien (72 hits) surfaces records that mention Galicia."
+  ],
+  "licence": "Open data API, marked beta.",
+  "robots": "open (checked 2026-12); swagger at /swagger/v1/swagger.json",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "BirthRecord|Kowalski, "
+  }
+ },
+ {
+  "id": "se-riksarkivet-site",
+  "name": "Riksarkivet web search (SVAR databases, folkräkningar, digital archive)",
+  "url": "https://sok.riksarkivet.se/",
+  "countries": [
+   "SE"
+  ],
+  "types": [
+   "census",
+   "birth",
+   "marriage",
+   "death",
+   "migration"
+  ],
+  "content": "index+scans",
+  "coverage": "National archive web databases: censuses, church-book scans, name databases. Census search was not found in the open API.",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Ask the user to open the site and search folkräkningar or the digital archive; do not fetch it with a script.",
+  "robots": "closed: robots.txt disallows Claude agents (checked 2026-12)"
+ },
+ {
+  "id": "no-nb-newspapers",
+  "name": "Norwegian National Library newspapers (nb.no catalogue API)",
+  "url": "https://api.nb.no/catalog/v1/items",
+  "countries": [
+   "NO"
+  ],
+  "types": [
+   "newspaper",
+   "obituary"
+  ],
+  "content": "fulltext",
+  "coverage": "All digitised Norwegian newspapers; 'Kowalski' 8,083 issues, 3,461 of them in public-access items. Some titles are searchable but viewable only in libraries.",
+  "login": "partial",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Search with a quoted full name and filter=date:[YYYYMMDD TO YYYYMMDD]. Snippet: /items/{id}/contentfragments?q=X returns the word and pageid; read context from /metadata/{id}/altos/{pageid}. Check accessInfo.viewability before linking a page image.",
+  "query": {
+   "url": "https://api.nb.no/catalog/v1/items?searchType=FULL_TEXT_SEARCH&filter=mediatype:aviser&q=%22{surname}%22&size=50[[&filter=county:{place}]][[&filter=date:%5B{from}0101+TO+{to}1231%5D]]"
+  },
+  "filters": [
+   {
+    "param": "filter=date:[a TO b]",
+    "does": "date range YYYYMMDD"
+   },
+   {
+    "param": "filter=year / county / title",
+    "does": "one year, county, newspaper title"
+   },
+   {
+    "param": "filter=contentClasses:public",
+    "does": "only openly viewable items"
+   },
+   {
+    "param": "sort=date,asc",
+    "does": "oldest first"
+   },
+   {
+    "param": "aggs=year",
+    "does": "hit histogram in _embedded.aggregations"
+   }
+  ],
+  "wildcards": "Kowalsk* and Kowalski~ (fuzzy) work; \"A B\"~5 is proximity; unquoted words are far broader.",
+  "paging": "size max 100, page 0-based; out-of-range page gives HTTP 400.",
+  "response": "JSON: page.totalElements, _embedded.items[] with id, metadata, accessInfo. IIIF v2 manifest /iiif/{id}/manifest.",
+  "tricks": [
+   "'Jan Kowalski' quoted 38 hits, unquoted 7,585.",
+   "Page image: https://www.nb.no/services/image/resolver/{pageid}/full/1000,/0/native.jpg"
+  ],
+  "poland_tip": "Polish workers and wartime deaths appear in local papers; search the surname with the county they lived in.",
+  "robots": "open (checked 2026-12)",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"id\":\\s*\"[0-9a-f]{32}\""
+  }
+ },
+ {
+  "id": "no-krigsseilerregisteret",
+  "name": "Norwegian War Sailor Register",
+  "url": "https://www.krigsseilerregisteret.no/sjofolk",
+  "countries": [
+   "NO",
+   "PL"
+  ],
+  "types": [
+   "military",
+   "persecution"
+  ],
+  "content": "index",
+  "coverage": "79,021 seafarers in Norwegian service in WW1/WW2, all nationalities; 211 marked Polish.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Search q=<surname> and nationality=pl; open /sjofolk/{id} for service history.",
+  "query": {
+   "url": "https://www.krigsseilerregisteret.no/sjofolk?q={surname}&pagesize=100[[&page={page}]]"
+  },
+  "filters": [
+   {
+    "param": "q",
+    "does": "name search, fuzzy"
+   },
+   {
+    "param": "nationality",
+    "does": "nationality code",
+    "values": "pl (Polish)"
+   }
+  ],
+  "paging": "page, pagesize (100 works; camelCase pageSize ignored).",
+  "response": "HTML; JSON in <script id=__NEXT_DATA__> props.pageProps.archive: total, _embedded.results[] with birth date and name.",
+  "tricks": [
+   "Matching is fuzzy: nonsense names still return a couple of rows, so verify every name yourself.",
+   "Year and sort URL parameters are ignored; filter on fodtAar client-side."
+  ],
+  "poland_tip": "Add &nationality=pl; profile gives full birth date to match against a Polish birth record.",
+  "robots": "open (checked 2026-12)",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "Kowalscuk|Kowalewski"
+  }
+ },
+ {
+  "id": "no-fanger",
+  "name": "fanger.no: prisoners in Norway 1940-45",
+  "url": "https://www.fanger.no/persons",
+  "countries": [
+   "NO",
+   "PL"
+  ],
+  "types": [
+   "persecution",
+   "military"
+  ],
+  "content": "index",
+  "coverage": "50,183 prisoners (Norway 48,391; Soviet 525; German 444; Danish 342; Polish 195). Camp and prison records, links to Digitalarkivet scans.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "The page calls a public search index; the tool reads the page's own search key on each run. By hand: fanger.no/persons?query=<name>.",
+  "query": {
+   "url": "https://w3wwmbm0cd-dsn.algolia.net/1/indexes/production_public_fangeregister?x-algolia-api-key={key}&x-algolia-application-id=W3WWMBM0CD&query={surname}&hitsPerPage=50[[&page={page}]]",
+   "steps": [
+    {
+     "url": "https://www.fanger.no/persons",
+     "grab": {
+      "key": "algoliaSearchApiKey&quot;:\\[0,&quot;([^&]+)"
+     }
+    }
+   ]
+  },
+  "filters": [
+   {
+    "param": "facetFilters=[\"nationalities:Polen\"]",
+    "does": "nationality (195 Poles)"
+   },
+   {
+    "param": "filters=birthDate.year=1924",
+    "does": "birth year"
+   }
+  ],
+  "paging": "hitsPerPage, page (0-based).",
+  "response": "JSON: nbHits, hits[] with name, birth date, nationalities, prison, references.",
+  "tricks": [
+   "Typo tolerant: Kowalsky also finds Kowalski."
+  ],
+  "poland_tip": "List all Poles with facetFilters nationalities:Polen.",
+  "robots": "www.fanger.no open (checked 2026-12)",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "Kazimierz"
+  }
+ },
+ {
+  "id": "no-digitalarkivet",
+  "name": "Digitalarkivet (Norwegian National Archives)",
+  "url": "https://www.digitalarkivet.no/en/search/persons",
+  "countries": [
+   "NO"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census",
+   "burial",
+   "migration",
+   "probate"
+  ],
+  "content": "index+scans",
+  "coverage": "Scanned church books, censuses, emigration lists, person search (searchable censuses 1801-1920 per site description; not tested).",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Give the user the person search (advanced: /en/search/persons/advanced); filter by period, place and record category; then read the scanned church book for the parish.",
+  "robots": "closed: robots.txt disallows Claude agents (checked 2026-12)",
+  "poland_tip": "Church-book entries for foreign parents may give a birthplace; emigration lists give last residence."
+ },
+ {
+  "id": "no-histreg",
+  "name": "Histreg: Norwegian Historical Population Register",
+  "url": "https://histreg.no/index.php/search",
+  "countries": [
+   "NO"
+  ],
+  "types": [
+   "census",
+   "birth",
+   "marriage",
+   "death",
+   "tree"
+  ],
+  "content": "index",
+  "coverage": "Linked persons from censuses and church books.",
+  "login": "none",
+  "automation": "browser",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "Open the search page, enter the name, tick the event types and submit; in testing the submit returned no results, so confirm with the user.",
+  "wildcards": "Page states Ni* prefix, *nes suffix, | OR, -word exclude; not confirmed.",
+  "robots": "open, Crawl-delay 10 (checked 2026-12)"
+ },
+ {
+  "id": "dk-ddd-census",
+  "name": "Dansk Demografisk Database: census transcriptions",
+  "url": "https://ddd.dda.dk/soeg_person_enkel.asp",
+  "countries": [
+   "DK"
+  ],
+  "types": [
+   "census"
+  ],
+  "content": "index",
+  "coverage": "Transcribed Danish censuses 1769-1930 by county; incomplete per year and county. Includes Schleswig counties, Faroes, Greenland options.",
+  "login": "none",
+  "automation": "http",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "POST county (required) and navn (3+ characters, substring match), kilde=1 for all years. Repeat per county; wait 30 s between requests (crawl-delay).",
+  "query": {
+   "url": "https://ddd.dda.dk/soegpersonenkelajax.asp?action=search",
+   "method": "POST",
+   "headers": {
+    "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+   },
+   "body": "county={place}&herred=&parish=&kipnr=&stednavn=&navn={surname}&kilde=1",
+   "defaults": {
+    "place": "Maribo"
+   }
+  },
+  "filters": [
+   {
+    "param": "county",
+    "does": "required county",
+    "values": "Maribo (Lolland-Falster), København, Præstø, Odense, Aarhus, Ribe, Haderslev, Tønder, Aabenraa, Sønderborg, Færøerne, Grønland, ..."
+   },
+   {
+    "param": "navn",
+    "does": "substring of full name; also use first name (Stanisl, Marianna) or ending (ska)"
+   },
+   {
+    "param": "kilde",
+    "does": "census year",
+    "values": "1 (all), 1769 ... 1930"
+   },
+   {
+    "param": "herred / parish / stednavn",
+    "does": "narrow by district, parish, place; leave empty (not 'alle', which gives HTTP 500)"
+   }
+  ],
+  "wildcards": "Do not send % or _: tests gave HTTP 500.",
+  "response": "HTML: 'N poster fundet' or 'Ingen poster fundet'; rows with name, birth, civil state, job, birthplace (Fødested), place, parish, source FT-year.",
+  "tricks": [
+   "Surnames of Polish women were often misspelled: search given name Stanisl (65 in Maribo) or ska (2,352 in Maribo)."
+  ],
+  "poland_tip": "Maribo FT-1925 lists Polish beet workers with Fødested 'Polen' (e.g. Stanislawa Czaja, Stadager).",
+  "limits": "robots crawl-delay 30 s. Results read on first test; later requests timed out or gave HTTP 500, so retry later.",
+  "robots": "open apart from /nygaard/ (checked 2026-12)",
+  "test": {
+   "vars": {
+    "surname": "Stanislawa"
+   },
+   "expect": "Stanislawa (Rygas|Czaja)"
+  }
+ },
+ {
+  "id": "dk-kbharkiv",
+  "name": "Københavns Stadsarkiv: police register sheets and burial registers",
+  "url": "https://kbharkiv.dk/brug-samlingerne/soeg-i-indtastede-kilder/",
+  "countries": [
+   "DK"
+  ],
+  "types": [
+   "burial",
+   "death",
+   "census",
+   "migration"
+  ],
+  "content": "index+scans",
+  "coverage": "Copenhagen police register cards (adults), burials 1861-1942, police census sheets; transcribed and scanned.",
+  "login": "none",
+  "automation": "browser",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "Open the transcribed-sources search in a real browser, enter the name in person_search_term, pick the sources and submit.",
+  "access_note": "Scripts get an AWS WAF bot challenge (HTTP 202); a normal browser opens the page. Do not bypass.",
+  "robots": "open (checked 2026-12)",
+  "poland_tip": "Police register cards give birth date and birthplace of adults who lived in Copenhagen."
+ },
+ {
+  "id": "dk-link-lives",
+  "name": "Link-Lives: linked Danish censuses and parish registers",
+  "url": "https://link-lives.dk/soeg",
+  "countries": [
+   "DK"
+  ],
+  "types": [
+   "census",
+   "birth",
+   "marriage",
+   "death",
+   "burial",
+   "tree"
+  ],
+  "content": "index",
+  "coverage": "Per site description: censuses 1787-1901, parish records 1813-1917, Copenhagen burials 1861-1912; bulk CSV via sa.dk.",
+  "login": "none",
+  "automation": "browser",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "Open link-lives.dk/soeg; the site timed out from the test machine, retry later.",
+  "robots": "open (checked 2026-12)"
+ },
+ {
+  "id": "is-manntal",
+  "name": "manntal.is: Icelandic censuses",
+  "url": "https://manntal.is/",
+  "countries": [
+   "IS"
+  ],
+  "types": [
+   "census"
+  ],
+  "content": "index",
+  "coverage": "Icelandic censuses (National Archives).",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Ask the user to search by name on manntal.is; do not fetch it.",
+  "robots": "closed: robots.txt disallows all agents (checked 2026-12)"
+ },
+ {
+  "id": "fi-hiski",
+  "name": "HisKi: Finnish parish register index (Genealogical Society of Finland)",
+  "url": "https://hiski.genealogia.fi/hiski?en",
+  "countries": [
+   "FI"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "migration"
+  ],
+  "content": "index",
+  "coverage": "Volunteer index of baptisms, marriages, burials and moves from Finnish parishes, mostly pre-1900.",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Ask the user to pick the parish, then record type, and search by patronymic or surname.",
+  "robots": "closed: robots.txt disallows Claude agents (checked 2026-12)"
+ },
+ {
+  "id": "se-svenskagravar",
+  "name": "SvenskaGravar.se: Swedish grave search",
+  "url": "https://svenskagravar.se/",
+  "countries": [
+   "SE"
+  ],
+  "types": [
+   "burial",
+   "cemetery",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Graves from participating parishes and cemetery administrations incl. Stockholm; birth, death and burial dates; not all of Sweden.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET /search?query=<name [year] [town]>; read JSON in __NEXT_DATA__ props.pageProps.searchResponse.",
+  "query": {
+   "url": "https://svenskagravar.se/search?query={surname}[[&page={page}]]"
+  },
+  "filters": [
+   {
+    "param": "query",
+    "does": "free text; the site's hint is 'Anna Gunnarsson 1983 Stockholm' (year/town narrowing not count-tested)"
+   }
+  ],
+  "paging": "page, 25 per page; a huge result (Andersson, 243,485) reported only 4 pages, so narrow instead.",
+  "response": "totalItems, buried[]{name 'Surname, Given', birthDate, deathDate, burialDate, homeTown, cemeteryName, graveNumber, otherBuried[]}.",
+  "tricks": [
+   "otherBuried lists who shares the grave: a quick route to spouses and children."
+  ],
+  "poland_tip": "Search the Polish surname as is; 'Kowalski' gives 18 graves.",
+  "robots": "open (checked 2026-12)",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"name\":\"Kowalski, "
+  }
+ },
+ {
+  "id": "is-gardur",
+  "name": "gardur.is: Icelandic burial register",
+  "url": "https://k4.map.is/kirkjugardar",
+  "countries": [
+   "IS"
+  ],
+  "types": [
+   "burial",
+   "cemetery",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "National register of graves in Icelandic cemeteries, with birth, death and burial dates.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET graves/search?nafn=<name>; matching rows come back as a JSON array.",
+  "query": {
+   "url": "https://k4.map.is/api/kirkjugardar/graves/search?nafn={surname}"
+  },
+  "filters": [
+   {
+    "param": "nafn",
+    "does": "full or partial name (per form label)"
+   }
+  ],
+  "response": "JSON array: fornafn, midnafn, eftirnafn, f_dagur, d_dagur, j_dagur, heimili, kirkjugardur, grave position.",
+  "tricks": [
+   "Icelanders use patronymics: search given + patronymic ('Jon Jonsson' with accents)."
+  ],
+  "access_note": "Rows carry national ID numbers: use for deceased only and never copy the ID.",
+  "poland_tip": "Poles keep their surnames; many are recent burials.",
+  "robots": "open (checked 2026-12)",
+  "test": {
+   "vars": {
+    "surname": "Nowak"
+   },
+   "expect": "\"eftirnafn\":\\s*\"Nowak"
+  }
+ },
+ {
+  "id": "fi-warsampo",
+  "name": "WarSampo: Finnish war dead 1939-45 (SPARQL)",
+  "url": "https://www.sotasampo.fi/en/",
+  "countries": [
+   "FI"
+  ],
+  "types": [
+   "military",
+   "death",
+   "burial"
+  ],
+  "content": "index",
+  "coverage": "Finnish war death records with municipality of birth, domicile, residence, death and burial.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET the SPARQL query with Accept: application/sparql-results+json; surname capitalised. Then SELECT ?p ?o WHERE { <record uri> ?p ?o } for the detail.",
+  "query": {
+   "url": "https://ldf.fi/warsa/sparql?query=PREFIX%20s%3A%3Chttp%3A//www.w3.org/2004/02/skos/core%23%3E%20SELECT%20%3Fx%20%3Fl%20WHERE%20%7B%20%3Fx%20a%20%3Chttp%3A//ldf.fi/schema/warsa/DeathRecord%3E%3B%20s%3AprefLabel%20%3Fl%20FILTER%28STRSTARTS%28STR%28%3Fl%29%2C%22{surname}%2C%22%29%29%20%7D%20LIMIT%20100",
+   "headers": {
+    "Accept": "application/sparql-results+json"
+   }
+  },
+  "wildcards": "Use SPARQL FILTER: STRSTARTS or CONTAINS(LCASE(STR(?l)),'...'); labels are 'Surname, Given'.",
+  "response": "SPARQL JSON bindings; properties under warsa/casualties/ (municipality_of_birth etc.).",
+  "robots": "open (checked 2026-12)",
+  "test": {
+   "vars": {
+    "surname": "Virtanen"
+   },
+   "expect": "Virtanen, "
+  }
+ },
+ {
+  "id": "fi-digi",
+  "name": "Digi: National Library of Finland newspapers",
+  "url": "https://digi.kansalliskirjasto.fi/search",
+  "countries": [
+   "FI"
+  ],
+  "types": [
+   "newspaper",
+   "obituary"
+  ],
+  "content": "fulltext",
+  "coverage": "Finnish newspapers and journals (Finnish, Swedish, German); recent material restricted. 'Kowalski' newspaper search gave 841 volumes.",
+  "login": "partial",
+  "automation": "browser",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Open /search?query=<words>&formats=NEWSPAPER in a browser; set the date range and tick require-all / fuzzy as needed.",
+  "access_note": "The page's own POST API ignored simple query bodies in testing, so use the browser.",
+  "robots": "open for Claude; '*' disallows *search* (checked 2026-12)"
+ },
+ {
+  "id": "se-tidningar-kb",
+  "name": "Svenska tidningar (KB, Swedish newspapers)",
+  "url": "https://tidningar.kb.se/search",
+  "countries": [
+   "SE"
+  ],
+  "types": [
+   "newspaper",
+   "obituary"
+  ],
+  "content": "fulltext",
+  "coverage": "Digitised Swedish newspapers; older material free, newer restricted.",
+  "login": "partial",
+  "automation": "browser",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "Open /search?q=<words> and set the period; in the automated browser even common names showed no hits, so ask the user to run it.",
+  "robots": "open (checked 2026-12)"
+ },
+ {
+  "id": "is-timarit",
+  "name": "Timarit.is: Icelandic, Faroese and Greenlandic newspapers",
+  "url": "https://timarit.is/",
+  "countries": [
+   "IS",
+   "DK"
+  ],
+  "types": [
+   "newspaper",
+   "obituary"
+  ],
+  "content": "fulltext",
+  "coverage": "Newspapers and periodicals of Iceland, Faroes and Greenland.",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Give the user https://timarit.is/?q=<name>; scripts get HTTP 403 with a security check page.",
+  "access_note": "CAPTCHA for scripted requests (not tried in a browser).",
+  "robots": "'*' disallows /api, /files, /pdf (checked 2026-12)"
+ },
+ {
+  "id": "no-slektogdata-graves",
+  "name": "Slekt og Data gravminner (Norwegian gravestones)",
+  "url": "https://www.slektogdata.no/gravminner/finn-en-grav",
+  "countries": [
+   "NO"
+  ],
+  "types": [
+   "burial",
+   "cemetery"
+  ],
+  "content": "index",
+  "coverage": "Volunteer-indexed Norwegian graves and gravestone photos.",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Ask the user to search name and years on the advanced grave search.",
+  "access_note": "HTTP 403 to scripts (not tried in a browser).",
+  "robots": "open (checked 2026-12)"
+ },
+ {
+  "id": "se-arkivdigital",
+  "name": "ArkivDigital",
+  "url": "https://www.arkivdigital.se/",
+  "countries": [
+   "SE"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census",
+   "probate"
+  ],
+  "content": "index+scans",
+  "coverage": "Colour scans of Swedish church books plus indexes; subscription.",
+  "login": "paid",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Ask a user who subscribes (or a library terminal) to search by name, birth date and parish."
+ },
+ {
+  "id": "se-emiweb",
+  "name": "Emiweb: Swedish emigrant registers",
+  "url": "https://www.emiweb.se/",
+  "countries": [
+   "SE"
+  ],
+  "types": [
+   "migration"
+  ],
+  "content": "index",
+  "coverage": "Swedish emigrant databases; subscription (not tested).",
+  "login": "paid",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Ask the user to search if a Swede or a transit migrant left Sweden."
+ },
+ {
+  "id": "is-islendingabok",
+  "name": "Íslendingabók",
+  "url": "https://www.islendingabok.is/",
+  "countries": [
+   "IS"
+  ],
+  "types": [
+   "tree",
+   "birth"
+  ],
+  "content": "index",
+  "coverage": "Genealogy of Icelanders; login tied to Icelandic ID (not tested).",
+  "login": "free",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Only the user can log in."
+ },
+ {
+  "id": "dk-danishfamilysearch",
+  "name": "Danish Family Search",
+  "url": "https://danishfamilysearch.com/",
+  "countries": [
+   "DK"
+  ],
+  "types": [
+   "census",
+   "birth",
+   "marriage",
+   "death",
+   "burial",
+   "migration"
+  ],
+  "content": "index",
+  "coverage": "Volunteer and imported Danish indexes (censuses, police emigrants, graves); not tested.",
+  "login": "partial",
+  "automation": "manual",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "Ask the user to search by name; scripts hit a privacy gate or time out."
+ },
+ {
+  "id": "dk-gravsten",
+  "name": "DIS-Danmark gravestone database",
+  "url": "https://dk-gravsten.dk/news.php",
+  "countries": [
+   "DK"
+  ],
+  "types": [
+   "burial",
+   "cemetery"
+  ],
+  "content": "index",
+  "coverage": "Volunteer photos of Danish gravestones; search page not tested.",
+  "login": "partial",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Ask the user to search by surname."
+ },
+ {
+  "id": "dk-rigsarkivet",
+  "name": "Rigsarkivet Arkivalieronline (parish register scans)",
+  "url": "https://www.sa.dk/en/",
+  "countries": [
+   "DK"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "burial",
+   "census"
+  ],
+  "content": "scans",
+  "coverage": "Scanned Danish parish registers and censuses, browse by county and parish; site timed out in testing.",
+  "login": "none",
+  "automation": "manual",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "Ask the user to open Arkivalieronline, choose parish registers, county, parish and year."
+ },
+ {
+  "id": "fi-astia",
+  "name": "National Archives of Finland: Astia and digitised parish records",
+  "url": "https://astia.narc.fi/uusiastia/",
+  "countries": [
+   "FI"
+  ],
+  "types": [
+   "finding-aid",
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "scans",
+  "coverage": "Archive catalogue and scans; timed out in testing.",
+  "login": "partial",
+  "automation": "manual",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "Ask the user to search the parish name and open the digitised volumes."
+ },
+ {
+  "id": "fi-sshy",
+  "name": "SSHY / sukuhistoria.fi parish register images",
+  "url": "https://sukuhistoria.fi/sshy/index_eng.htm",
+  "countries": [
+   "FI"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census"
+  ],
+  "content": "scans",
+  "coverage": "Images of Finnish church books; part needs membership (only the home page tested).",
+  "login": "partial",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Ask the user to browse by parish and year."
+ }
+]

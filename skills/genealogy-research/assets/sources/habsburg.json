@@ -1,0 +1,1091 @@
+[
+ {
+  "id": "at-friedhoefe-wien",
+  "name": "Friedhöfe Wien Verstorbenensuche",
+  "url": "https://www.friedhoefewien.at/verstorbenensuche",
+  "countries": [
+   "AT"
+  ],
+  "types": [
+   "burial",
+   "cemetery",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Vienna municipal cemeteries: name, birth date, burial date, death date (newer only), cemetery and grave; burials from at least 1900. historisch=true is the separate historic-grave search.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "recipe": "GET the JSON with name=<surname> (or 'Surname Given') and historisch=false; narrow with datumBestattung=01.01.YYYY..31.12.YYYY and friedhof=<code>.",
+  "query": {
+   "url": "https://www.friedhoefewien.at/o/extapis/kosaperson/https%253A%252F%252Fapi.wstw.at%252Fgateway%252FWIT_LIFERAY_KOSA_API_V2%252F2.0%252Fv1%252Fkosa%252Fperson?name={surname}[[%20{given}]]&historisch=false[[&datumBestattung=01.01.{from}..31.12.{to}]]"
+  },
+  "filters": [
+   {
+    "param": "name",
+    "does": "surname prefix, optionally 'Surname Given'; Kowal also matches Kowalczyk"
+   },
+   {
+    "param": "datumBestattung",
+    "does": "burial date range dd.mm.yyyy..dd.mm.yyyy (Kowalski 45 -> 1940-1945 = 2)"
+   },
+   {
+    "param": "friedhof",
+    "does": "cemetery code; 046 = Zentralfriedhof (Kowalski 45 -> 26)"
+   },
+   {
+    "param": "historisch",
+    "does": "true searches historic graves (Kowalski 17 instead of 45)"
+   }
+  ],
+  "wildcards": "Prefix match by default; a trailing * changes nothing. Umlauts are strict: Müller finds, Muller gives {}.",
+  "paging": "None: all matches come in one array (Nowak = 1565 rows, 1.4 MB). The web page refuses above 250 results.",
+  "response": "JSON array: nachname, vorname, geburtsname, geburtstag, sterbetag, bestattungsdatum, grabstaette{grablage, friedhof{bezeichnung}}. No hit = {}.",
+  "limits": "Very common names without a date range can answer {\"status\":\"timeout\"}; add datumBestattung.",
+  "tricks": [
+   "A vorname= parameter is ignored; put the given name inside name= after the surname.",
+   "Human link: /verstorbenensuche?name=Nowak&cemetery=Alle+Friedh%C3%B6fe&find=true&from=1940&till=1945."
+  ],
+  "poland_tip": "Galician and Czech migrants who died in Vienna: burial date plus birth date gives the age to search the home parish.",
+  "robots": "Disallow is empty (open).",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"nachname\":\"Kowalski"
+  },
+  "checked": "2026-12"
+ },
+ {
+  "id": "at-doew-victims",
+  "name": "DÖW Personendatenbanken (Austrian Nazi-era victims)",
+  "url": "https://www.doew.at/personensuche",
+  "countries": [
+   "AT"
+  ],
+  "types": [
+   "persecution",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Austrian Shoah victims (64,629 entries), Gestapo victims (6,535), politically persecuted (8,232), Spiegelgrund death book (789).",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "recipe": "GET /ajaxsearch with lastname (and birthplace for Polish towns) plus shoah=1&gestapo=1&politisch=1&spiegelgrund=1; open a row with /result?id=<6th field>&lang=de.",
+  "query": {
+   "url": "https://www.doew.at/ajaxsearch?lastname={surname}[[&firstname={given}]][[&birthplace={place}]]&shoah=1&gestapo=1&politisch=1&spiegelgrund=1&iDisplayLength=100"
+  },
+  "filters": [
+   {
+    "param": "birthplace",
+    "does": "prefix on birth place (Nowak Shoah 18 -> Wien 11; Tarnow alone 245)"
+   },
+   {
+    "param": "birthdate / birthdate_to",
+    "does": "dd.mm.yyyy range (Nowak 18 -> 1900-1910 = 2)"
+   },
+   {
+    "param": "shoah, gestapo, politisch, spiegelgrund",
+    "does": "=1 selects each database"
+   },
+   {
+    "param": "residence",
+    "does": "last residence (form field, not tested)"
+   }
+  ],
+  "wildcards": "* any characters, ? one (form help; Now*k confirmed). Umlauts fold (Muller = Mueller = Müller = 211). Surname is a prefix (Nowak also Nowakowski).",
+  "paging": "iDisplayStart, iDisplayLength (10 default, 100 confirmed).",
+  "response": "JSON aaData rows: [given, surname, birth date, birth place, address, id, flag]; iTotalRecords.",
+  "tricks": [
+   "Birth places are spelled as entered: Tarnow 245 hits, Tarnów 1. Try both forms and the German name."
+  ],
+  "poland_tip": "Huge number of Vienna victims were born in Galicia: search birthplace alone to list a town's natives.",
+  "test": {
+   "vars": {
+    "surname": "Nowak"
+   },
+   "expect": "\\[\"[^\"]*\",\"Nowak"
+  },
+  "checked": "2026-12"
+ },
+ {
+  "id": "cz-holocaust-victims",
+  "name": "holocaust.cz victim database",
+  "url": "https://www.holocaust.cz/databaze-obeti/",
+  "countries": [
+   "CZ",
+   "SK",
+   "AT",
+   "PL"
+  ],
+  "types": [
+   "persecution",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Jewish victims deported from the Protectorate of Bohemia and Moravia and Terezín prisoners (incl. transports from Germany and Austria): birth date, transports, fate, often documents.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "recipe": "GET /databaze-obeti/ with searchSurname (and searchFirstname, searchPlaceLast, searchDateBirthYear); read div.victims-wrapper rows and 'Celkem nalezeno'.",
+  "query": {
+   "url": "https://www.holocaust.cz/databaze-obeti/?searchSurname={surname}[[&searchFirstname={given}]][[&searchPlaceLast={place}]][[&searchDateBirthYear={from}]]&searchSubmit=1"
+  },
+  "filters": [
+   {
+    "param": "searchFirstname",
+    "does": "given name (Weiss 1264 -> Josef 41)"
+   },
+   {
+    "param": "searchDateBirthYear",
+    "does": "single birth year (Weiss -> 1900 = 17)"
+   },
+   {
+    "param": "searchPlaceLast",
+    "does": "last residence (Josef + Brno = 220)"
+   },
+   {
+    "param": "searchPlaceBirth",
+    "does": "birth place; sparsely filled (Weiss + Praha = 1)"
+   }
+  ],
+  "wildcards": "No * (Weiss* = 0). Substring match (Weiss also Bleiweiss). Diacritics fold: Novak = Novák = 53, Lowy = Löwy.",
+  "paging": "20 per page: /databaze-obeti/strana/2/?searchSurname=...&searchSubmit=1",
+  "response": "HTML; each hit is div.victims-wrapper with name link, birth date, transport places, fate. Total in 'Celkem nalezeno: N'.",
+  "tricks": [
+   "The page also lists random victims in a sidebar; only victims-wrapper blocks are results."
+  ],
+  "robots": "/en/search-result/ and /de/suchergebnisse/ disallowed; the Czech database page is open.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "victims-wrapper\">"
+  },
+  "checked": "2026-12"
+ },
+ {
+  "id": "si-sistory-ww1",
+  "name": "SIstory: Slovenian WWI military dead",
+  "url": "https://www.sistory.si/ww1",
+  "countries": [
+   "SI"
+  ],
+  "types": [
+   "military",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "About 26,000+ soldiers from the territory of today's Slovenia (growing).",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "recipe": "Open https://www.sistory.si/ww1?f0=0%2Cpriimek&v0=<surname>&p=1-20 (add &f1=0%2Cime&v1=<given>) in a browser and read the page after about 5 s.",
+  "query": {
+   "url": "https://www.sistory.si/ww1?f0=0%2Cpriimek&v0={surname}[[&f1=0%2Cime&v1={given}]]&p=1-20"
+  },
+  "filters": [
+   {
+    "param": "fN=0,<field> & vN=<value>",
+    "does": "add one filter per N; fields include priimek (surname), ime (given), kraj_rojstva, domovinska, enota, zupnija, pokop"
+   },
+   {
+    "param": "p",
+    "does": "result range, e.g. 1-20; the page size box allows other sizes"
+   }
+  ],
+  "response": "Client-rendered cards (priimek, ime, datum rojstva, kraj rojstva, datum/kraj smrti); 'Ni rezultatov' = none. Detail pages /ww1/<id>.",
+  "tricks": [
+   "curl gets an empty shell: results arrive over a websocket.",
+   "Records from several sources can repeat one person; compare birth date and place.",
+   "WWI: Slavic names may be German-spelled without diacritics (Kovacic for Kovačič) and the filter matched them both ways."
+  ],
+  "robots": "Allow for generic agents; some AI training crawlers (incl. ClaudeBot) disallowed; Content-Signal use=reference.",
+  "checked": "2026-12"
+ },
+ {
+  "id": "si-sistory-ww2",
+  "name": "SIstory: victims of WWII in Slovenia",
+  "url": "https://www.sistory.si/ww2",
+  "countries": [
+   "SI"
+  ],
+  "types": [
+   "death",
+   "persecution",
+   "military"
+  ],
+  "content": "index",
+  "coverage": "Population of Slovenia dead during and right after WWII (about 100,000).",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "recipe": "Open https://www.sistory.si/ww2?f0=0%2Cpriimek&v0=<surname>&p=1-20 (add &f1=0%2Cime&v1=<given>) in a browser and read the page after about 5 s.",
+  "query": {
+   "url": "https://www.sistory.si/ww2?f0=0%2Cpriimek&v0={surname}[[&f1=0%2Cime&v1={given}]]&p=1-20"
+  },
+  "filters": [
+   {
+    "param": "fN=0,<field> & vN=<value>",
+    "does": "add one filter per N; fields include priimek (surname), ime (given), datum_rojstva, datum_smrti, drzava_smrti, drzava_pokopa"
+   },
+   {
+    "param": "p",
+    "does": "result range, e.g. 1-20; the page size box allows other sizes"
+   }
+  ],
+  "response": "Client-rendered cards (priimek, ime, datum rojstva, kraj rojstva, datum/kraj smrti); 'Ni rezultatov' = none. Detail pages /ww2/<id>.",
+  "tricks": [
+   "curl gets an empty shell: results arrive over a websocket.",
+   "Records from several sources can repeat one person; compare birth date and place.",
+   "WWI: Slavic names may be German-spelled without diacritics (Kovacic for Kovačič) and the filter matched them both ways."
+  ],
+  "robots": "Allow for generic agents; some AI training crawlers (incl. ClaudeBot) disallowed; Content-Signal use=reference.",
+  "checked": "2026-12"
+ },
+ {
+  "id": "hr-gradska-groblja-zagreb",
+  "name": "Gradska groblja Zagreb burial search",
+  "url": "https://www.gradskagroblja.hr/trazilica-pokojnika/15",
+  "countries": [
+   "HR"
+  ],
+  "types": [
+   "burial",
+   "cemetery"
+  ],
+  "content": "index",
+  "coverage": "Burials in Zagreb city cemeteries (Mirogoj, Miroševac, etc.): cemetery, field, grave, death and burial dates.",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "recipe": "Ask the user to open the page and search by name; the search frame (groblja.azurewebsites.net/zagreb) is behind Cloudflare Turnstile.",
+  "access_note": "Cloudflare Turnstile on the search app; not automated. The site's own ?pojam= search only covers famous-person biographies.",
+  "checked": "2026-12"
+ },
+ {
+  "id": "cz-war-graves-fallen",
+  "name": "Czech Ministry of Defence central register: fallen persons (evidencevh)",
+  "url": "https://evidencevh.mo.gov.cz/Evidence/People",
+  "countries": [
+   "CZ",
+   "SK"
+  ],
+  "types": [
+   "military",
+   "death",
+   "burial"
+  ],
+  "content": "index",
+  "coverage": "Czech central register of war graves: fallen persons with given name, surname, birth and death year, unit, places; includes Austro-Hungarian soldiers (WWI and earlier wars) and later conflicts.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "recipe": "POST to /Evidence/FallenPeople/Select with page, pageSize, Surname (and FirstName); open /Evidence/FallenPeople/Detail/<ICP> for unit, dates and places.",
+  "query": {
+   "url": "https://evidencevh.mo.gov.cz/Evidence/FallenPeople/Select",
+   "method": "POST",
+   "body": "page=1&pageSize=100&Surname={surname}[[&FirstName={given}]]"
+  },
+  "filters": [
+   {
+    "param": "FirstName",
+    "does": "given name (form field, not tested)"
+   },
+   {
+    "param": "DeathLocation, BuryLocation",
+    "does": "place of death / burial (form fields, not tested)"
+   }
+  ],
+  "wildcards": "Surname is a prefix (Nov = 508, Novak = 193). Diacritics fold (Novak = Novák).",
+  "paging": "page, pageSize; Total in the JSON.",
+  "response": "JSON Data[{ICP, FirstName, Surname, BirthYear, DeathYear}], Total.",
+  "poland_tip": "Lists soldiers who died or are buried on Czech territory, including men from Galician units.",
+  "test": {
+   "vars": {
+    "surname": "Novak"
+   },
+   "expect": "\"ICP\":\\d+"
+  },
+  "checked": "2026-12"
+ },
+ {
+  "id": "sk-cintoriny",
+  "name": "cintoriny.sk (Slovak cemetery register)",
+  "url": "https://www.cintoriny.sk/",
+  "countries": [
+   "SK"
+  ],
+  "types": [
+   "cemetery",
+   "burial",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Graves in Slovak cemeteries managed with this register: name, birth and death date, age, cemetery, grave; many Hungarian and German names.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "recipe": "POST surname plus name (at least one letter) or surname plus city to /api/htmlSearch.php; results come grouped by region, town and cemetery.",
+  "query": {
+   "url": "https://www.cintoriny.sk/api/htmlSearch.php",
+   "method": "POST",
+   "body": "surname={surname}[[&name={given}]][[&city={place}]][[&birthDateFrom={from}-01-01]][[&birthDateTo={to}-12-31]]"
+  },
+  "filters": [
+   {
+    "param": "name",
+    "does": "given name; required when no city"
+   },
+   {
+    "param": "city",
+    "does": "town or cemetery prefix (Ko + Trstena = 125)"
+   },
+   {
+    "param": "birthDateFrom / birthDateTo",
+    "does": "yyyy-mm-dd range (Kováč Ján 750 -> born 1900 = 2)"
+   },
+   {
+    "param": "deathDateFrom / deathDateTo, maidenSurname",
+    "does": "form fields, not tested"
+   }
+  ],
+  "wildcards": "Prefix match; diacritics fold (Kovac = Kováč); Hungarian variant Kovács also appears for Kovac.",
+  "paging": "Grouped by cemetery; counts shown as 'Počet záznamov'; 750 looks like a cap for common names. Narrow by city or dates.",
+  "response": "HTML fragment: 'Počet záznamov: N', nested lists; a[data-deceased-id] = person, * birth, † death.",
+  "limits": "The server refuses broad queries: give name+surname, or city+surname.",
+  "poland_tip": "Covers villages of Spiš and Orava next to the Polish border.",
+  "test": {
+   "vars": {
+    "surname": "Kovac",
+    "given": "Jan"
+   },
+   "expect": "data-deceased-id"
+  },
+  "checked": "2026-12"
+ },
+ {
+  "id": "hu-katonahoseink-ww1",
+  "name": "Hungarian WWI losses and military graves (Katonahőseink)",
+  "url": "https://ivh-katonahoseink.militaria.hu/kereses",
+  "countries": [
+   "HU",
+   "SK",
+   "RO",
+   "HR"
+  ],
+  "types": [
+   "military",
+   "death",
+   "burial"
+  ],
+  "content": "index",
+  "coverage": "Over 1.5 million loss-list names of the Kingdom of Hungary's WWI casualties, wounded and prisoners, plus military cemetery records; birth place, county, unit.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "recipe": "POST name=<Surname Given> (with accents) to /kereses/lista; add birth_year (WWI) or birth_place; open /card/<id> for the record.",
+  "query": {
+   "url": "https://ivh-katonahoseink.militaria.hu/kereses/lista",
+   "method": "POST",
+   "body": "name={surname}[[+{given}]][[&birth_place={place}]][[&birth_year={from}]]&submit=Keres%C3%A9s"
+  },
+  "filters": [
+   {
+    "param": "name",
+    "does": "surname and given name, Hungarian order"
+   },
+   {
+    "param": "birth_place",
+    "does": "birth town (Stósz alone = 31)"
+   },
+   {
+    "param": "birth_year",
+    "does": "birth year (Kovács János 2502 -> 1890 = 82)"
+   },
+   {
+    "param": "database",
+    "does": "0 both, 1 cemeteries, 2 losses"
+   }
+  ],
+  "wildcards": "Accents are strict (Kovacs Janos = 0, Kovács János = 2502). Kov* works (WWI).",
+  "paging": "The POST answer holds the first 10 hits plus the total ('N találat'); further pages not found, so narrow the query.",
+  "response": "HTML cards with rank, unit, birth place and county, loss type/date, burial place; links /card/<id>.",
+  "poland_tip": "Birth and home county show whether a soldier came from a border county next to Galicia.",
+  "test": {
+   "vars": {
+    "surname": "Nowak"
+   },
+   "expect": "Adatbázis azonosító|/card/"
+  },
+  "checked": "2026-12"
+ },
+ {
+  "id": "hu-katonahoseink-ww2",
+  "name": "Hungarian WWII losses (Katonahőseink II)",
+  "url": "https://iivh-katonahoseink.militaria.hu/kereses",
+  "countries": [
+   "HU",
+   "SK",
+   "RO",
+   "HR"
+  ],
+  "types": [
+   "military",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Hungarian military losses of WWII: name, birth date and place, mother's name, unit, fate.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "recipe": "POST name=<Surname Given> (with accents) to /kereses/lista; add birth_year (WWI) or birth_place; open /card/<id> for the record.",
+  "query": {
+   "url": "https://iivh-katonahoseink.militaria.hu/kereses/lista",
+   "method": "POST",
+   "body": "name={surname}[[+{given}]][[&birth_place={place}]]&submit=Keres%C3%A9s"
+  },
+  "filters": [
+   {
+    "param": "name",
+    "does": "surname and given name, Hungarian order"
+   },
+   {
+    "param": "birth_place",
+    "does": "birth town (not tested)"
+   },
+   {
+    "param": "birth_date, mother_name, loss_place, loss_date",
+    "does": "form fields, not tested"
+   }
+  ],
+  "wildcards": "Accents are strict (Kovacs Janos = 0, Kovács János = 2502). Kov* works (WWI).",
+  "paging": "The POST answer holds the first 10 hits plus the total ('N találat'); further pages not found, so narrow the query.",
+  "response": "HTML cards with rank, unit, birth place and county, loss type/date, burial place; links /card/<id>.",
+  "poland_tip": "Birth and home county show whether a soldier came from a border county next to Galicia.",
+  "test": {
+   "vars": {
+    "surname": "Kovács"
+   },
+   "expect": "Adatbázis azonosító|/card/"
+  },
+  "checked": "2026-12"
+ },
+ {
+  "id": "cz-mza-matriky",
+  "name": "MZA Brno registers (Acta publica, south and central Moravia)",
+  "url": "https://www.mza.cz/actapublica/matrika/hledani",
+  "countries": [
+   "CZ"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "finding-aid"
+  ],
+  "content": "scans",
+  "coverage": "Parish and civil registers and their name indexes for the Brno archive's area (southern Moravia and part of Vysočina): Catholic, Protestant, military, German military, district-office civil registers.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "recipe": "GET hledani?typ=obec&search_by_obec=<village> (German or Czech name); each table row opens /actapublica/matrika/detail/<id>. With a known book: ?typ=signatura&mode=show&signatura=<book>&strana=<image>.",
+  "query": {
+   "url": "https://www.mza.cz/actapublica/matrika/hledani?typ=obec&search_by_obec={place}"
+  },
+  "filters": [
+   {
+    "param": "typ=obec & search_by_obec",
+    "does": "substring of Czech, German or historical village name"
+   },
+   {
+    "param": "typ=signatura & mode=show & signatura & strana",
+    "does": "open book number and image directly"
+   },
+   {
+    "param": "typ=puvodce",
+    "does": "by registrar type and name (not tested)"
+   }
+  ],
+  "paging": "20 rows per page (pager links).",
+  "response": "HTML table: book number, parish, year ranges for births/marriages/deaths and their indexes, villages covered, image count; row onclick gives detail/<id>.",
+  "tricks": [
+   "The old domain actapublica.eu answers a Cloudflare block; use mza.cz/actapublica.",
+   "Check the 'index' columns first: a name index saves reading whole books."
+  ],
+  "robots": "Only /wp-admin/ and /wp-includes/ disallowed.",
+  "test": {
+   "vars": {
+    "place": "Telnice"
+   },
+   "expect": "matrika/detail/\\d+",
+   "control": false
+  },
+  "checked": "2026-12"
+ },
+ {
+  "id": "cz-portafontium",
+  "name": "Porta fontium (SOA Plzeň registers and censuses, West Bohemia)",
+  "url": "https://www.portafontium.eu/searching/register",
+  "countries": [
+   "CZ"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census",
+   "finding-aid"
+  ],
+  "content": "scans",
+  "coverage": "Registers and register indexes of the Plzeň State Regional Archive (with Bavarian partner material); also censuses, chronicles, land books, periodicals.",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "recipe": "Open the URL in a browser (checked: the death-register filter gave 11 Domaslav books), then open a /register/soap-pn/<slug> result for the images.",
+  "query": {
+   "url": "https://www.portafontium.eu/searching/register?search_api_views_fulltext=&search_api_views_fulltext_1={place}&search_api_views_fulltext_2="
+  },
+  "filters": [
+   {
+    "param": "search_api_views_fulltext_1",
+    "does": "place"
+   },
+   {
+    "param": "search_api_views_fulltext / _2",
+    "does": "title / free text (not tested)"
+   },
+   {
+    "param": "field_register_type[]",
+    "does": "register-birth|marriage|death, index-birth|marriage|death (register-death tested in the URL)"
+   },
+   {
+    "param": "search_api_aggregation_3 / field_doc_dates_field_doc_dates_from",
+    "does": "from / to year (not tested)"
+   }
+  ],
+  "paging": "?page=N (starts at 0).",
+  "response": "HTML table: archive, title, place(s), date range, content note; links /register/soap-pn/<slug>.",
+  "robots": "/search/ disallowed; /searching/ is not.",
+  "checked": "2026-12",
+  "tricks": [
+   "curl reads the same URL; Python urllib fails with CERTIFICATE_VERIFY_FAILED (incomplete server chain), hence automation 'browser'."
+  ]
+ },
+ {
+  "id": "cz-zamrsk-aron",
+  "name": "SOA Zámrsk ARON (East Bohemia registers, JSON API)",
+  "url": "https://aron.vychodoceskearchivy.cz/",
+  "countries": [
+   "CZ"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "finding-aid"
+  ],
+  "content": "scans",
+  "coverage": "Archival description of the State Regional Archive in Hradec Králové, including the East Bohemian register collection ('Sbírka matrik', 1587-1992) with register type and villages per book.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "recipe": "POST the listview API with two AND filters: name FTX 'Sbírka matrik' and description FTX <village>; add ZEMŘELÝCH / NAROZENÝCH / ODDANÝCH before the village to pick the register type. Open the book at /apu/<id> in a browser.",
+  "query": {
+   "url": "https://aron.vychodoceskearchivy.cz/api/aron/apu/listview?listType=ARCH_DESC",
+   "method": "POST",
+   "headers": {
+    "Content-Type": "application/json"
+   },
+   "body": {
+    "size": 100,
+    "offset": 0,
+    "flipDirection": false,
+    "sort": [],
+    "aggregations": [],
+    "filters": [
+     {
+      "field": "name",
+      "operation": "FTX",
+      "value": "Sbírka matrik"
+     },
+     {
+      "field": "description",
+      "operation": "FTX",
+      "value": "{place}"
+     }
+    ]
+   }
+  },
+  "filters": [
+   {
+    "param": "filters[].field=name|description, operation=FTX",
+    "does": "full-text, AND between filters, diacritics ignored"
+   },
+   {
+    "param": "type word in description",
+    "does": "NAROZENÝCH (births), ODDANÝCH (marriages), ZEMŘELÝCH (deaths); death filter narrowed Skuteč 190 -> 12"
+   }
+  ],
+  "paging": "size + offset; response has count.",
+  "response": "JSON items[] {id,name (signature, years),description (religion, type, villages with year spans)}.",
+  "tricks": [
+   "GET /api/aron/apu/<id> returns the whole parent chain.",
+   "Village spans in the description show which book really covers your year."
+  ],
+  "robots": "No robots.txt (the path returns the app page).",
+  "test": {
+   "vars": {
+    "place": "Skuteč"
+   },
+   "expect": "Sbírka matrik[^\"]*sign",
+   "control": false
+  },
+  "checked": "2026-12"
+ },
+ {
+  "id": "at-matricula",
+  "name": "Matricula Online (parish registers AT, DE, SI, BA, RS, HR, PL and more)",
+  "url": "https://data.matricula-online.eu/de/suchen/",
+  "countries": [
+   "AT",
+   "DE",
+   "SI",
+   "BA",
+   "RS",
+   "HR",
+   "PL",
+   "LU"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "scans",
+  "coverage": "Catholic and Protestant parish registers of Austrian dioceses, Slovenian dioceses (see country tree), Banja Luka, Vojvodina and others; the Czech entries in the diocese list are marked 'Test'.",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "recipe": "Open /de/suchen/?place=<village> (Krumau gave 4 parishes), open the parish page /de/<country>/<diocese>/<parish>/, pick a book (/01-01/ ...), then ?pg=<image> addresses a page.",
+  "query": {
+   "url": "https://data.matricula-online.eu/de/suchen/?place={place}"
+  },
+  "filters": [
+   {
+    "param": "place",
+    "does": "parish place search (modern/German names; Jablunkov gave 0)"
+   },
+   {
+    "param": "diocese",
+    "does": "numeric id from the select (e.g. 7 Linz, 47 Wien Diözesanarchiv); not tested"
+   }
+  ],
+  "robots": "'*' disallows /*/suchen, /*?pg= and /*/landkarte-features; ClaudeBot, GPTBot and others are disallowed entirely. Use it sparingly, page by page, never crawl.",
+  "tricks": [
+   "No name index: you read the books (their own index volumes are listed among them)."
+  ],
+  "checked": "2026-12"
+ },
+ {
+  "id": "si-zale-graves",
+  "name": "Žale cemeteries Ljubljana grave search",
+  "url": "https://grobovi.zale.si/?lang=sl",
+  "countries": [
+   "SI"
+  ],
+  "types": [
+   "burial",
+   "cemetery"
+  ],
+  "content": "index",
+  "coverage": "Burials in the cemeteries managed by Žale, Ljubljana; names with birth and death year and cemetery.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "recipe": "GET Home/SimpleSearch with searchString=<surname>; open /Home/Show?id=<id> from a result for the grave.",
+  "query": {
+   "url": "https://grobovi.zale.si/Home/SimpleSearch?lang=sl&page={page}&pageSize=50&searchString={surname}",
+   "defaults": {
+    "page": "1"
+   }
+  },
+  "filters": [
+   {
+    "param": "searchString",
+    "does": "name; diacritics ignored (Plecnik = Plečnik)"
+   }
+  ],
+  "paging": "page (1-based), pageSize (web uses 8).",
+  "response": "HTML fragment: name, birth-death years, cemetery [section]; 'Najdenih zapisov: N'.",
+  "limits": "Contains recent burials: use only for deceased ancestors.",
+  "test": {
+   "vars": {
+    "surname": "Plečnik"
+   },
+   "expect": "search-result-link"
+  },
+  "checked": "2026-12"
+ },
+ {
+  "id": "hu-mnl-adatbazisok",
+  "name": "Hungarian National Archives databases (AdatbázisokOnline)",
+  "url": "https://adatbazisokonline.mnl.gov.hu/",
+  "countries": [
+   "HU",
+   "SK",
+   "RO",
+   "HR",
+   "RS"
+  ],
+  "types": [
+   "military",
+   "persecution",
+   "land",
+   "court",
+   "directory"
+  ],
+  "content": "index",
+  "coverage": "About 148 databases, 6.6 million records (site's own figure): WWI loss files, deportees to the USSR, and others across historic Hungary.",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "recipe": "Build term = base64 of {\"q\":\"<surname>\",\"fq\":[],\"sort\":\"score\"} and open /search?search=<surname>&term=<term> in a browser; results render with JavaScript.",
+  "query": {
+   "url": "https://adatbazisokonline.mnl.gov.hu/search?search={surname}"
+  },
+  "wildcards": "* and ? ; \"phrase\" exact; -word excludes (from the search help box).",
+  "tricks": [
+   "Kowalski gave 18 documents, including a WWI death declaration with regiment, age, occupation and residence.",
+   "Use the database facet on the left to keep only the loss database."
+  ],
+  "robots": "Only /static disallowed.",
+  "checked": "2026-12"
+ },
+ {
+  "id": "cz-ebadatelna-prague",
+  "name": "SOA Praha eBadatelna (Central Bohemia registers)",
+  "url": "https://ebadatelna.soapraha.cz/",
+  "countries": [
+   "CZ"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "finding-aid"
+  ],
+  "content": "scans",
+  "coverage": "All digitised registers of Central Bohemia; search by locality or register title and years. The home page links the other Czech regional portals.",
+  "login": "none",
+  "automation": "manual",
+  "status": "partial",
+  "recipe": "Home page, 'Register records', keyword 'in localities', enter the village and year range, open the book.",
+  "access_note": "Wicket application with per-session URLs: scripted POST returned no result list and the page rendered empty in the test browser; use a normal browser.",
+  "robots": "Disallows ClaudeBot and the scan paths /d/ and /a/ for all.",
+  "checked": "2026-12"
+ },
+ {
+  "id": "cz-nacr-jewish-registers",
+  "name": "Czech National Archives digital reading room (Jewish registers, police files)",
+  "url": "https://www.nacr.cz/verejnost/badatelna/digitalni-badatelna",
+  "countries": [
+   "CZ"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census",
+   "migration"
+  ],
+  "content": "scans",
+  "coverage": "Jewish registers for the whole Czech Republic (stated on the eBadatelna page); Prague police conscription files are a National Archives collection.",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "recipe": "Open the digital reading room page and follow the link to the collection wanted.",
+  "access_note": "Not searched in this test; conscription file access and name search unconfirmed.",
+  "checked": "2026-12"
+ },
+ {
+  "id": "cz-vua-military-registers",
+  "name": "Czech Military Historical Archive: military registers",
+  "url": "https://www.vuapraha.cz/vojensky-historicky-archiv/vojenske-matriky/",
+  "countries": [
+   "CZ"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "military"
+  ],
+  "content": "scans",
+  "coverage": "Military parish registers for the whole Czech Republic (soldiers, their families, WWI deaths).",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "recipe": "Read the page for the link to the digital study room and the register of the unit or garrison.",
+  "access_note": "Only the information page was loaded.",
+  "checked": "2026-12"
+ },
+ {
+  "id": "cz-trebon-digi",
+  "name": "SOA Třeboň digital archive (South Bohemia)",
+  "url": "https://digi.ceskearchivy.cz/",
+  "countries": [
+   "CZ"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census",
+   "land"
+  ],
+  "content": "scans",
+  "coverage": "South Bohemian parish and civil registers and other records.",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "recipe": "Open in a normal browser and search by parish.",
+  "access_note": "HTTP 403 to the script client (robots.txt and home); not retried in a browser.",
+  "checked": "2026-12"
+ },
+ {
+  "id": "cz-litomerice-digi",
+  "name": "SOA Litoměřice digital reading room (North Bohemia)",
+  "url": "http://vademecum.soalitomerice.cz/vademecum/",
+  "countries": [
+   "CZ"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "scans",
+  "coverage": "North Bohemian registers.",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "recipe": "Open in a normal browser, pass the access check, search by parish.",
+  "access_note": "Bot check 'Ověření přístupu' on digi.soalitomerice.cz.",
+  "checked": "2026-12"
+ },
+ {
+  "id": "cz-prague-ahmp",
+  "name": "Prague City Archives catalogue (Prague registers)",
+  "url": "http://katalog.ahmp.cz/pragapublica/",
+  "countries": [
+   "CZ"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census"
+  ],
+  "content": "scans",
+  "coverage": "Registers of Prague parishes and other city records.",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "recipe": "Open in a normal browser and search by parish.",
+  "access_note": "Scans on digi.ahmp.cz sit behind a bot check.",
+  "checked": "2026-12"
+ },
+ {
+  "id": "cz-opava-digi",
+  "name": "Provincial Archives Opava digital archive (Silesia, north Moravia)",
+  "url": "http://www.archives.cz/web/digitalni_archiv/",
+  "countries": [
+   "CZ"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "scans",
+  "coverage": "Registers of Czech Silesia and northern Moravia, including the Těšín area next to Poland.",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "recipe": "Open in a browser, choose the register collection, search by village.",
+  "access_note": "robots: closed (digi.archives.cz has Disallow: /).",
+  "robots": "closed",
+  "checked": "2026-12"
+ },
+ {
+  "id": "at-genteam",
+  "name": "GenTeam (Austrian, Bohemian, Moravian, Slovak indexes)",
+  "url": "https://www.genteam.at/",
+  "countries": [
+   "AT",
+   "CZ",
+   "SK",
+   "HU"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "military",
+   "directory"
+  ],
+  "content": "index",
+  "coverage": "Volunteer name indexes: Vienna and Lower Austrian registers, Jewish registers, gazetteers and more.",
+  "login": "free",
+  "automation": "manual",
+  "status": "unverified",
+  "recipe": "Register (free), then search each database by surname.",
+  "access_note": "Login required for searching; not tested.",
+  "checked": "2026-12"
+ },
+ {
+  "id": "int-familysearch-habsburg",
+  "name": "FamilySearch: Habsburg-lands church and civil registers",
+  "url": "https://www.familysearch.org/en/search/catalog",
+  "countries": [
+   "CZ",
+   "SK",
+   "AT",
+   "HU",
+   "SI",
+   "HR",
+   "RO",
+   "RS"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index+scans",
+  "coverage": "Main online route for Slovak, Hungarian, Croatian and Transylvanian registers: indexes plus images (many images restricted).",
+  "login": "free",
+  "automation": "manual",
+  "status": "unverified",
+  "recipe": "Sign in, open the catalogue by place (historic Hungarian village name), then browse or search the collection.",
+  "access_note": "Free account required; not tested.",
+  "checked": "2026-12"
+ },
+ {
+  "id": "sk-vhu-ww1",
+  "name": "Slovak Military History Institute: WWI fallen database",
+  "url": "https://www.vhu.sk/8936-sk/projekt-svet-si-pamata-a-vytvorenie-databazy-padlych-vojakov-z-obdobia-prvej-svetovej-vojny-1914-1918/",
+  "countries": [
+   "SK"
+  ],
+  "types": [
+   "military",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Soldiers from Slovakia fallen 1914-1918.",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "recipe": "Start at the project page on vhu.sk and follow it to the database.",
+  "access_note": "Only the project article page was found; the database search form was not located.",
+  "checked": "2026-12"
+ },
+ {
+  "id": "sk-minv-war-graves",
+  "name": "Slovak Interior Ministry war graves register",
+  "url": "https://ives.minv.sk/uevh",
+  "countries": [
+   "SK"
+  ],
+  "types": [
+   "burial",
+   "military",
+   "persecution"
+  ],
+  "content": "index",
+  "coverage": "War graves and war victims in Slovakia, and Slovak victims buried abroad; search by name, birth date, place of death, municipality.",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "recipe": "Choose 'Obete' (victims), fill surname (filter_priezvisko) and name, submit.",
+  "access_note": "Form inspected only; no search run.",
+  "checked": "2026-12"
+ },
+ {
+  "id": "ro-arhivele-nationale",
+  "name": "Romanian National Archives (digitised civil and parish registers)",
+  "url": "https://arhivelenationale.ro/",
+  "countries": [
+   "RO"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "scans",
+  "coverage": "Registers of Transylvania, Banat and southern Bukovina held by county archives; online coverage not confirmed.",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "recipe": "Open in a normal browser.",
+  "access_note": "JavaScript/cookie browser check.",
+  "checked": "2026-12"
+ },
+ {
+  "id": "ro-jewishgen",
+  "name": "JewishGen Romania and Bukovina databases",
+  "url": "https://www.jewishgen.org/databases/Romania/",
+  "countries": [
+   "RO",
+   "UA"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census"
+  ],
+  "content": "index",
+  "coverage": "Jewish vital records and lists for Romania, including Bukovina.",
+  "login": "free",
+  "automation": "manual",
+  "status": "unverified",
+  "recipe": "Use the unified search on the page with surname and Soundex or exact matching.",
+  "access_note": "Full results need a free account (not tested).",
+  "checked": "2026-12"
+ },
+ {
+  "id": "hu-arcanum-maps",
+  "name": "Arcanum Maps (Habsburg military surveys, cadastre)",
+  "url": "https://maps.arcanum.com/en/",
+  "countries": [
+   "HU",
+   "AT",
+   "CZ",
+   "SK",
+   "SI",
+   "HR",
+   "RO",
+   "RS",
+   "BA",
+   "PL",
+   "UA"
+  ],
+  "types": [
+   "gazetteer",
+   "land"
+  ],
+  "content": "scans",
+  "coverage": "Georeferenced historical maps of the Habsburg lands, including Galicia; some layers are paid.",
+  "login": "partial",
+  "automation": "manual",
+  "status": "unverified",
+  "recipe": "Search a place, switch between historic survey layers to locate vanished hamlets and house numbers.",
+  "access_note": "Not tested in this run.",
+  "checked": "2026-12"
+ }
+]

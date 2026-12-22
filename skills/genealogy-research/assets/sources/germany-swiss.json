@@ -1,0 +1,1268 @@
+[
+ {
+  "id": "de-meta-search",
+  "name": "CompGen meta search: historical address books",
+  "url": "https://meta.genealogy.net/search",
+  "countries": [
+   "DE",
+   "PL"
+  ],
+  "types": [
+   "directory"
+  ],
+  "content": "index",
+  "coverage": "Names extracted from German historical address books, incl. former eastern territories",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET the proxy with db=2 for address book entries; change db to search another CompGen database (see tricks).",
+  "query": {
+   "url": "https://meta.genealogy.net/proxy?db=2&lastname={surname}[[&placename={place}]]"
+  },
+  "filters": [
+   {
+    "param": "placename",
+    "does": "restricts hits to a place name (confirmed to reduce counts on Online-OFB, GEDBAS, GreifX)"
+   }
+  ],
+  "wildcards": "none: Kowal* returns nothing",
+  "response": "XML result/database/entry with lastname, firstname, details, url; <more>true</more> when capped",
+  "limits": "about 20 entries per database or per family book, no paging",
+  "robots": "meta.genealogy.net has no robots.txt",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "<lastname>Kowalski"
+  },
+  "tricks": [
+   "db numbers: 1 GEDBAS, 2 address books, 3 Online-OFB, 5 grave stones, 6 casualty lists, 7 East Frisian graves, 8 death cards, 9 Bremen passengers, 10 Oldenburg emigrants, 11 DES, 15 GreifX, 16 Allenstein, 17 family notices",
+   "The browser page /search?lastname=X runs all databases at once; DES results appear there only without a place name"
+  ]
+ },
+ {
+  "id": "de-online-ofb",
+  "name": "Online-OFB: all local family books",
+  "url": "https://www.online-ofb.de/",
+  "countries": [
+   "DE",
+   "PL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "tree"
+  ],
+  "content": "index",
+  "coverage": "Several hundred local family books (Ortsfamilienbuecher), many for East and West Prussia, Posen, Silesia and German colonies",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET the proxy with db=3 to search one surname across all books at once; open the returned book URL in a browser (bot check blocks curl).",
+  "query": {
+   "url": "https://meta.genealogy.net/proxy?db=3&lastname={surname}[[&placename={place}]]"
+  },
+  "filters": [
+   {
+    "param": "placename",
+    "does": "restricts hits to a place name (confirmed to reduce counts on Online-OFB, GEDBAS, GreifX)"
+   }
+  ],
+  "wildcards": "none: Kowal* returns nothing",
+  "response": "XML result/database/entry with lastname, firstname, details, url; <more>true</more> when capped",
+  "limits": "about 20 entries per database or per family book, no paging",
+  "robots": "meta.genealogy.net has no robots.txt",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "<lastname>Kowalski"
+  },
+  "tricks": [
+   "Add placename to beat the per-book cap; 'Kowal' is a different surname, not a prefix",
+   "In the browser each book has famlist.php?ofb=ID and namelist.php?ofb=ID&nachname=X"
+  ],
+  "poland_tip": "Books for parishes now in Poland give birth and marriage villages; search the German spelling and the Polish one."
+ },
+ {
+  "id": "de-gedbas",
+  "name": "GEDBAS user-submitted family trees",
+  "url": "https://gedbas.genealogy.net/",
+  "countries": [
+   "DE",
+   "PL"
+  ],
+  "types": [
+   "tree"
+  ],
+  "content": "index",
+  "coverage": "Family trees uploaded by German researchers",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET the proxy with db=1; treat every hit as user_tree until a record confirms it.",
+  "query": {
+   "url": "https://meta.genealogy.net/proxy?db=1&lastname={surname}[[&placename={place}]]"
+  },
+  "filters": [
+   {
+    "param": "placename",
+    "does": "restricts hits to a place name (confirmed to reduce counts on Online-OFB, GEDBAS, GreifX)"
+   }
+  ],
+  "wildcards": "none: Kowal* returns nothing",
+  "response": "XML result/database/entry with lastname, firstname, details, url; <more>true</more> when capped",
+  "limits": "about 20 entries per database or per family book, no paging",
+  "robots": "meta.genealogy.net has no robots.txt",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "<lastname>Kowalski"
+  }
+ },
+ {
+  "id": "de-grabsteine",
+  "name": "CompGen gravestone project",
+  "url": "https://grabsteine.genealogy.net/",
+  "countries": [
+   "DE",
+   "PL"
+  ],
+  "types": [
+   "burial",
+   "cemetery"
+  ],
+  "content": "index+scans",
+  "coverage": "Photographed gravestones, mainly Germany, some cemeteries in Poland",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET the proxy with db=5 and open the returned stone page in a browser.",
+  "query": {
+   "url": "https://meta.genealogy.net/proxy?db=5&lastname={surname}[[&placename={place}]]"
+  },
+  "filters": [
+   {
+    "param": "placename",
+    "does": "restricts hits to a place name (confirmed to reduce counts on Online-OFB, GEDBAS, GreifX)"
+   }
+  ],
+  "wildcards": "none: Kowal* returns nothing",
+  "response": "XML result/database/entry with lastname, firstname, details, url; <more>true</more> when capped",
+  "limits": "about 20 entries per database or per family book, no paging",
+  "robots": "meta.genealogy.net has no robots.txt",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "<lastname>Kowalski"
+  }
+ },
+ {
+  "id": "de-greifx",
+  "name": "Pommerscher Greif GreifX index",
+  "url": "https://www.pommerscher-greif.de/datenbanken/greif-index/",
+  "countries": [
+   "DE",
+   "PL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Pomerania: entries indexed by the society from registers and other sources",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET the proxy with db=15; the society's own form (POST, more fields, spouse and year) works in a browser.",
+  "query": {
+   "url": "https://meta.genealogy.net/proxy?db=15&lastname={surname}[[&placename={place}]]"
+  },
+  "filters": [
+   {
+    "param": "placename",
+    "does": "restricts hits to a place name (confirmed to reduce counts on Online-OFB, GEDBAS, GreifX)"
+   }
+  ],
+  "wildcards": "none: Kowal* returns nothing",
+  "response": "XML result/database/entry with lastname, firstname, details, url; <more>true</more> when capped",
+  "limits": "about 20 entries per database or per family book, no paging",
+  "robots": "meta.genealogy.net has no robots.txt",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "<lastname>Kowalski"
+  },
+  "poland_tip": "Details often name the Standesamt and year, which leads to the register held by the Polish state archive."
+ },
+ {
+  "id": "de-bremen-passenger",
+  "name": "Bremen passenger lists (via CompGen meta search)",
+  "url": "https://passagierlisten.de/",
+  "countries": [
+   "DE",
+   "PL",
+   "US"
+  ],
+  "types": [
+   "migration"
+  ],
+  "content": "index",
+  "coverage": "Surviving Bremen passenger lists (1920-1939); older Bremen lists are lost",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET the proxy with db=9, then open the returned passenger entry.",
+  "query": {
+   "url": "https://meta.genealogy.net/proxy?db=9&lastname={surname}[[&placename={place}]]"
+  },
+  "filters": [
+   {
+    "param": "placename",
+    "does": "restricts hits to a place name (confirmed to reduce counts on Online-OFB, GEDBAS, GreifX)"
+   }
+  ],
+  "wildcards": "none: Kowal* returns nothing",
+  "response": "XML result/database/entry with lastname, firstname, details, url; <more>true</more> when capped",
+  "limits": "about 20 entries per database or per family book, no paging",
+  "robots": "meta.genealogy.net has no robots.txt",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "<lastname>Kowalski"
+  },
+  "poland_tip": "Entries can give the last residence of the emigrant."
+ },
+ {
+  "id": "de-blf-sterbebilder",
+  "name": "BLF death cards (Sterbebilder), Bavaria",
+  "url": "https://www.blf-sterbebilderprojekt.de/",
+  "countries": [
+   "DE",
+   "AT"
+  ],
+  "types": [
+   "death",
+   "obituary"
+  ],
+  "content": "index",
+  "coverage": "Bavarian memorial death cards indexed by the Bavarian genealogical society",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET the proxy with db=8; images and details may need society membership (not tested).",
+  "query": {
+   "url": "https://meta.genealogy.net/proxy?db=8&lastname={surname}[[&placename={place}]]"
+  },
+  "filters": [
+   {
+    "param": "placename",
+    "does": "restricts hits to a place name (confirmed to reduce counts on Online-OFB, GEDBAS, GreifX)"
+   }
+  ],
+  "wildcards": "none: Kowal* returns nothing",
+  "response": "XML result/database/entry with lastname, firstname, details, url; <more>true</more> when capped",
+  "limits": "about 20 entries per database or per family book, no paging",
+  "robots": "meta.genealogy.net has no robots.txt",
+  "test": {
+   "vars": {
+    "surname": "Huber"
+   },
+   "expect": "<lastname>[^<]*Huber"
+  }
+ },
+ {
+  "id": "de-familienanzeigen",
+  "name": "CompGen family notices (Familienanzeigen)",
+  "url": "https://tades.genealogy.net/",
+  "countries": [
+   "DE",
+   "PL"
+  ],
+  "types": [
+   "obituary"
+  ],
+  "content": "index",
+  "coverage": "Indexed birth, marriage and death notices",
+  "login": "none",
+  "automation": "api",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "GET the proxy with db=17; record pages are behind a bot check for curl.",
+  "query": {
+   "url": "https://meta.genealogy.net/proxy?db=17&lastname={surname}[[&placename={place}]]"
+  },
+  "filters": [
+   {
+    "param": "placename",
+    "does": "restricts hits to a place name (confirmed to reduce counts on Online-OFB, GEDBAS, GreifX)"
+   }
+  ],
+  "wildcards": "none: Kowal* returns nothing",
+  "response": "XML result/database/entry with lastname, firstname, details, url; <more>true</more> when capped",
+  "limits": "about 20 entries per database or per family book, no paging",
+  "robots": "meta.genealogy.net has no robots.txt",
+  "test": {
+   "vars": {
+    "surname": "Schmidt"
+   },
+   "expect": "<lastname>Schmidt"
+  }
+ },
+ {
+  "id": "de-des-all",
+  "name": "DES: all CompGen data entry projects",
+  "url": "https://des.genealogy.net/search/allProjects",
+  "countries": [
+   "DE",
+   "PL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "military",
+   "directory"
+  ],
+  "content": "index",
+  "coverage": "Over 500 indexing projects: address books, casualty lists, police gazettes, registers",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET with lastname (and optionally firstname); page is 0-based, 50 rows. Open /search/uuid/ID for all fields and cite the UUID.",
+  "query": {
+   "url": "https://des.genealogy.net/search/allProjects?lastname={surname}[[&firstname={given}]][[&page={page}]]"
+  },
+  "filters": [
+   {
+    "param": "firstname",
+    "does": "Kowalski 4366 hits, with Johann 405"
+   }
+  ],
+  "wildcards": "none on this search",
+  "paging": "page=0 is the first page, 50 rows",
+  "tricks": [
+   "lastname is matched exactly; no wildcard and no diacritic folding here (Mueller does not find Müller)",
+   "Try both spellings: Wisniewski 1565 hits against 30 with the Polish letter"
+  ],
+  "robots": "open except /search/suggest/",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "<a href=\"/search/uuid/[^\"]+\">[^<]*Kowalski"
+  }
+ },
+ {
+  "id": "de-des-hannover-deaths",
+  "name": "DES: Region Hannover death certificates",
+  "url": "https://des.genealogy.net/region_hannover_sterbeurkunden/search",
+  "countries": [
+   "DE",
+   "PL"
+  ],
+  "types": [
+   "death",
+   "birth",
+   "marriage"
+  ],
+  "content": "index+scans",
+  "coverage": "Death certificates in the Region Hannover archive, linked to scans",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET with every form field present (empty is fine) plus search=Search; open /search/show/ID for the record.",
+  "query": {
+   "url": "https://des.genealogy.net/region_hannover_sterbeurkunden/search?lastname={surname}&firstname=[[{given}]]&value01=&value02=&value03=&value04=&value05=&value06=&value07=[[{place}]]&value08=&value09=&value10=&value11=&value12=&value13=&value14=&value15=&value16=&value17=&value18=&value19=&pageValue01=&pageValue02=&pageValue03=&pageValue04=&pageName=&search=Search"
+  },
+  "filters": [
+   {
+    "param": "value07",
+    "does": "birthplace; works with empty surname (Posen 466, Lodz 181)"
+   },
+   {
+    "param": "value06",
+    "does": "death date"
+   },
+   {
+    "param": "pageValue01",
+    "does": "Standesamt"
+   }
+  ],
+  "wildcards": "* works (Kowalsk*, *owalski)",
+  "tricks": [
+   "Leaving out fields returns only the empty form",
+   "Word-level match: Posen also finds 'Frauenstadt/Posen'; sort=lastname orders rows"
+  ],
+  "poland_tip": "Records give birthplace, birth date and marriage date and place: search by birthplace to find migrants from a Polish town.",
+  "robots": "open except /search/suggest/",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "<td[^>]*>\\s*(?:<a[^>]*>\\s*)?Kowalski"
+  }
+ },
+ {
+  "id": "de-des-koeln-deaths",
+  "name": "DES: Cologne death certificates",
+  "url": "https://des.genealogy.net/koeln_sterbeurkunden/search",
+  "countries": [
+   "DE",
+   "PL"
+  ],
+  "types": [
+   "death",
+   "birth"
+  ],
+  "content": "index",
+  "coverage": "Cologne civil death records indexed by volunteers",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET with every form field present (empty is fine) plus search=Search; open /search/show/ID for the record.",
+  "query": {
+   "url": "https://des.genealogy.net/koeln_sterbeurkunden/search?lastname={surname}&firstname=[[{given}]]&value01=&value02=&value03=&value04=&value05=&value06=&value07=[[{place}]]&value08=&value09=&value10=&value11=&value12=&value13=&value14=&value15=&value16=&value17=&value18=&value19=&pageValue01=&pageValue02=&pageValue03=&pageValue04=&pageName=&search=Search"
+  },
+  "filters": [
+   {
+    "param": "value07",
+    "does": "birthplace (Bromberg 74)"
+   },
+   {
+    "param": "value06",
+    "does": "death date"
+   },
+   {
+    "param": "pageValue02",
+    "does": "Standesamt"
+   }
+  ],
+  "wildcards": "* works (Kowalsk*, *owalski)",
+  "tricks": [
+   "Leaving out fields returns only the empty form",
+   "Word-level match: Posen also finds 'Frauenstadt/Posen'; sort=lastname orders rows"
+  ],
+  "poland_tip": "value07 is the birthplace, often with the Prussian Regierungsbezirk.",
+  "robots": "open except /search/suggest/",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "<td[^>]*>\\s*(?:<a[^>]*>\\s*)?Kowalski"
+  }
+ },
+ {
+  "id": "de-des-breslau-births",
+  "name": "DES: Breslau (Wroclaw) civil births",
+  "url": "https://des.genealogy.net/breslau_geburt/search",
+  "countries": [
+   "DE",
+   "PL"
+  ],
+  "types": [
+   "birth"
+  ],
+  "content": "index",
+  "coverage": "Breslau Standesamt birth registers, partial",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET with every form field present (empty is fine) plus search=Search; open /search/show/ID for the record.",
+  "query": {
+   "url": "https://des.genealogy.net/breslau_geburt/search?lastname={surname}&firstname=[[{given}]]&value01=&value02=&value03=&value04=&value05=&value06=&value07=&value08=&value09=&value10=&value11=&value12=&value13=&value14=&value15=&value16=&value17=&value18=&value19=&pageValue01=&pageValue02=[[{from}]]&pageValue03=&pageValue04=&pageName=&search=Search"
+  },
+  "filters": [
+   {
+    "param": "pageValue02",
+    "does": "register year (Kowalski 80, in 1903 only 7)"
+   },
+   {
+    "param": "pageValue01",
+    "does": "Standesamt"
+   }
+  ],
+  "wildcards": "* works (Kowalsk*, *owalski)",
+  "tricks": [
+   "Leaving out fields returns only the empty form",
+   "Word-level match: Posen also finds 'Frauenstadt/Posen'; sort=lastname orders rows"
+  ],
+  "poland_tip": "For Wroclaw births; the originals are in the state archive in Wroclaw.",
+  "robots": "open except /search/suggest/",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "<td[^>]*>\\s*(?:<a[^>]*>\\s*)?Kowalski"
+  }
+ },
+ {
+  "id": "de-des-kiel-deaths",
+  "name": "DES: Kiel death register",
+  "url": "https://des.genealogy.net/kiel_sr/search",
+  "countries": [
+   "DE",
+   "PL"
+  ],
+  "types": [
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Kiel civil death registers",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET with every form field present (empty is fine) plus search=Search; open /search/show/ID for the record.",
+  "query": {
+   "url": "https://des.genealogy.net/kiel_sr/search?lastname={surname}&firstname=[[{given}]]&value01=&value02=&value03=&value04=&value05=&value06=&value07=&value08=&value09=&value10=&value11=&value12=&value13=&value14=&value15=&value16=&value17=&value18=&value19=&pageValue01=&pageValue02=&pageValue03=&pageValue04=&pageName=&search=Search"
+  },
+  "filters": [
+   {
+    "param": "value05",
+    "does": "year"
+   },
+   {
+    "param": "pageValue02",
+    "does": "Standesamt"
+   }
+  ],
+  "wildcards": "* works (Kowalsk*, *owalski)",
+  "tricks": [
+   "Leaving out fields returns only the empty form",
+   "Word-level match: Posen also finds 'Frauenstadt/Posen'; sort=lastname orders rows"
+  ],
+  "poland_tip": "Use the entry to order the full record, which names the birthplace.",
+  "robots": "open except /search/suggest/",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "<td[^>]*>\\s*(?:<a[^>]*>\\s*)?Kowalski"
+  }
+ },
+ {
+  "id": "de-des-juwel",
+  "name": "DES: Jewish and dissident registers of Westphalia and Lippe",
+  "url": "https://des.genealogy.net/juwel/search",
+  "countries": [
+   "DE",
+   "PL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "19th-century Jewish and dissident registers",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET with every form field present (empty is fine) plus search=Search; open /search/show/ID for the record.",
+  "query": {
+   "url": "https://des.genealogy.net/juwel/search?lastname={surname}&firstname=[[{given}]]&value01=&value02=&value03=&value04=&value05=&value06=&value07=&value08=&value09=&value10=&value11=&value12=&value13=&value14=&value15=&value16=&value17=&value18=&value19=&pageValue01=&pageValue02=&pageValue03=&pageValue04=&pageName=&search=Search"
+  },
+  "filters": [
+   {
+    "param": "pageValue02",
+    "does": "district (Kreis); Cohn in Minden 37"
+   },
+   {
+    "param": "pageValue01",
+    "does": "community"
+   }
+  ],
+  "wildcards": "* works (Kowalsk*, *owalski)",
+  "tricks": [
+   "Leaving out fields returns only the empty form",
+   "Word-level match: Posen also finds 'Frauenstadt/Posen'; sort=lastname orders rows"
+  ],
+  "poland_tip": "Search by surname and district.",
+  "robots": "open except /search/suggest/",
+  "test": {
+   "vars": {
+    "surname": "Cohn"
+   },
+   "expect": "<a href=\"/search/show/\\d+\">[^<]*Cohn"
+  }
+ },
+ {
+  "id": "de-gov",
+  "name": "GOV historical gazetteer (webservice)",
+  "url": "https://gov.genealogy.net/",
+  "countries": [
+   "DE",
+   "PL",
+   "CZ",
+   "LT",
+   "RU"
+  ],
+  "types": [
+   "gazetteer"
+  ],
+  "content": "reference",
+  "coverage": "Historical places with name changes, administrative and church parents",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET api/searchByNameAndType?placename=X, then api/getObject?itemId=ID for each part-of parent to find parish and Standesamt.",
+  "query": {
+   "url": "https://gov.genealogy.net/api/searchByNameAndType?placename={place}"
+  },
+  "wildcards": "none",
+  "response": "JSON; dates are Julian day numbers; externalReference holds TERYT/SIMC codes",
+  "limits": "typeid parameter is ignored; api/searchByName does not exist",
+  "tricks": [
+   "The HTML site is behind a bot check for curl but /api/ is not",
+   "Old, new and Germanised names are all searchable"
+  ],
+  "poland_tip": "Use TERYT/SIMC codes to identify the modern Polish village.",
+  "robots": "/api/ allowed",
+  "test": {
+   "vars": {
+    "place": "Allenstein"
+   },
+   "expect": "object_",
+   "control": false
+  }
+ },
+ {
+  "id": "de-meyers-places",
+  "name": "Meyers Gazetteer: full place list",
+  "url": "https://www.meyersgaz.org/",
+  "countries": [
+   "DE",
+   "PL"
+  ],
+  "types": [
+   "gazetteer"
+  ],
+  "content": "reference",
+  "coverage": "Places of the German Empire (about 200,000 rows)",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Download all.json once (3.5 MB), look the name up in data (column 0 is the id), then fetch /place/ID for Standesamt, court and parishes.",
+  "query": {
+   "url": "https://www.meyersgaz.org/all.json?v=1.001"
+  },
+  "response": "JSON; place page is HTML",
+  "tricks": [
+   "Browser search: /search?search=NAME",
+   "Download once per session, do not refetch per place"
+  ],
+  "poland_tip": "The StdA field on the place page names the civil registry to look for in Szukaj w Archiwach.",
+  "test": {
+   "vars": {},
+   "expect": "\"Jarotschin\"",
+   "control": false
+  }
+ },
+ {
+  "id": "de-oldenburg-emigrants",
+  "name": "Oldenburg emigrant database (OGF)",
+  "url": "https://www.auswanderer-oldenburg.de/",
+  "countries": [
+   "DE",
+   "US"
+  ],
+  "types": [
+   "migration"
+  ],
+  "content": "index",
+  "coverage": "Emigrants from the Oldenburg region",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET search.php with mylastname (and myfirstname); step offset by 50.",
+  "query": {
+   "url": "https://www.auswanderer-oldenburg.de/search.php?mylastname={surname}[[&myfirstname={given}]]&mybool=AND&offset=0&search=1"
+  },
+  "paging": "offset 0, 50, 100",
+  "response": "HTML table with 'Treffer 1 bis 50 von N'",
+  "robots": "names ClaudeBot (the training crawler) only",
+  "test": {
+   "vars": {
+    "surname": "Meyer"
+   },
+   "expect": "Treffer\\s+1 bis"
+  }
+ },
+ {
+  "id": "de-stolpersteine-hamburg",
+  "name": "Stolpersteine Hamburg biographies",
+  "url": "https://stolpersteine-hamburg.de/",
+  "countries": [
+   "DE"
+  ],
+  "types": [
+   "persecution",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Victims of National Socialism commemorated in Hamburg",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET suchergebnisse?search=NAME and open the biography.",
+  "query": {
+   "url": "https://stolpersteine-hamburg.de/suchergebnisse?search={surname}"
+  },
+  "poland_tip": "Biographies often give the birthplace, including towns now in Poland.",
+  "test": {
+   "vars": {
+    "surname": "Levy"
+   },
+   "expect": ">\\s*[A-Z][a-z]+ Levy\\b"
+  }
+ },
+ {
+  "id": "ch-familiennamenbuch",
+  "name": "Familiennamenbuch der Schweiz",
+  "url": "https://familiennamenbuch.ch/",
+  "countries": [
+   "CH"
+  ],
+  "types": [
+   "directory",
+   "naturalisation"
+  ],
+  "content": "index",
+  "coverage": "Surnames of families holding Swiss commune citizenship, with year and earlier origin",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "POST famname; each row gives canton, commune of citizenship, year of naturalisation and origin.",
+  "query": {
+   "url": "https://familiennamenbuch.ch/",
+   "method": "POST",
+   "body": "famname={surname}&exactm=&lg=d&famncanton=&famncomm="
+  },
+  "filters": [
+   {
+    "param": "famncanton",
+    "does": "canton code (not tested)"
+   },
+   {
+    "param": "famncomm",
+    "does": "commune (not tested)"
+   }
+  ],
+  "tricks": [
+   "A naturalised family shows the origin in brackets, e.g. (PL) or (SU)"
+  ],
+  "poland_tip": "Shows where a Polish immigrant family took citizenship; the commune archive then holds the naturalisation file.",
+  "robots": "no robots.txt",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "<td align=\"left\"><b>Kowalski</b></td>\\s*<td"
+  }
+ },
+ {
+  "id": "de-arolsen",
+  "name": "Arolsen Archives online collection (JSON service)",
+  "url": "https://collections.arolsen-archives.org/",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "persecution",
+   "migration",
+   "death"
+  ],
+  "content": "index+scans",
+  "coverage": "Documents on victims and survivors of Nazi persecution, forced labourers and displaced persons; 43 million search entries",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Use --fetch de-arolsen (cookie session, handled by the tool). Base https://collections-server.arolsen-archives.org/ITS-WS.asmx/ ; with a cookie jar and Origin https://collections.arolsen-archives.org POST JSON to BuildQueryGlobalForAngular {uniqueId,lang:'en',archiveIds:[],strSearch,synSearch:true}, then GetCount {uniqueId,lang,searchType:'person',useFilter:false}, then GetPersonList {uniqueId,lang,rowNum:0,orderBy:'LastName',orderType:'asc'}.",
+  "wildcards": "* works (Kowal*)",
+  "response": "JSON with LastName, FirstName, MaidenName, PlaceBirth, Dob (MM/DD/YYYY), PrisonerNumber, DescId",
+  "tricks": [
+   "strSearch takes surname, given name, birth year or birthplace together: Kowalski 40176, Kowalski Stanislaw 2044, plus 1919 41",
+   "A full date as dd.mm.yyyy finds nothing; keep synSearch true or nothing is found"
+  ],
+  "poland_tip": "PlaceBirth and Dob are in the rows: the fastest way to tie a forced labourer to a Polish village.",
+  "robots": "web host allows all",
+  "query": {
+   "steps": [
+    {
+     "url": "https://collections-server.arolsen-archives.org/ITS-WS.asmx/BuildQueryGlobalForAngular",
+     "headers": {
+      "Origin": "https://collections.arolsen-archives.org"
+     },
+     "body": {
+      "uniqueId": "{uuid}",
+      "lang": "en",
+      "archiveIds": [],
+      "strSearch": "{surname}[[ {given}]][[ {from}]][[ {place}]]",
+      "synSearch": true
+     }
+    }
+   ],
+   "url": "https://collections-server.arolsen-archives.org/ITS-WS.asmx/GetPersonList",
+   "headers": {
+    "Origin": "https://collections.arolsen-archives.org"
+   },
+   "body": {
+    "uniqueId": "{uuid}",
+    "lang": "en",
+    "rowNum": 0,
+    "orderBy": "LastName",
+    "orderType": "asc"
+   }
+  },
+  "test": {
+   "vars": {
+    "surname": "Kowalski",
+    "given": "Stanislaw"
+   },
+   "expect": "\"LastName\":\\s*\"Kowalski"
+  }
+ },
+ {
+  "id": "de-allenstein-index",
+  "name": "Allenstein indexing project (namensindex.org)",
+  "url": "https://namensindex.org/",
+  "countries": [
+   "DE",
+   "PL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Church and civil records of southern East Prussia",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Give the user the site to search; a few hits also come through the meta search with db=16.",
+  "access_note": "robots: closed",
+  "robots": "closed to Claude agents"
+ },
+ {
+  "id": "de-adressbuecher",
+  "name": "CompGen address book site",
+  "url": "https://adressbuecher.genealogy.net/",
+  "countries": [
+   "DE",
+   "PL"
+  ],
+  "types": [
+   "directory"
+  ],
+  "content": "index+scans",
+  "coverage": "Historical address books",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "User browses the book; names are searchable through de-meta-search.",
+  "access_note": "robots: closed",
+  "robots": "Disallow: /"
+ },
+ {
+  "id": "de-volksbund",
+  "name": "Volksbund war grave search",
+  "url": "https://www.volksbund.de/erinnern-gedenken/graebersuche-online",
+  "countries": [
+   "DE",
+   "PL"
+  ],
+  "types": [
+   "military",
+   "death",
+   "burial"
+  ],
+  "content": "index",
+  "coverage": "German war dead and missing; the page states 5,429,443 persons",
+  "login": "none",
+  "automation": "browser",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "Open the German URL in a browser and fill Vorname, Nachname, Geburtsdatum or Geburtsort (* wildcard); the submitted result list was not seen in testing.",
+  "access_note": "Scripts get a bot check (HTTP 401); a normal browser loads the form. The /en/ path was 'page not found'.",
+  "poland_tip": "Geburtsort field: search war dead born in a town now in Poland."
+ },
+ {
+  "id": "de-gedenkbuch",
+  "name": "Bundesarchiv Memorial Book (Jewish victims)",
+  "url": "https://apps.bundesarchiv.de/gedenkbuch/",
+  "countries": [
+   "DE"
+  ],
+  "types": [
+   "persecution",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Jews from Germany persecuted 1933-1945",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Open, type a name in the search box and press Suche starten (Rosenthal gave 1504 results); use Erweiterte Suche for birthplace, residence or dates.",
+  "tricks": [
+   "The result list can be exported as CSV",
+   "Name search covers first, family and birth names in any order"
+  ],
+  "poland_tip": "Advanced search has a birthplace field, including former eastern territories (not tested)."
+ },
+ {
+  "id": "de-denkmalprojekt",
+  "name": "Denkmalprojekt war memorial inscriptions",
+  "url": "http://denkmalprojekt.org/",
+  "countries": [
+   "DE",
+   "PL"
+  ],
+  "types": [
+   "military",
+   "death"
+  ],
+  "content": "fulltext",
+  "coverage": "Names transcribed from war memorials",
+  "login": "none",
+  "automation": "manual",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "Search the web with site:denkmalprojekt.org and the surname in capitals.",
+  "access_note": "Own search script answered 'service not available'; HTTPS fails, use HTTP"
+ },
+ {
+  "id": "de-nrw-civil-registers",
+  "name": "Landesarchiv NRW digitised civil and parish registers",
+  "url": "https://www.archive.nrw.de/en/landesarchiv-nrw/geschichte-erfahren/familienforschung/digital-family-research",
+  "countries": [
+   "DE"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "scans",
+  "coverage": "Westphalia-Lippe: civil death duplicates 1874-1938, marriages to 1899 and growing; parish duplicates and Jewish registers",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "User finds the Standesamt set on the archive portal and pages through the images; no name search.",
+  "poland_tip": "Ruhr death and marriage records name the Polish birthplace of migrant miners."
+ },
+ {
+  "id": "de-hessen-registers",
+  "name": "Arcinsys/LAGIS Hessen digitised civil registers",
+  "url": "https://arcinsys.hessen.de/",
+  "countries": [
+   "DE"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "scans",
+  "coverage": "Hessian civil register duplicates outside the protection periods",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Search the Standesamt name in Arcinsys, open the year volume and page through; no name search."
+ },
+ {
+  "id": "de-archion",
+  "name": "Archion Protestant church books",
+  "url": "https://www.archion.de/",
+  "countries": [
+   "DE",
+   "PL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "scans",
+  "coverage": "German Protestant parish registers, some former eastern parishes",
+  "login": "paid",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Browse the free holdings list, then the user buys a pass to view images."
+ },
+ {
+  "id": "de-matricula",
+  "name": "Matricula Online (German Catholic dioceses)",
+  "url": "https://data.matricula-online.eu/en/deutschland/",
+  "countries": [
+   "DE"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "scans",
+  "coverage": "Catholic registers of participating German dioceses",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Give the user the deep link diocese/parish/book/?pg=N.",
+  "access_note": "robots: closed",
+  "robots": "closed to Claude agents"
+ },
+ {
+  "id": "de-standesamt1-berlin",
+  "name": "Standesamt I Berlin and Landesarchiv Berlin",
+  "url": "https://landesarchiv-berlin.de/",
+  "countries": [
+   "DE",
+   "PL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "finding-aid",
+  "coverage": "Berlin civil registers and registers from former German eastern territories",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Check which registers Landesarchiv Berlin holds and search its name index volumes; newer records are ordered from Standesamt I by descendants.",
+  "poland_tip": "For eastern places, first try the Polish state archive; Berlin holds only what was saved."
+ },
+ {
+  "id": "de-leobw",
+  "name": "LEO-BW and Landesarchiv Baden-Wuerttemberg emigrants",
+  "url": "https://www.leo-bw.de/",
+  "countries": [
+   "DE"
+  ],
+  "types": [
+   "migration"
+  ],
+  "content": "finding-aid",
+  "coverage": "Emigration files from Baden and Wuerttemberg",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "User searches the surname with the term Auswanderung.",
+  "access_note": "robots: closed to ClaudeBot",
+  "robots": "closed to ClaudeBot"
+ },
+ {
+  "id": "de-odessa3",
+  "name": "Odessa3 search (Germans from Russia)",
+  "url": "https://www.odessa3.org/search.html",
+  "countries": [
+   "DE",
+   "UA"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census",
+   "cemetery"
+  ],
+  "content": "fulltext",
+  "coverage": "Compilations on Black Sea Germans and their descendants: church records, censuses, cemeteries (much from North America)",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "POST sstring with CATEGORY=Churches, Census or Cemeteries (exact option values); each hit links a text file, open it in the browser.",
+  "query": {
+   "url": "https://www.odessa3.org/re-cgi-bin/hsearch",
+   "method": "POST",
+   "body": "sstring={surname}&CATEGORY=Churches&TITLE=search"
+  },
+  "poland_tip": "Colonists often came through Congress Poland or South Prussia; records may name that village.",
+  "robots": "/collections/ disallowed: let the user or a browser open single files, never crawl",
+  "test": {
+   "vars": {
+    "surname": "Schmidt"
+   },
+   "expect": "<A HREF=\"http://odessa3.org/collections/"
+  }
+ },
+ {
+  "id": "de-sggee",
+  "name": "SGGEE databases (Volhynian and Polish Germans)",
+  "url": "https://www.sggee.org/",
+  "countries": [
+   "DE",
+   "PL",
+   "UA"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "tree"
+  ],
+  "content": "index",
+  "coverage": "Germans of Volhynia and central Poland",
+  "login": "partial",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "User searches the public indexes; the larger databases need membership (not tested)."
+ },
+ {
+  "id": "de-blackseagr",
+  "name": "Black Sea German Research",
+  "url": "https://www.blackseagr.org/",
+  "countries": [
+   "UA"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "census"
+  ],
+  "content": "index",
+  "coverage": "Black Sea German records and databases",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "User opens in a browser.",
+  "access_note": "Cloudflare check for scripts and in the browser"
+ },
+ {
+  "id": "ch-enewspaperarchives",
+  "name": "e-newspaperarchives.ch",
+  "url": "https://www.e-newspaperarchives.ch/",
+  "countries": [
+   "CH"
+  ],
+  "types": [
+   "newspaper",
+   "obituary"
+  ],
+  "content": "fulltext",
+  "coverage": "Digitised Swiss newspapers",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "User searches name plus commune.",
+  "access_note": "Cloudflare check for scripts and in the browser"
+ },
+ {
+  "id": "ch-bern-parish-registers",
+  "name": "State Archive of Bern church books",
+  "url": "https://staatsarchiv.sta.be.ch/en/start/fuer-private/familienforschung.html",
+  "countries": [
+   "CH"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "scans",
+  "coverage": "Bern parish registers to 1875 online",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "User opens the parish volume in the online catalogue; bot check stops scripts.",
+  "access_note": "Catalogue host asks for an ALTCHA check"
+ },
+ {
+  "id": "ch-federal-emigrants",
+  "name": "Swiss Federal Archives emigration cards 1910-1953",
+  "url": "https://www.bar.admin.ch/bar/en/home/research/research-tips/topics/auf-den-spuren-von-aus--und-einwanderern.html",
+  "countries": [
+   "CH"
+  ],
+  "types": [
+   "migration"
+  ],
+  "content": "index",
+  "coverage": "Overseas emigrants from Switzerland 1910-1953",
+  "login": "partial",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Search in the Federal Archives online access or ask the archive; access terms not tested."
+ },
+ {
+  "id": "li-earchiv",
+  "name": "e-archiv.li Liechtenstein",
+  "url": "https://www.e-archiv.li/",
+  "countries": [
+   "LI"
+  ],
+  "types": [
+   "migration",
+   "directory"
+  ],
+  "content": "fulltext",
+  "coverage": "Liechtenstein State Archive documents and biographies",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "User types the surname in the site search box.",
+  "access_note": "A guessed search URL returned a server error"
+ },
+ {
+  "id": "de-ancestry-hamburg-lists",
+  "name": "Hamburg passenger lists on Ancestry",
+  "url": "https://www.ancestry.com/search/collections/1068/",
+  "countries": [
+   "DE",
+   "PL",
+   "US"
+  ],
+  "types": [
+   "migration"
+  ],
+  "content": "index+scans",
+  "coverage": "Hamburg departures 1850-1934",
+  "login": "paid",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "User searches name and birth year with their own account.",
+  "poland_tip": "Lists give last residence, often a Polish village."
+ }
+]

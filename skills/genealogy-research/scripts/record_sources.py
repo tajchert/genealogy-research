@@ -12,6 +12,8 @@ Data: ../assets/sources/<region>.json (one JSON list per region; fields: ../refe
 """
 import argparse
 import gzip
+import html
+import http.cookiejar
 import json
 import os
 import re
@@ -21,6 +23,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import urllib.robotparser
+import uuid
 import zlib
 from concurrent.futures import ThreadPoolExecutor
 
@@ -37,6 +40,7 @@ STATUS = {"verified", "partial", "blocked", "unverified"}
 REQUIRED = ("id", "name", "url", "countries", "types", "content", "coverage", "login", "automation", "status",
             "checked", "recipe")
 VARS = ("surname", "given", "place", "from", "to", "page")
+SLOT = re.compile(r"\{(\w+)\}")                 # VARS, {uuid}, and names captured by query.steps
 NONSENSE = "Zzyxqwvk"
 WALL = re.compile(r"just a moment\.\.\.|cf-challenge|challenge-platform/h/|_Incapsula_Resource|Request unsuccessful\. "
                   r"Incapsula|anubis_challenge|Making sure you're not a bot|/_sec/verify|px-captcha|"
@@ -56,26 +60,29 @@ def load(region=None):
 
 def fill(template, vals, enc="utf-8", quote=True):
     """{var} placeholders; an [[optional part]] is dropped when any variable inside it is missing."""
-    def sub(text):
-        def one(m):
-            v = str(vals[m.group(1)])
-            return urllib.parse.quote(v, safe="", encoding=enc, errors="replace") if quote else v
-        return re.sub(r"\{(%s)\}" % "|".join(VARS), one, text)
+    def have(n):
+        return vals.get(n) not in (None, "")
 
     def optional(m):
-        need = re.findall(r"\{(%s)\}" % "|".join(VARS), m.group(1))
-        return m.group(1) if all(vals.get(n) not in (None, "") for n in need) else ""
+        return m.group(1) if all(have(n) for n in SLOT.findall(m.group(1))) else ""
+
+    def one(m):
+        v = str(vals[m.group(1)])
+        return urllib.parse.quote(v, safe="", encoding=enc, errors="replace") if quote else v
     t = re.sub(r"\[\[(.*?)\]\]", optional, template)
-    missing = [n for n in re.findall(r"\{(%s)\}" % "|".join(VARS), t) if vals.get(n) in (None, "")]
+    missing = sorted({n for n in SLOT.findall(t) if not have(n)})
     if missing:
-        raise KeyError(", ".join(sorted(set(missing))))
-    return sub(t)
+        raise KeyError(", ".join(missing))
+    return SLOT.sub(one, t)
 
 
-def request_for(s, vals):
-    """-> (method, url, body bytes or None, headers)"""
-    q = s.get("query") or {}
-    vals = {**(q.get("defaults") or {}), **{k: v for k, v in vals.items() if v not in (None, "")}}
+def merged(q, vals):
+    return {**(q.get("defaults") or {}), **{k: v for k, v in vals.items() if v not in (None, "")}}
+
+
+def request_for(q, vals):
+    """q: a query or one of its steps -> (method, url, body bytes or None, headers)"""
+    vals = merged(q, vals)
     enc = q.get("encoding", "utf-8")
     url, headers, body = fill(q["url"], vals, enc), dict(q.get("headers") or {}), None
     if q.get("body") is not None:
@@ -146,15 +153,13 @@ def _decode(raw, headers):
         return raw.decode("utf-8", "replace")
 
 
-def fetch(s, vals, mode, timeout=60):
-    """-> (state, text); state: ok | robots | wall | HTTP <code> | error"""
-    method, url, body, headers = request_for(s, vals)
+def _send(opener, q, vals, mode, timeout):
+    method, url, body, headers = request_for(q, vals)
     if not robots_ok(url, mode):
         return "robots", url
     h = {"User-Agent": UA, "Accept-Encoding": "gzip, deflate", "Accept": "*/*", **headers}
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, data=body, headers=h, method=method),
-                                    timeout=timeout) as r:
+        with opener.open(urllib.request.Request(url, data=body, headers=h, method=method), timeout=timeout) as r:
             text = _decode(r.read(20_000_000), r.headers)
     except urllib.error.HTTPError as e:
         text = ""
@@ -170,19 +175,45 @@ def fetch(s, vals, mode, timeout=60):
     return "ok", text
 
 
-def check(s, mode):
+def fetch(s, vals, mode, timeout=60):
+    """-> (state, text); state: ok | robots | wall | HTTP <code> | error
+
+    query.steps: requests sent first in the same cookie session, each {url, method?, body?, headers?, grab?};
+    grab {name: regex with one group} captures a form token or public key for later {name} slots."""
+    q = s["query"]
+    vals = merged(q, vals)
+    if q.get("steps"):
+        vals["uuid"] = str(uuid.uuid4())
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    for step in q.get("steps") or []:
+        state, text = _send(opener, step, vals, mode, timeout)
+        if state != "ok":
+            return state, text
+        for name, rx in (step.get("grab") or {}).items():
+            m = re.search(rx, text, re.S)
+            if not m:
+                return "error", f"step {step['url']}: {name} not found"
+            vals[name] = html.unescape(m.group(1))
+    return _send(opener, q, vals, mode, timeout)
+
+
+def check(s, mode, timeout=30):
     t = s.get("test")
     if not t or s["automation"] not in ("api", "http"):
         return "skip", f"{s['automation']}: check by hand"
     vals = t.get("vars") or {}
-    state, text = fetch(s, vals, mode)
+    for wait in (0, 4):                             # one retry: slow or flaky answers are not failures yet
+        time.sleep(wait)
+        state, text = fetch(s, vals, mode, timeout)
+        if state == "ok" or state in ("robots", "wall"):
+            break
     if state != "ok":
         return state, text
     if not re.search(t["expect"], text, re.I | re.S):
         return "FAIL", f"expected /{t['expect']}/ not in {len(text)} chars"
     if t.get("control", True) and vals.get("surname"):
         time.sleep(1.5)
-        cstate, ctext = fetch(s, {**vals, "surname": NONSENSE}, mode)
+        cstate, ctext = fetch(s, {**vals, "surname": NONSENSE}, mode, timeout)
         if cstate == "ok" and re.search(t["expect"], ctext, re.I | re.S):
             return "FAIL", "the nonsense surname matches too: the filter is ignored or the pattern is too loose"
         if cstate != "ok" and not cstate.startswith("HTTP 4"):
@@ -212,13 +243,18 @@ def validate(sources):
                 bad(f"country {c!r} is not ISO alpha-2 or *")
         if not re.fullmatch(r"\d{4}-\d\d", str(s.get("checked"))):
             bad("checked must be YYYY-MM")
+        if not isinstance(s.get("recipe"), str):
+            bad("recipe must be one string")
         q = s.get("query")
         if s.get("automation") in ("api", "http") and s.get("status") == "verified":
             if not q or not s.get("test"):
                 bad("verified api/http source needs query and test")
         if q:
             try:
-                request_for(s, (s.get("test") or {}).get("vars") or {v: "1900" for v in VARS})
+                grabbed = {n: "x" for st in q.get("steps") or [] for n in ["uuid", *(st.get("grab") or {})]}
+                for part in [*(q.get("steps") or []), q]:
+                    request_for(part, {**merged(q, (s.get("test") or {}).get("vars") or dict.fromkeys(VARS, "1900")),
+                                       **grabbed})
             except KeyError as e:
                 bad(f"query needs {e} which test.vars lacks")
             except Exception as e:
@@ -302,8 +338,20 @@ def main():
             if i not in by_id:
                 ap.error(f"no source {i!r}")
         todo = [by_id[i] for i in ids] if ids else select(sources, a)
-        with ThreadPoolExecutor(8) as ex:
-            res = list(ex.map(lambda s: check(s, a.robots), todo))
+        # sites run in parallel, sources on one site one after another
+        sites, res = {}, {}
+        for s in todo:
+            u = (s.get("query") or {}).get("url") or s["url"]
+            sites.setdefault(urllib.parse.urlsplit(u).netloc.split(":")[0], []).append(s)
+
+        def run_site(group):
+            for i, s in enumerate(group):
+                res[s["id"]] = check(s, a.robots)
+                if i + 1 < len(group) and res[s["id"]][0] != "skip":
+                    time.sleep(1.5)
+        with ThreadPoolExecutor(24) as ex:
+            list(ex.map(run_site, sites.values()))
+        res = [res[s["id"]] for s in todo]
         if a.json:
             print(json.dumps([{"id": s["id"], "state": r[0], "note": r[1]} for s, r in zip(todo, res)], indent=1))
         else:
@@ -320,9 +368,12 @@ def main():
             q = s.get("query")
             if q:
                 try:
-                    method, url, body, _ = request_for(s, vals)
-                    row["query"] = url
-                    row["note"] = "" if body is None else f"{method} — use --fetch {s['id']}"
+                    if q.get("steps"):
+                        row["note"] = f"needs a session — use --fetch {s['id']}"
+                    else:
+                        method, url, body, _ = request_for(q, vals)
+                        row["query"] = url if body is None else s["url"]
+                        row["note"] = "" if body is None else f"{method} — use --fetch {s['id']}"
                 except KeyError as e:
                     row["note"] = f"needs --{e.args[0]}"
         rows.append(row)

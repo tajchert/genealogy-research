@@ -1,0 +1,1020 @@
+[
+ {
+  "id": "nl-openarchives",
+  "name": "Open Archives (Open Archieven) API",
+  "url": "https://www.openarchieven.nl/",
+  "countries": [
+   "NL",
+   "BE",
+   "FR",
+   "LU"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "burial",
+   "census",
+   "migration",
+   "military"
+  ],
+  "content": "index+scans",
+  "coverage": "About 384M person observations from Dutch and Belgian archives (civil registration, parish books, population registers, foreigner registers), plus French INSEE deaths, Suriname, Indonesia.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET records/search.json with name=<surname> or 'Given Surname', optionally followed by a year or period. Narrow with sourcetype (Dutch value), eventplace or archive_code; page with start and number_show=100. Fetch the full record with records/show.json?archive=<archive_code>&identifier=<identifier> to read parents, ages and birthplaces. For a couple use name=A &~& B with sourcetype=BS Huwelijk.",
+  "query": {
+   "url": "https://api.openarchieven.nl/1.1/records/search.json?name=[[{given}%20]]{surname}[[%20{from}-{to}]]&number_show=100"
+  },
+  "filters": [
+   {
+    "param": "name",
+    "does": "required; 'Jan Kowalski', 'Kowalski 1920' (exact year), 'Kowalski 1920-1930', 'A & B', 'A &~& B' (spelling variants)"
+   },
+   {
+    "param": "sourcetype",
+    "does": "record kind, Dutch value only, also with lang=en (Kowalski 4448 -> BS Huwelijk 69)",
+    "values": [
+     "BS Geboorte",
+     "BS Huwelijk",
+     "BS Overlijden"
+    ]
+   },
+   {
+    "param": "eventplace",
+    "does": "place of event (Heerlen 29)"
+   },
+   {
+    "param": "birthplace",
+    "does": "place of birth, rarely indexed (Polen 8, Poznan 0, Polska 0)"
+   },
+   {
+    "param": "archive_code",
+    "does": "one holder; not_archive=1 excludes it instead (rhl Limburg 72)",
+    "values": [
+     "rhl",
+     "krd",
+     "srt",
+     "saa",
+     "frl",
+     "gra",
+     "zar",
+     "bhi",
+     "elo",
+     "far",
+     "ghn",
+     "ins",
+     "dbe"
+    ]
+   },
+   {
+    "param": "relationtype",
+    "does": "role in the record (Overledene 3163, Bruidegom 15)",
+    "values": [
+     "Overledene",
+     "Bruidegom"
+    ]
+   },
+   {
+    "param": "country_code",
+    "does": "nl, be, fr work; lu is silently ignored"
+   },
+   {
+    "param": "sort",
+    "does": "1..6 or -1..-6: name, role, event, date, place, source; date ascending lists undated first"
+   }
+  ],
+  "wildcards": "Kow* and Kowalsk? work. Spelling is exact otherwise (Kowalsky is a separate set). Quotes and ~ after one name have no effect.",
+  "paging": "number_show max 100 (higher is cut to 100); start max 10000.",
+  "response": "JSON: response.number_found, response.docs[]{archive_code, identifier, personname, relationtype, eventtype, eventdate{day,month,year}, eventplace[], sourcetype, url}.",
+  "limits": "4 requests per second per IP; descriptive User-Agent asked for.",
+  "tricks": [
+   "Misspelled parameter names are silently ignored (number= does nothing): compare number_found before and after.",
+   "records/getDeaths.json and getBirths.json take name=; getMarriages.json needs name1 and name2.",
+   "records/match.json?name=&birthyear= finds probable records of one person.",
+   "transcriptions/search.json?q= is full-text search of machine-read handwriting.",
+   "Add /md, /json or /ttl to a record page URL. API description: https://api.openarchieven.nl/openapi.yaml."
+  ],
+  "poland_tip": "Marriage and death acts of Poles (Limburg mines, Rotterdam) name birthplace and both parents; open the record, do not rely on the search row.",
+  "robots": "Allow: / (checked 2026-12).",
+  "licence": "Mostly CC0, some datasets CC BY-SA 4.0.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"personname\":\\s*\"[^\"]*Kowalski"
+  }
+ },
+ {
+  "id": "fr-matchid",
+  "name": "matchID deaths search (INSEE deaths file)",
+  "url": "https://deces.matchid.io/",
+  "countries": [
+   "FR"
+  ],
+  "types": [
+   "death",
+   "birth"
+  ],
+  "content": "index",
+  "coverage": "Deaths registered by INSEE from 1970 to the current month: names, sex, birth date and place incl. foreign country, death date, age, place, act number.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET /deces/api/v1/search with lastName, adding birthCountry=Pologne for Polish-born people. Reverse search by origin: birthCity=<Polish village> with birthCountry=Pologne, without a surname. Use birthDate=01/01/1890-31/12/1899 and deathDepartment=62 to narrow; raise size and page for more.",
+  "query": {
+   "url": "https://deces.matchid.io/deces/api/v1/search?lastName={surname}[[&firstName={given}]][[&birthDate=01/01/{from}-31/12/{to}]]&size=100"
+  },
+  "filters": [
+   {
+    "param": "firstName",
+    "does": "given name (Jan 135 of 1420 Kowalski)"
+   },
+   {
+    "param": "sex",
+    "does": "M or F"
+   },
+   {
+    "param": "birthCity",
+    "does": "town of birth, also without a surname (Gniezno + Pologne + deathDepartment=62: 12)"
+   },
+   {
+    "param": "birthCountry",
+    "does": "French country name (Pologne 366 of Kowalski; POL gives 0)"
+   },
+   {
+    "param": "birthDate",
+    "does": "year (1900), range 01/01/1890-31/12/1899, or >1920; form 1890/1910 is rejected"
+   },
+   {
+    "param": "birthDepartment, deathDepartment",
+    "does": "department number (62 and 59 for the northern coalfield)"
+   },
+   {
+    "param": "deathCity, deathDate, deathAge",
+    "does": "deathCity=Lens 94; deathDate=1970-1980 46; deathAge=90-100 206"
+   },
+   {
+    "param": "fuzzy",
+    "does": "true by default; fuzzy=false 968 instead of 1420"
+   },
+   {
+    "param": "sort",
+    "does": "JSON, e.g. [{\"birthDate\":\"asc\"}] (URL-encoded in GET); looser matches then surface first"
+   }
+  ],
+  "wildcards": "No real wildcards (Kowal* gives 350 fuzzy hits).",
+  "paging": "page=1.., size default 20; 10000 accepted.",
+  "response": "JSON: response.total, response.persons[]{id, name{first[],last}, sex, birth{date YYYYMMDD, location{city (string or list), departmentCode, country}}, death{date, age, certificateId, location}}.",
+  "tricks": [
+   "POST /deces/api/v1/search/csv accepts a CSV of people for bulk matching (not tested).",
+   "Try the German town name too (birthCity=Posen 649).",
+   "Full parameter list: /deces/api/v1/docs/swagger.json."
+  ],
+  "poland_tip": "Birth town and country are written as declared in France, often misspelled: search several spellings, then take the birth date to Geneteka or the state archives.",
+  "robots": "Only AhrefsBot is blocked.",
+  "licence": "INSEE data under Licence Ouverte.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"last\":\\s*\"Kowalski\""
+  }
+ },
+ {
+  "id": "fr-insee-deaths-files",
+  "name": "INSEE deaths file, raw downloads (data.gouv.fr)",
+  "url": "https://www.data.gouv.fr/datasets/fichier-des-personnes-decedees/",
+  "countries": [
+   "FR"
+  ],
+  "types": [
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Fixed-width text files of deaths, yearly from 1970 plus quarterly and monthly files to 2026.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET the dataset JSON and take resources[].url for the years needed. Download only those files (about 75 MB per year) and grep them locally; for single names use fr-matchid.",
+  "query": {
+   "url": "https://www.data.gouv.fr/api/1/datasets/fichier-des-personnes-decedees/"
+  },
+  "licence": "Licence Ouverte 2.0 (lov2).",
+  "test": {
+   "vars": {},
+   "expect": "deces-1970\\.txt",
+   "control": false
+  }
+ },
+ {
+  "id": "fr-memoire-des-hommes",
+  "name": "Mémoire des hommes (all name databases)",
+  "url": "https://www.memoiredeshommes.defense.gouv.fr/",
+  "countries": [
+   "FR"
+  ],
+  "types": [
+   "military",
+   "death",
+   "persecution"
+  ],
+  "content": "index+scans",
+  "coverage": "French Defence Ministry databases, 5.47M entries: war dead, foreign volunteers 1939-40, victims of German repression, war graves, military registers 1683-1815.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET the _recherche-api/moteur JSON with the surname in the Nom filter. Add further filters inside the same groupes[0] block (a second group is ignored): first name field arko_default_66fa629053751, birth year arko_default_673f417cb78de. Open /recherche-globale/rechercher-dans-les-bases-nominatives in a browser for birth country, dates, base and permalink; wait 15 s for rows.",
+  "query": {
+   "url": "https://www.memoiredeshommes.defense.gouv.fr/_recherche-api/moteur?refUnique=arko_default_66fa612acbc0d&arko_default_66fa612acbc0d--filtreGroupes%5Bmode%5D=simple&arko_default_66fa612acbc0d--filtreGroupes%5Bop%5D=AND&arko_default_66fa612acbc0d--filtreGroupes%5Bgroupes%5D%5B0%5D%5Barko_default_66fa6290387b6%5D%5Bop%5D=AND&arko_default_66fa612acbc0d--filtreGroupes%5Bgroupes%5D%5B0%5D%5Barko_default_66fa6290387b6%5D%5Bq%5D%5B%5D={surname}&arko_default_66fa612acbc0d--filtreGroupes%5Bgroupes%5D%5B0%5D%5Barko_default_66fa6290387b6%5D%5Bextras%5D%5Bmode%5D=input&arko_default_66fa612acbc0d--from=0&arko_default_66fa612acbc0d--resultSize=100&arko_default_66fa612acbc0d--contenuIds%5B%5D=6832929"
+  },
+  "filters": [
+   {
+    "param": "field arko_default_66fa6290387b6",
+    "does": "surname (Kowalski 54, Nowak 129)"
+   },
+   {
+    "param": "field arko_default_66fa629053751",
+    "does": "first names (Adam: 1)"
+   },
+   {
+    "param": "field arko_default_673f417cb78de",
+    "does": "birth year (1918: 1)"
+   },
+   {
+    "param": "field arko_default_66fa629099f9e",
+    "does": "country of birth, a select; value format not worked out"
+   }
+  ],
+  "wildcards": "Kowal* works (164).",
+  "paging": "from and resultSize (100 accepted); resultats.total gives the count.",
+  "response": "JSON: resultats.total, resultats.results[]{id, intitule 'SURNAME Given', refUnique}. No birth data in the list.",
+  "tricks": [
+   "Whole databases are offered as zipped CSV at /conflits-operations/telechargement-des-bases (not downloaded here)."
+  ],
+  "poland_tip": "Poles who volunteered in 1939-40 appear with country Pologne and exact birth date (Haller army files are also listed by the older repo guide).",
+  "robots": "Only /_arkotheque/ and /tags/ disallowed.",
+  "licence": "Free reuse with attribution (stated on download page).",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"intitule\":\\s*\"KOWALSKI"
+  }
+ },
+ {
+  "id": "be-war-dead",
+  "name": "Belgian War Dead Register",
+  "url": "https://wardeadregister.be/en/soldier-search",
+  "countries": [
+   "BE"
+  ],
+  "types": [
+   "military",
+   "death",
+   "burial",
+   "cemetery"
+  ],
+  "content": "index",
+  "coverage": "Belgian military and civil war dead of both world wars with death date, place and cemetery.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET soldier-search with familienaam=<surname>. Narrow with voornaamNl or geboorteplaats; page with page=0,1,... Open /en/soldier/<id> for details.",
+  "query": {
+   "url": "https://wardeadregister.be/en/soldier-search?familienaam={surname}[[&voornaamNl={given}]]"
+  },
+  "filters": [
+   {
+    "param": "voornaamNl",
+    "does": "first name (Peeters + Jan: 4)"
+   },
+   {
+    "param": "geboorteplaats",
+    "does": "birthplace (Antwerpen 21)"
+   },
+   {
+    "param": "overledenVermistTe",
+    "does": "place of death"
+   },
+   {
+    "param": "geboortedatum",
+    "does": "birth date"
+   }
+  ],
+  "wildcards": "Prefix match (Peeter finds Peeters).",
+  "paging": "25 rows; page is zero-based.",
+  "response": "HTML table: conflict, surname (link /en/soldier/<id>), first name, death date, place of death, cemetery.",
+  "tricks": [
+   "Kowalski and Nowak return nothing: few foreigners are listed."
+  ],
+  "test": {
+   "vars": {
+    "surname": "Peeters"
+   },
+   "expect": "/en/soldier/\\d+[^>]*>\\s*PEETERS"
+  }
+ },
+ {
+  "id": "nl-graftombe",
+  "name": "Graftombe (Dutch and Belgian graves)",
+  "url": "https://graftombe.nl/names/search",
+  "countries": [
+   "NL",
+   "BE"
+  ],
+  "types": [
+   "burial",
+   "death",
+   "cemetery"
+  ],
+  "content": "index",
+  "coverage": "Volunteer index of gravestones: name, cemetery, birth and death dates.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET names/search with surname=<name>&submit=Zoeken. Narrow with province (e.g. Limburg) or birth and death year bounds.",
+  "query": {
+   "url": "https://graftombe.nl/names/search?surname={surname}[[&forename={given}]][[&birthdate_from={from}&birthdate_until={to}]]&submit=Zoeken"
+  },
+  "filters": [
+   {
+    "param": "province",
+    "does": "Dutch province or België (Kowalski 12 -> Limburg 8)"
+   },
+   {
+    "param": "birthdate_from, birthdate_until",
+    "does": "birth year range (1900-1930: 4)"
+   },
+   {
+    "param": "deathdate_from, deathdate_until",
+    "does": "death year range"
+   }
+  ],
+  "wildcards": "% works (Kowal% 29, Kowal* 0).",
+  "paging": "30 rows; path form /names/search/surname/X/submit/Zoeken/birthdate_from//birthdate_until//deathdate_from//deathdate_until//page/2.",
+  "response": "HTML table: forename, surname link /names/info/<id>/<name>, cemetery, birth and death date dd-mm-yyyy.",
+  "limits": "The count line is unreliable for common surnames without filters (Jansen says 6 but has several pages).",
+  "robots": "Disallows /details.php, /plaatsen.php and similar; /names/search is allowed.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "/names/info/\\d+/kowalski"
+  }
+ },
+ {
+  "id": "fr-maitron",
+  "name": "Maitron biographical dictionary (incl. Fusillés 1940-44)",
+  "url": "https://maitron.fr/",
+  "countries": [
+   "FR"
+  ],
+  "types": [
+   "directory",
+   "persecution",
+   "military"
+  ],
+  "content": "fulltext",
+  "coverage": "Biographies of labour-movement militants and of people shot or executed 1940-1944, many Polish-born.",
+  "login": "partial",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET https://maitron.fr/?s=<surname>. Parse the embedded 'var D={...}' JSON: total, posts[]{title, url, periode, excerpt}.",
+  "query": {
+   "url": "https://maitron.fr/?s={surname}"
+  },
+  "response": "HTML with JSON in var D; excerpts usually state birthplace and date.",
+  "access_note": "Search and excerpts are free; whether every full biography is free was not checked.",
+  "poland_tip": "Excerpts name Polish birthplaces (e.g. resisters executed in 1944); full entries often give parents and arrival in France.",
+  "robots": "Only /wp-admin/ disallowed.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"title\":\"KOWALSKI"
+  }
+ },
+ {
+  "id": "lu-eluxemburgensia",
+  "name": "eluxemburgensia (BnL digitised press)",
+  "url": "https://eluxemburgensia.lu/",
+  "countries": [
+   "LU"
+  ],
+  "types": [
+   "newspaper",
+   "obituary"
+  ],
+  "content": "fulltext",
+  "coverage": "National Library of Luxembourg: 6.5M pages, 27M articles of newspapers, periodicals and postcards, 19th century to recent.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET viewer.eluxemburgensia.lu/api/viewer2/search with query=<words> and the fixed parameters in the template. Narrow with startDate/endDate and sort=date; use quotes for a full name. Cite the article by its pid (ark:70795/...).",
+  "query": {
+   "url": "https://viewer.eluxemburgensia.lu/api/viewer2/search?query={surname}[[%20AND%20{given}]]&rows=100&start=0&contains=true&exact=false&fragSize=100&snippets=1&fullText=true[[&startDate={from}-01-01&endDate={to}-12-31]]"
+  },
+  "filters": [
+   {
+    "param": "startDate, endDate",
+    "does": "YYYY-MM-DD (Kowalski 4031 -> 1920-1939 208)"
+   },
+   {
+    "param": "language",
+    "does": "de, fr, lb (fr: 503)"
+   },
+   {
+    "param": "collection",
+    "does": "title code (obermosel: 102)"
+   },
+   {
+    "param": "sort",
+    "does": "date = oldest first"
+   }
+  ],
+  "wildcards": "Kowal* works (261). Quoted phrase works (\"Jan Kowalski\" 11).",
+  "paging": "start and rows; rows=1000 accepted.",
+  "response": "JSON: data.numFound, data.articles[]{pid, collection, title, date, language, type, wordCoordinateSnippets}.",
+  "licence": "Recent issues may be restricted; not checked.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"numFound\":[1-9]\\d*,\"articles\":\\[\\{.*Kowalski"
+  }
+ },
+ {
+  "id": "fr-francearchives-names",
+  "name": "FranceArchives name database (basedenoms)",
+  "url": "https://francearchives.gouv.fr/fr/basedenoms",
+  "countries": [
+   "FR"
+  ],
+  "types": [
+   "military",
+   "census",
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "National portal name index: military register entries 1867-1925, AI-read censuses 1836-1936, civil registration only for Vendée, Ardennes and Antibes; partial coverage.",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Open /fr/basedenoms?es_names=<surname>&es_forenames=&es_locations= in a real browser (curl gets a cookie wall). Pick the sub-base: basedenoms_recensement, basedenoms_militaire, basedenoms_etat_civil. Narrow with es_locations, es_act_type, es_date_min, es_date_max; export CSV.",
+  "filters": [
+   {
+    "param": "es_names",
+    "does": "surname; Kowalsk* wildcard works (19)"
+   },
+   {
+    "param": "es_locations",
+    "does": "department or commune"
+   },
+   {
+    "param": "es_act_type",
+    "does": "RP census, RM military, S burial"
+   },
+   {
+    "param": "fulltext_facet",
+    "does": "free word, e.g. Pologne"
+   }
+  ],
+  "paging": "100 or 200 per page; 10 000 displayed and exported at most.",
+  "limits": "Scripted rapid fetches from the page got 403 'Attack detected': navigate normally.",
+  "poland_tip": "Census records give birth year and Polish village, nationality, employer (mine) and the household; matching is literal, try spellings.",
+  "licence": "Licence Ouverte (Etalab 2.0)."
+ },
+ {
+  "id": "fr-francearchives-search",
+  "name": "FranceArchives portal search (finding aids)",
+  "url": "https://francearchives.gouv.fr/search",
+  "countries": [
+   "FR"
+  ],
+  "types": [
+   "finding-aid",
+   "naturalisation"
+  ],
+  "content": "finding-aid",
+  "coverage": "Inventories of national, departmental and municipal archives in one search.",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Open /search?q=<name or commune> in a browser. Filter with es_date_min, es_date_max, es_digitalized, es_publisher; quote phrases.",
+  "limits": "JavaScript cookie wall for curl, including the SPARQL host sparql.francearchives.gouv.fr (not tested).",
+  "poland_tip": "Surname hits include naturalisation, expulsion and police file inventories with the reference to order."
+ },
+ {
+  "id": "nl-oorlogsbronnen",
+  "name": "Oorlogsbronnen (Network War Collections)",
+  "url": "https://www.oorlogsbronnen.nl/",
+  "countries": [
+   "NL"
+  ],
+  "types": [
+   "military",
+   "persecution",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Persons, photos and documents of the Second World War from Dutch collections, incl. Polish soldiers who fought in the Netherlands.",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Open /zoeken?term=<name> in a browser (curl gets an empty 202).",
+  "poland_tip": "Person entries give birthplace and date of Polish soldiers and residents.",
+  "robots": "Crawl-delay 10; some /zoeken?type= paths disallowed."
+ },
+ {
+  "id": "fr-geneanet",
+  "name": "Geneanet individual search",
+  "url": "https://www.geneanet.org/fonds/individus/",
+  "countries": [
+   "FR",
+   "BE",
+   "LU",
+   "NL",
+   "*"
+  ],
+  "types": [
+   "tree",
+   "birth",
+   "marriage",
+   "death",
+   "cemetery"
+  ],
+  "content": "index",
+  "coverage": "Member trees, indexes and collaborative transcriptions, strongest for France and Belgium; very many Polish-origin families.",
+  "login": "partial",
+  "automation": "browser",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Open /fonds/individus/?nom=<surname>&go=1 in a browser (curl gets 403). Use the form fields prenom, nom_conjoint, place__0__ and profession to narrow.",
+  "filters": [
+   {
+    "param": "nom, prenom",
+    "does": "surname and first name"
+   },
+   {
+    "param": "nom_conjoint",
+    "does": "spouse surname"
+   },
+   {
+    "param": "place__0__",
+    "does": "place"
+   },
+   {
+    "param": "profession",
+    "does": "occupation"
+   }
+  ],
+  "access_note": "Result list visible without account; details and some collections may need a free or Premium account (not verified).",
+  "poland_tip": "Trees often cite the exact Polish village; treat as leads only and check against records."
+ },
+ {
+  "id": "be-agatha",
+  "name": "AGATHA, State Archives of Belgium",
+  "url": "https://agatha.arch.be/",
+  "countries": [
+   "BE"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "migration",
+   "court"
+  ],
+  "content": "scans",
+  "coverage": "Digitised parish registers and civil registration by place; search.arch.be redirects here. Person search is not on the genealogy page.",
+  "login": "partial",
+  "automation": "browser",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "Open /en/search/genealogie/, pick municipality, then parish registers or civil status. For names first search nl-openarchives (archive codes abh, abl, abg and others), then fetch the act by place and year.",
+  "access_note": "Viewing images likely needs a free account (not verified; do not create one).",
+  "robots": "Disallows /include/, /library/, /data/."
+ },
+ {
+  "id": "be-felixarchief",
+  "name": "FelixArchief, Antwerp city archives",
+  "url": "https://felixarchief.antwerpen.be/",
+  "countries": [
+   "BE"
+  ],
+  "types": [
+   "migration",
+   "census",
+   "directory"
+  ],
+  "content": "index+scans",
+  "coverage": "Antwerp population and foreigner records; foreigner files and emigrant passage through the port.",
+  "login": "partial",
+  "automation": "browser",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "Search entries first in nl-openarchives with archive_code=far. Open /uitgebreidzoeken in a browser for inventory and file numbers (search not performed here; curl gets 403).",
+  "access_note": "Home page loads in a browser; login rules for scans not checked.",
+  "poland_tip": "Foreigner files of transit migrants and residents state birthplace and parents."
+ },
+ {
+  "id": "fr-geneanet-cemeteries",
+  "name": "Geneanet cemeteries (grave photos)",
+  "url": "https://www.geneanet.org/cimetieres/",
+  "countries": [
+   "FR",
+   "BE",
+   "*"
+  ],
+  "types": [
+   "burial",
+   "cemetery"
+  ],
+  "content": "index+scans",
+  "coverage": "Volunteer grave photos with transcribed names, mostly France and Belgium.",
+  "login": "partial",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Give the user the link to search the surname; not tested here."
+ },
+ {
+  "id": "fr-ad-nord",
+  "name": "Archives départementales du Nord",
+  "url": "https://archivesdepartementales.lenord.fr/",
+  "countries": [
+   "FR"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census",
+   "military"
+  ],
+  "content": "scans",
+  "coverage": "Department 59: civil and parish registers, censuses, military registers.",
+  "login": "none",
+  "automation": "browser",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "Choose the register type and commune in the site search, then browse images by year. Only the home page was reached; search not tested.",
+  "robots": "Disallows /private/, /oai-pmh, /user/."
+ },
+ {
+  "id": "fr-ad-pas-de-calais",
+  "name": "Archives départementales du Pas-de-Calais",
+  "url": "https://archivesenligne.pasdecalais.fr/",
+  "countries": [
+   "FR"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census",
+   "military"
+  ],
+  "content": "scans",
+  "coverage": "Department 62 (Lens, Bruay, Béthune coalfield): civil registers, censuses, military registers.",
+  "login": "none",
+  "automation": "browser",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "Retry later: on 2026-12-23 the site answered 503 'Maintenance en cours'. Then select commune and year."
+ },
+ {
+  "id": "fr-ad-moselle",
+  "name": "Archives départementales de la Moselle",
+  "url": "https://www.archives57.com/",
+  "countries": [
+   "FR"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census"
+  ],
+  "content": "scans",
+  "coverage": "Department 57 (German 1871-1918, registers in German then).",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Give the user the link: a bot check ('Making sure you're not a bot!') blocks tools."
+ },
+ {
+  "id": "fr-ad-other",
+  "name": "Other departmental archives (FranceArchives directory)",
+  "url": "https://francearchives.gouv.fr/fr/annuaire/departements",
+  "countries": [
+   "FR"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census",
+   "military",
+   "land",
+   "probate"
+  ],
+  "content": "scans",
+  "coverage": "Each department (e.g. 54, 71, 42, 25, 30) publishes its own registers, censuses and tables décennales; a few have name indexes.",
+  "login": "partial",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Find the department of the commune, then use its online-archives site: commune, tables décennales, then the act.",
+  "access_note": "Some departments ask for a free account or accept-terms click."
+ },
+ {
+  "id": "fr-archives-paris",
+  "name": "Archives de Paris",
+  "url": "https://archives.paris.fr/",
+  "countries": [
+   "FR"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census",
+   "military"
+  ],
+  "content": "index+scans",
+  "coverage": "Paris civil registers (rebuilt before 1860, continuous from 1860), censuses, military registers, tables décennales by arrondissement.",
+  "login": "none",
+  "automation": "browser",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "Open /page/registres-paroissiaux-et-d-etat-civil, choose arrondissement and years, read tables décennales first. Home and section links seen; searches not performed.",
+  "robots": "Disallows /_arkotheque/ and /tags/."
+ },
+ {
+  "id": "fr-anom",
+  "name": "ANOM overseas archives (civil registers, bagnes)",
+  "url": "https://anom.archivesnationales.culture.gouv.fr/",
+  "countries": [
+   "FR"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "court",
+   "migration"
+  ],
+  "content": "index+scans",
+  "coverage": "Former colonies' civil registration and penal colony files.",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Give the user the link: the host closed the connection to both curl and the browser on 2026-12-23."
+ },
+ {
+  "id": "fr-bddm",
+  "name": "Livre-Mémorial of deportees from France (FMD)",
+  "url": "https://www.bddm.org/",
+  "countries": [
+   "FR"
+  ],
+  "types": [
+   "persecution"
+  ],
+  "content": "index",
+  "coverage": "People deported from France by repression measures 1940-1944, incl. Poles.",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Open the site and use the Livre-Mémorial name pages; search not tested."
+ },
+ {
+  "id": "fr-memorial-shoah",
+  "name": "Mémorial de la Shoah, persons database",
+  "url": "https://ressources.memorialdelashoah.org/",
+  "countries": [
+   "FR"
+  ],
+  "types": [
+   "persecution"
+  ],
+  "content": "index",
+  "coverage": "Jews deported from or persecuted in France, many Polish-born.",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "robots: closed (Disallow: /). Give the user the link to search by name.",
+  "robots": "closed"
+ },
+ {
+  "id": "fr-memorialgenweb",
+  "name": "MémorialGenWeb war memorial names",
+  "url": "https://www.memorialgenweb.org/",
+  "countries": [
+   "FR"
+  ],
+  "types": [
+   "military",
+   "death",
+   "cemetery"
+  ],
+  "content": "index",
+  "coverage": "Volunteer transcriptions of French war memorials and military graves.",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "robots: closed to AI crawlers. Give the user the link.",
+  "robots": "closed"
+ },
+ {
+  "id": "fr-filae",
+  "name": "Filae",
+  "url": "https://www.filae.com/",
+  "countries": [
+   "FR"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census"
+  ],
+  "content": "index+scans",
+  "coverage": "Commercial name index of French civil registers, parish books and censuses.",
+  "login": "paid",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Ask the user whether they subscribe; otherwise use fr-francearchives-names and the departmental archives."
+ },
+ {
+  "id": "nl-wiewaswie",
+  "name": "WieWasWie",
+  "url": "https://www.wiewaswie.nl/",
+  "countries": [
+   "NL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census"
+  ],
+  "content": "index",
+  "coverage": "Dutch national genealogy index, largely the same archive data as nl-openarchives.",
+  "login": "partial",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "robots: search pages closed. Use nl-openarchives first; give the user the link if needed.",
+  "robots": "/nl/zoeken/ and /en/search/ disallowed"
+ },
+ {
+  "id": "nl-online-begraafplaatsen",
+  "name": "Online-begraafplaatsen.nl",
+  "url": "https://www.online-begraafplaatsen.nl/",
+  "countries": [
+   "NL",
+   "BE"
+  ],
+  "types": [
+   "burial",
+   "cemetery"
+  ],
+  "content": "index+scans",
+  "coverage": "Grave photos and names of Dutch cemeteries.",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Give the user the link: tools got HTTP 429 / 'capacity management' refusal in curl and browser."
+ },
+ {
+  "id": "nl-oorlogsgravenstichting",
+  "name": "Netherlands War Graves Foundation",
+  "url": "https://oorlogsgravenstichting.nl/",
+  "countries": [
+   "NL"
+  ],
+  "types": [
+   "military",
+   "death",
+   "burial"
+  ],
+  "content": "index",
+  "coverage": "Dutch war dead with birth data and grave.",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "robots block ClaudeBot and curl got 403: give the user the link.",
+  "robots": "closed to AI crawlers"
+ },
+ {
+  "id": "nl-joodsmonument",
+  "name": "Joods Monument",
+  "url": "https://www.joodsmonument.nl/",
+  "countries": [
+   "NL"
+  ],
+  "types": [
+   "persecution",
+   "tree"
+  ],
+  "content": "index",
+  "coverage": "Jewish, Sinti and Roma victims from the Netherlands with households; many Polish-born.",
+  "login": "none",
+  "automation": "browser",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "Open /nl/search in a browser, accept or reject cookies, type the name in the search field. Page loads; a result list was not confirmed. Do not call /api/ (robots)."
+ },
+ {
+  "id": "lu-anlux",
+  "name": "Archives nationales de Luxembourg search (Archeevo)",
+  "url": "https://archives.services-publics.lu/",
+  "countries": [
+   "LU"
+  ],
+  "types": [
+   "finding-aid",
+   "migration",
+   "naturalisation"
+  ],
+  "content": "finding-aid",
+  "coverage": "Inventories of the national archives, incl. foreigner police files.",
+  "login": "partial",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Give the user the link to search the surname; the app was not tested.",
+  "poland_tip": "Foreigner police files would carry birthplace; availability not checked."
+ },
+ {
+  "id": "lu-luxracines",
+  "name": "Luxracines",
+  "url": "https://www.luxracines.lu/site/fr/rechercher",
+  "countries": [
+   "LU"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "tree"
+  ],
+  "content": "index",
+  "coverage": "Luxembourg genealogy association's indexes.",
+  "login": "partial",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Open the search page; access rules and search not tested.",
+  "robots": "Crawl-delay 5 for all."
+ },
+ {
+  "id": "fr-familysearch-benelux",
+  "name": "FamilySearch (France, Belgium, Luxembourg, Netherlands collections)",
+  "url": "https://www.familysearch.org/",
+  "countries": [
+   "FR",
+   "BE",
+   "LU",
+   "NL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "migration"
+  ],
+  "content": "index+scans",
+  "coverage": "Images and indexes of civil and parish registers, especially Luxembourg and Belgium.",
+  "login": "free",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Needs the user's free account; give search links and ask them to open the record."
+ }
+]

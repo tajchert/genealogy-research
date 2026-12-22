@@ -1,0 +1,1192 @@
+[
+ {
+  "id": "lt-cemety",
+  "name": "CEMETY Lithuanian cemetery register",
+  "url": "https://cemety.lt/public/deceaseds",
+  "countries": [
+   "LT"
+  ],
+  "types": [
+   "death",
+   "burial",
+   "cemetery"
+  ],
+  "content": "index",
+  "coverage": "Graves in cemeteries that municipalities digitised with CEMETY (many Vilnius district and provincial ones; coverage is not national). Birth/death dates when on record.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Search surname (or 'given surname') in q; read the count 'rezultatai (N)' and open /public/deceaseds/<id> for the cemetery and plot.",
+  "query": {
+   "url": "https://cemety.lt/public/deceaseds?q={surname}[[&death_date_year={to}&death_date_year_approximation=10]]"
+  },
+  "filters": [
+   {
+    "param": "birth_date_year + birth_date_year_approximation",
+    "does": "birth year; approximation 0 (exact),1,3,5,10"
+   },
+   {
+    "param": "death_date_year + death_date_year_approximation",
+    "does": "death year, same values (Kowalski 9 -> death 1990+-10: 2)"
+   },
+   {
+    "param": "region, cemetery",
+    "does": "ids from the form's selects (not tested)"
+   }
+  ],
+  "wildcards": "No wildcard tested. Spelling variants are separate: Kowalski 9, Kowalska 4, Kovalski 77, Kovalskis 36.",
+  "paging": "page=N; count shown as (100+) above 100.",
+  "response": "HTML; rows link to /public/deceaseds/<id>?type=deceased with name, dates, cemetery, municipality.",
+  "tricks": [
+   "Always search Lithuanised and Cyrillic-era spellings: Kovalski, Kovalskis, Kovalskienė as well as Kowalski.",
+   "Records without a birth year drop out when a year filter is set."
+  ],
+  "poland_tip": "Large number of graves of Poles in the Vilnius region.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "/public/deceaseds/\\d+\\?type=deceased"
+  }
+ },
+ {
+  "id": "lv-cemety",
+  "name": "CEMETY Latvian cemetery register (cemety.lv)",
+  "url": "https://cemety.lv/public/deceaseds",
+  "countries": [
+   "LV"
+  ],
+  "types": [
+   "death",
+   "burial",
+   "cemetery"
+  ],
+  "content": "index",
+  "coverage": "Graves in Latvian cemeteries managed with CEMETY; partial national coverage.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Search in q; count is shown in parentheses; open /public/deceaseds/<id> for cemetery and plot.",
+  "query": {
+   "url": "https://cemety.lv/public/deceaseds?q={surname}"
+  },
+  "filters": [
+   {
+    "param": "birth_date_year / death_date_year (+_approximation)",
+    "does": "year with tolerance, as on cemety.lt; not re-tested here"
+   }
+  ],
+  "paging": "page=N (as cemety.lt); (100+) above 100.",
+  "response": "HTML; links /public/deceaseds/<id>.",
+  "tricks": [
+   "Diacritics are folded: Kalniņš and Kalnins give the same list.",
+   "Latvian forms: add -s/-is endings and female -a/-e (Kovaļskis, Kovaļska); Kowalski itself returned 7."
+  ],
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "/public/deceaseds/\\d+\\?type=deceased"
+  }
+ },
+ {
+  "id": "ua-pra",
+  "name": "Pra.in.ua base of inhabitants of Ukraine 1650-1920",
+  "url": "https://pra.in.ua/uk/search",
+  "countries": [
+   "UA"
+  ],
+  "types": [
+   "birth",
+   "death",
+   "census",
+   "tree"
+  ],
+  "content": "index",
+  "coverage": "Volunteer and user-added person entries (born 1650-1920, plus later tree entries) with year, father's name, pre-2020 district, settlement and source mention; grows 30-40k a month per the site; very uneven by village.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Search the Ukrainian spelling of the surname; narrow with year_from/year_to and settlement_name; open /uk/person/<id> for the source mention (e.g. 'Метрична книга').",
+  "query": {
+   "url": "https://pra.in.ua/uk/search/filter?lastname={surname}[[&firstname={given}]][[&settlement_name={place}]][[&year_from={from}]][[&year_to={to}]]"
+  },
+  "filters": [
+   {
+    "param": "lastname",
+    "does": "surname in Cyrillic; comma-separated variants accepted per the form"
+   },
+   {
+    "param": "year_from, year_to",
+    "does": "Ковальський 1012 -> 1840-1860: 71"
+   },
+   {
+    "param": "settlement_name",
+    "does": "Ковальський 1012 -> Броди: 2"
+   },
+   {
+    "param": "district_id",
+    "does": "pre-2020 district id from the form's autocomplete (not tested)"
+   }
+  ],
+  "wildcards": "None found; give variants comma separated.",
+  "paging": "page=N, about 30 rows (1012 hits = 34 pages).",
+  "response": "HTML; 'Знайдено відповідностей: N'; rows link to /uk/person/<id>-<slug>.",
+  "tricks": [
+   "Latin script matches nothing (Kowalski: no results). Use Ukrainian spelling (Ковальський), then Russian-era variants.",
+   "Entries are leads: verify against the cited register."
+  ],
+  "poland_tip": "Polish and Catholic families of Volhynia, Podolia and Galicia appear under Ukrainian spellings, often with the father's name.",
+  "test": {
+   "vars": {
+    "surname": "Ковальський"
+   },
+   "expect": "Знайдено відповідностей"
+  }
+ },
+ {
+  "id": "ua-reabit",
+  "name": "National Bank of the Repressed (reabit.org.ua)",
+  "url": "https://www.reabit.org.ua/nbr/",
+  "countries": [
+   "UA"
+  ],
+  "types": [
+   "persecution"
+  ],
+  "content": "index",
+  "coverage": "People repressed in Soviet Ukraine (from the 'Rehabilitated by History' series and SBU data): name, birth year, birthplace, residence.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Use the advanced search (st=4): surname begins, optional given name and birth-year range.",
+  "query": {
+   "url": "https://www.reabit.org.ua/nbr/?st=4&f1_type=begins&f1_str={surname}[[&f2_type=begins&f2_str={given}]][[&f4_from={from}&f4_till={to}]]"
+  },
+  "filters": [
+   {
+    "param": "f1_type/f1_str",
+    "does": "surname begins|contains"
+   },
+   {
+    "param": "f2_str",
+    "does": "given name"
+   },
+   {
+    "param": "f4_from,f4_till",
+    "does": "birth year; Ковальський 229 -> +Антон 1880-1900: 12"
+   },
+   {
+    "param": "f7[] / f14[]",
+    "does": "oblast of birth / residence, 1=Crimea ... 6=Zhytomyr 13=Lviv 19=Ternopil 22=Khmelnytskyi (not tested)"
+   },
+   {
+    "param": "st=3&ss=&logic=all",
+    "does": "full-text search (Ковальський 234)"
+   }
+  ],
+  "wildcards": "begins/contains only.",
+  "paging": "50 rows a page; follow the START=50 links.",
+  "response": "HTML table after 'Знайдено: N'. Rows are often duplicated.",
+  "tricks": [
+   "Ukrainian spelling only.",
+   "Birthplace column names Polish towns outright (м. Лодзь, Польща) and Warsaw-governorate villages."
+  ],
+  "poland_tip": "Finds Polish-born people shot or deported in the 1930s Polish Operation, with birthplace.",
+  "test": {
+   "vars": {
+    "surname": "Ковальський"
+   },
+   "expect": "Знайдено:\\s*(<b>)?[1-9]"
+  }
+ },
+ {
+  "id": "ua-wikisource",
+  "name": "Ukrainian Wikisource archive inventories (Архів: pages)",
+  "url": "https://uk.wikisource.org/wiki/Архів:Архіви",
+  "countries": [
+   "UA"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census",
+   "finding-aid"
+  ],
+  "content": "index+scans",
+  "coverage": "Fond/opys/case inventories of Ukrainian state archives in the Архів namespace (116), with links from cases to scans on Commons or FamilySearch. Not a name index; completeness varies by fond.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Full-text search namespace 116 for 'метричні книги <town>' or the church; open the inventory page and follow its case links.",
+  "query": {
+   "url": "https://uk.wikisource.org/w/api.php?action=query&list=search&srsearch={surname}&srnamespace=116&srlimit=20&format=json&utf8=1"
+  },
+  "filters": [
+   {
+    "param": "srsearch",
+    "does": "the {surname} placeholder takes any words: place, confession, archive code (intitle:ДАЖО)"
+   },
+   {
+    "param": "action=query&prop=revisions&rvprop=content&rvslots=main&titles=Архів:ДАЖО/1/77",
+    "does": "wikitext of an inventory"
+   },
+   {
+    "param": "prop=extlinks",
+    "does": "scan links of an inventory"
+   }
+  ],
+  "paging": "sroffset",
+  "limits": "srlimit up to 50 for anonymous use.",
+  "response": "JSON query.search[].title.",
+  "tricks": [
+   "An honest tool User-Agent was accepted (checked Dec 2026).",
+   "Titles are Архів:<archive>/<fond>/<opys>[/<case>], e.g. Архів:ЦДІАК/127 is the Kyiv consistory's metrical books."
+  ],
+  "poland_tip": "Roman Catholic books of Volhynia, Podolia, Kyiv gubernias.",
+  "test": {
+   "vars": {
+    "surname": "метричні книги Бердичів костел"
+   },
+   "expect": "\"title\":\"Архів:",
+   "control": true
+  }
+ },
+ {
+  "id": "ua-commons-files",
+  "name": "Wikimedia Commons archive scans by fond",
+  "url": "https://commons.wikimedia.org/",
+  "countries": [
+   "UA"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census"
+  ],
+  "content": "scans",
+  "coverage": "Millions of scanned cases uploaded by volunteers (largely A. Krakovsky); files are named '<archive> <fond>-<opys>-<case>. <year>. <title>.pdf'.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "List files by name prefix with list=allpages; give the archive code and fond-opys, e.g. 'ДАЖО 1-77-'.",
+  "query": {
+   "url": "https://commons.wikimedia.org/w/api.php?action=query&list=allpages&apnamespace=6&apprefix={surname}&aplimit=50&format=json&utf8=1"
+  },
+  "filters": [
+   {
+    "param": "apprefix",
+    "does": "the {surname} placeholder takes the filename prefix without 'File:'"
+   }
+  ],
+  "paging": "apcontinue",
+  "response": "JSON query.allpages[].title; file URL via prop=imageinfo&iiprop=url.",
+  "tricks": [
+   "CirrusSearch (list=search) answered 'too busy' on every try in Dec 2026; prefix listing works."
+  ],
+  "test": {
+   "vars": {
+    "surname": "ДАЖО 1-77-"
+   },
+   "expect": "\"title\":\"File:ДАЖО",
+   "control": true
+  }
+ },
+ {
+  "id": "ru-openlist",
+  "name": "Open List (Открытый список) victims of Soviet repression",
+  "url": "https://ru.openlist.wiki/",
+  "countries": [
+   "RU",
+   "UA",
+   "BY",
+   "KZ",
+   "GE",
+   "AM",
+   "LT",
+   "LV",
+   "EE",
+   "MD",
+   "PL"
+  ],
+  "types": [
+   "persecution"
+  ],
+  "content": "index",
+  "coverage": "About 3M+ person pages merged from regional Books of Memory and user additions: birth year and place, residence, arrest, sentence.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Prefix-search page titles 'Surname Given'; then fetch the page wikitext for birthplace and source.",
+  "query": {
+   "url": "https://ru.openlist.wiki/api.php?action=query&list=prefixsearch&pssearch={surname}[[+{given}]]&pslimit=50&format=json&utf8=1"
+  },
+  "filters": [
+   {
+    "param": "action=query&prop=revisions&rvprop=content&titles=<title>",
+    "does": "structured template: дата рождения, место рождения, национальность..."
+   }
+  ],
+  "wildcards": "Prefix only; full-text and title search are disabled on this wiki.",
+  "paging": "psoffset",
+  "limits": "pslimit 50 (MediaWiki anonymous).",
+  "response": "JSON query.prefixsearch[].title = 'Фамилия Имя Отчество (year)'.",
+  "tricks": [
+   "Russian spelling: Ковальский, not Ковальський.",
+   "Titles carry birth year, so scan the list before fetching pages."
+  ],
+  "poland_tip": "Main free replacement for Memorial's database (offline since April 2026); Polish birthplaces appear in the page text.",
+  "robots": "Allow: /",
+  "test": {
+   "vars": {
+    "surname": "Ковальский"
+   },
+   "expect": "\"title\":\"Ковальский "
+  }
+ },
+ {
+  "id": "ru-memorial",
+  "name": "Memorial 'Victims of political terror' (base.memo.ru / lists.memo.ru)",
+  "url": "https://base.memo.ru/",
+  "countries": [
+   "RU"
+  ],
+  "types": [
+   "persecution"
+  ],
+  "content": "index",
+  "coverage": "Was 3M+ records.",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Do not rely on it: both hostnames did not resolve (Dec 2026); news reports say it went offline after the April 2026 'extremist' ruling. Use ru-openlist.",
+  "access_note": "DNS failure for base.memo.ru and lists.memo.ru. memsearch.org aggregates similar data but its robots.txt disallows Claude crawlers."
+ },
+ {
+  "id": "by-partizany",
+  "name": "Partisans of Belarus (partizany.by)",
+  "url": "https://partizany.by/search/?search=advanced",
+  "countries": [
+   "BY"
+  ],
+  "types": [
+   "military"
+  ],
+  "content": "index",
+  "coverage": "Soviet partisans who fought in Belarus 1941-44: name, birth year and place, unit; many born outside Belarus.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET the advanced search with surname (Russian); open /partisans/<id>/ for birth data and unit.",
+  "query": {
+   "url": "https://partizany.by/search/?search=advanced&is_advanced=y&surname={surname}[[&name={given}]][[&place_birthday={place}]][[&date_birthday={from}]]"
+  },
+  "filters": [
+   {
+    "param": "name, name_middle, date_birthday, place_birthday",
+    "does": "form fields; only surname was tested"
+   }
+  ],
+  "paging": "PAGEN_2=N",
+  "response": "HTML; 'Найдено N партизан', rows link /partisans/<id>/.",
+  "tricks": [
+   "Russian spelling (Ковалевский: 315)."
+  ],
+  "robots": "Only */index.php, /bitrix/ and debug parameters disallowed.",
+  "test": {
+   "vars": {
+    "surname": "Ковалевский"
+   },
+   "expect": "Найдено \\d+ партизан"
+  }
+ },
+ {
+  "id": "ee-memoriaal",
+  "name": "Estonian Communism Victims Memorial database (memoriaal.ee)",
+  "url": "https://www.memoriaal.ee/otsing/",
+  "countries": [
+   "EE"
+  ],
+  "types": [
+   "persecution",
+   "census",
+   "birth",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "People repressed 1940-1991 and WWII refugees/losses, merged with the Tallinn University Population Registry (Pereregister, parents' names and birth years) entries; birth date and place, death date and place, father and mother.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "POST an Elasticsearch body to /.netlify/functions/search with match clauses on perenimi (surname) and eesnimi (given).",
+  "query": {
+   "url": "https://www.memoriaal.ee/.netlify/functions/search",
+   "method": "POST",
+   "body": {
+    "size": 20,
+    "query": {
+     "bool": {
+      "must": [
+       {
+        "match": {
+         "perenimi": "{surname}"
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "filters": [
+   {
+    "param": "must[].match.eesnimi",
+    "does": "given name: Tamm 888 -> + Jaan 20"
+   },
+   {
+    "param": "must[].match.sünnikoht",
+    "does": "birthplace word (Poola: 67)"
+   },
+   {
+    "param": "isanimi, emanimi",
+    "does": "father's / mother's given name fields"
+   }
+  ],
+  "wildcards": "query_string allows prefix*.",
+  "paging": "from and size in the body.",
+  "response": "JSON hits.hits[]._source: kirje (summary), perenimi, eesnimi, isanimi, emanimi, sünd, sünnikoht, surm, surmakoht, kirjed[] (each with source), pereseosed.",
+  "tricks": [
+   "This is the undocumented endpoint the site's own page calls; keep requests few.",
+   "kirjed[] names the source; 'Pereregister' rows give parents with birth years."
+  ],
+  "poland_tip": "Search sünnikoht Poola (Poland) for Polish-born residents of Estonia.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"perenimi\":\\s*\"KOWALSKI\""
+  }
+ },
+ {
+  "id": "ee-kalmistud",
+  "name": "Kalmistud.ee cemetery register",
+  "url": "https://www.kalmistud.ee/",
+  "countries": [
+   "EE"
+  ],
+  "types": [
+   "death",
+   "burial",
+   "cemetery"
+  ],
+  "content": "index",
+  "coverage": "Municipal and church cemeteries across Estonia: name, birth, death and burial dates, cemetery and plot.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Two steps with a cookie jar: GET / and read deceased_filter[_token]; POST /search/deceased with firstName, lastName, searchType=tapne, searchMode=deceased, activeCemeteryId=0, _token. Then GET /search/deceased?page=N with the same cookie. Or just use the form in a browser.",
+  "filters": [
+   {
+    "param": "deceased_filter[birthDate|deathDate|burialDate][from|to], [cemetery]",
+    "does": "present on the results form (not tested)"
+   }
+  ],
+  "response": "HTML rows: name, birth date, death date, burial date, plot, cemetery.",
+  "query": {
+   "steps": [
+    {
+     "url": "https://www.kalmistud.ee/",
+     "grab": {
+      "token": "name=\"deceased_filter\\[_token\\]\"[^>]*value=\"([^\"]+)\""
+     }
+    }
+   ],
+   "url": "https://www.kalmistud.ee/search/deceased",
+   "body": "deceased_filter[firstName]=[[{given}]]&deceased_filter[lastName]={surname}&deceased_filter[searchType]=tapne&deceased_filter[searchMode]=deceased&deceased_filter[activeCemeteryId]=0&deceased_filter[_token]={token}"
+  },
+  "test": {
+   "vars": {
+    "surname": "Tamm",
+    "given": "Jaan"
+   },
+   "expect": "<td[^>]*>[^<]*(<a[^>]*>)?\\s*[^<]*Tamm"
+  }
+ },
+ {
+  "id": "ee-saaga",
+  "name": "Saaga digitised archive (National Archives of Estonia)",
+  "url": "https://www.ra.ee/dgs/explorer.php",
+  "countries": [
+   "EE"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census"
+  ],
+  "content": "scans",
+  "coverage": "Church books of the Estonian National Archives, soul revisions, parish member lists.",
+  "login": "free",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Browse by parish in a browser; images need the free/ID login as shown to the user.",
+  "access_note": "Entry page answered 200; browsing and images not tested."
+ },
+ {
+  "id": "ee-ais",
+  "name": "AIS archival information system (Estonia)",
+  "url": "https://ais.ra.ee/",
+  "countries": [
+   "EE"
+  ],
+  "types": [
+   "finding-aid"
+  ],
+  "content": "finding-aid",
+  "coverage": "Catalogue of Estonian archives.",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Search by parish name in the browser to get references for Saaga."
+ },
+ {
+  "id": "lv-raduraksti",
+  "name": "Raduraksti (Latvian State Historical Archives)",
+  "url": "https://raduraksti.arhivi.lv/",
+  "countries": [
+   "LV"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census"
+  ],
+  "content": "scans",
+  "coverage": "Church books of all confessions, revision lists, 1897 census, Riga house books; no name index.",
+  "login": "free",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "User logs in (free account) and browses by confession, parish and year.",
+  "access_note": "Front page reachable; content behind login, not tested."
+ },
+ {
+  "id": "lv-jewishgen-vital",
+  "name": "JewishGen Latvia Jewish vital records",
+  "url": "https://www.jewishgen.org/databases/Latvia/",
+  "countries": [
+   "LV"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Over 100,000 Jewish birth, marriage, death, divorce records, 21 towns, 1854-1921 (per JewishGen).",
+  "login": "free",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "User searches through JewishGen with a free account."
+ },
+ {
+  "id": "lt-eais",
+  "name": "EAIS digital reading room (Lithuanian archives)",
+  "url": "https://eais.archyvai.lt/",
+  "countries": [
+   "LT",
+   "BY",
+   "PL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census"
+  ],
+  "content": "scans",
+  "coverage": "Lithuanian State Historical Archives register copies (Vilnius and Kaunas gubernias).",
+  "login": "free",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "User opens in their browser; a script gets a Cloudflare 'Just a moment' page (403).",
+  "access_note": "Cloudflare check."
+ },
+ {
+  "id": "lt-epaveldas",
+  "name": "epaveldas.lt digitised registers",
+  "url": "https://www.epaveldas.lt/",
+  "countries": [
+   "LT"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "scans",
+  "coverage": "Lithuanian parish register scans (and press, automated elsewhere).",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Open in a browser and search the parish name in Lithuanian; register deep links not tested."
+ },
+ {
+  "id": "lt-genocid",
+  "name": "Lithuanian genocide centre victim lists",
+  "url": "https://www.genocid.lt/",
+  "countries": [
+   "LT"
+  ],
+  "types": [
+   "persecution"
+  ],
+  "content": "index",
+  "coverage": "Deportees, prisoners, killed 1940-1953.",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "User opens in a browser; a script gets a Cloudflare check (403)."
+ },
+ {
+  "id": "lt-kgb-names",
+  "name": "Lithuanian Special Archives KGB name index (lyapavardes)",
+  "url": "https://lyapavardes.archyvai.lt/en",
+  "countries": [
+   "LT"
+  ],
+  "types": [
+   "persecution",
+   "finding-aid"
+  ],
+  "content": "index",
+  "coverage": "Persons in KGB files: name and birth year.",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "User opens in a browser; Cloudflare check for scripts (403)."
+ },
+ {
+  "id": "md-arhiva",
+  "name": "National Archives Agency of Moldova",
+  "url": "https://arhiva.gov.md/",
+  "countries": [
+   "MD"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "finding-aid"
+  ],
+  "content": "finding-aid",
+  "coverage": "Holds Bessarabian metrical books; no name search found on the site in this check.",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Use FamilySearch 'Moldova, Church Books, 1811-1936' (free account) and the archive for requests."
+ },
+ {
+  "id": "md-familysearch",
+  "name": "FamilySearch: Moldova Church Books 1811-1936",
+  "url": "https://www.familysearch.org/en/search/collection/1943763",
+  "countries": [
+   "MD"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index+scans",
+  "coverage": "Bessarabia metrical books of several confessions from the Moldova State Archive.",
+  "login": "free",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "User searches signed in; browse district catalog entries when names are not indexed."
+ },
+ {
+  "id": "ua-familysearch",
+  "name": "FamilySearch Ukraine metrical books (Lviv, Poltava, Cherkasy, Odesa...)",
+  "url": "https://www.familysearch.org/en/search/collection/4133834",
+  "countries": [
+   "UA"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index+scans",
+  "coverage": "Large regional collections, partly indexed.",
+  "login": "free",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "User searches signed in; follow Wikisource case links to the same images."
+ },
+ {
+  "id": "by-radzima",
+  "name": "Radzima.net settlements and parishes of Belarus and Lithuania",
+  "url": "https://www.radzima.net/en/",
+  "countries": [
+   "BY",
+   "LT"
+  ],
+  "types": [
+   "gazetteer",
+   "finding-aid"
+  ],
+  "content": "reference",
+  "coverage": "Settlement-to-parish gazetteer for the former Grand Duchy lands; archive file numbers are premium.",
+  "login": "partial",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Find the village page, note its Catholic and Orthodox parish, then look for that parish's books."
+ },
+ {
+  "id": "by-archives",
+  "name": "Belarus state archives portal (archives.gov.by)",
+  "url": "https://archives.gov.by/",
+  "countries": [
+   "BY"
+  ],
+  "types": [
+   "finding-aid"
+  ],
+  "content": "finding-aid",
+  "coverage": "NIAB unified register indexes (Grodno Catholic/Orthodox).",
+  "login": "none",
+  "automation": "manual",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "Try in a browser; the site returned HTTP 500 'Database Error' on this check."
+ },
+ {
+  "id": "ru-pamyat-naroda",
+  "name": "Pamyat Naroda (Red Army WWII records)",
+  "url": "https://pamyat-naroda.ru/",
+  "countries": [
+   "RU"
+  ],
+  "types": [
+   "military"
+  ],
+  "content": "index+scans",
+  "coverage": "Red Army personnel, losses, awards 1941-45.",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "User opens in a browser; a script gets a security check page (401)."
+ },
+ {
+  "id": "ru-obd",
+  "name": "OBD Memorial (Soviet WWII losses)",
+  "url": "https://obd-memorial.ru/html/",
+  "countries": [
+   "RU"
+  ],
+  "types": [
+   "military",
+   "death"
+  ],
+  "content": "index+scans",
+  "coverage": "Losses and POW documents of the Soviet forces, WWII.",
+  "login": "none",
+  "automation": "manual",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "User searches in a browser; /html/ answered 200 once, /html/search.htm timed out after 25 s."
+ },
+ {
+  "id": "ru-cgamos",
+  "name": "Moscow archives portal (cgamos.ru)",
+  "url": "https://cgamos.ru/",
+  "countries": [
+   "RU"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "scans",
+  "coverage": "Moscow metrical books including Catholic and Lutheran parishes.",
+  "login": "partial",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "403 to scripts; user tries in a browser (may refuse foreign addresses)."
+ },
+ {
+  "id": "jew-jewishgen",
+  "name": "JewishGen databases (incl. LitvakSIG/JRI-Poland mirrors)",
+  "url": "https://www.jewishgen.org/databases/",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census",
+   "burial"
+  ],
+  "content": "index",
+  "coverage": "Jewish vital records, revision lists, JOWBR burials, regional databases for Lithuania, Latvia, Ukraine, Belarus, Galicia.",
+  "login": "free",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "User signs in (free) and uses the Unified Search with Daitch-Mokotoff soundex."
+ },
+ {
+  "id": "jew-jowbr",
+  "name": "JewishGen Online Worldwide Burial Registry (JOWBR)",
+  "url": "https://www.jewishgen.org/databases/cemetery/",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "burial",
+   "cemetery",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Millions of Jewish burials worldwide.",
+  "login": "free",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "User signs in (free) and searches surname with country filter.",
+  "access_note": "Landing page reachable; search results need a JewishGen login (not tested)."
+ },
+ {
+  "id": "jew-litvaksig",
+  "name": "LitvakSIG All Lithuania Database",
+  "url": "https://www.litvaksig.org/search-ald/",
+  "countries": [
+   "LT",
+   "BY",
+   "PL",
+   "LV"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census"
+  ],
+  "content": "index",
+  "coverage": "Jewish records of the historic Lithuanian lands: vital records, revision lists, voter lists.",
+  "login": "partial",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "User searches in a browser; full results for some sets need membership.",
+  "access_note": "Page reachable; search not tested."
+ },
+ {
+  "id": "jew-jri",
+  "name": "JRI-Poland search",
+  "url": "https://jri-poland.org/",
+  "countries": [
+   "PL",
+   "UA",
+   "BY",
+   "LT"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Jewish vital record indexes for Poland and former Polish lands.",
+  "login": "free",
+  "automation": "manual",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "User searches in a browser.",
+  "access_note": "search.jri-poland.org did not connect from this machine (Dec 2026)."
+ },
+ {
+  "id": "jew-gesher-galicia",
+  "name": "Gesher Galicia All Galicia Database",
+  "url": "https://search.geshergalicia.org/",
+  "countries": [
+   "PL",
+   "UA"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census",
+   "land"
+  ],
+  "content": "index",
+  "coverage": "Jewish (and other) Galician records: vital, census, landowners, school lists.",
+  "login": "none",
+  "automation": "manual",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "User searches in a browser.",
+  "access_note": "search.geshergalicia.org timed out twice (25 s and 60 s) from this machine; the information page on geshergalicia.org is up."
+ },
+ {
+  "id": "jew-warsaw-cemeteries",
+  "name": "Foundation for Documentation of Jewish Cemeteries database",
+  "url": "https://cemetery.jewish.org.pl/search/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "burial",
+   "cemetery",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Inscriptions from Warsaw Okopowa and other Polish Jewish cemeteries (cemetery list under /list/, includes Brest).",
+  "login": "none",
+  "automation": "manual",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "User opens /search/, types the surname in Latin transliteration and submits.",
+  "access_note": "POST form with a CSRF token; submission from the preview browser and from a cookie-jar client returned 'Invalid CSRF token' (403)."
+ },
+ {
+  "id": "jew-yadvashem-names",
+  "name": "Yad Vashem Names database",
+  "url": "https://collections.yadvashem.org/en/names",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "persecution",
+   "death"
+  ],
+  "content": "index+scans",
+  "coverage": "Holocaust victims: names, birth year, residence, fate, source; Pages of Testimony scans often give parents, spouse and birthplace.",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Open the results URL in the browser, wait about 10 s, read document.body.innerText after the header; 'Kowalski' gave '1 - 25 of 1716'.",
+  "query": {
+   "url": "https://collections.yadvashem.org/en/names/search-results-names?page=1&gn_last_name={surname}&gnt_last_name=yvSynonym"
+  },
+  "filters": [
+   {
+    "param": "gnt_last_name",
+    "does": "yvSynonym = spelling synonyms; literal and Soundex options exist in the form"
+   },
+   {
+    "param": "form fields",
+    "does": "first name, birth year +-2/5, places, parents, spouse (URL names not tested)"
+   }
+  ],
+  "paging": "page=N, 25 per page.",
+  "tricks": [
+   "The older t:lastName= URL parameter is ignored and lists all 8 million names; check that the total is small."
+  ],
+  "poland_tip": "Testimony pages name the Polish town of birth and relatives, often the submitter's kinship."
+ },
+ {
+  "id": "jew-jewishgen-communities",
+  "name": "JewishGen Communities Database (town finder)",
+  "url": "https://www.jewishgen.org/Communities/Search.asp",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "gazetteer"
+  ],
+  "content": "reference",
+  "coverage": "Jewish communities of Europe and beyond: names in Polish, Yiddish, Ukrainian, Russian etc., coordinates, jurisdictions c.1900, 1930, 1950.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "POST a town name; {surname} is the town here. Read 'N matches' and follow the community link.",
+  "query": {
+   "url": "https://www.jewishgen.org/Communities/jgcd.php",
+   "method": "POST",
+   "body": "Town={surname}&f=&ttype=S"
+  },
+  "filters": [
+   {
+    "param": "ttype",
+    "does": "S starts with, E exact, D sounds like"
+   },
+   {
+    "param": "Country",
+    "does": "country select (not tested)"
+   }
+  ],
+  "response": "HTML; 'N matches' and a table.",
+  "poland_tip": "Turns a town of birth in a Holocaust or emigration record into the district whose registers to search.",
+  "test": {
+   "vars": {
+    "surname": "Berdychiv"
+   },
+   "expect": "<strong>[1-9]\\d*</strong> match"
+  }
+ },
+ {
+  "id": "lv-names-jews",
+  "name": "Jews of Latvia: Names and Fates 1941-1945 (University of Latvia)",
+  "url": "https://www.names.lu.lv/search",
+  "countries": [
+   "LV"
+  ],
+  "types": [
+   "persecution",
+   "census"
+  ],
+  "content": "index",
+  "coverage": "Jews living in Latvia in 1941: name, maiden name, birth date and place, residence before and during the war.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET with query=<surname or place>; read 'N records found'.",
+  "query": {
+   "url": "https://www.names.lu.lv/search?query={surname}"
+  },
+  "response": "HTML; 'N records found' then one block per person (Kahn: 905, apparently broader than the exact surname).",
+  "tricks": [
+   "Read the returned names: the free-text query also matches other fields and variants."
+  ],
+  "test": {
+   "vars": {
+    "surname": "Kahn"
+   },
+   "expect": "QueryCountNum\\\">[1-9]\\d*<"
+  }
+ },
+ {
+  "id": "jew-holocaust-cz",
+  "name": "Holocaust.cz database of victims (Bohemia and Moravia, Terezin)",
+  "url": "https://www.holocaust.cz/en/database-of-victims/",
+  "countries": [
+   "CZ",
+   "AT",
+   "DE",
+   "PL"
+  ],
+  "types": [
+   "persecution",
+   "death"
+  ],
+  "content": "index+scans",
+  "coverage": "Victims deported from or through the Czech lands: birth date, transports, fate, some documents.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "POST searchSurname (and searchFirstname, searchPlaceBirth); read 'Found: N'.",
+  "query": {
+   "url": "https://www.holocaust.cz/en/database-of-victims/",
+   "method": "POST",
+   "body": "searchSurname={surname}[[&searchFirstname={given}]][[&searchPlaceBirth={place}]]"
+  },
+  "filters": [
+   {
+    "param": "searchPlaceLast, searchTransport, searchDateBirthYear",
+    "does": "form fields (not tested)"
+   }
+  ],
+  "response": "HTML; 'Found: N', then name, birth date, transports, fate (Kafka: 93).",
+  "test": {
+   "vars": {
+    "surname": "Kafka"
+   },
+   "expect": "Found: [1-9]"
+  }
+ },
+ {
+  "id": "jew-ushmm-hsv",
+  "name": "USHMM Holocaust Survivors and Victims Database",
+  "url": "https://www.ushmm.org/remember/holocaust-survivors-and-victims-database",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "persecution",
+   "census"
+  ],
+  "content": "index",
+  "coverage": "Person records and lists, all victim groups.",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Give the user the link.",
+  "robots": "robots: closed (the search pages are disallowed for all agents)."
+ },
+ {
+  "id": "jew-sztetl",
+  "name": "Virtual Shtetl (POLIN)",
+  "url": "https://sztetl.org.pl/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "gazetteer",
+   "cemetery"
+  ],
+  "content": "reference",
+  "coverage": "Town histories and cemetery pages.",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Give the user the link.",
+  "access_note": "Cloudflare 'Just a moment' (403) to scripts; open in a normal browser. Checked Dec 2026."
+ },
+ {
+  "id": "ua-cdiak",
+  "name": "Central State Historical Archive in Kyiv (TsDIAK) site",
+  "url": "https://cdiak.archives.gov.ua/",
+  "countries": [
+   "UA"
+  ],
+  "types": [
+   "finding-aid"
+  ],
+  "content": "finding-aid",
+  "coverage": "Inventories and metric-book indexes of the Kyiv historical archive; use ua-wikisource for the lists.",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Give the user the link.",
+  "access_note": "403 Forbidden to scripts. Checked Dec 2026."
+ }
+]
