@@ -22,12 +22,12 @@
   "checked": "2026-12",
   "recipe": "Query the Solr index with family_name:{surname}, then narrow with series_id (947 inward overseas passengers, 948 outward, 7591 wills, 28 probate files, 24 inquests, 14 assisted immigrants). Person rows are entity:Record; open iiif-manifest for the images.",
   "query": {
-   "url": "https://api.prov.vic.gov.au/search/query?q=family_name:{surname}[[%20AND%20series_id:{series}]]&wt=json&rows=20"
+   "url": "https://api.prov.vic.gov.au/search/query?q=family_name:{surname}[[%20AND%20given_name:{given}]][[%20AND%20start_dt:%5B{from}-01-01T00:00:00Z%20TO%20{to}-12-31T23:59:59Z%5D]][[%20AND%20start_dt:%5B{year}-01-01T00:00:00Z%20TO%20{year}-12-31T23:59:59Z%5D]]&wt=json&rows=100"
   },
   "filters": [
    {
     "param": "series_id",
-    "does": "restrict to one record series; (A OR B) for several",
+    "does": "restrict to one record series; (A OR B) for several. No slot in --fetch: add AND series_id:N to the q value of the URL",
     "values": "947, 948, 7591, 28, 24, 14, 10010, 515, 516"
    },
    {
@@ -41,10 +41,14 @@
    {
     "param": "facet=true&facet.field=series_id",
     "does": "count hits per series before paging"
+   },
+   {
+    "param": "start_dt",
+    "does": "date range of the record itself (arrival, grant, inquest), not of birth; --from with --to, or --year (Kowalski 50, 1950-1978: 17)"
    }
   ],
   "wildcards": "* and ? work (family_name:Kowalsk?, family_name:Now*); case-insensitive; no diacritic folding (search Lukasz, not the Polish L with stroke)",
-  "paging": "start= and rows=; rows has no observed cap",
+  "paging": "start= and rows= (500 rows returned); --fetch sends rows=100 and has no page slot, so compare numFound and add &start=100",
   "response": "Solr JSON: response.numFound, response.docs[] with title, family_name, given_name, date_range.date_of_death, description.residence, citation, iiif-manifest",
   "tricks": [
    "Run one facet query first: it shows which series hold the name.",
@@ -82,7 +86,7 @@
   "checked": "2026-12",
   "recipe": "GET the search with Surname (and GivenName); the reply is a table of hit counts per collection. Counts are free; full records and copies may cost money (not tested).",
   "query": {
-   "url": "https://www.genealogysa.org.au/index.php?option=com_gsa&view=gsa&layout=essearch&Itemid=193&collection_id=&page_no=&sort_by=&sort_direction=asc&Surname={surname}&[[&GivenName={given}]]"
+   "url": "https://www.genealogysa.org.au/index.php?option=com_gsa&view=gsa&layout=essearch&Itemid=193&collection_id=&page_no=&sort_by=&sort_direction=asc&Surname={surname}&[[&GivenName={given}]][[&year_from={year}&accuracy=0]]"
   },
   "filters": [
    {
@@ -92,7 +96,7 @@
    },
    {
     "param": "year_from",
-    "does": "year, with accuracy = +/- years (form fields, not tested)"
+    "does": "--year sends year_from with accuracy=0 (exact year; Smith deaths 9350, in 1880: 38); accuracy=N widens by N years"
    }
   ],
   "response": "HTML table: collection name and 'N results'",
@@ -140,7 +144,7 @@
    "nokLastName finds a relative of a soldier with a different surname.",
    "Korea and Vietnam rolls use the other conflict tabs."
   ],
-  "limits": "place-of-birth search failed by direct call; use the browser page /placeSearch",
+  "limits": "all matches come in one answer (Smith: 14,120 rows, 2.7 MB; use --given or --out); place-of-birth search failed by direct call, use the browser page /placeSearch",
   "poland_tip": "PlaceOfBirth shows Polish towns for migrants who enlisted.",
   "robots": "no robots.txt",
   "test": {
@@ -166,15 +170,14 @@
   "automation": "http",
   "status": "verified",
   "checked": "2026-12",
-  "recipe": "GET with people_preferred_name; follow the facet links (roll, conflict) on the page to narrow, then open the profile.",
+  "recipe": "--fetch lists the Roll of Honour (war dead) with service number, unit and conflict, 20 per page. An empty roll= gives only hit counts per roll and no names: use that to see which other rolls hold the name, then open them in the browser.",
   "query": {
-   "url": "https://www.awm.gov.au/advanced-search/people?roll=&people_preferred_name={surname}"
+   "url": "https://www.awm.gov.au/advanced-search/people?roll=Roll%20of%20Honour&people_preferred_name=[[{given}%20]]{surname}[[&page={page}]]"
   },
   "filters": [
    {
     "param": "roll",
-    "does": "one roll",
-    "values": "Roll of Honour"
+    "does": "--fetch sends Roll of Honour; empty = counts for every roll"
    },
    {
     "param": "facet_related_conflict_sort",
@@ -182,13 +185,18 @@
    }
   ],
   "response": "server-rendered HTML with facet counts",
-  "robots": "no rule against our agents",
+  "robots": "robots.txt disallows /advanced-search* for all agents and asks Crawl-delay 10: strict mode gives the user the link",
   "test": {
    "vars": {
     "surname": "Kowalski"
    },
-   "expect": "Roll of Honour\\s*\\([1-9]"
-  }
+   "expect": "href=\"/collection/R\\d+\""
+  },
+  "limits": "20 rows per page (ppp=50 or 100 in the URL); HTTP 429 \"Search is busy\" after about 6 quick requests, wait a minute or more",
+  "paging": "page=N, first page is 1",
+  "tricks": [
+   "The name is matched anywhere, middle names and aliases too; --given narrows (William Smith about 200 rows, Smith about 1,475)."
+  ]
  },
  {
   "id": "au-qld-qsa-opendata",
@@ -211,7 +219,7 @@
   "checked": "2026-12",
   "recipe": "Use CKAN datastore_search with a resource_id and q=surname. Rows carry Item ID and often a Digital Image ID Source URL that downloads the scan.",
   "query": {
-   "url": "https://www.data.qld.gov.au/api/3/action/datastore_search?resource_id=7b5ddae5-78ef-4d8e-b800-56e6f30d26d5&q={surname}&limit=20"
+   "url": "https://www.data.qld.gov.au/api/3/action/datastore_search?resource_id=7b5ddae5-78ef-4d8e-b800-56e6f30d26d5&q={surname}[[%20{given}]]&limit=20"
   },
   "filters": [
    {
@@ -225,7 +233,8 @@
   "response": "JSON result.total and result.records[]",
   "limits": "datastore_search_sql returned HTTP 500",
   "tricks": [
-   "filters= needs the exact column name, e.g. 'Last name', not Surname."
+   "q searches every column, so a surname also matches given names and notes; filters={\"Last name\":\"KOWALSKI\"} matches the surname column only (exact column name).",
+   "Feminine forms are not folded: Kowalska and Kowalski are separate searches."
   ],
   "robots": "robots disallows /api/ for * (single path); documented public API, pace gently",
   "licence": "Queensland open data (check dataset page)",
@@ -297,12 +306,12 @@
   "checked": "2026-12",
   "recipe": "GET interment.asp with surname (contains match), optionally firstname and year1/year2 of death; open the Detail link for age, occupation and plot.",
   "query": {
-   "url": "https://heritage.christchurchcitylibraries.com/Cemeteries/interment.asp?surname={surname}[[&firstname={given}]][[&year1={from}]][[&year2={to}]]"
+   "url": "https://heritage.christchurchcitylibraries.com/Cemeteries/interment.asp?surname={surname}[[&firstname={given}]][[&year1={from}&year2={to}]][[&page={page}]]"
   },
   "filters": [
    {
     "param": "year1/year2",
-    "does": "year of death range"
+    "does": "year of death range; both are needed, one alone is ignored by the site. One year: --year Y (Smith 2171, 1882: 8)"
    }
   ],
   "wildcards": "surname is a 'contains' match",
@@ -315,7 +324,10 @@
     "to": "1885"
    },
    "expect": "<td>Smith\\s*</td>"
-  }
+  },
+  "tricks": [
+   "'Results found' gives the total."
+  ]
  },
  {
   "id": "in-fibis-database",
@@ -348,7 +360,7 @@
   "query": {
    "url": "https://search.fibis.org/bin/simplesearchsummarycat.php?mode=q",
    "method": "POST",
-   "body": "surname={surname}&country=[[&firstname={given}]][[&town={place}]][[&from={from}]][[&to={to}]]"
+   "body": "surname={surname}&country=[[&firstname={given}]][[&town={place}]][[&from={from}&to={to}]][[&from={year}&to={year}]]"
   },
   "filters": [
    {
@@ -357,7 +369,7 @@
    },
    {
     "param": "from/to",
-    "does": "year range (not tested)"
+    "does": "year range, or --year; both ends are needed"
    }
   ],
   "wildcards": "default search includes variant spellings",
@@ -392,7 +404,7 @@
   "checked": "2026-12",
   "recipe": "GET records.json with text=surname; narrow with and[category][]=Images or another category.",
   "query": {
-   "url": "https://api.digitalnz.org/v3/records.json?text={surname}&per_page=20"
+   "url": "https://api.digitalnz.org/v3/records.json?text={surname}&per_page=20[[&page={page}]]"
   },
   "filters": [
    {
@@ -400,7 +412,7 @@
     "does": "restrict category (Images gave 7 of 1293 for Kowalski)"
    }
   ],
-  "paging": "page and per_page",
+  "paging": "page and per_page (20 sent, 100 at most)",
   "response": "JSON search.result_count and search.results[]",
   "test": {
    "vars": {
@@ -500,7 +512,7 @@
   "checked": "2026-12",
   "recipe": "GET the records JSON with surname (contains match); keep the empty parameters. Rows give birth and death dates, service date, age and grave site.",
   "query": {
-   "url": "https://aca.sa.gov.au/wp-json/aca/v1/records?location=&surname={surname}&givenNames=[[{given}]]&middleName=&fromYearOfDeath=[[{from}]]&toYearOfDeath=[[{to}]]&fromYearOfService=&toYearOfService=&pageSize=1000"
+   "url": "https://aca.sa.gov.au/wp-json/aca/v1/records?location=&surname={surname}&givenNames=[[{given}]]&middleName=&fromYearOfDeath=[[{from}]]&toYearOfDeath=[[{to}]][[&fromYearOfDeath={year}&toYearOfDeath={year}]]&fromYearOfService=&toYearOfService=&pageSize=5000"
   },
   "filters": [
    {
@@ -513,9 +525,9 @@
    }
   ],
   "wildcards": "surname is a 'contains' match (Kowal returns Kowalski, Kowalczyk and others)",
-  "paging": "pageSize; 1000 accepted",
+  "paging": "pageSize only (5000 returned 3,701 Smith rows); page and pageNumber are ignored",
   "response": "JSON TotalHitCount and SearchHits[]",
-  "limits": "robots Crawl-delay 10",
+  "limits": "robots Crawl-delay 10; rows are cut at pageSize: compare TotalHitCount with TotalPageCount",
   "robots": "allows all, Crawl-delay: 10",
   "test": {
    "vars": {
@@ -566,15 +578,15 @@
   "filters": [
    {
     "param": "fromDateOfDeath/toDateOfDeath",
-    "does": "date of death range, yyyy-mm-dd (Kowalski 37, 1950-1960 gave 3)"
+    "does": "date of death range, yyyy-mm-dd (Kowalski 37, 1950-1960 gave 3). Not sent by --fetch: POST it yourself"
    },
    {
     "param": "fromDateOfBirth/toDateOfBirth",
-    "does": "date of birth range"
+    "does": "date of birth range (1900-1920: 18 of 37); not sent by --fetch"
    }
   ],
   "wildcards": "surname is partial (Kowal gave 114)",
-  "paging": "pageNumber and pageSize",
+  "paging": "pageNumber and pageSize (5000 accepted); --fetch reads the first 50 only, so compare data.totalHitCount",
   "response": "JSON data.totalHitCount and data.items[]",
   "robots": "API host has no robots.txt",
   "test": {

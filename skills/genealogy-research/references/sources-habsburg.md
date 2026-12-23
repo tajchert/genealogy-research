@@ -27,8 +27,9 @@ Search this first:
 
 Fast queries:
 - ARON: two full-text filters, collection name "Sbírka matrik" plus village in the description. Prefix the village
-  with NAROZENÝCH, ODDANÝCH or ZEMŘELÝCH (Skuteč: 190 books, 12 with the death word). Diacritics ignored.
-- MZA: village search gives one table with year ranges for entries and for indexes. Open the index book first.
+  with NAROZENÝCH, ODDANÝCH or ZEMŘELÝCH (Skuteč: 190 books, 12 with the death word). Diacritics ignored. 100 per call; `--page 100` for the next ones.
+- MZA: village search gives a table with year ranges for entries and for indexes, 20 rows per page (`--page 2`).
+  Open the index book first.
 - Porta fontium: village in the second search field; add the register-type checkbox value to the URL.
 
 Traps:
@@ -51,6 +52,7 @@ Search this first:
 4. `at-genteam` (login) for Vienna marriage, birth and death indexes.
 
 Tricks:
+- DÖW and war graves return 100 rows, holocaust.cz 20: compare the total and use `--page` (DÖW: row offset).
 - Friedhöfe Wien matches prefixes (Kowal = Kowalski...). A common surname times out unless you add a burial date
   range; narrow with the given name inside `name` ("Nowak Josef"). Umlauts matter once a date is set.
 - DÖW treats Müller, Mueller and Muller alike; birthplace spelling is exact (Tarnow 245 hits, Tarnów 1).
@@ -62,13 +64,13 @@ Registration: Hungarian kingdom. Church registers (Latin, Hungarian, Slovak) unt
 
 Search this first:
 1. `int-familysearch-habsburg` (free account) for registers.
-2. `sk-cintoriny` for graves: surname, plus given name or town when it is common. Only the first 50 people are returned.
+2. `sk-cintoriny` for graves: add given name or town when the surname is common. Only the first 50 people are returned.
 3. `hu-katonahoseink-ww1` for soldiers born there under Hungary.
 4. `sk-minv-war-graves`, `sk-vhu-ww1`.
 
 Tricks and traps:
 - cintoriny.sk ignores diacritics (Kováč Ján = Kovac Jan, 750) and also returns Kovács.
-- Without a town it needs both surname and given name. Recent burials are included: use deceased people only.
+- A surname alone is answered; the count stops at 5000. Recent burials are included: use deceased people only.
 - Spiš and Orava were partly Polish-speaking; villages there may appear under Hungarian names before 1918.
 
 ## Hungary
@@ -82,8 +84,8 @@ Search this first:
 4. `hu-arcanum-maps` to locate places. Newspapers and books: hungaricana (newspaper skill).
 
 Fast queries:
-- katonahoseink is accent-strict (Kovacs finds 0 where Kovács János finds 2502). Add birth_year or birth_place
-  (Kovács János born 1890: 82). Only the first 10 hits come back to a script, so narrow until the count is under 10.
+- katonahoseink is accent-strict (Kovacs finds 0 where Kovács János finds 2502). Add birth_place (both wars) or birth_year
+  (WWI only; Kovács János born 1890: 82); the WWI filters combine. Only the first 10 hits come back to a script, so narrow until the count is under 10.
 - MNL: the URL needs `term`, the base64 of {"q":"...","fq":[],"sort":"score"}. Wildcards * and ?.
 - Names are written surname first.
 

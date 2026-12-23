@@ -76,7 +76,7 @@
   "status": "verified",
   "recipe": "GET /ajaxsearch with lastname (and birthplace for Polish towns) plus shoah=1&gestapo=1&politisch=1&spiegelgrund=1; open a row with /result?id=<6th field>&lang=de.",
   "query": {
-   "url": "https://www.doew.at/ajaxsearch?lastname={surname}[[&firstname={given}]][[&birthplace={place}]]&shoah=1&gestapo=1&politisch=1&spiegelgrund=1&iDisplayLength=100"
+   "url": "https://www.doew.at/ajaxsearch?lastname=[[{surname}]][[&firstname={given}]][[&birthplace={place}]]&shoah=1&gestapo=1&politisch=1&spiegelgrund=1&iDisplayLength=100[[&iDisplayStart={page}]]"
   },
   "filters": [
    {
@@ -97,7 +97,7 @@
    }
   ],
   "wildcards": "* any characters, ? one (form help; Now*k confirmed). Umlauts fold (Muller = Mueller = Müller = 211). Surname is a prefix (Nowak also Nowakowski).",
-  "paging": "iDisplayStart, iDisplayLength (10 default, 100 confirmed).",
+  "paging": "page is the row offset (iDisplayStart): 0, 100, 200; 100 rows per call, total in iTotalDisplayRecords",
   "response": "JSON aaData rows: [given, surname, birth date, birth place, address, id, flag]; iTotalRecords.",
   "tricks": [
    "Birth places are spelled as entered: Tarnow 245 hits, Tarnów 1. Try both forms and the German name."
@@ -132,7 +132,7 @@
   "status": "verified",
   "recipe": "GET /databaze-obeti/ with searchSurname (and searchFirstname, searchPlaceLast, searchDateBirthYear); read div.victims-wrapper rows and 'Celkem nalezeno'.",
   "query": {
-   "url": "https://www.holocaust.cz/databaze-obeti/?searchSurname={surname}[[&searchFirstname={given}]][[&searchPlaceLast={place}]][[&searchDateBirthYear={year}]]&searchSubmit=1"
+   "url": "https://www.holocaust.cz/databaze-obeti/[[strana/{page}/]]?searchSurname={surname}[[&searchFirstname={given}]][[&searchPlaceLast={place}]][[&searchDateBirthYear={year}]]&searchSubmit=1"
   },
   "filters": [
    {
@@ -153,7 +153,7 @@
    }
   ],
   "wildcards": "No * (Weiss* = 0). Substring match (Weiss also Bleiweiss). Diacritics fold: Novak = Novák = 53, Lowy = Löwy.",
-  "paging": "20 per page: /databaze-obeti/strana/2/?searchSurname=...&searchSubmit=1",
+  "paging": "page starts at 1, 20 per page; total in 'Celkem nalezeno: N'",
   "response": "HTML; each hit is div.victims-wrapper with name link, birth date, transport places, fate. Total in 'Celkem nalezeno: N'.",
   "tricks": [
    "The page also lists random victims in a sidebar; only victims-wrapper blocks are results."
@@ -288,20 +288,23 @@
   "query": {
    "url": "https://evidencevh.mo.gov.cz/Evidence/FallenPeople/Select",
    "method": "POST",
-   "body": "page=1&pageSize=100&Surname={surname}[[&FirstName={given}]]"
+   "body": "page={page}&pageSize=100&Surname={surname}[[&FirstName={given}]]",
+   "defaults": {
+    "page": "1"
+   }
   },
   "filters": [
    {
     "param": "FirstName",
-    "does": "given name (form field, not tested)"
+    "does": "given name (Novak 193 -> Josef 37)"
    },
    {
     "param": "DeathLocation, BuryLocation",
-    "does": "place of death / burial (form fields, not tested)"
+    "does": "place of death / burial: 'Praha' gave 0 for Novak in both, accepted values unknown; do not rely"
    }
   ],
   "wildcards": "Surname is a prefix (Nov = 508, Novak = 193). Diacritics fold (Novak = Novák).",
-  "paging": "page, pageSize; Total in the JSON.",
+  "paging": "page starts at 1, 100 rows; total in 'Total'",
   "response": "JSON Data[{ICP, FirstName, Surname, BirthYear, DeathYear}], Total.",
   "poland_tip": "Lists soldiers who died or are buried on Czech territory, including men from Galician units.",
   "test": {
@@ -329,7 +332,7 @@
   "login": "none",
   "automation": "api",
   "status": "verified",
-  "recipe": "POST surname plus name (at least one letter) or surname plus city to /api/htmlSearch.php; results come grouped by region, town and cemetery.",
+  "recipe": "POST surname (add name and city to get under 50 hits) to /api/htmlSearch.php; results come grouped by region, town and cemetery.",
   "query": {
    "url": "https://www.cintoriny.sk/api/htmlSearch.php",
    "method": "POST",
@@ -338,7 +341,7 @@
   "filters": [
    {
     "param": "name",
-    "does": "given name; needed only for common surnames (Kowalski alone works)"
+    "does": "given name; narrows a common surname"
    },
    {
     "param": "city",
@@ -346,7 +349,7 @@
    },
    {
     "param": "birthDateFrom / birthDateTo",
-    "does": "yyyy-mm-dd range (Kováč Ján 750 -> born 1900 = 2)"
+    "does": "yyyy-mm-dd range via --from/--to (Kovac Jan 750 -> 1900-1910 = 81); --year Y covers that one year"
    },
    {
     "param": "deathDateFrom / deathDateTo, maidenSurname",
@@ -354,9 +357,9 @@
    }
   ],
   "wildcards": "Prefix match; diacritics fold (Kovac = Kováč); Hungarian variant Kovács also appears for Kovac.",
-  "paging": "Only the first 50 people come back whatever 'Počet záznamov' says; narrow by city or dates until the count is 50 or less.",
+  "paging": "No further pages found: narrow by name, city or birth dates until the count is 50 or less.",
   "response": "HTML fragment: 'Počet záznamov: N', nested lists; a[data-deceased-id] = person, * birth, † death.",
-  "limits": "The server refuses broad queries: for a common surname add a given name or a city.",
+  "limits": "Only 50 people come back; 'Počet záznamov' counts stop at 5000. A surname alone is answered (Kovac, Nagy, Horvath).",
   "poland_tip": "Covers villages of Spiš and Orava next to the Polish border.",
   "test": {
    "vars": {
@@ -421,7 +424,10 @@
    },
    "expect": "Adatbázis azonosító|/card/"
   },
-  "checked": "2026-12"
+  "checked": "2026-12",
+  "tricks": [
+   "birth_place and birth_year combine (AND): Kovács János + Kiskunfélegyháza + 1890 = 1; a small or zero count is a real narrowing, so drop one filter and recheck"
+  ]
  },
  {
   "id": "hu-katonahoseink-ww2",
@@ -442,7 +448,7 @@
   "login": "none",
   "automation": "api",
   "status": "verified",
-  "recipe": "POST name=<Surname Given> (with accents) to /kereses/lista; add birth_year (WWI) or birth_place; open /card/<id> for the record.",
+  "recipe": "POST name=<Surname Given> (with accents) to /kereses/lista; add birth_place; open /card/<id> for the record.",
   "query": {
    "url": "https://iivh-katonahoseink.militaria.hu/kereses/lista",
    "method": "POST",
@@ -455,14 +461,14 @@
    },
    {
     "param": "birth_place",
-    "does": "birth town (not tested)"
+    "does": "birth town (Kovács 4504 -> Budapest 152, Szeged 22)"
    },
    {
     "param": "birth_date, mother_name, loss_place, loss_date",
     "does": "form fields, not tested"
    }
   ],
-  "wildcards": "Accents are strict (Kovacs Janos = 0, Kovács János = 2502). Kov* works (WWI).",
+  "wildcards": "Accents matter: Kovacs returns 11 records stored without accents, Kovács 4504. Run both spellings.",
   "paging": "The POST answer holds the first 10 hits plus the total ('N találat'); further pages not found, so narrow the query.",
   "response": "HTML cards with rank, unit, birth place and county, loss type/date, burial place; links /card/<id>.",
   "poland_tip": "Birth and home county show whether a soldier came from a border county next to Galicia.",
@@ -494,7 +500,7 @@
   "status": "verified",
   "recipe": "GET hledani?typ=obec&search_by_obec=<village> (German or Czech name); each table row opens /actapublica/matrika/detail/<id>. With a known book: ?typ=signatura&mode=show&signatura=<book>&strana=<image>.",
   "query": {
-   "url": "https://www.mza.cz/actapublica/matrika/hledani?typ=obec&search_by_obec={place}"
+   "url": "https://www.mza.cz/actapublica/matrika/hledani?typ=obec&search_by_obec={place}[[&page={page}]]"
   },
   "filters": [
    {
@@ -510,7 +516,7 @@
     "does": "by registrar type and name (not tested)"
    }
   ],
-  "paging": "20 rows per page (pager links).",
+  "paging": "page starts at 1, 20 rows; 'Zobrazené záznamy: 1 - 20, celkem: N' gives the total (Brno: 1032)",
   "response": "HTML table: book number, parish, year ranges for births/marriages/deaths and their indexes, villages covered, image count; row onclick gives detail/<id>.",
   "tricks": [
    "The old domain actapublica.eu answers a Cloudflare block; use mza.cz/actapublica.",
@@ -602,7 +608,7 @@
    },
    "body": {
     "size": 100,
-    "offset": 0,
+    "offset": "{page}",
     "flipDirection": false,
     "sort": [],
     "aggregations": [],
@@ -618,6 +624,9 @@
       "value": "{place}"
      }
     ]
+   },
+   "defaults": {
+    "page": "0"
    }
   },
   "filters": [
@@ -630,7 +639,7 @@
     "does": "NAROZENÝCH (births), ODDANÝCH (marriages), ZEMŘELÝCH (deaths); death filter narrowed Skuteč 190 -> 12"
    }
   ],
-  "paging": "size + offset; response has count.",
+  "paging": "100 per call; page is the row offset (0, 100); total in 'count'",
   "response": "JSON items[] {id,name (signature, years),description (religion, type, villages with year spans)}.",
   "tricks": [
    "GET /api/aron/apu/<id> returns the whole parent chain.",
@@ -803,7 +812,7 @@
  {
   "id": "cz-nacr-jewish-registers",
   "name": "Czech National Archives digital reading room (Jewish registers, police files)",
-  "url": "https://www.nacr.cz/verejnost/badatelna/digitalni-badatelna",
+  "url": "https://digitalnibadatelna.nacr.cz/proarchiv_vade/",
   "countries": [
    "CZ"
   ],
@@ -818,9 +827,9 @@
   "coverage": "Jewish registers for the whole Czech Republic (stated on the eBadatelna page); Prague police conscription files are a National Archives collection.",
   "login": "none",
   "automation": "manual",
-  "status": "unverified",
-  "recipe": "Open the digital reading room page and follow the link to the collection wanted.",
-  "access_note": "Not searched in this test; conscription file access and name search unconfirmed.",
+  "status": "blocked",
+  "recipe": "Open the national digital reading room in a browser, pass the access check and open the collection wanted.",
+  "access_note": "Old nacr.cz page is gone (404, checked Dec 2026); the reading room shows a bot check and robots.txt disallows everything.",
   "checked": "2026-12"
  },
  {
@@ -914,7 +923,7 @@
  {
   "id": "cz-opava-digi",
   "name": "Provincial Archives Opava digital archive (Silesia, north Moravia)",
-  "url": "http://www.archives.cz/web/digitalni_archiv/",
+  "url": "https://www.archives.cz/web/digitalni_archiv/",
   "countries": [
    "CZ"
   ],

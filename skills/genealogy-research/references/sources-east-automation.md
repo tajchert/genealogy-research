@@ -28,7 +28,9 @@ Registration-history lines below are general background, not re-verified in this
 History: church registers (Catholic in Latin, Polish until the 1840s-1860s then Russian; Orthodox in Russian);
 Jews by rabbinate from the 1850s; civil registry offices from 1940 (Vilnius region under Poland 1920-1939
 kept parish registers).
-Search first: `lt-cemety`, `lt-epaveldas`, `lt-eais` (browser, user), `lt-genocid`, `lt-kgb-names`, `jew-litvaksig`.
+Search first: `lt-epaveldas`, `lt-cemety`, `lt-eais` (browser, user), `lt-genocid`, `lt-kgb-names`, `jew-litvaksig`.
+- `lt-epaveldas` is an open JSON search: LVIA parish books with years, no login; use the genitive parish name.
+- Rossa (Vilnius): `lt-rossa-polonika` (browse) and `lt-cemety`; the other Rossa databases were down.
 - `lt-cemety`: try Kowalski, Kovalski, Kovalskis and the female forms; counts differ widely between them.
 - Registers are found by parish, not by name: fix the parish first (`by-radzima` also covers these lands).
 - Trap: the archive's own sites sit behind Cloudflare; a script failure says nothing about the holdings.
@@ -37,22 +39,25 @@ Search first: `lt-cemety`, `lt-epaveldas`, `lt-eais` (browser, user), `lt-genoci
 History: Lutheran books in German (Courland, Livonia), Catholic in Latin or Polish mainly in Latgale,
 Orthodox and Old Believers in Russian; civil registration from 1921.
 Search first: `lv-cemety`, `lv-names-jews`, `lv-raduraksti` (login, user), `lv-jewishgen-vital`.
+- `lv-cemety` and `lt-cemety` have no paging: the first 100 rows only, so narrow by year (`--year` works for lt-cemety).
 - `lv-cemety` ignores diacritics, so one query covers Kalniņš and Kalnins; add -s/-is/-a/-e endings yourself.
 - `lv-names-jews`: the free query is broad; read each row before counting it as the person.
 - No open name index of parish registers was found. Latgale Poles: go through Raduraksti by parish.
+- `lv-raduraksti` search and collection lists need no login; only the images do.
 
 ## Estonia
 History: Lutheran and Orthodox church books (German, Russian, Estonian); civil registration from July 1926.
 Search first: `ee-memoriaal`, `ee-kalmistud`, `ee-saaga`, `ee-ais`.
+- `ee-saaga`: parish tree is public (follow its hashed links); images need login. `ee-ais` is robots-closed.
 - `ee-memoriaal` is JSON: match on surname, forename or birthplace; `sünnikoht` = Poola lists the Polish-born.
-- `ee-kalmistud` needs a CSRF token and cookie: GET `/`, then POST `/search/deceased` with the same jar.
-  `record_sources.py` cannot do this two-step session, so run it with curl or in the browser.
+- `ee-kalmistud`: `--fetch` handles the token and cookie session; 20 rows per `--page`.
 
 ## Ukraine
 History: Galicia (Austrian) kept Greek and Roman Catholic and Jewish books in Latin, Ukrainian or German;
 Russian lands kept Orthodox, Catholic and rabbinate books in Russian (Catholic ones in Polish early on).
 Soviet ZAHS civil registry from about 1919-1920; in the interwar Polish east, parish books continued.
 Search first: `ua-pra`, `ua-wikisource`, `ua-commons-files`, `ua-reabit`, `ru-openlist`, `ua-familysearch`.
+- Lwow burials: `ua-lychakiv-register` (one page per initial).
 - `ua-pra` takes Cyrillic only. Person pages name the source register, village and year.
 - Wikisource: search namespace 116 for "метричні книги <town>" plus the church; case pages often link to
   FamilySearch or Commons images. Read fond/opys/case from the page title "Архів:<archive>/<fond>/<opys>/<case>".
@@ -65,6 +70,7 @@ History: Orthodox majority, Catholic and Jewish registers in Russian or Polish u
 lands under Poland 1921-1939 kept parish books. Many registers were lost in the wars.
 Search first: `by-partizany`, `ru-openlist`, `by-radzima` (parish lookup), `by-archives`, then FamilySearch's
 Belarus collections through the user.
+- `by-radzima`: village to parish (Polish spelling, prefix). `by-pomnim`: modern-era graves, Cyrillic surname.
 - `by-partizany`: Russian surname; the detail page gives birth year and birthplace.
 - `by-archives` returned HTTP 500; ask the user to retry before treating the indexes as gone.
 - NIAB holdings need a written request; quote the parish, years and confession.
@@ -91,8 +97,8 @@ Arolsen; FamilySearch may hold some church books (not checked).
 Records follow civil registration districts, not villages: find the district first with
 `jew-jewishgen-communities` (old and new names, jurisdictions c.1900 and 1930).
 Order: `jew-jewishgen-communities` -> `jew-jri` / `jew-gesher-galicia` / `jew-litvaksig` / `jew-jewishgen`
-(user) -> `jew-yadvashem-names`, `jew-holocaust-cz`, `lv-names-jews` -> burials `jew-jowbr`,
-`jew-warsaw-cemeteries` -> `jew-ushmm-hsv` (user).
+(user) -> `jew-yadvashem-names`, `jew-holocaust-cz`, `lv-names-jews` -> burials `jew-jowbr` (login),
+`jew-warsaw-cemeteries` (broken Dec 2026) -> `jew-ushmm-hsv` (user).
 - Yad Vashem: use the `gn_last_name` results URL; an ignored parameter silently lists millions of names.
 - Read the Pages of Testimony scan: parents, spouse, birthplace and the submitter's relationship.
 - Names exist in several transliterations; use Daitch-Mokotoff soundex where the site offers it.
@@ -115,7 +121,8 @@ Polish records (main skill). Russian-era governorate names (Варшавская
 Poland, where civil records from 1808 usually give parents and birthplace.
 
 ## Not tested
-- Browsing scans inside Saaga, Raduraksti, epaveldas, EAIS, FamilySearch, JewishGen, LitvakSIG, JRI, Gesher.
-- JOWBR, USHMM, Radzima searches; familio, forum.vgd.ru, ridni.org searches; Virtual Shtetl content.
+- Reading scan images in Saaga, Raduraksti, epaveldas, EAIS, FamilySearch; LitvakSIG and Gesher searches.
+- JRI-Poland and JOWBR results (free login needed). `jew-ushmm-hsv` and `jew-warsaw-cemeteries` did not work.
+- familio, forum.vgd.ru searches; ridni.org only shows modern surname distribution (ridni.org/karta/<surname>).
 - Filters marked "not tested" in `east.json`.
 - Geoblocking: results come from one machine; "did not connect" may work from the user's network.

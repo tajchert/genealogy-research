@@ -19,7 +19,7 @@
   "checked": "2026-12",
   "recipe": "Search surname (or 'given surname') in q; read the count 'rezultatai (N)' and open /public/deceaseds/<id> for the cemetery and plot.",
   "query": {
-   "url": "https://cemety.lt/public/deceaseds?q={surname}[[&death_date_year={to}&death_date_year_approximation=10]]"
+   "url": "https://cemety.lt/public/deceaseds?q={surname}[[&death_date_year={year}&death_date_year_approximation=0]]"
   },
   "filters": [
    {
@@ -36,7 +36,7 @@
    }
   ],
   "wildcards": "No wildcard tested. Spelling variants are separate: Kowalski 9, Kowalska 4, Kovalski 77, Kovalskis 36.",
-  "paging": "page=N; count shown as (100+) above 100.",
+  "paging": "No paging: the first 100 only, count shown as (100+); narrow by year.",
   "response": "HTML; rows link to /public/deceaseds/<id>?type=deceased with name, dates, cemetery, municipality.",
   "tricks": [
    "Always search Lithuanised and Cyrillic-era spellings: Kovalski, Kovalskis, Kovalskienė as well as Kowalski.",
@@ -78,11 +78,12 @@
     "does": "year with tolerance, as on cemety.lt; not re-tested here"
    }
   ],
-  "paging": "page=N (as cemety.lt); (100+) above 100.",
+  "paging": "No paging: the first 100 only, count shown as (100+); narrow by year.",
   "response": "HTML; links /public/deceaseds/<id>.",
   "tricks": [
    "Diacritics are folded: Kalniņš and Kalnins give the same list.",
-   "Latvian forms: add -s/-is endings and female -a/-e (Kovaļskis, Kovaļska); Kowalski itself returned 7."
+   "Latvian forms: add -s/-is endings and female -a/-e (Kovaļskis, Kovaļska); Kowalski itself returned 7.",
+   "Kowalska returned 0; try Kovaļska."
   ],
   "test": {
    "vars": {
@@ -112,7 +113,7 @@
   "checked": "2026-12",
   "recipe": "Search the Ukrainian spelling of the surname; narrow with year_from/year_to and settlement_name; open /uk/person/<id> for the source mention (e.g. 'Метрична книга').",
   "query": {
-   "url": "https://pra.in.ua/uk/search/filter?lastname={surname}[[&firstname={given}]][[&settlement_name={place}]][[&year_from={from}]][[&year_to={to}]]"
+   "url": "https://pra.in.ua/uk/search/filter?lastname={surname}[[&firstname={given}]][[&settlement_name={place}]][[&year_from={from}]][[&year_to={to}]][[&page={page}]]"
   },
   "filters": [
    {
@@ -182,7 +183,7 @@
    },
    {
     "param": "f7[] / f14[]",
-    "does": "oblast of birth / residence, 1=Crimea ... 6=Zhytomyr 13=Lviv 19=Ternopil 22=Khmelnytskyi (not tested)"
+    "does": "oblast of birth / residence, 1=Crimea ... 6=Zhytomyr 13=Lviv 19=Ternopil 22=Khmelnytskyi"
    },
    {
     "param": "st=3&ss=&logic=all",
@@ -226,7 +227,8 @@
   "checked": "2026-12",
   "recipe": "Full-text search namespace 116 for 'метричні книги <town>' or the church; open the inventory page and follow its case links.",
   "query": {
-   "url": "https://uk.wikisource.org/w/api.php?action=query&list=search&srsearch={surname}&srnamespace=116&srlimit=20&format=json&utf8=1"
+   "url": "https://uk.wikisource.org/w/api.php?action=query&list=search&srsearch={surname}&srnamespace=116&srlimit=20&format=json&utf8=1&sroffset={offset}",
+   "page_size": 20
   },
   "filters": [
    {
@@ -328,7 +330,8 @@
   "checked": "2026-12",
   "recipe": "Prefix-search page titles 'Surname Given'; then fetch the page wikitext for birthplace and source.",
   "query": {
-   "url": "https://ru.openlist.wiki/api.php?action=query&list=prefixsearch&pssearch={surname}[[+{given}]]&pslimit=50&format=json&utf8=1"
+   "url": "https://ru.openlist.wiki/api.php?action=query&list=prefixsearch&pssearch={surname}[[+{given}]]&pslimit=50&format=json&utf8=1&psoffset={offset}",
+   "page_size": 50
   },
   "filters": [
    {
@@ -390,7 +393,7 @@
   "checked": "2026-12",
   "recipe": "GET the advanced search with surname (Russian); open /partisans/<id>/ for birth data and unit.",
   "query": {
-   "url": "https://partizany.by/search/?search=advanced&is_advanced=y&surname={surname}[[&name={given}]][[&place_birthday={place}]][[&date_birthday={from}]]"
+   "url": "https://partizany.by/search/?search=advanced&is_advanced=y&surname={surname}[[&name={given}]][[&place_birthday={place}]][[&date_birthday={year}]][[&PAGEN_2={page}]]"
   },
   "filters": [
    {
@@ -401,7 +404,8 @@
   "paging": "PAGEN_2=N",
   "response": "HTML; 'Найдено N партизан', rows link /partisans/<id>/.",
   "tricks": [
-   "Russian spelling (Ковалевский: 315)."
+   "Russian spelling (Ковалевский: 315).",
+   "The feminine form is separate (Ковалевская 248)."
   ],
   "robots": "Only */index.php, /bitrix/ and debug parameters disallowed.",
   "test": {
@@ -446,8 +450,10 @@
        }
       ]
      }
-    }
-   }
+    },
+    "from": "{offset}"
+   },
+   "page_size": 20
   },
   "filters": [
    {
@@ -511,10 +517,16 @@
      "grab": {
       "token": "name=\"deceased_filter\\[_token\\]\"[^>]*value=\"([^\"]+)\""
      }
+    },
+    {
+     "url": "https://www.kalmistud.ee/search/deceased",
+     "body": "deceased_filter[firstName]=[[{given}]]&deceased_filter[lastName]={surname}&deceased_filter[searchType]=tapne&deceased_filter[searchMode]=deceased&deceased_filter[activeCemeteryId]=0&deceased_filter[_token]={token}"
     }
    ],
-   "url": "https://www.kalmistud.ee/search/deceased",
-   "body": "deceased_filter[firstName]=[[{given}]]&deceased_filter[lastName]={surname}&deceased_filter[searchType]=tapne&deceased_filter[searchMode]=deceased&deceased_filter[activeCemeteryId]=0&deceased_filter[_token]={token}"
+   "url": "https://www.kalmistud.ee/search/deceased?page={page}",
+   "defaults": {
+    "page": "1"
+   }
   },
   "test": {
    "vars": {
@@ -522,7 +534,8 @@
     "given": "Jaan"
    },
    "expect": "<td[^>]*>[^<]*(<a[^>]*>)?\\s*[^<]*Tamm"
-  }
+  },
+  "paging": "20 per --page (Tamm: 226 pages)."
  },
  {
   "id": "ee-saaga",
@@ -539,12 +552,33 @@
   ],
   "content": "scans",
   "coverage": "Church books of the Estonian National Archives, soul revisions, parish member lists.",
-  "login": "free",
-  "automation": "manual",
-  "status": "unverified",
+  "login": "partial",
+  "automation": "http",
+  "status": "verified",
   "checked": "2026-12",
-  "recipe": "Browse by parish in a browser; images need the free/ID login as shown to the user.",
-  "access_note": "Entry page answered 200; browsing and images not tested."
+  "recipe": "Start at explorer.php?tid=1 and follow links (each carries a hash, so never build URLs); tid=40 \"Kõik kogudused korraga\" lists all Lutheran parishes (EELK <name> kogudus). Give the user the parish page to log in and read.",
+  "access_note": "The church-book tree and parish list are public (tested with curl); images need login (not tested).",
+  "query": {
+   "steps": [
+    {
+     "url": "https://www.ra.ee/dgs/explorer.php?tid=3&tbn=1&lev=yes&hash=73ef5859c6eb58960b3940775df6102f",
+     "grab": {
+      "h": "tid=40&(?:amp;)?tbn=1&(?:amp;)?lev=yes&(?:amp;)?hash=(\\w+)"
+     }
+    }
+   ],
+   "url": "https://www.ra.ee/dgs/explorer.php?tid=40&tbn=1&lev=yes&hash={h}"
+  },
+  "response": "HTML links explorer.php?tid=..&iid=..&hash=..; Orthodox books are a separate branch (tid=4).",
+  "tricks": [
+   "A URL without its hash returns error.php?err=badhash.",
+   "Menus are in Estonian; lang.php?lng=en switches to English."
+  ],
+  "test": {
+   "vars": {},
+   "expect": "EELK Ambla kogudus",
+   "control": false
+  }
  },
  {
   "id": "ee-ais",
@@ -562,7 +596,8 @@
   "automation": "manual",
   "status": "unverified",
   "checked": "2026-12",
-  "recipe": "Search by parish name in the browser to get references for Saaga."
+  "recipe": "Give the user https://ais.ra.ee/ and ask them to search the parish name for archive references.",
+  "robots": "robots: closed (User-agent: * Disallow: /)."
  },
  {
   "id": "lv-raduraksti",
@@ -579,12 +614,28 @@
   ],
   "content": "scans",
   "coverage": "Church books of all confessions, revision lists, 1897 census, Riga house books; no name index.",
-  "login": "free",
-  "automation": "manual",
-  "status": "unverified",
+  "login": "partial",
+  "automation": "http",
+  "status": "verified",
   "checked": "2026-12",
-  "recipe": "User logs in (free account) and browses by confession, parish and year.",
-  "access_note": "Front page reachable; content behind login, not tested."
+  "recipe": "GET /search?q=<Latvian or German place name>, follow /collections/1:<n> or /objects/1:<n> to read fond and file descriptions, then give the user the link to log in and read the images.",
+  "access_note": "Searching and listing collections needs no account (tested with curl); viewing images needs the free login.",
+  "query": {
+   "url": "https://raduraksti.arhivi.lv/search?q={place}"
+  },
+  "response": "HTML links /collections/1:<n> (parish or place) and /objects/1:<n> (file, with fond number and contents).",
+  "tricks": [
+   "Church books: /collections/1:4 then confession (1:4:10, 1:4:11 Lutheran ...).",
+   "Search matches Latvian names; German parish names appear in brackets and as \"draudze\".",
+   "No person names are indexed."
+  ],
+  "test": {
+   "vars": {
+    "place": "Daugavpils"
+   },
+   "expect": "href=\"/collections/1:\\d+\">[^<]*Daugavpils",
+   "control": false
+  }
  },
  {
   "id": "lv-jewishgen-vital",
@@ -632,7 +683,7 @@
  },
  {
   "id": "lt-epaveldas",
-  "name": "epaveldas.lt digitised registers",
+  "name": "epaveldas.lt digitised registers (JSON search)",
   "url": "https://www.epaveldas.lt/",
   "countries": [
    "LT"
@@ -643,12 +694,42 @@
    "death"
   ],
   "content": "scans",
-  "coverage": "Lithuanian parish register scans (and press, automated elsewhere).",
+  "coverage": "Digitised heritage of Lithuania, incl. Lithuanian State Historical Archives (LVIA) parish metrical books (RKB = Roman Catholic), titled in Lithuanian with years. Butrimonys query: LVIA_1436_1_* and LVIA_1323_1_*.",
   "login": "none",
-  "automation": "manual",
-  "status": "unverified",
+  "automation": "api",
+  "status": "verified",
   "checked": "2026-12",
-  "recipe": "Open in a browser and search the parish name in Lithuanian; register deep links not tested."
+  "recipe": "POST {\"term\":\"<Parish in Lithuanian genitive> RKB metrikų knyga\",\"page\":0} to /vepis-api/internal/find; take items whose id starts LVIA_ (title gives book type and years) and open https://www.epaveldas.lt/preview?id=<id>.",
+  "query": {
+   "method": "POST",
+   "url": "https://www.epaveldas.lt/vepis-api/internal/find",
+   "body": {
+    "term": "{place} RKB metrikų knyga",
+    "page": "{page}"
+   },
+   "defaults": {
+    "page": "0"
+   }
+  },
+  "wildcards": "Words are OR-ed and ranked, so the count is not a match count; only the top rows are relevant.",
+  "paging": "page=0,1,... in the body; 20 rows per page (size=200 still gave 20).",
+  "response": "JSON: count, pagesCount, facets, payload/items[] with id (LVIA_fond_inventory_file), type, title (parish, book type, years).",
+  "filters": [],
+  "tricks": [
+   "Titles read gimimo (birth), santuokos (marriage), mirties (death).",
+   "providers/fromDate/type body keys tried were ignored; read the years in the title.",
+   "Parish name must be in genitive: Butrimonių, Trakų, Vilniaus Šv. Jono.",
+   "Interwar Vilnius-region and pre-1915 books are in Latin, Polish or Russian even though titles are Lithuanian."
+  ],
+  "poland_tip": "Catholic books of the former Vilnius and Kaunas gubernias, readable with no login.",
+  "robots": "No robots.txt (the path returns the app page). The site announces a data migration to ekultura.lt, so this API may change.",
+  "test": {
+   "vars": {
+    "place": "Butrimonių"
+   },
+   "expect": "\"id\":\"LVIA_\\d+_\\d+_\\d+\"[^}]*Butrimonių RKB",
+   "control": false
+  }
  },
  {
   "id": "lt-genocid",
@@ -763,10 +844,27 @@
   "content": "reference",
   "coverage": "Settlement-to-parish gazetteer for the former Grand Duchy lands; archive file numbers are premium.",
   "login": "partial",
-  "automation": "manual",
-  "status": "unverified",
+  "automation": "http",
+  "status": "verified",
   "checked": "2026-12",
-  "recipe": "Find the village page, note its Catholic and Orthodox parish, then look for that parish's books."
+  "recipe": "POST form_go_place=true&name=<start of the Polish or Russian village name> to /en/search_place_new/, open /en/miejsce/<slug>.html and read its Catholic and Orthodox parish.",
+  "query": {
+   "method": "POST",
+   "url": "https://www.radzima.net/en/search_place_new/",
+   "body": "form_go_place=true&name={place}"
+  },
+  "wildcards": "The name is a prefix (the page searches \"name%\").",
+  "response": "HTML: Found: N and links /en/miejsce/<slug>.html.",
+  "tricks": [
+   "Lithuanian spellings found nothing (Butrimonys 0); try the Polish form (Butrym 7)."
+  ],
+  "test": {
+   "vars": {
+    "place": "Butrym"
+   },
+   "expect": "/en/miejsce/butrym\\w*(-\\d+)?\\.html",
+   "control": false
+  }
  },
  {
   "id": "by-archives",
@@ -881,10 +979,10 @@
   "coverage": "Millions of Jewish burials worldwide.",
   "login": "free",
   "automation": "manual",
-  "status": "unverified",
+  "status": "partial",
   "checked": "2026-12",
-  "recipe": "User signs in (free) and searches surname with country filter.",
-  "access_note": "Landing page reachable; search results need a JewishGen login (not tested)."
+  "recipe": "User logs in (free), then searches surname (phonetically like / exact / starts with) with region filter; the anonymous result page only says \"Log in to see results\".",
+  "access_note": "Tested in a browser: the anonymous search runs but every dataset is behind login."
  },
  {
   "id": "jew-litvaksig",
@@ -914,7 +1012,7 @@
  {
   "id": "jew-jri",
   "name": "JRI-Poland search",
-  "url": "https://jri-poland.org/",
+  "url": "https://jri-poland.org/search/",
   "countries": [
    "PL",
    "UA",
@@ -932,8 +1030,14 @@
   "automation": "manual",
   "status": "partial",
   "checked": "2026-12",
-  "recipe": "User searches in a browser.",
-  "access_note": "search.jri-poland.org did not connect from this machine (Dec 2026)."
+  "recipe": "User opens /search/, logs in with a free researcher account, and searches surname (phonetic by default), given name and town of register; town radius in miles is available.",
+  "access_note": "New search form loads anonymously and says \"This search is free. A JRI-Poland researcher account is required to view full results\"; its anonymous admin-ajax call answers 401. search.jri-poland.org still did not connect.",
+  "filters": [
+   {
+    "param": "surname_match_type / given_name_match_type / town_match_type",
+    "does": "phonetic (Beider-Morse) or exact (from the form)"
+   }
+  ]
  },
  {
   "id": "jew-gesher-galicia",
@@ -975,10 +1079,10 @@
   "coverage": "Inscriptions from Warsaw Okopowa and other Polish Jewish cemeteries (cemetery list under /list/, includes Brest).",
   "login": "none",
   "automation": "manual",
-  "status": "partial",
+  "status": "blocked",
   "checked": "2026-12",
-  "recipe": "User opens /search/, types the surname in Latin transliteration and submits.",
-  "access_note": "POST form with a CSRF token; submission from the preview browser and from a cookie-jar client returned 'Invalid CSRF token' (403)."
+  "recipe": "Give the user https://cemetery.jewish.org.pl/search/; if it shows \"Invalid CSRF token\", search the surname on JOWBR instead.",
+  "access_note": "The search form (surname only, posts to /results/) answered \"Invalid CSRF token\" in a real browser and to curl with a cookie jar (Dec 2026)."
  },
  {
   "id": "jew-yadvashem-names",
@@ -1110,11 +1214,11 @@
   "automation": "http",
   "status": "verified",
   "checked": "2026-12",
-  "recipe": "POST searchSurname (and searchFirstname, searchPlaceBirth); read 'Found: N'.",
+  "recipe": "POST searchSurname (and searchFirstname); read 'Found: N'.",
   "query": {
-   "url": "https://www.holocaust.cz/en/database-of-victims/",
+   "url": "https://www.holocaust.cz/en/database-of-victims/[[page/{page}/]]",
    "method": "POST",
-   "body": "searchSurname={surname}[[&searchFirstname={given}]][[&searchPlaceBirth={place}]]"
+   "body": "searchSurname={surname}[[&searchFirstname={given}]][[&searchDateBirthYear={year}]]"
   },
   "filters": [
    {
@@ -1128,7 +1232,11 @@
     "surname": "Kafka"
    },
    "expect": "Found: [1-9]"
-  }
+  },
+  "paging": "--page N.",
+  "tricks": [
+   "Place filters returned 0 even for Praha: do not rely on them. Birth year works (Kafka 1892: 2)."
+  ]
  },
  {
   "id": "jew-ushmm-hsv",
@@ -1145,10 +1253,14 @@
   "coverage": "Person records and lists, all victim groups.",
   "login": "none",
   "automation": "manual",
-  "status": "unverified",
+  "status": "blocked",
   "checked": "2026-12",
-  "recipe": "Give the user the link.",
-  "robots": "robots: closed (the search pages are disallowed for all agents)."
+  "recipe": "Give the user the link https://www.ushmm.org/online/hsv/person_advance_search.php and let them search by name.",
+  "robots": "User-agent: * disallows /online/hsv/person_advance_search.php? (query URLs); no rule names our agents.",
+  "access_note": "Open by robots policy (only query URLs disallowed for *), but curl gets HTTP 400 and the browser an empty page.",
+  "tricks": [
+   "Both known links failed for scripts (404 and 400, Dec 2026): start from ushmm.org in a browser."
+  ]
  },
  {
   "id": "jew-sztetl",
@@ -1188,5 +1300,106 @@
   "checked": "2026-12",
   "recipe": "Give the user the link.",
   "access_note": "403 Forbidden to scripts. Checked Dec 2026."
+ },
+ {
+  "id": "by-pomnim",
+  "name": "Pomnim.by burial database (Belarus)",
+  "url": "https://pomnim.by/en/search",
+  "countries": [
+   "BY"
+  ],
+  "types": [
+   "death",
+   "burial",
+   "cemetery"
+  ],
+  "content": "index",
+  "coverage": "787,571 burials, 5,544 cemeteries catalogued (site counter, Dec 2026); mostly 20th century, user and contractor supplied, far from complete.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "recipe": "GET /en/search?surname=<Russian spelling>, optionally &name=, &patronymic=, &birth_year=, &death_year=; each row gives life dates and ID.",
+  "query": {
+   "url": "https://pomnim.by/en/search?surname={surname}[[&name={given}]][[&birth_year={year}]][[&page={page}]]"
+  },
+  "filters": [
+   {
+    "param": "birth_year + birth_filter",
+    "does": "year of birth; filter exact/before/after (from the form, not tested)"
+   },
+   {
+    "param": "death_year + death_filter",
+    "does": "same for death (not tested)"
+   }
+  ],
+  "response": "HTML: name, ID, Latin transliteration, years of life, burial place.",
+  "tricks": [
+   "Type the surname in Cyrillic; the page adds the transliteration."
+  ],
+  "test": {
+   "vars": {
+    "surname": "Ковальский"
+   },
+   "expect": "Ковальский [А-ЯЁ][а-яё]+ [^<]*"
+  },
+  "checked": "2026-12",
+  "paging": "0-based: --page 1 is the second page."
+ },
+ {
+  "id": "ua-lychakiv-register",
+  "name": "Lychakiv Cemetery (Lviv) name register, Pamiec Bliskich",
+  "url": "https://pamiecbliskich.com/en/lychakiv-cemetery/",
+  "countries": [
+   "UA",
+   "PL"
+  ],
+  "types": [
+   "death",
+   "burial",
+   "cemetery"
+  ],
+  "content": "index",
+  "coverage": "Alphabetical list of preserved graves at Lychakiv incl. the Defenders of Lwow section: Polish name, birth and death years. Published in stages (updated April 2026).",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "recipe": "One page per initial letter: /en/lychakiv-cemetery/ is A, then /en/lychakiv-cemetery/<n>/ ; fetch the letter and grep the surname.",
+  "query": {
+   "url": "https://pamiecbliskich.com/en/lychakiv-cemetery/[[{page}/]]"
+  },
+  "response": "HTML table: name (maiden name in brackets), year of birth, year of death.",
+  "poland_tip": "Main source for Lwow Poles buried 1786-1945.",
+  "tricks": [
+   "Polish spelling; no search box for the register itself.",
+   "Page numbers: A none, B 2, C 3 ... K 11, L 12, M 13, N 14, S 19, W 23, Z 26."
+  ],
+  "test": {
+   "vars": {},
+   "expect": "Abdank Wanda",
+   "control": false
+  },
+  "checked": "2026-12"
+ },
+ {
+  "id": "lt-rossa-polonika",
+  "name": "Rossa cemetery (Vilnius) burials, baza.polonika.pl",
+  "url": "https://baza.polonika.pl/pl/cmentarze-cywilne/cmentarz-na-rossie-w-wilnie",
+  "countries": [
+   "LT",
+   "PL"
+  ],
+  "types": [
+   "cemetery",
+   "burial",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Alphabetical list of people buried at Rossa with death dates (partial; the Polish Institute heritage database).",
+  "login": "none",
+  "automation": "manual",
+  "status": "partial",
+  "recipe": "Open the page and browse the people list (200 per page: ?peoplePerPage=200&peoplePage=N); the q= name box did not filter from a script.",
+  "access_note": "Page loads for a script (3 MB). cmentarznarossie.uksw.edu.pl, rossa.sztuka.edu.pl and cmentarznarossie.info did not connect or resolve (Dec 2026).",
+  "checked": "2026-12"
  }
 ]

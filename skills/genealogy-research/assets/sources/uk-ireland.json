@@ -107,16 +107,16 @@
   "automation": "http",
   "status": "verified",
   "checked": "2026-12",
-  "recipe": "POST the search with the surname and one year_date[] per year; the page gives the total and lists missing years. Marriages and deaths have their own pages.",
+  "recipe": "POST surname and --year (required); the page gives the total. Marriages and deaths have their own pages.",
   "query": {
    "url": "https://www.lancashirebmd.org.uk/birthsearch.php",
    "method": "POST",
-   "body": "county=lancashire&lang=&year_date%5B%5D=1946&year_date%5B%5D=1947&year_date%5B%5D=1948&year_date%5B%5D=1949&year_date%5B%5D=1950&year_date%5B%5D=1951&year_date%5B%5D=1952&year_date%5B%5D=1953&year_date%5B%5D=1954&year_date%5B%5D=1955&year_date%5B%5D=1956&year_date%5B%5D=1957&year_date%5B%5D=1958&year_date%5B%5D=1959&year_date%5B%5D=1960&year_plus_minus_val=0&search_region%5B%5D=All&sort_by=alpha&search_district=all&surname={surname}&initial=&maiden_surname=&ignore_blank_mmn=no&ignore_flag=1&match=exact&csv_or_list=screen&submit=Display+Results"
+   "body": "county=lancashire&lang=&year_date%5B%5D={year}&year_plus_minus_val=0&search_region%5B%5D=All&sort_by=alpha&search_district=all&surname={surname}&initial=&maiden_surname=&ignore_blank_mmn=no&ignore_flag=1&match=exact&csv_or_list=screen&submit=Display+Results"
   },
   "filters": [
    {
     "param": "year_date[]",
-    "does": "years, repeat the parameter; the example searches 1946-1960",
+    "does": "birth year, required (--year); year_plus_minus_val=1,2,5,10 widens it (1955 +-5 = 18)",
     "values": "1837 onwards"
    },
    {
@@ -138,10 +138,14 @@
   "access_note": "Indexes include births under 100 years ago: use only for the deceased. Marriage and death requests not tested.",
   "test": {
    "vars": {
-    "surname": "Kowalski"
+    "surname": "Kowalski",
+    "year": "1955"
    },
    "expect": "Total records matching[^0-9]{0,40}[1-9]"
-  }
+  },
+  "tricks": [
+   "Kowalska is a separate query."
+  ]
  },
  {
   "id": "gb-gro",
@@ -221,7 +225,10 @@
     "surname": "KOWALSKI"
    },
    "expect": "\"hmctsgrant:surname\"\\s*:\\s*\"(?i:kowalski)\""
-  }
+  },
+  "tricks": [
+   "Kowalska is a separate query (21 against 109)."
+  ]
  },
  {
   "id": "gb-probate-calendar",
@@ -240,14 +247,11 @@
   "automation": "api",
   "status": "verified",
   "checked": "2026-12",
-  "recipe": "Search one death/grant year at a time with the surname; read textract:docContent for the entry text, then GET the page PDF from /api/csp/nxfile/default/{uid}/file:content/{file name}.pdf.",
+  "recipe": "Search one death/grant year at a time with the surname; read textract:docContent for the entry text, then GET the page PDF from /api/csp/nxfile/default/{uid}/file:content/{file name}.pdf. The year (--from) is required.",
   "query": {
-   "url": "https://probatesearch.service.gov.uk/api/csp/api/v1/search/pp/pp_cowindex_default_search/execute?pageProvider=pp_cowindex_default_search&currentPageIndex=0&hmcts_calendarindex_schema_year={from}&textract_schema_docContent={surname}",
+   "url": "https://probatesearch.service.gov.uk/api/csp/api/v1/search/pp/pp_cowindex_default_search/execute?pageProvider=pp_cowindex_default_search&currentPageIndex=0&hmcts_calendarindex_schema_year={year}&textract_schema_docContent={surname}",
    "headers": {
     "properties": "*"
-   },
-   "defaults": {
-    "from": "1950"
    }
   },
   "response": "JSON; each entry is a whole calendar page, not a person.",
@@ -259,7 +263,7 @@
   "test": {
    "vars": {
     "surname": "KOWALSKI",
-    "from": "1950"
+    "year": "1950"
    },
    "expect": "KOWALSKI [A-Z][a-z]+ of "
   }
@@ -287,7 +291,7 @@
   "checked": "2026-12",
   "recipe": "GET the query with the surname (no diacritics); narrow with sps.recordSeries, sps.heldByCode or dates; details at /API/records/v1/details/{id}, web page /details/r/{id}.",
   "query": {
-   "url": "https://discovery.nationalarchives.gov.uk/API/search/records?sps.searchQuery={surname}&sps.resultsPageSize=30&sps.page={page}",
+   "url": "https://discovery.nationalarchives.gov.uk/API/search/records?sps.searchQuery={surname}&sps.resultsPageSize=30&sps.page={page}[[&sps.dateFrom={from}-01-01]][[&sps.dateTo={to}-12-31]]",
    "defaults": {
     "page": "1"
    }
@@ -423,7 +427,7 @@
   "checked": "2026-12",
   "recipe": "GET data.json with text and a publication date range; open the notice PDF link for the entry. Wait 10 s between requests (robots Crawl-delay).",
   "query": {
-   "url": "https://www.thegazette.co.uk/all-notices/notice/data.json?text={surname}[[&start-publish-date={from}]][[&end-publish-date={to}]]&results-page={page}&results-page-size=100",
+   "url": "https://www.thegazette.co.uk/all-notices/notice/data.json?text={surname}[[&start-publish-date={from}-01-01]][[&end-publish-date={to}-12-31]]&results-page={page}&results-page-size=100",
    "defaults": {
     "page": "1"
    }
@@ -448,8 +452,8 @@
   "test": {
    "vars": {
     "surname": "Kowalski",
-    "from": "1946-01-01",
-    "to": "1960-12-31"
+    "from": "1946",
+    "to": "1960"
    },
    "expect": "class=.{0,3}highlight[^>]*>Kowalski"
   }
@@ -520,11 +524,12 @@
   "checked": "2026-12",
   "recipe": "GET ?s=surname; each result heading is a person, followed by service number, rank, trade and birth date; page with /en/page/N/?s=.",
   "query": {
-   "url": "https://listakrzystka.pl/en/?s={surname}"
+   "url": "https://listakrzystka.pl/en/[[page/{page}/]]?s={surname}"
   },
-  "paging": "10 per page: /en/page/2/?s=",
+  "paging": "30 per --page.",
   "tricks": [
-   "Former surnames in brackets also match."
+   "Former surnames in brackets also match.",
+   "Diacritics are folded; Kowalska is a separate query."
   ],
   "poland_tip": "Date of birth identifies the parish record to look for; service number is the key for a service-record request.",
   "test": {
@@ -635,7 +640,10 @@
     "surname": "Kowalski"
    },
    "expect": "[1-9][0-9]* names found"
-  }
+  },
+  "tricks": [
+   "Exact surname: Kowalski 21, Kowalska 1."
+  ]
  },
  {
   "id": "ie-historicgraves",
@@ -707,7 +715,7 @@
   "checked": "2026-12",
   "recipe": "GET the query with surname and census_year; narrow by firstname and county; form images are PDFs at /census/image/{name}.pdf.",
   "query": {
-   "url": "https://api-census.nationalarchives.ie/census/query?surname={surname}[[&firstname={given}]][[&county={place}]][[&census_year={from}]]&limit=100"
+   "url": "https://api-census.nationalarchives.ie/census/query?surname={surname}[[&firstname={given}]][[&county={place}]][[&census_year={year}]]&limit=100"
   },
   "filters": [
    {
@@ -847,11 +855,22 @@
   "content": "index+scans",
   "coverage": "Property valuation of all Ireland, mid 19th century, by occupier",
   "login": "none",
-  "automation": "manual",
-  "status": "unverified",
+  "automation": "http",
+  "status": "verified",
   "checked": "2026-12",
-  "recipe": "Give the user the site; search by surname and county or parish.",
-  "access_note": "JavaScript app; search not tested."
+  "recipe": "GET /search/name/results?surname=<name>&county=<COUNTY>; results give occupier, lessor, townland, parish, barony and sheet.",
+  "query": {
+   "url": "https://griffiths.librariesireland.ie/search/name/results?surname={surname}[[&firstname={given}]][[&county={place}]][[&page={page}]]"
+  },
+  "test": {
+   "vars": {
+    "surname": "Murphy",
+    "place": "CORK"
+   },
+   "expect": "/record/\\d+\">MURPHY<",
+   "control": false
+  },
+  "paging": "25 per --page; 'N results for' gives the total."
  },
  {
   "id": "gb-proni-covenant",
@@ -891,7 +910,8 @@
     "surname": "Craig"
    },
    "expect": "<td>Craig</td><td>"
-  }
+  },
+  "limits": "Only the first 10 rows come back ('1 - 10 of N'; Craig 1712, James Craig 127): add --given."
  },
  {
   "id": "gb-proni-wills",
@@ -964,7 +984,7 @@
  {
   "id": "gb-scottishindexes",
   "name": "Scottish Indexes",
-  "url": "https://www.scottishindexes.com/search.aspx",
+  "url": "https://www.scottishindexes.com/",
   "countries": [
    "GB"
   ],
@@ -1046,9 +1066,10 @@
   "checked": "2026-12",
   "recipe": "GET the data API with text=; page with from and size.",
   "query": {
-   "url": "https://www.dhi.ac.uk/api/data/oldbailey_record?text={surname}&from=0&size=10"
+   "url": "https://www.dhi.ac.uk/api/data/oldbailey_record?text={surname}&from={offset}&size=10",
+   "page_size": 10
   },
-  "paging": "from, size; total in hits.total.",
+  "paging": "10 per --page; total in hits.total.",
   "limits": "text=Poland 2990.",
   "tricks": [
    "A name= parameter is ignored; use text=.",
@@ -1126,5 +1147,71 @@
   "checked": "2026-12",
   "recipe": "List the exact name, years and record set wanted and let the user search with their subscription or at a library.",
   "access_note": "Paid; not tested."
+ },
+ {
+  "id": "gb-polish-resettlement-camps",
+  "name": "Polish Resettlement Camps in the UK 1946 onwards",
+  "url": "https://polishresettlementcampsintheuk.co.uk/",
+  "countries": [
+   "GB"
+  ],
+  "types": [
+   "migration",
+   "military",
+   "gazetteer"
+  ],
+  "content": "reference",
+  "coverage": "Camp histories and a list of Polish Resettlement Corps camps with the army units in each (1946-1948). Not a name index.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "recipe": "Read /PRC/PRC.htm to match an ancestor's unit to a camp, then the camp page.",
+  "query": {
+   "url": "http://www.polishresettlementcampsintheuk.co.uk/PRC/PRC.htm"
+  },
+  "test": {
+   "vars": {},
+   "expect": "Hodgemoor"
+  },
+  "checked": "2026-12"
+ },
+ {
+  "id": "gb-manchester-burials",
+  "name": "Manchester burial records search",
+  "url": "https://www.burialrecords.manchester.gov.uk/",
+  "countries": [
+   "GB"
+  ],
+  "types": [
+   "burial",
+   "cemetery"
+  ],
+  "content": "index",
+  "coverage": "Manchester municipal cemeteries (not verified).",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "recipe": "Give the user the link; search by name.",
+  "access_note": "HTTP 403 to scripts (Dec 2026).",
+  "checked": "2026-12"
+ },
+ {
+  "id": "gb-nls-directories",
+  "name": "National Library of Scotland: Post Office directories",
+  "url": "https://digital.nls.uk/directories/",
+  "countries": [
+   "GB"
+  ],
+  "types": [
+   "directory"
+  ],
+  "content": "scans",
+  "coverage": "Scottish town and county directories (not verified).",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "recipe": "Give the user the link; browse by town and year.",
+  "access_note": "Shows a human verification page to scripts (Dec 2026).",
+  "checked": "2026-12"
  }
 ]

@@ -49,7 +49,7 @@ Lines marked (background) are general knowledge NOT checked for this guide: conf
   Try the year of death and the next one.
 - Irish census: `surname` is exact; use `surname__icontains` for O'/Mc variants. `birthplace__icontains=Poland`
   lists Polish-born residents (269 rows). The 1926 API uses `first_name`, the 1901/1911 one `firstname`.
-- Lancashire BMD: repeat `year_date[]` for every year wanted; `match=soundex` or `vague` for misspellings.
+- Lancashire BMD: one `--year` per query (required); `match=soundex` or `vague` for misspellings.
 - CWGC: use `Tab=close` after `exact` finds nothing; `Size=100`.
 
 ## Traps
@@ -91,3 +91,11 @@ Lines marked (background) are general knowledge NOT checked for this guide: conf
 - Isle of Man: `im-imuseum` (user) for newspapers and BMD; wartime internment of aliens on the island also shows
   up in the HO 396 cards (`gb-tna-aliens`).
 - Jersey: `je-jersey-heritage` (user; bot check). Guernsey has no entry yet.
+
+## Added in the second pass (Checked December 2026)
+- Irish land: `ie-griffiths` works from a script (surname, first name, county).
+- Polish camps after 1946: `gb-polish-resettlement-camps` lists Resettlement Corps camps and their units,
+  not names.
+- Blocked for scripts: Manchester burial search (403), NLS digitised directories (human verification). Give links.
+- Tried without result: Scottish Indexes search (error page), Glasnevin and Bradford bereavement (no answer),
+  Leeds, Edinburgh and Guernsey guessed addresses (404). Glasgow was not tested.

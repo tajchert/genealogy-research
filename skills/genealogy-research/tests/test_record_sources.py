@@ -34,6 +34,21 @@ class Fill(unittest.TestCase):
         self.assertEqual(r.unused(q, {"surname": "N", "from": "1900", "to": "1910"}), [])
         self.assertEqual(r.unused({"url": "{surname}[[{year}]]"}, {"surname": "N", "from": "1900", "to": "1900"}), [])
 
+    def test_year_and_range_translate(self):
+        rng, one = {"url": "[[{from}-{to}]]"}, {"url": "[[{year}]]"}
+        both = {"url": "[[r{from}-{to}]][[y{year}]]"}
+        self.assertEqual(r.request_for(rng, {"year": "1900"})[1], "1900-1900")
+        self.assertEqual(r.unused(rng, {"year": "1900"}), [])
+        self.assertEqual(r.request_for(one, {"from": "1900", "to": "1900"})[1], "1900")
+        self.assertEqual(r.request_for(both, {"from": "1900", "to": "1900"})[1], "r1900-1900")
+        self.assertEqual(r.request_for(both, {"year": "1900"})[1], "y1900")
+
+    def test_offset_and_optional_json_item(self):
+        q = {"url": "?s={offset}", "page_size": 20, "body": [{"$if": "given", "t": "{given}"}]}
+        self.assertEqual(r.request_for(q, {})[1:3], ("?s=0", b"[]"))
+        self.assertEqual(r.request_for(q, {"page": "3", "given": "Jan"})[1:3], ("?s=40", b'[{"t": "Jan"}]'))
+        self.assertEqual(r.unused(q, {"page": "3"}), [])
+
     def test_unencodable_letter_is_an_error(self):
         with self.assertRaises(UnicodeEncodeError):
             r.fill("{surname}", {"surname": "Wiśniewski"}, "iso-8859-1")

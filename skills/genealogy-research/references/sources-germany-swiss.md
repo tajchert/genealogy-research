@@ -23,7 +23,7 @@ there. Archion, Matricula and the eastern-territory archives are also covered in
    `de-des-kiel-deaths`, `de-des-juwel`.
 4. `de-greifx` for Pomerania, `de-allenstein-index` (user) for southern East Prussia.
 5. Burial and war: `de-grabsteine`, `de-volksbund`, `de-blf-sterbebilder` (Bavaria), `de-denkmalprojekt`.
-6. Persecution: `de-arolsen`, `de-gedenkbuch`, `de-stolpersteine-hamburg`.
+6. Persecution: `de-arolsen`, `de-gedenkbuch` (user), `de-stolpersteine-hamburg`.
 7. Migration: `de-bremen-passenger`, `de-oldenburg-emigrants`, `de-ancestry-hamburg-lists` (paid), `de-leobw`.
 8. Scans, no name search: `de-nrw-civil-registers`, `de-hessen-registers`, `de-matricula`, `de-archion`,
    `de-standesamt1-berlin`, `de-berlin-standesamt-registers`, `de-bremen-maus` (name indexes; sign-in).
@@ -47,9 +47,13 @@ Newspapers (`ddb_zeitungsportal`, `digipress`) and casualty lists (`compgen_verl
 - DES all-projects: exact surname, no wildcard, no diacritic folding. Run both spellings.
 - DES single project: `*` works and every form field must be sent, even empty. Surname may be empty, so a
   birthplace search is possible (Hannover `value07=Lodz`, Cologne `value07=Bromberg`).
-- DES pages are 0-based; 50 rows.
+- DES pages are 0-based, 50 rows, in the single projects too: compare the total and ask `--page 1`, 2 ...
 - Arolsen and grave databases include people who may still be living (children of displaced persons): report only the
-  deceased. A `de-arolsen` answer of exactly 1000 rows is cut off; add a year or a place.
+  deceased. A `de-arolsen` answer of exactly 1000 rows is cut off; add a year or a place,
+  or continue with `--page 1000`, `2000` (page = first row number). It also returns maiden-name and similar-sounding
+  matches.
+- Meta-search sources keep feminine forms apart (Kowalska); folding of Polish letters differs by database, so run
+  the spelling without diacritics.
 - Arolsen: put surname, given name and birth year in one string. Use the recipe; the web URL did not apply a query.
 - GOV `/api/` works with curl although its web pages are behind a bot check.
 - Meyers: download the list once, then one place page per id.
@@ -107,7 +111,7 @@ Newspapers (`ddb_zeitungsportal`, `digipress`) and casualty lists (`compgen_verl
 - Cloudflare check, also in a browser: `ch-enewspaperarchives`, `de-blackseagr`.
 - `de-volksbund`: bot check for scripts; the form loads in a browser.
 - Bern catalogue host asks for a proof-of-work check.
-- robots closed: `de-allenstein-index`, `de-adressbuecher` (all crawlers).
+- robots closed: `de-allenstein-index`, `de-adressbuecher`, `de-gedenkbuch` (all crawlers).
 - `de-bremen-maus` databases ask for an HTTP sign-in; hand the user the link.
 - `de-leobw` and `de-oldenburg-emigrants` robots name `ClaudeBot`; the latter is still allowed for single
   user-driven queries by the catalogue tool's `explicit` mode. Be sparing.

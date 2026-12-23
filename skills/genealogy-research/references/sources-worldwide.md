@@ -38,6 +38,9 @@ Fast queries, learned by testing:
 - Neuengamme has its own birthplace and country-of-birth fields (German names: Polen, Thorn-Mocker).
 - Dachau allows phonetic matching and a residence-town filter; use German town names (Litzmannstadt = Łódź).
 
+- Diacritics: Auschwitz and Stutthof do not fold them (Wiśniewski and Wisniewski differ): run both spellings.
+- Katyń shows only the first 12 per surname to scripts; `--given` brings that person to the top.
+
 Traps: birth years differ between camps; prisoners lied about age and occupation; German and Soviet spellings
 (Kasimierz, Warschau). Match on birth date plus birthplace, not on name.
 
@@ -53,7 +56,8 @@ Search first:
 4. Civilians: country guide first, then `fr-geneanet-cemeteries`, `gb-gravestonephotos`, `jew-jowbr`,
    `int-jewish-cemetery-project`.
 5. `int-findagrave` and `int-billiongraves`: robots rules close them to us. Give the user the link.
-6. No online index: `int-osm-overpass` finds the cemeteries around the village; then ask the parish or manager.
+6. No online index: `int-osm-overpass` finds the cemeteries around the village (public server often busy; retry);
+   then ask the parish or manager.
 
 ## Migration
 

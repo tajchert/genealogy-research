@@ -35,6 +35,12 @@
         "field": "familyName",
         "term": "{surname}",
         "op": "="
+       },
+       {
+        "$if": "given",
+        "field": "firstName",
+        "term": "{given}",
+        "op": "="
        }
       ]
      }
@@ -70,6 +76,7 @@
   "paging": "pageNum + pageSize (100 tested); data.totalHitCount, data.pageCount.",
   "response": "JSON data.hits[]: familyName, firstName, deathDateStart, county, certificateId, mothersMaidenName, birthDate, birthPlace (often null).",
   "tricks": [
+   "--place and --year are not sent: add those conditions to the JSON body by hand.",
    "Kowalski: 170 exact; mothersMaidenName=Kowalski: 104 - daughters' children you would not find by surname.",
    "An unsupported op gives HTTP 422.",
    "Feminine forms are separate rows: run Kowalska too, or op '*' with 'Kowalsk.*'"
@@ -119,6 +126,12 @@
         "field": "familyName",
         "term": "{surname}",
         "op": "="
+       },
+       {
+        "$if": "given",
+        "field": "firstName",
+        "term": "{given}",
+        "op": "="
        }
       ]
      }
@@ -150,6 +163,7 @@
   "paging": "as us-mn-deaths.",
   "response": "JSON data.hits[]: familyName, firstName, birthDateStart, county, mothersMaidenName, certificateNumber, imageFrontSHA256.",
   "tricks": [
+   "--place and --year are not sent: add those conditions to the JSON body by hand.",
    "Kowalski: 79 births; 118 with mother born Kowalski."
   ],
   "poland_tip": "Birth certificates give both parents and their birthplaces - often the only US source naming the village or partition.",
@@ -213,7 +227,7 @@
   "checked": "2026-12",
   "recipe": "GET results with Last= and at least one of B=birth, M=marriage, D=death (without them: 'No records found'). Each row links to the free register image.",
   "query": {
-   "url": "https://archives.novascotia.ca/vital-statistics/results/?B=birth&M=marriage&D=death&Last={surname}[[&First={given}]][[&sYear={from}]][[&eYear={to}]][[&County={place}]]"
+   "url": "https://archives.novascotia.ca/vital-statistics/results/?B=birth&M=marriage&D=death&Last={surname}[[&First={given}]][[&sYear={from}]][[&eYear={to}]][[&sYear={year}&eYear={year}]][[&County={place}]]"
   },
   "filters": [
    {
@@ -223,7 +237,7 @@
    },
    {
     "param": "sYear / eYear",
-    "does": "year range (Kowalski 1920-1930: 6 of 23)"
+    "does": "year range; --year sets both ends (Kowalski 1924: 1 of 23)"
    },
    {
     "param": "County",
@@ -238,7 +252,7 @@
     "does": "record types (marriages only: 11)"
    }
   ],
-  "paging": "25 per page, Start=26, 51, ...",
+  "paging": "25 per page, Start=26, 51, ...; --page is ignored",
   "response": "HTML table: name, place, date, 'view ... record' link.",
   "tricks": [
    "Last=ski&LastS=> lists everyone with a -ski ending (547).",
@@ -274,7 +288,7 @@
   "recipe": "POST ListView.php (the template searches deaths; change BthDthMge to Birth or Marriage for the others). Images/certificates are ordered for a fee by registration number.",
   "query": {
    "url": "https://vitalstats.gov.mb.ca/ListView.php",
-   "body": "BthDthMge=Death&lastname={surname}&LNameType=Match+Exactly&givenname=[[{given}]]&GNameType=Match+Any&city=[[{place}]]&PlaceType=Match+Any&year=[[{to}]]&DateType=Or+Earlier&Sort=Date(asc)&Upper=100&Lower=1"
+   "body": "BthDthMge=Death&lastname={surname}&LNameType=Match+Exactly&givenname=[[{given}]]&GNameType=Match+Any&city=[[{place}]]&PlaceType=Match+Any&year=&DateType=Or+Earlier[[&year={to}]][[&year={year}&DateType=Match+Year]]&Sort=Date(asc)&Upper=100&Lower=1"
   },
   "filters": [
    {
@@ -294,7 +308,7 @@
    {
     "param": "year + DateType",
     "does": "year",
-    "values": "Or Earlier (Kowalski 1930: 18), Or Later, Match Year (not confirmed: returned nothing)"
+    "values": "Match Year (--year), Or Earlier (--to; Kowalski 1930: 18 deaths), Or Later (1930: 29); --from is ignored"
    },
    {
     "param": "Sort",
@@ -302,12 +316,12 @@
     "values": "Surname(asc), Surname(desc), Date(asc), Date(desc)"
    }
   ],
-  "wildcards": "Match Any is a substring match (Kowal 69); 'Kowal*' returned 343.",
+  "wildcards": "Match Any is a substring match (Kowal: 69 deaths); 'Kowal*' also works in the template's exact mode (69).",
   "paging": "Lower/Upper row numbers; max 100 per page.",
   "response": "HTML: LAST NAME, GIVEN NAMES, date, place, age, registration number.",
   "tricks": [
    "Marriage rows give both bride's and groom's names; women appear under maiden name there.",
-   "The year filter is 'Or Earlier' here; empty year means all."
+   "--year is that one year, --to is that year or earlier; neither means all."
   ],
   "poland_tip": "Registration numbers let you order the registration, which names parents and birthplaces.",
   "robots": "no robots.txt",
@@ -381,7 +395,7 @@
    {
     "param": "type",
     "does": "match mode",
-    "values": "exact-match, match-first (Kow: 400 Haller rows), wild-card (tested patterns gave 0)"
+    "values": "exact-match, match-first (Kow: exactly 400 Haller rows, possibly a cap), wild-card (tested patterns gave 0)"
    },
    {
     "param": "first_name",
@@ -391,6 +405,7 @@
   "paging": "none: every hit on one page (357 rows seen).",
   "response": "HTML result blocks: name, database, date or place; 'Discovered N results'.",
   "tricks": [
+   "Exact match keeps -ski and -ska apart (run both); diacritics are folded (Wiśniewski = Wisniewski, tested on Haller).",
    "Kowalski: 213 rows.",
    "Given names are as in the source, mostly Polish forms (Wojciech, not Albert); try both."
   ],
@@ -428,7 +443,7 @@
    {
     "param": "type",
     "does": "match mode",
-    "values": "exact-match, match-first (Kow: 400 Haller rows), wild-card (tested patterns gave 0)"
+    "values": "exact-match, match-first (Kow: exactly 400 Haller rows, possibly a cap), wild-card (tested patterns gave 0)"
    },
    {
     "param": "first_name",
@@ -438,6 +453,7 @@
   "paging": "none: every hit on one page (357 rows seen).",
   "response": "HTML result blocks: name, database, date or place; 'Discovered N results'.",
   "tricks": [
+   "Exact match keeps -ski and -ska apart (run both); diacritics are folded (Wiśniewski = Wisniewski, tested on Haller).",
    "Kowalski: 210 rows.",
    "Given names are as in the source, mostly Polish forms (Wojciech, not Albert); try both."
   ],
@@ -475,7 +491,7 @@
    {
     "param": "type",
     "does": "match mode",
-    "values": "exact-match, match-first (Kow: 400 Haller rows), wild-card (tested patterns gave 0)"
+    "values": "exact-match, match-first (Kow: exactly 400 Haller rows, possibly a cap), wild-card (tested patterns gave 0)"
    },
    {
     "param": "first_name",
@@ -485,6 +501,7 @@
   "paging": "none: every hit on one page (357 rows seen).",
   "response": "HTML result blocks: name, database, date or place; 'Discovered N results'.",
   "tricks": [
+   "Exact match keeps -ski and -ska apart (run both); diacritics are folded (Wiśniewski = Wisniewski, tested on Haller).",
    "Kowalski: 473 rows.",
    "Given names are as in the source, mostly Polish forms (Wojciech, not Albert); try both."
   ],
@@ -521,7 +538,7 @@
    {
     "param": "type",
     "does": "match mode",
-    "values": "exact-match, match-first (Kow: 400 Haller rows), wild-card (tested patterns gave 0)"
+    "values": "exact-match, match-first (Kow: exactly 400 Haller rows, possibly a cap), wild-card (tested patterns gave 0)"
    },
    {
     "param": "first_name",
@@ -531,6 +548,7 @@
   "paging": "none: every hit on one page (357 rows seen).",
   "response": "HTML result blocks: name, database, date or place; 'Discovered N results'.",
   "tricks": [
+   "Exact match keeps -ski and -ska apart (run both); diacritics are folded (Wiśniewski = Wisniewski, tested on Haller).",
    "Kowalski: 357 rows (bride or groom).",
    "Given names are as in the source, mostly Polish forms (Wojciech, not Albert); try both."
   ],
@@ -567,7 +585,7 @@
    {
     "param": "type",
     "does": "match mode",
-    "values": "exact-match, match-first (Kow: 400 Haller rows), wild-card (tested patterns gave 0)"
+    "values": "exact-match, match-first (Kow: exactly 400 Haller rows, possibly a cap), wild-card (tested patterns gave 0)"
    },
    {
     "param": "first_name",
@@ -577,6 +595,7 @@
   "paging": "none: every hit on one page (357 rows seen).",
   "response": "HTML result blocks: name, database, date or place; 'Discovered N results'.",
   "tricks": [
+   "Exact match keeps -ski and -ska apart (run both); diacritics are folded (Wiśniewski = Wisniewski, tested on Haller).",
    "Kowalski: 254 rows.",
    "Given names are as in the source, mostly Polish forms (Wojciech, not Albert); try both."
   ],
@@ -614,7 +633,7 @@
    {
     "param": "type",
     "does": "match mode",
-    "values": "exact-match, match-first (Kow: 400 Haller rows), wild-card (tested patterns gave 0)"
+    "values": "exact-match, match-first (Kow: exactly 400 Haller rows, possibly a cap), wild-card (tested patterns gave 0)"
    },
    {
     "param": "first_name",
@@ -624,6 +643,7 @@
   "paging": "none: every hit on one page (357 rows seen).",
   "response": "HTML result blocks: name, database, date or place; 'Discovered N results'.",
   "tricks": [
+   "Exact match keeps -ski and -ska apart (run both); diacritics are folded (Wiśniewski = Wisniewski, tested on Haller).",
    "Kowalski: 233 rows.",
    "Given names are as in the source, mostly Polish forms (Wojciech, not Albert); try both."
   ],
@@ -660,7 +680,7 @@
    {
     "param": "type",
     "does": "match mode",
-    "values": "exact-match, match-first (Kow: 400 Haller rows), wild-card (tested patterns gave 0)"
+    "values": "exact-match, match-first (Kow: exactly 400 Haller rows, possibly a cap), wild-card (tested patterns gave 0)"
    },
    {
     "param": "first_name",
@@ -670,6 +690,7 @@
   "paging": "none: every hit on one page (357 rows seen).",
   "response": "HTML result blocks: name, database, date or place; 'Discovered N results'.",
   "tricks": [
+   "Exact match keeps -ski and -ska apart (run both); diacritics are folded (Wiśniewski = Wisniewski, tested on Haller).",
    "Kowalski: 1,524 rows.",
    "Given names are as in the source, mostly Polish forms (Wojciech, not Albert); try both."
   ],
@@ -746,6 +767,7 @@
   "paging": "10 per page; page links are form posts.",
   "response": "HTML: Name, Rank & Branch, War Period, Date of Birth, Date of Death, Buried At, Cemetery.",
   "tricks": [
+   "No feminine folding: Kowalska exact gave nothing. The template is exact; use lastNameOpt=2 with a stem for variants. --year is the birth year (Kowalski 1920: 40; given John: 61).",
    "Kowalski exact: about 979 rows, so add first name or a year."
   ],
   "poland_tip": "Exact birth dates of US-born sons of immigrants, useful to tie families.",
@@ -806,14 +828,14 @@
   "checked": "2026-12",
   "recipe": "GET the display-partial-records URL twice in one cookie session: the first answer is a 'Please Wait' page, the second the table. Open record-detail links for birth year and birthplace.",
   "query": {
-   "url": "https://aad.archives.gov/aad/display-partial-records.jsp?dt=893&sc=24994%2C24995%2C24996%2C24998%2C24997%2C24993%2C24981%2C24983&cat=all&tf=F&bc=%2Csl%2Cfd&q={surname}&btnSearch=Search",
+   "url": "https://aad.archives.gov/aad/display-partial-records.jsp?dt=893&sc=24994%2C24995%2C24996%2C24998%2C24997%2C24993%2C24981%2C24983&cat=all&tf=F&bc=%2Csl%2Cfd&q={surname}&btnSearch=Search[[&pg={page}]]",
    "steps": [
     {
-     "url": "https://aad.archives.gov/aad/display-partial-records.jsp?dt=893&sc=24994%2C24995%2C24996%2C24998%2C24997%2C24993%2C24981%2C24983&cat=all&tf=F&bc=%2Csl%2Cfd&q={surname}&btnSearch=Search"
+     "url": "https://aad.archives.gov/aad/display-partial-records.jsp?dt=893&sc=24994%2C24995%2C24996%2C24998%2C24997%2C24993%2C24981%2C24983&cat=all&tf=F&bc=%2Csl%2Cfd&q={surname}&btnSearch=Search[[&pg={page}]]"
     }
    ]
   },
-  "paging": "&mtch=<total>&pg=2; results per page 10, 20 or 50",
+  "paging": "--page N (&pg=N, tested page 2); 10 per page by default, 20 or 50 offered",
   "limits": "over 1000 hits: no sort or download",
   "tricks": [
    "'Kowalski' gives 868 records"
@@ -860,8 +882,8 @@
    },
    {
     "param": "items_per_page",
-    "does": "page size (not tested)",
-    "values": "number"
+    "does": "page size; other values are rejected",
+    "values": "3, 9, 21, 30, 45 or Max"
    }
   ],
   "test": {
@@ -1443,7 +1465,7 @@
   "status": "verified",
   "recipe": "GET https://www.nycmarriageindex.com/solrsearch/?q=record_surnames:<SURNAME>&wt=json&rows=100 (the same Solr call the search page makes). Add AND record_givennames:<NAME> and fq ranges; read response.numFound and response.docs.",
   "query": {
-   "url": "https://www.nycmarriageindex.com/solrsearch/?q=record_surnames:{surname}[[+AND+record_givennames:{given}]][[&fq=record_year:%5B{from}-01-01T00:00:00Z+TO+{to}-12-31T00:00:00Z%5D]]&wt=json&rows=100"
+   "url": "https://www.nycmarriageindex.com/solrsearch/?q=record_surnames:{surname}[[+AND+record_givennames:{given}]][[&fq=record_year:%5B{from}-01-01T00:00:00Z+TO+{to}-12-31T00:00:00Z%5D]][[&fq=record_year:%5B{year}-01-01T00:00:00Z+TO+{year}-12-31T00:00:00Z%5D]]&wt=json&rows=100"
   },
   "filters": [
    {
@@ -1464,7 +1486,7 @@
    {
     "param": "fq=record_year:[YYYY-01-01T00:00:00Z TO YYYY-12-31T00:00:00Z]",
     "does": "year range",
-    "values": "both ends"
+    "values": "both ends; --year sets both"
    },
    {
     "param": "record_borough:X",
@@ -1507,7 +1529,7 @@
   "status": "verified",
   "recipe": "GET https://www.newjerseydeathindex.com/solrsearch/?q=record_surnames:<SURNAME>&wt=json&rows=100 (the same Solr call the search page makes). Add AND record_givennames:<NAME> and fq ranges; read response.numFound and response.docs.",
   "query": {
-   "url": "https://www.newjerseydeathindex.com/solrsearch/?q=record_surnames:{surname}[[+AND+record_givennames:{given}]][[&fq=record_date_death:%5B{from}-01-01T00:00:00Z+TO+{to}-12-31T00:00:00Z%5D]]&wt=json&rows=100"
+   "url": "https://www.newjerseydeathindex.com/solrsearch/?q=record_surnames:{surname}[[+AND+record_givennames:{given}]][[&fq=record_date_death:%5B{from}-01-01T00:00:00Z+TO+{to}-12-31T00:00:00Z%5D]][[&fq=record_date_death:%5B{year}-01-01T00:00:00Z+TO+{year}-12-31T00:00:00Z%5D]]&wt=json&rows=100"
   },
   "filters": [
    {
@@ -1528,7 +1550,7 @@
    {
     "param": "fq=record_date_death:[YYYY-01-01T00:00:00Z TO YYYY-12-31T00:00:00Z]",
     "does": "year range",
-    "values": "both ends"
+    "values": "both ends; --year sets both"
    }
   ],
   "wildcards": "* and trailing ~ (Solr syntax) work in q",
@@ -1567,7 +1589,7 @@
   "status": "verified",
   "recipe": "GET https://connecticutgenealogy.org/solrsearch/?q=record_surnames:<SURNAME>&wt=json&rows=100 (the same Solr call the search page makes). Add AND record_givennames:<NAME> and fq ranges; read response.numFound and response.docs.",
   "query": {
-   "url": "https://connecticutgenealogy.org/solrsearch/?q=record_surnames:{surname}[[+AND+record_givennames:{given}]][[&fq=record_date_formatted:%5B{from}-01-01T00:00:00Z+TO+{to}-12-31T00:00:00Z%5D]]&wt=json&rows=100"
+   "url": "https://connecticutgenealogy.org/solrsearch/?q=record_surnames:{surname}[[+AND+record_givennames:{given}]][[&fq=record_date_formatted:%5B{from}-01-01T00:00:00Z+TO+{to}-12-31T00:00:00Z%5D]][[&fq=record_date_formatted:%5B{year}-01-01T00:00:00Z+TO+{year}-12-31T00:00:00Z%5D]]&wt=json&rows=100"
   },
   "filters": [
    {
@@ -1588,7 +1610,7 @@
    {
     "param": "fq=record_date_formatted:[YYYY-01-01T00:00:00Z TO YYYY-12-31T00:00:00Z]",
     "does": "year range",
-    "values": "both ends"
+    "values": "both ends; --year sets both"
    },
    {
     "param": "record_type:X",
@@ -1635,7 +1657,7 @@
   "status": "verified",
   "recipe": "GET https://www.missouribirthindex.com/solrsearch/?q=record_surnames:<SURNAME>&wt=json&rows=100 (the same Solr call the search page makes). Add AND record_givennames:<NAME> and fq ranges; read response.numFound and response.docs.",
   "query": {
-   "url": "https://www.missouribirthindex.com/solrsearch/?q=record_surnames:{surname}[[+AND+record_givennames:{given}]][[&fq=record_date_birth_formatted:%5B{from}-01-01T00:00:00Z+TO+{to}-12-31T00:00:00Z%5D]]&wt=json&rows=100"
+   "url": "https://www.missouribirthindex.com/solrsearch/?q=record_surnames:{surname}[[+AND+record_givennames:{given}]][[&fq=record_date_birth_formatted:%5B{from}-01-01T00:00:00Z+TO+{to}-12-31T00:00:00Z%5D]][[&fq=record_date_birth_formatted:%5B{year}-01-01T00:00:00Z+TO+{year}-12-31T00:00:00Z%5D]]&wt=json&rows=100"
   },
   "filters": [
    {
@@ -1656,7 +1678,7 @@
    {
     "param": "fq=record_date_birth_formatted:[YYYY-01-01T00:00:00Z TO YYYY-12-31T00:00:00Z]",
     "does": "year range",
-    "values": "both ends"
+    "values": "both ends; --year sets both"
    }
   ],
   "wildcards": "* and trailing ~ (Solr syntax) work in q",
@@ -1694,7 +1716,7 @@
   "status": "verified",
   "recipe": "GET https://www.missourideathindex.com/solrsearch/?q=record_surnames:<SURNAME>&wt=json&rows=100 (the same Solr call the search page makes). Add AND record_givennames:<NAME> and fq ranges; read response.numFound and response.docs.",
   "query": {
-   "url": "https://www.missourideathindex.com/solrsearch/?q=record_surnames:{surname}[[+AND+record_givennames:{given}]][[&fq=record_date_death_formatted:%5B{from}-01-01T00:00:00Z+TO+{to}-12-31T00:00:00Z%5D]]&wt=json&rows=100"
+   "url": "https://www.missourideathindex.com/solrsearch/?q=record_surnames:{surname}[[+AND+record_givennames:{given}]][[&fq=record_date_death_formatted:%5B{from}-01-01T00:00:00Z+TO+{to}-12-31T00:00:00Z%5D]][[&fq=record_date_death_formatted:%5B{year}-01-01T00:00:00Z+TO+{year}-12-31T00:00:00Z%5D]]&wt=json&rows=100"
   },
   "filters": [
    {
@@ -1715,7 +1737,7 @@
    {
     "param": "fq=record_date_death_formatted:[YYYY-01-01T00:00:00Z TO YYYY-12-31T00:00:00Z]",
     "does": "year range",
-    "values": "both ends"
+    "values": "both ends; --year sets both"
    }
   ],
   "wildcards": "* and trailing ~ (Solr syntax) work in q",
@@ -1822,9 +1844,10 @@
     "values": "necrology, news, both"
    }
   ],
-  "paging": "100 per page, &pg=N",
+  "paging": "--page N (&pg=N); page size varies (120 links with both, 70 with necrology)",
   "response": "HTML list of name links",
   "tricks": [
+   "searchType=both gave 60 necrology + 60 news links per page; &pg=2 (--page 2) returns different records. No total seen: page on until nothing new.",
    "Necrology hits also list people whose notice only mentions the surname (married daughters, relatives), so read the whole list",
    "Search maiden and married names"
   ],
@@ -1854,7 +1877,7 @@
   "status": "verified",
   "recipe": "Socrata API: GET https://data.ct.gov/resource/psf6-3vsu.json?$where=upper(lastname)='SURNAME'&$limit=1000; request the certificate from the clerk of the town shown.",
   "query": {
-   "url": "https://data.ct.gov/resource/psf6-3vsu.json?$where=upper(lastname)=upper('{surname}')[[+AND+upper(firstname)=upper('{given}')]]&$limit=1000&$order=date"
+   "url": "https://data.ct.gov/resource/psf6-3vsu.json?$where=upper(lastname)=upper('{surname}')[[+AND+upper(firstname)=upper('{given}')]][[+AND+upper(city)=upper('{place}')]][[+AND+date+between+'{from}-01-01'+and+'{to}-12-31']][[+AND+date+between+'{year}-01-01'+and+'{year}-12-31']]&$limit=1000&$order=date"
   },
   "filters": [
    {
@@ -1870,7 +1893,8 @@
   "paging": "$limit / $offset",
   "response": "JSON array: firstname, lastname, date, city",
   "tricks": [
-   "Kowalski: 483 rows"
+   "Kowalski: 483 rows; 1960-1970: 61; 1950: 10; --place New Britain: 35 (--place is the town)",
+   "Exact surname: -ski and -ska are separate; use like 'KOWALSK%'"
   ],
   "poland_tip": "Gives the town clerk to ask for the certificate with parents and birthplace.",
   "licence": "Connecticut open data",
@@ -1958,10 +1982,11 @@
   "status": "verified",
   "recipe": "GET the FeatureServer query with where=UPPER(LAST_NAME)='SURNAME' (SQL; LIKE 'KOWAL%' works), outFields=*&returnGeometry=false&f=json. returnCountOnly=true for counts.",
   "query": {
-   "url": "https://services1.arcgis.com/AVP60cs0Q9PEA8rH/arcgis/rest/services/Cemetery_Plots/FeatureServer/0/query?where=UPPER(LAST_NAME)%3DUPPER(%27{surname}%27)&outFields=CEMETERY_NAME,FIRST_NAME,LAST_NAME,DATE_OF_BURIAL,DECEASED_AGE,SECTION,BLOCK,LOT&returnGeometry=false&f=json"
+   "url": "https://services1.arcgis.com/AVP60cs0Q9PEA8rH/arcgis/rest/services/Cemetery_Plots/FeatureServer/0/query?where=UPPER(LAST_NAME)%3DUPPER(%27{surname}%27)[[+AND+UPPER(FIRST_NAME)+LIKE+UPPER(%27{given}%25%27)]][[+AND+DATE_OF_BURIAL%3E%3D%27{from}%27+AND+DATE_OF_BURIAL%3C%3D%27{to}-Z%27]][[+AND+DATE_OF_BURIAL+LIKE+%27{year}-%25%27]]&outFields=CEMETERY_NAME,FIRST_NAME,LAST_NAME,DATE_OF_BURIAL,DECEASED_AGE,SECTION,BLOCK,LOT&returnGeometry=false&f=json"
   },
   "response": "JSON features[].attributes: CEMETERY_NAME, FIRST_NAME, LAST_NAME, DATE_OF_BURIAL (YYYY-MON), DECEASED_AGE, SECTION, BLOCK, LOT",
   "tricks": [
+   "--given is a first-name prefix, --year and --from/--to filter the burial year; --place is ignored. -ski and -ska are separate rows.",
    "Kowalski 13, Kowal* 35"
   ],
   "poland_tip": "Age at death plus burial month narrows the birth year; neighbouring lots often hold relatives.",
@@ -2029,11 +2054,12 @@
   "status": "verified",
   "recipe": "GET the Socrata resource with $where=upper(last_name)='SURNAME' (also upper(maiden_name)); $limit up to 50000; $select=count(*) for counts.",
   "query": {
-   "url": "https://data.winnipeg.ca/resource/iibp-28fx.json?$where=upper(last_name)=upper(%27{surname}%27)+OR+upper(maiden_name)=upper(%27{surname}%27)&$limit=1000"
+   "url": "https://data.winnipeg.ca/resource/iibp-28fx.json?$where=(upper(last_name)=upper(%27{surname}%27)+OR+upper(maiden_name)=upper(%27{surname}%27))[[+AND+upper(first_name)+like+upper(%27{given}%25%27)]][[+AND+date_of_death+between+%27{from}-01-01%27+and+%27{to}-12-31T23:59:59%27]][[+AND+date_of_death+between+%27{year}-01-01%27+and+%27{year}-12-31T23:59:59%27]]&$limit=1000"
   },
   "response": "JSON rows: last_name, first_name, middle_name, maiden_name, age, date_of_death, date_of_burial, cemetery, section_lot_grave",
   "poland_tip": "Winnipeg was the main gateway for Polish and Ukrainian settlers on the Prairies; search maiden names too.",
   "tricks": [
+   "--given is a first-name prefix, --year and --from/--to filter the death date (not the burial date). -ski and -ska are separate.",
    "Search Polish spellings and truncated forms: $where=upper(last_name) like 'KOWAL%'"
   ],
   "test": {
@@ -2191,7 +2217,7 @@
   "automation": "manual",
   "status": "unverified",
   "recipe": "User: open in a normal browser.",
-  "access_note": "Did not connect from the test machine (40 s timeout); may be a network restriction."
+  "access_note": "Did not connect from the test machine (40 s timeout, later a DNS failure); may be a network restriction or a dead host."
  },
  {
   "login": "none",

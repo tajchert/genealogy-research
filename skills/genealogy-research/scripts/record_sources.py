@@ -81,8 +81,13 @@ def fill(template, vals, enc="utf-8", quote=True):
 
 def merged(q, vals):
     out = {**(q.get("defaults") or {}), **{k: v for k, v in vals.items() if v not in (None, "")}}
-    if out.get("from") and out.get("from") == out.get("to"):
-        out.setdefault("year", out["from"])
+    slots = set(SLOT.findall(json.dumps([q["url"], q.get("body"), q.get("steps")])))
+    if out.get("year") and "year" not in slots and not out.get("from") and not out.get("to"):
+        out["from"] = out["to"] = out["year"]       # the source only knows ranges
+    elif out.get("from") and out.get("from") == out.get("to") and "from" not in slots:
+        out.setdefault("year", out["from"])         # the source only knows single years
+    if q.get("page_size"):
+        out["offset"] = str((max(int(out.get("page") or 1), 1) - 1) * q["page_size"])
     return out
 
 
@@ -104,6 +109,10 @@ def unused(q, vals):
         walk([part["url"], part.get("body"), part.get("headers")])
     if "year" in sent and vals.get("from") == vals.get("to"):
         sent |= {"from", "to"}
+    if {"from", "to"} <= sent:
+        sent.add("year")
+    if "offset" in sent:
+        sent.add("page")
     return sorted(given - sent)
 
 
@@ -122,12 +131,13 @@ def request_for(q, vals):
             def walk(x):
                 if isinstance(x, dict):
                     return {k: walk(v) for k, v in x.items()}
-                if isinstance(x, list):
-                    return [walk(v) for v in x]
+                if isinstance(x, list):             # {"$if": "given", ...}: item dropped without --given
+                    return [walk({k: w for k, w in v.items() if k != "$if"} if isinstance(v, dict) else v)
+                            for v in x if not isinstance(v, dict) or "$if" not in v or vals.get(v["$if"])]
                 if not isinstance(x, str):
                     return x
                 v = fill(x, vals, quote=False)
-                return int(v) if x == "{page}" and v.isdigit() else v
+                return int(v) if x in ("{page}", "{offset}") and v.isdigit() else v
             body = json.dumps(walk(b), ensure_ascii=False).encode()
             headers.setdefault("Content-Type", "application/json")
     return q.get("method", "POST" if body is not None else "GET"), url, body, headers
@@ -287,6 +297,8 @@ def validate(sources):
             bad("checked must be YYYY-MM")
         if not isinstance(s.get("recipe"), str):
             bad("recipe must be one string")
+        if not isinstance(s.get("tricks") or [], list):
+            bad("tricks must be a list")
         q = s.get("query")
         if s.get("automation") in ("api", "http") and s.get("status") == "verified":
             if not q or not s.get("test"):

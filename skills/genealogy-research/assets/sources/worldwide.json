@@ -32,7 +32,8 @@
   "tricks": [
    "The pattern searches names only, not birthplace: 'Latowicz' returns people whose name contains it.",
    "A given name after the surname narrows ('Kowalski Jan' 37).",
-   "Feminine forms are separate: search the stem (Kowalsk) or run -ska/-cka as well"
+   "Feminine forms are separate: search the stem (Kowalsk) or run -ska/-cka as well",
+   "Diacritics are not folded (Wiśniewski 175, Wisniewski 229): run both."
   ],
   "poland_tip": "miejsce_ur and data_ur point straight to the birth parish.",
   "limits": "Undocumented backend of the official search page; it may move. No birthplace filter."
@@ -86,7 +87,8 @@
   "tricks": [
    "Search miejsce_ur alone to list everyone born in a village (Latowicz: 2).",
    "A message 'Za dużo osób' means add another field.",
-   "Try the German and the Polish town name: Warschau 12 Kowalski, Warszawa 0."
+   "Try the German and the Polish town name: Warschau 12 Kowalski, Warszawa 0.",
+   "Diacritics are not folded (with Warschau: Wisniewski 8, Wiśniewski 0): type the name without them, then with."
   ],
   "poland_tip": "Birthplace and residence are given; try German spellings too.",
   "test": {
@@ -116,16 +118,18 @@
   "checked": "2026-12",
   "recipe": "GET the grid endpoint with ooid=1 and search_nazwisko (add search_imie); read name, birth date, death date and source from rows[].cell.",
   "query": {
-   "url": "https://en.gross-rosen.eu/wp-content/themes/gross-rosen/baza-wiezniow.php?ooid=1&search_nazwisko={surname}[[&search_imie={given}]]&rows=100&page={page}&sidx=nazwisko&sord=asc",
+   "url": "https://en.gross-rosen.eu/wp-content/themes/gross-rosen/baza-wiezniow.php?ooid=1&search_nazwisko={surname}[[&search_imie={given}]]",
+   "body": "_search=false&rows=100&page={page}&sidx=nazwisko&sord=asc",
    "defaults": {
     "page": "1"
    }
   },
-  "paging": "page=N, rows per page set by rows.",
+  "paging": "rows and page are POST fields (in the URL they are ignored: 10 rows, page 1). 100 rows per page; 'total' is the page count, 'records' the hit count.",
   "response": "JSON {page,total,records,rows:[{id,cell:[surname,given,born,died,source]}]}.",
   "tricks": [
    "Without ooid=1 the filters are silently ignored and the whole base comes back.",
-   "Old German spellings occur (Kasimierz)."
+   "Old German spellings occur (Kasimierz).",
+   "Surname is a prefix match (Kowalsk = Kowalski = 14); diacritics are folded."
   ],
   "test": {
    "vars": {
@@ -166,7 +170,10 @@
    },
    "expect": "openPersonInfoBox\\(\\'\\d+\\'\\);\\\\?\"?>[^<]*Kowalski"
   },
-  "limits": "Dead only; the person detail call was not replayed by script."
+  "limits": "Dead only; the person detail call was not replayed by script.",
+  "tricks": [
+   "Feminine forms are separate (Kowalski 162, Kowalska 123 links); diacritics are folded."
+  ]
  },
  {
   "id": "int-dachau-stevemorse",
@@ -186,7 +193,7 @@
   "checked": "2026-12",
   "recipe": "GET with lastnameMax and lastnameKind; add townMax (residence) or a birthyear range. 50 records per page.",
   "query": {
-   "url": "https://stevemorse.org/dachau/dachau.php?lastnameMax={surname}&lastnameKind=exact"
+   "url": "https://stevemorse.org/dachau/dachau.php?lastnameMax={surname}&lastnameKind=exact[[&birthyearMin={from}&birthyearMax={to}&birthyearKind=between]]"
   },
   "filters": [
    {
@@ -211,7 +218,10 @@
    },
    "expect": "records \\d+ to \\d+ out of \\d+"
   },
-  "poland_tip": "Birth place column; German names of towns (Litzmannstadt = Łódź)."
+  "poland_tip": "Birth place column; German names of towns (Litzmannstadt = Łódź).",
+  "tricks": [
+   "--from/--to is the birth year range (kowalski 143, 1900-1910: 35). Feminine forms are separate (kowalska 4). townMax is residence, add it to the URL by hand (Warschau 28)."
+  ]
  },
  {
   "id": "de-neuengamme-deaths",
@@ -282,17 +292,20 @@
   "checked": "2026-12",
   "recipe": "GET /query/<surname>. Rows give full name, father's name, birth year and cemetery.",
   "query": {
-   "url": "https://ksiegicmentarne.muzeumkatynskie.pl/query/{surname}"
+   "url": "https://ksiegicmentarne.muzeumkatynskie.pl/query/{surname}[[%20{given}]]"
   },
   "response": "HTML list 'Given SURNAME, s. <father>, ur. <year>, <cemetery>'.",
-  "paging": "Paginated (Kowalski 79 results, 7 pages).",
+  "paging": "12 per page; later pages need the site's form post, so --fetch shows only the first 12 (Kowalski 79).",
   "test": {
    "vars": {
     "surname": "Kowalski"
    },
    "expect": "<b>KOWALSKI</b>,<br />\\s*s\\."
   },
-  "poland_tip": "Father's given name and birth year identify the man in a parish index."
+  "poland_tip": "Father's given name and birth year identify the man in a parish index.",
+  "tricks": [
+   "A given name is OR-matched (count goes up, 675) but people matching both words come first."
+  ]
  },
  {
   "id": "pl-polskiegroby-germany",
@@ -327,7 +340,8 @@
   "limits": "Place search (szukaj.php) lists German federal states only; not useful for Italy.",
   "poland_tip": "Children born to forced labourers appear too.",
   "tricks": [
-   "Feminine forms are separate: search the stem (Kowalsk) or run -ska/-cka as well"
+   "Feminine forms are separate: search the stem (Kowalsk) or run -ska/-cka as well",
+   "Diacritics are folded."
   ]
  },
  {
@@ -350,7 +364,10 @@
   "checked": "2026-12",
   "recipe": "GET /photograph/search with surname (and forenames). The list names the person, unit and cemetery; photo copies are ordered on the site.",
   "query": {
-   "url": "https://www.twgpp.org/photograph/search?surname={surname}[[&forenames={given}]]"
+   "url": "https://www.twgpp.org/photograph/search/{page}?surname={surname}[[&forenames={given}]]",
+   "defaults": {
+    "page": "1"
+   }
   },
   "test": {
    "vars": {
@@ -358,7 +375,8 @@
    },
    "expect": "KOWALSKI,"
   },
-  "limits": "Full-size photographs may cost a donation (not tested)."
+  "limits": "Full-size photographs may cost a donation (not tested).",
+  "paging": "--page N (/photograph/search/N); the page states the match total (Kowalski 33)."
  },
  {
   "id": "pl-polonika",
@@ -454,7 +472,7 @@
   "checked": "2026-12",
   "recipe": "GET with lastName and matchType (required); add year_from/year_to, shipName or departure.",
   "query": {
-   "url": "https://www.norwayheritage.com/emigration/passengers/advanced/passengerlist/?lastName={surname}&matchType=exact[[&firstName={given}]]"
+   "url": "https://www.norwayheritage.com/emigration/passengers/advanced/passengerlist/?lastName={surname}&matchType=exact[[&firstName={given}]][[&year_from={from}&year_to={to}]]"
   },
   "filters": [
    {
@@ -473,7 +491,10 @@
    },
    "expect": "Search Results\\D{1,20}\\d+ total"
   },
-  "limits": "Scandinavian focus; a minor source for Poles."
+  "limits": "Scandinavian focus; a minor source for Poles.",
+  "tricks": [
+   "--from/--to are sailing years (Olsen 4821, 1870-1880: 851). departure=Bergen also filters (1111)."
+  ]
  },
  {
   "id": "int-wikitree",
@@ -520,7 +541,8 @@
   "paging": "start=N, limit up to 100.",
   "response": "JSON [{status, matches:[...], total}].",
   "tricks": [
-   "Diacritics are folded (Müller = Muller)."
+   "Diacritics are folded (Müller = Muller).",
+   "Feminine forms are separate (Kowalski 6820, Kowalska 2156). --place is BirthLocation (Warsaw 22)."
   ],
   "test": {
    "vars": {
@@ -653,7 +675,8 @@
    "expect": "\"(amenity|landuse)\":\\s*\"(place_of_worship|cemetery|grave_yard)\"",
    "control": false
   },
-  "licence": "ODbL, credit OpenStreetMap contributors."
+  "licence": "ODbL, credit OpenStreetMap contributors.",
+  "limits": "Public server is often busy (502 or timeout for some minutes, December 2026): retry, or paste the query into overpass-turbo.eu."
  },
  {
   "id": "int-wikidata-born-abroad",

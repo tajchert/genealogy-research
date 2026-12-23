@@ -67,21 +67,25 @@ Start with the place where the person lived. Then go in this order.
 
 - `us-mn-deaths` / `us-mn-births`: POST JSON; operator `=` exact, `*` pattern (`Kowal.*`), `$` soundex.
   Soundex is very wide (Kowalski: 170 exact, 4178 soundex), so add county or a year limit.
-- `ca-mb-vital`: `Kowal*` with Match Any finds spelling variants; soundex exists; 100 rows per page at most.
+- `ca-mb-vital`: `Kowal*` finds spelling variants; soundex exists; 100 rows per page at most. `--year` is one year,
+  `--to` that year or earlier.
 - `ca-ns-vital`: always send at least one of the birth, marriage, death flags, otherwise it says "No records found".
   `Kowal` (contains) 60 rows, `LastS` starts-with 41, `<>` exact 12.
 - `us-pgsny-databases`: substring search; `Kowalsk` catches -ski and -ska. Father and mother columns are
   searchable. Nonce first, then POST. Crawl delay 10 s.
-- `us-pgsa-*`: one GET, all hits on one page; "match first letters" works, typed wildcards returned nothing.
+- `us-pgsa-*`: one GET, all hits on one page; "match first letters" works, typed wildcards returned nothing. Run -ski
+  and -ska separately; diacritics are folded.
 - `us-ellis-arrivals`: add `residence_place`; "Warsaw" also matched "Warschau". Only 2000 hits are shown,
   so narrow by arrival years or residence (Kowalski: 18,572 hits).
 - `us-nara-aad`: request the same URL twice with cookies; the first answer is only "Please Wait".
 - `us-census-1950`: machine-read names are noisy; search surname only, narrow by state and county.
 - Reclaim The Records sites (`us-ny-nyc-marriage-index`, `us-nj-death-index`, `us-ct-genealogy-index`,
   `us-mo-birth-index`, `us-mo-death-index`): the best free US indexes tested. One Solr GET returns JSON;
-  `X*`, `X~` and `record_surnames_bmpm:` work. Some dates are garbled (NJ rows "before 1850").
+  `X*`, `X~` and `record_surnames_bmpm:` work; `Wiśniewski` and `Wisniewski` count the same (NYC),
+  but -ski and -ska are separate (use `Kowalsk*`). Some dates are garbled (NJ rows "before 1850").
 - `ca-ab-calgary-cemeteries`, `ca-mb-winnipeg-burials`: SQL-like open data queries; also search maiden names.
-- `us-va-gravelocator`: use "begins with" to catch feminine and truncated forms.
+- `us-va-gravelocator`: `--fetch` matches the surname exactly; for feminine and truncated forms use "begins with"
+  (`lastNameOpt=2`) on the site.
 - `ca-canadiana`: use the `/search/browsable?q0.0=` URL; `/search?q=` silently ignores the term.
 
 ## Blocked for automation (the user can try in their own browser)

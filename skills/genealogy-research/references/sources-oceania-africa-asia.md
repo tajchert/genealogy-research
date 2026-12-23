@@ -80,12 +80,18 @@ No online name list was found or tested. Poles came with the Chinese Eastern Rai
 (background). Try Polish state archives, the Russian-language emigre card files and `world-familysearch`.
 
 ## Fast-query tricks learned by testing
-- `au-prov-api`: run `facet=true&facet.field=series_id` first, then add `AND series_id:N`. Wildcards work.
+- `au-prov-api`: `--given`, `--from`/`--to` and `--year` work (dates are of the record, not of birth). Run
+  `facet=true&facet.field=series_id` first, then add `AND series_id:N` to the URL. Wildcards work.
   Diacritics are not folded: `text:Lukasz` gave 5 hits, the Polish spelling 0.
-- `au-qld-qsa-opendata`: `q=Kowal:*&plain=false` is a prefix search; rows carry a direct image download link.
+- `au-qld-qsa-opendata`: `q=Kowal:*&plain=false` is a prefix search; `q` searches every column, not only the surname;
+  rows carry a direct image download link.
 - `au-adelaide-cemeteries` and `au-gmct-melbourne`: short stems match many names (Kowal), so use it for variant
-  spellings, then cut with a death-year range.
-- `au-dva-ww2-nominal-roll`: keep every parameter in the advanced URL. `nokLastName` finds relatives.
+  spellings, then cut with a death-year range (`--from`/`--to`; `--fetch au-gmct-melbourne` cannot send dates and
+  reads only the first 50 rows).
+- `au-dva-ww2-nominal-roll`: keep every parameter in the advanced URL. `nokLastName` finds relatives. A common
+  surname returns every row at once: add `--given`.
+- `au-awm-people`: `--fetch` lists the Roll of Honour only (20 per page, `--page`). Few requests: it answers 429.
+- `nz-christchurch-cemeteries`: one year is `--from Y --to Y`; a single end of the range is ignored by the site.
 - `world-cwgc`: "Download all results" gives the whole list instead of paging.
 - `nz-bdm-historical`: a family name and a from date are required; 30 rows per page.
 - `nz-cenotaph`: the address `search?n=NAME` works directly.
@@ -93,6 +99,7 @@ No online name list was found or tested. Poles came with the Chinese Eastern Rai
 ## Traps
 - Surname searches in NZ BDM also return people who had the name at birth, so other surnames appear.
 - Christchurch and Adelaide match "contains", so a short surname also finds double and longer names.
+- Feminine surname forms are separate everywhere: search both (Kowalski and Kowalska).
 - DVA's simple JSON search and detail page later returned an HTML error page after first working. Retry later.
 - Ryerson and austcemindex answer curl with 429. Use the browser, one search at a time; do not retry in a loop.
 - Anglicised or shortened surnames are common after arrival (Kowalski to Kovalsky or Koval): search variants.
@@ -110,5 +117,5 @@ Then continue with the Polish sources in the main skill.
 
 ## Not tested
 - Entries with status `unverified` or `partial` had no real search. `blocked` ones show a bot wall.
-- Year-range filters on `au-austcemindex`, `au-ryerson`, `au-sa-genealogysa`, `in-fibis-database` were not tried.
+- Year-range filters on `au-austcemindex` and `au-ryerson` were not tried.
 - No certificate ordering, login or payment page was entered.

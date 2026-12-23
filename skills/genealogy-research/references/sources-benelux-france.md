@@ -27,7 +27,7 @@ Search first:
 4. `fr-geneanet` - trees as leads, then the act.
 5. Departmental archives: `fr-ad-nord`, `fr-ad-pas-de-calais`, `fr-ad-moselle`, `fr-archives-paris`, `fr-ad-other`.
 6. `fr-francearchives-search` - naturalisation, expulsion and police file inventories.
-7. `fr-maitron`, `fr-bddm` (plain POST by surname), `fr-memorial-shoah`, `fr-memorialgenweb` - persecution,
+7. `fr-maitron` (down on the check date), `fr-bddm` (plain POST by surname), `fr-memorial-shoah`, `fr-memorialgenweb` - persecution,
    resistance, war memorials.
 8. Press: the gallica entry of the newspaper skill; RetroNews is partly paid (not tested).
 
@@ -37,6 +37,7 @@ Tricks learned by testing:
 - matchID is fuzzy by default. Set `fuzzy=false` to cut noise; sorting lifts loose matches to the top.
 - Old German names are used for some Poles (`birthCity=Posen`); some Westphalian-born Poles show
   `birthCountry=Allemagne` (born Herne, Oberhausen), because families moved from the Ruhr to the French mines.
+- Mémoire des hommes: `--given` and `--year` (birth year) narrow; an HTTP 503 means retry later.
 - FranceArchives census base: `Kowalsk*` works; coverage is still small, so no hit proves nothing.
 - A FranceArchives census record shows birth year and village, nationality, occupation, employer and household.
 
@@ -72,7 +73,7 @@ Tricks:
 - `transcriptions/search.json?q=` reaches notarial and other handwritten text that has no name index.
 
 Traps: wrong parameter names are ignored without error; `birthplace=` is filled for very few records, so
-`birthplace=Poznan` returning 0 means nothing; `country_code=lu` is ignored.
+`birthplace=Poznan` returning 0 means nothing; `country_code=lu` is ignored; `--from` without `--to` is not applied.
 
 Back to Poland: marriage acts and marriage supplements name birthplace and parents; population register cards
 give exact birth date and place. Mining company personnel files may exist at the Limburg archive (not tested).
@@ -109,7 +110,7 @@ Search first:
 3. `lu-eluxemburgensia` - full-text press: family notices, naturalisations, court news.
 4. `nl-openarchives` - a small Luxembourg part; search and read `archive_code` in results.
 
-Tricks: add `startDate`/`endDate` and `sort=date`; quoted "Jan Kowalski" cuts thousands of hits to about ten.
+Tricks: an answer without `numFound` (only a status line) is a temporary failure; retry. Add `startDate`/`endDate` and `sort=date`; quoted "Jan Kowalski" cuts thousands of hits to about ten.
 Traps: OCR breaks long Polish names; try the stem with `*`.
 Back to Poland: marriage acts and foreigner police files should name birthplace (files not tested).
 
@@ -129,7 +130,8 @@ by the diocese (general knowledge, not checked). Check `fr-matchid` for people w
 ## Not tested or blocked
 
 - Blocked: `nl-online-begraafplaatsen` (429), `fr-ad-moselle` (bot check).
-- Unreachable on the check date: `fr-anom` (connection closed), the old ANOM host.
+- `fr-anom` shows an anti-bot page to scripts (user opens it in a browser); the old ANOM host fails.
+- `fr-maitron` answered HTTP 503 on the check date (worked earlier): open it in a browser or retry.
 - `fr-ad-pas-de-calais`: online registers withdrawn since the October 2026 PHP security flaws.
 - Not searched (user link or browser): departmental archives, Paris, AGATHA, FelixArchief, Joods Monument,
   ANLux, Luxracines, Geneanet cemeteries, FamilySearch, Filae, Moselle, Meurthe-et-Moselle.

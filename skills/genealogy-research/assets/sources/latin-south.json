@@ -22,10 +22,10 @@
     "anioInicial": "[[{from}]]",
     "anioFinal": "[[{to}]]",
     "bautismoHijoApellido1": "{surname}",
-    "bautismoHijoNombre": "[[{given}]]",
+    "bautismoHijoNombre": "[[{given}%]]",
     "draw": 1,
-    "start": 0,
-    "length": 100,
+    "start": "{offset}",
+    "length": 5000,
     "columns": [
      {
       "data": "baudfecsacra",
@@ -47,7 +47,8 @@
    },
    "headers": {
     "Accept": "*/*"
-   }
+   },
+   "page_size": 5000
   },
   "filters": [
    {
@@ -71,7 +72,8 @@
   "access_note": "The columns and order arrays must be in the body and an Accept header present, or the server answers with an HTML error page when there are hits.",
   "tricks": [
    "Entries carry two surnames; the second is the mother's line.",
-   "All three record types take the surname in bautismoHijoApellido1 (the site does the same); parent-name filters did not work in testing."
+   "All three record types take the surname in bautismoHijoApellido1 (the site does the same); parent-name filters did not work in testing.",
+   "Given names match exactly on the site (Juan 5665); the query adds % so that compound names count too (15085)."
   ],
   "test": {
    "vars": {
@@ -88,10 +90,11 @@
   "status": "verified",
   "url": "https://www.artxibo.euskadi.eus/webartxi00-containersacramentales/eu/ad53aArchivoHistoricoWar/sacramentales/maintSimple?locale=es",
   "response": "JSON: recordsTotal plus data[] rows with date, names with both surnames, parish, municipality, province, book signature, folio. No images.",
-  "paging": "start + length; length 500 returned 500 rows.",
+  "paging": "5000 rows per --page; recordsTotal is the full count.",
   "wildcards": "% works (Aguir% 90,561 baptisms vs Aguirre 66,905); * returns nothing; a bare prefix returns nothing; case-insensitive.",
   "licence": "Basque Government archive portal; index of diocesan parish books.",
-  "checked": "2026-12"
+  "checked": "2026-12",
+  "limits": "One bound alone means that single year, not an open range: give --from and --to."
  },
  {
   "id": "es-euskadi-marriages",
@@ -116,10 +119,10 @@
     "anioInicial": "[[{from}]]",
     "anioFinal": "[[{to}]]",
     "bautismoHijoApellido1": "{surname}",
-    "bautismoHijoNombre": "[[{given}]]",
+    "bautismoHijoNombre": "[[{given}%]]",
     "draw": 1,
-    "start": 0,
-    "length": 100,
+    "start": "{offset}",
+    "length": 5000,
     "columns": [
      {
       "data": "matdfecsacra",
@@ -141,7 +144,8 @@
    },
    "headers": {
     "Accept": "*/*"
-   }
+   },
+   "page_size": 5000
   },
   "filters": [
    {
@@ -165,7 +169,9 @@
   "access_note": "The columns and order arrays must be in the body and an Accept header present, or the server answers with an HTML error page when there are hits.",
   "tricks": [
    "Entries carry two surnames; the second is the mother's line.",
-   "All three record types take the surname in bautismoHijoApellido1 (the site does the same); parent-name filters did not work in testing."
+   "All three record types take the surname in bautismoHijoApellido1 (the site does the same); parent-name filters did not work in testing.",
+   "Given names match exactly on the site (Juan 5665); the query adds % so that compound names count too (15085).",
+   "bautismoHijoApellido1 is the groom; searching by the bride is not verified."
   ],
   "test": {
    "vars": {
@@ -182,10 +188,11 @@
   "status": "verified",
   "url": "https://www.artxibo.euskadi.eus/webartxi00-containersacramentales/eu/ad53aArchivoHistoricoWar/sacramentales/maintSimple?locale=es",
   "response": "JSON: recordsTotal plus data[] rows with date, names with both surnames, parish, municipality, province, book signature, folio. No images.",
-  "paging": "start + length; length 500 returned 500 rows.",
+  "paging": "5000 rows per --page; recordsTotal is the full count.",
   "wildcards": "% works (Aguir% 90,561 baptisms vs Aguirre 66,905); * returns nothing; a bare prefix returns nothing; case-insensitive.",
   "licence": "Basque Government archive portal; index of diocesan parish books.",
-  "checked": "2026-12"
+  "checked": "2026-12",
+  "limits": "One bound alone means that single year, not an open range: give --from and --to."
  },
  {
   "id": "es-euskadi-deaths",
@@ -210,10 +217,10 @@
     "anioInicial": "[[{from}]]",
     "anioFinal": "[[{to}]]",
     "bautismoHijoApellido1": "{surname}",
-    "bautismoHijoNombre": "[[{given}]]",
+    "bautismoHijoNombre": "[[{given}%]]",
     "draw": 1,
-    "start": 0,
-    "length": 100,
+    "start": "{offset}",
+    "length": 5000,
     "columns": [
      {
       "data": "deffecsacra",
@@ -235,7 +242,8 @@
    },
    "headers": {
     "Accept": "*/*"
-   }
+   },
+   "page_size": 5000
   },
   "filters": [
    {
@@ -259,7 +267,8 @@
   "access_note": "The columns and order arrays must be in the body and an Accept header present, or the server answers with an HTML error page when there are hits.",
   "tricks": [
    "Entries carry two surnames; the second is the mother's line.",
-   "All three record types take the surname in bautismoHijoApellido1 (the site does the same); parent-name filters did not work in testing."
+   "All three record types take the surname in bautismoHijoApellido1 (the site does the same); parent-name filters did not work in testing.",
+   "Given names match exactly on the site (Juan 5665); the query adds % so that compound names count too (15085)."
   ],
   "test": {
    "vars": {
@@ -276,10 +285,11 @@
   "status": "verified",
   "url": "https://www.artxibo.euskadi.eus/webartxi00-containersacramentales/eu/ad53aArchivoHistoricoWar/sacramentales/maintSimple?locale=es",
   "response": "JSON: recordsTotal plus data[] rows with date, names with both surnames, parish, municipality, province, book signature, folio. No images.",
-  "paging": "start + length; length 500 returned 500 rows.",
+  "paging": "5000 rows per --page; recordsTotal is the full count.",
   "wildcards": "% works (Aguir% 90,561 baptisms vs Aguirre 66,905); * returns nothing; a bare prefix returns nothing; case-insensitive.",
   "licence": "Basque Government archive portal; index of diocesan parish books.",
-  "checked": "2026-12"
+  "checked": "2026-12",
+  "limits": "One bound alone means that single year, not an open range: give --from and --to."
  },
  {
   "id": "it-antenati-names",
@@ -300,7 +310,7 @@
   "status": "verified",
   "recipe": "GET with cognome (plus nome, localita, anno); open the detail-nominative or ark link for parents, spouse and the register image. No hit does not mean no record: go to it-antenati-registers.",
   "query": {
-   "url": "https://antenati.cultura.gov.it/search-nominative/?cognome={surname}[[&nome={given}]][[&localita={place}]][[&anno={from}]][[&s_page={page}]]"
+   "url": "https://antenati.cultura.gov.it/search-nominative/?cognome={surname}[[&nome={given}]][[&localita={place}]][[&anno={year}]][[&s_page={page}]]"
   },
   "filters": [
    {
@@ -313,7 +323,7 @@
    },
    {
     "param": "anno",
-    "does": "one year (Ferrari 1850: 3 pages)"
+    "does": "one year (--year); ranges are ignored by the site"
    },
    {
     "param": "nome",
@@ -364,7 +374,7 @@
   "status": "verified",
   "recipe": "GET with localita (commune or frazione) and anno, open the ark link and page through the register; use the register's own yearly indexes (indici) at the back.",
   "query": {
-   "url": "https://antenati.cultura.gov.it/search-registry/?localita={place}[[&anno={from}]][[&s_page={page}]]"
+   "url": "https://antenati.cultura.gov.it/search-registry/?localita={place}[[&anno_inizio={from}&anno_fine={to}]][[&anno={year}]][[&s_page={page}]]"
   },
   "filters": [
    {
@@ -376,7 +386,11 @@
     "does": "year"
    },
    {
-    "param": "anno_inizio / anno_fine, tipologia, nominativi",
+    "param": "anno_inizio + anno_fine",
+    "does": "year range (Viadana 1870-1875 returns volumes of those years, some spanning more)"
+   },
+   {
+    "param": "tipologia, nominativi",
     "does": "in the form; not tested"
    }
   ],
@@ -424,7 +438,7 @@
      }
     }
    ],
-   "body": "__VIEWSTATE={vs}&__VIEWSTATEGENERATOR={vg}&__EVENTVALIDATION={ev}&tNome={surname}&btCerca=CERCA"
+   "body": "__VIEWSTATE={vs}&__VIEWSTATEGENERATOR={vg}&__EVENTVALIDATION={ev}&tNome={surname}[[%20{given}]]&btCerca=CERCA"
   },
   "filters": [
    {
@@ -439,7 +453,8 @@
    },
    "expect": "<td[^>]*>\\s*(<[^>]+>\\s*)*FERRARI "
   },
-  "checked": "2026-12"
+  "checked": "2026-12",
+  "limits": "Silently cut at 1000 rows (Ferrari): add --given (Ferrari Giuseppe 112)."
  },
  {
   "id": "br-cepol-polish-press",
@@ -457,7 +472,9 @@
   "automation": "browser",
   "status": "verified",
   "recipe": "Open the collection page, browse by title or date (?type=title or ?type=dateissued), open an item and download its PDF; read pages visually, there is no text layer.",
-  "tricks": "One tested PDF (3.7 MB) gave no text with pdftotext, so search covers metadata only.",
+  "tricks": [
+   "One tested PDF (3.7 MB) gave no text with pdftotext, so search covers metadata only."
+  ],
   "robots": "User-agent * disallows /discover, /search and /rest/ paths only; do not fetch those",
   "checked": "2026-12"
  },
@@ -483,7 +500,9 @@
    "url": "https://memoria.bn.gov.br/DocReader/DocReader.aspx?bib=089842_01&pesq={surname}&pagfis=1"
   },
   "recipe": "Open the URL in a browser with the bib code of the title (089842_01 is Correio da Manha 1901-1909) and pesq=surname; read the 'Ocorrencias n/N' counter ('Sem ocorrencias' means none) and step through the hits.",
-  "tricks": "Tested: pesq=Kosciuszko in 089842_01 showed Ocorrencias 0/1, Kowalski showed Sem ocorrencias. The page loads a hidden captcha frame; if a captcha appears, stop. Other bib codes and phrase quoting were not tested.",
+  "tricks": [
+   "Tested: pesq=Kosciuszko in 089842_01 showed Ocorrencias 0/1, Kowalski showed Sem ocorrencias. The page loads a hidden captcha frame; if a captcha appears, stop. Other bib codes and phrase quoting were not tested."
+  ],
   "robots": "no robots.txt",
   "checked": "2026-12"
  },
@@ -504,7 +523,9 @@
   "status": "blocked",
   "recipe": "Give the user the link: search by surname (field Sobrenome, optional year and nationality) and solve the image CAPTCHA; note name, nationality, date and book, then ask the archive for the free certificate.",
   "access_note": "image CAPTCHA on the search form",
-  "tricks": "The archive also publishes a PDF catalogue of immigrant petitions 1854-1902: https://www.administracao.pr.gov.br/sites/default/arquivos_restritos/files/documento/2023-10/af114_scm_0012-23_-_catalogo_imigracao_vol_3_0.pdf (not searched).",
+  "tricks": [
+   "The archive also publishes a PDF catalogue of immigrant petitions 1854-1902: https://www.administracao.pr.gov.br/sites/default/arquivos_restritos/files/documento/2023-10/af114_scm_0012-23_-_catalogo_imigracao_vol_3_0.pdf (not searched)."
+  ],
   "checked": "2026-12"
  },
  {
@@ -546,7 +567,10 @@
   "status": "partial",
   "recipe": "Give the user the link: search the registros de matricula by nome, sobrenome, nacionalidade, data or vapor, using a partial surname because East European spellings were altered.",
   "access_note": "host timed out on 2026-12-23 (curl 40 s and browser 45 s); field list and partial-string search are from the museum's own e-book, not tested",
-  "tricks": "FamilySearch collection 1967737 (login) has the hostel records.",
+  "tricks": [
+   "FamilySearch collection 1967737 (login) has the hostel records.",
+   "No answer within 30 s when checked Dec 2026; retry later."
+  ],
   "checked": "2026-12"
  },
  {
@@ -586,7 +610,7 @@
   "automation": "http",
   "status": "verified",
   "query": {
-   "url": "https://sidbrint.ub.edu/cerca?keys={surname}"
+   "url": "https://sidbrint.ub.edu/cerca?keys={surname}[[&page={page}]]"
   },
   "recipe": "GET with keys=surname; follow the /brigadista/<surname>-<given> links for birthplace, unit and archive references; count is shown as 'Mostrant resultats a - b de N'.",
   "filters": [
@@ -596,14 +620,17 @@
    }
   ],
   "response": "HTML list of /brigadista/ links",
-  "tricks": "Kowalski returned Jan, Jozef and Stanislaw plus records carrying Kowalski as an alias (5 results shown).",
+  "tricks": [
+   "Kowalski returned Jan, Jozef and Stanislaw plus records carrying Kowalski as an alias (5 results shown)."
+  ],
   "test": {
    "vars": {
     "surname": "Kowalski"
    },
    "expect": "href=\"/brigadista/kowalski-[^\"]*\""
   },
-  "checked": "2026-12"
+  "checked": "2026-12",
+  "paging": "15 per page, 0-based: --page 1 is the second page."
  },
  {
   "id": "pt-tombo",
@@ -627,7 +654,9 @@
    "url": "https://tombo.pt/d/{place}"
   },
   "recipe": "Open /d/<district slug>, follow the /m/<municipality> link, then the /f/<parish code> page, and use its Digitarq or FamilySearch links to page through the scans.",
-  "tricks": "It is a link directory, not a name index. Its home page warns that one archive server (AUC) is unavailable and points to FamilySearch collection 1928593.",
+  "tricks": [
+   "It is a link directory, not a name index. Its home page warns that one archive server (AUC) is unavailable and points to FamilySearch collection 1928593."
+  ],
   "test": {
    "vars": {
     "place": "aveiro"
@@ -677,17 +706,21 @@
   "automation": "http",
   "status": "verified",
   "query": {
-   "url": "http://arxeiomnimon.gak.gr/search/index.html?q={surname}"
+   "url": "http://arxeiomnimon.gak.gr/search/index.html?q={surname}&start={offset}",
+   "page_size": 20
   },
   "recipe": "GET with q in Greek script (port 80 only, https fails); read the 'N εγγραφές' counter and note the fonds codes, then ask the holding archive.",
-  "tricks": "Latin 'Kowalski' gives 0; a Greek surname (Papadopoulos in Greek letters) gave 542. It is not a register index.",
+  "tricks": [
+   "Latin 'Kowalski' gives 0; a Greek surname (Papadopoulos in Greek letters) gave 542. It is not a register index."
+  ],
   "test": {
    "vars": {
     "surname": "Παπαδόπουλος"
    },
    "expect": "Παπαδ"
   },
-  "checked": "2026-12"
+  "checked": "2026-12",
+  "paging": "20 per --page."
  },
  {
   "id": "it-natitrentino",
@@ -708,7 +741,9 @@
   "recipe": "Give the user the link: press ACCETTO on the research-ethics notice, then search Cognome (required), Nome, parents' names, birth-year range, Parrocchia, Comune.",
   "access_note": "terms must be accepted by the person searching; search not run",
   "robots": "allows the home page; Crawl-delay 10",
-  "tricks": "Use https://www.natitrentino.mondotrentino.net (without www the certificate does not match).",
+  "tricks": [
+   "Use https://www.natitrentino.mondotrentino.net (without www the certificate does not match)."
+  ],
   "checked": "2026-12"
  },
  {
@@ -814,7 +849,9 @@
   "automation": "manual",
   "status": "partial",
   "recipe": "Read the guide, then give the user the archive's contact for a search in civil registration, marriage banns files (habilitacoes) or notary books.",
-  "tricks": "The search host pesquisa.apers.rs.gov.br reset the connection in one test.",
+  "tricks": [
+   "The search host pesquisa.apers.rs.gov.br reset the connection in one test."
+  ],
   "checked": "2026-12"
  },
  {
@@ -865,5 +902,43 @@
   "recipe": "Give the user the link.",
   "access_note": "Cloudflare 'Attention Required' page (403) to scripts",
   "checked": "2026-12"
+ },
+ {
+  "id": "it-cisei-emigrants",
+  "name": "CISEI Italian emigrant database",
+  "url": "https://www.ciseionline.it/portomondo/ricerca.asp",
+  "countries": [
+   "IT",
+   "AR",
+   "BR",
+   "AU",
+   "US",
+   "CA"
+  ],
+  "types": [
+   "migration"
+  ],
+  "content": "index",
+  "coverage": "Passengers leaving Italy by ship, including post-war IRO displaced persons with Polish names.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "recipe": "POST input_cognome, input_nome, input_dest (al br cg ar ca au) keeping cookies; follow the 302 to tabelle.asp.",
+  "query": {
+   "url": "https://www.ciseionline.it/portomondo/ricerca.asp",
+   "method": "POST",
+   "body": "input_cognome={surname}&input_nome=[[{given}]]&input_dest=al",
+   "encoding": "latin-1"
+  },
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "KOWALSKI\\s"
+  },
+  "poland_tip": "Kowalski gave 90 rows, many of them 1947-1950 sailings of Poles to Australia and Argentina.",
+  "checked": "2026-12",
+  "paging": "15 per page; later pages (tabelle.asp?primo=16) need the same cookie session, not reachable with --fetch.",
+  "limits": "First 15 only; the total is in 'Sono presenti nella banca dati N nominativi' (Kowalski 90). Add --given (Kowalski Jan 4)."
  }
 ]

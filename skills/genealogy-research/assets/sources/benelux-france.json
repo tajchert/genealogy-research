@@ -26,7 +26,7 @@
   "checked": "2026-12",
   "recipe": "GET records/search.json with name=<surname> or 'Given Surname', optionally followed by a year or period. Narrow with sourcetype (Dutch value), eventplace or archive_code; page with start and number_show=100. Fetch the full record with records/show.json?archive=<archive_code>&identifier=<identifier> to read parents, ages and birthplaces. For a couple use name=A &~& B with sourcetype=BS Huwelijk.",
   "query": {
-   "url": "https://api.openarchieven.nl/1.1/records/search.json?name=[[{given}%20]]{surname}[[%20{from}-{to}]]&number_show=100"
+   "url": "https://api.openarchieven.nl/1.1/records/search.json?name=[[{given}%20]]{surname}[[%20{from}-{to}]][[%20{year}]]&number_show=100"
   },
   "filters": [
    {
@@ -95,7 +95,8 @@
    "records/getDeaths.json and getBirths.json take name=; getMarriages.json needs name1 and name2.",
    "records/match.json?name=&birthyear= finds probable records of one person.",
    "transcriptions/search.json?q= is full-text search of machine-read handwriting.",
-   "Add /md, /json or /ttl to a record page URL. API description: https://api.openarchieven.nl/openapi.yaml."
+   "Add /md, /json or /ttl to a record page URL. API description: https://api.openarchieven.nl/openapi.yaml.",
+   "Diacritics are folded (Wiśniewski = Wisniewski 2736). --from needs --to; alone it is not applied."
   ],
   "poland_tip": "Marriage and death acts of Poles (Limburg mines, Rotterdam) name birthplace and both parents; open the record, do not rely on the search row.",
   "robots": "Allow: / (checked 2026-12).",
@@ -126,7 +127,7 @@
   "checked": "2026-12",
   "recipe": "GET /deces/api/v1/search with lastName, adding birthCountry=Pologne for Polish-born people. Reverse search by origin: birthCity=<Polish village> with birthCountry=Pologne, without a surname. Use birthDate=01/01/1890-31/12/1899 and deathDepartment=62 to narrow; raise size and page for more.",
   "query": {
-   "url": "https://deces.matchid.io/deces/api/v1/search?lastName={surname}[[&firstName={given}]][[&birthDate=01/01/{from}-31/12/{to}]]&size=100"
+   "url": "https://deces.matchid.io/deces/api/v1/search?lastName={surname}[[&firstName={given}]][[&birthDate=01/01/{from}-31/12/{to}]]&size=100[[&birthCity={place}]][[&birthDate={year}]][[&page={page}]]"
   },
   "filters": [
    {
@@ -167,13 +168,14 @@
    }
   ],
   "wildcards": "No real wildcards (Kowal* gives 350 fuzzy hits).",
-  "paging": "page=1.., size default 20; 10000 accepted.",
+  "paging": "--page N (size=100 in the template); size default 20; 10000 accepted.",
   "response": "JSON: response.total, response.persons[]{id, name{first[],last}, sex, birth{date YYYYMMDD, location{city (string or list), departmentCode, country}}, death{date, age, certificateId, location}}.",
   "tricks": [
    "POST /deces/api/v1/search/csv accepts a CSV of people for bulk matching (not tested).",
    "Try the German town name too (birthCity=Posen 649).",
    "Full parameter list: /deces/api/v1/docs/swagger.json.",
-   "The search is fuzzy: Kowalski Jan 135 hits include Kopanski; add fuzzy=false for the exact 6. Run both, and never read the fuzzy total as a count of namesakes."
+   "The search is fuzzy: Kowalski Jan 135 hits include Kopanski; add fuzzy=false for the exact 6. Run both, and never read the fuzzy total as a count of namesakes.",
+   "--place is birthCity (Kowalski + Lens 78), --year the birth year (1905: 6). Diacritics are folded."
   ],
   "poland_tip": "Birth town and country are written as declared in France, often misspelled: search several spellings, then take the birth date to Geneteka or the state archives.",
   "robots": "Only AhrefsBot is blocked.",
@@ -232,7 +234,7 @@
   "checked": "2026-12",
   "recipe": "GET the _recherche-api/moteur JSON with the surname in the Nom filter. Add further filters inside the same groupes[0] block (a second group is ignored): first name field arko_default_66fa629053751, birth year arko_default_673f417cb78de. Open /recherche-globale/rechercher-dans-les-bases-nominatives in a browser for birth country, dates, base and permalink; wait 15 s for rows.",
   "query": {
-   "url": "https://www.memoiredeshommes.defense.gouv.fr/_recherche-api/moteur?refUnique=arko_default_66fa612acbc0d&arko_default_66fa612acbc0d--filtreGroupes%5Bmode%5D=simple&arko_default_66fa612acbc0d--filtreGroupes%5Bop%5D=AND&arko_default_66fa612acbc0d--filtreGroupes%5Bgroupes%5D%5B0%5D%5Barko_default_66fa6290387b6%5D%5Bop%5D=AND&arko_default_66fa612acbc0d--filtreGroupes%5Bgroupes%5D%5B0%5D%5Barko_default_66fa6290387b6%5D%5Bq%5D%5B%5D={surname}&arko_default_66fa612acbc0d--filtreGroupes%5Bgroupes%5D%5B0%5D%5Barko_default_66fa6290387b6%5D%5Bextras%5D%5Bmode%5D=input&arko_default_66fa612acbc0d--from=0&arko_default_66fa612acbc0d--resultSize=100&arko_default_66fa612acbc0d--contenuIds%5B%5D=6832929"
+   "url": "https://www.memoiredeshommes.defense.gouv.fr/_recherche-api/moteur?refUnique=arko_default_66fa612acbc0d&arko_default_66fa612acbc0d--filtreGroupes%5Bmode%5D=simple&arko_default_66fa612acbc0d--filtreGroupes%5Bop%5D=AND&arko_default_66fa612acbc0d--filtreGroupes%5Bgroupes%5D%5B0%5D%5Barko_default_66fa6290387b6%5D%5Bop%5D=AND&arko_default_66fa612acbc0d--filtreGroupes%5Bgroupes%5D%5B0%5D%5Barko_default_66fa6290387b6%5D%5Bq%5D%5B%5D={surname}&arko_default_66fa612acbc0d--filtreGroupes%5Bgroupes%5D%5B0%5D%5Barko_default_66fa6290387b6%5D%5Bextras%5D%5Bmode%5D=input[[&arko_default_66fa612acbc0d--filtreGroupes%5Bgroupes%5D%5B0%5D%5Barko_default_66fa629053751%5D%5Bop%5D=AND&arko_default_66fa612acbc0d--filtreGroupes%5Bgroupes%5D%5B0%5D%5Barko_default_66fa629053751%5D%5Bq%5D%5B%5D={given}&arko_default_66fa612acbc0d--filtreGroupes%5Bgroupes%5D%5B0%5D%5Barko_default_66fa629053751%5D%5Bextras%5D%5Bmode%5D=input]][[&arko_default_66fa612acbc0d--filtreGroupes%5Bgroupes%5D%5B0%5D%5Barko_default_673f417cb78de%5D%5Bop%5D=AND&arko_default_66fa612acbc0d--filtreGroupes%5Bgroupes%5D%5B0%5D%5Barko_default_673f417cb78de%5D%5Bq%5D%5B%5D={year}&arko_default_66fa612acbc0d--filtreGroupes%5Bgroupes%5D%5B0%5D%5Barko_default_673f417cb78de%5D%5Bextras%5D%5Bmode%5D=input]]&arko_default_66fa612acbc0d--from=0&arko_default_66fa612acbc0d--resultSize=100&arko_default_66fa612acbc0d--contenuIds%5B%5D=6832929"
   },
   "filters": [
    {
@@ -256,7 +258,8 @@
   "paging": "from and resultSize (100 accepted); resultats.total gives the count.",
   "response": "JSON: resultats.total, resultats.results[]{id, intitule 'SURNAME Given', refUnique}. No birth data in the list.",
   "tricks": [
-   "Whole databases are offered as zipped CSV at /conflits-operations/telechargement-des-bases (not downloaded here)."
+   "Whole databases are offered as zipped CSV at /conflits-operations/telechargement-des-bases (not downloaded here).",
+   "--given and --year (birth year) narrow: Kowalski + Adam 1, + 1918 1. Feminine forms are separate (Kowalska 1)."
   ],
   "poland_tip": "Poles who volunteered in 1939-40 appear with country Pologne and exact birth date (Haller army files are also listed by the older repo guide).",
   "robots": "Only /_arkotheque/ and /tags/ disallowed.",
@@ -266,7 +269,8 @@
     "surname": "Kowalski"
    },
    "expect": "\"intitule\":\\s*\"KOWALSKI"
-  }
+  },
+  "limits": "Answers HTTP 503 now and then (seen December 2026): retry minutes later, not a negative."
  },
  {
   "id": "be-war-dead",
@@ -289,7 +293,7 @@
   "checked": "2026-12",
   "recipe": "GET soldier-search with familienaam=<surname>. Narrow with voornaamNl or geboorteplaats; page with page=0,1,... Open /en/soldier/<id> for details.",
   "query": {
-   "url": "https://wardeadregister.be/en/soldier-search?familienaam={surname}[[&voornaamNl={given}]]"
+   "url": "https://wardeadregister.be/en/soldier-search?familienaam={surname}[[&voornaamNl={given}]][[&geboorteplaats={place}]][[&page={page}]]"
   },
   "filters": [
    {
@@ -306,14 +310,15 @@
    },
    {
     "param": "geboortedatum",
-    "does": "birth date"
+    "does": "birth date; format not worked out (a bare year gave 0)"
    }
   ],
   "wildcards": "Prefix match (Peeter finds Peeters).",
-  "paging": "25 rows; page is zero-based.",
+  "paging": "25 rows; --page is zero-based (--page 1 is the second page).",
   "response": "HTML table: conflict, surname (link /en/soldier/<id>), first name, death date, place of death, cemetery.",
   "tricks": [
-   "Kowalski and Nowak return nothing: few foreigners are listed."
+   "Kowalski and Nowak return nothing: few foreigners are listed.",
+   "geboortedatum=1890 (a bare year) returned 0; its date format is unknown, so filter years yourself."
   ],
   "test": {
    "vars": {
@@ -341,14 +346,17 @@
   "automation": "http",
   "status": "verified",
   "checked": "2026-12",
-  "recipe": "GET names/search with surname=<name>&submit=Zoeken. Narrow with province (e.g. Limburg) or birth and death year bounds.",
+  "recipe": "GET names/search/surname/<name>[/forename/<given>]/submit/Zoeken/... with birth-year bounds and page (the template). Narrow further by appending ?province=Limburg.",
   "query": {
-   "url": "https://graftombe.nl/names/search?surname={surname}[[&forename={given}]][[&birthdate_from={from}&birthdate_until={to}]]&submit=Zoeken"
+   "url": "https://graftombe.nl/names/search/surname/{surname}[[/forename/{given}]]/submit/Zoeken/birthdate_from/[[{from}]]/birthdate_until/[[{to}]]/deathdate_from//deathdate_until//page/{page}",
+   "defaults": {
+    "page": "1"
+   }
   },
   "filters": [
    {
     "param": "province",
-    "does": "Dutch province or België (Kowalski 12 -> Limburg 8)"
+    "does": "Dutch province or België, appended as ?province= (Kowalski 12 -> Limburg 8)"
    },
    {
     "param": "birthdate_from, birthdate_until",
@@ -360,7 +368,7 @@
    }
   ],
   "wildcards": "% works (Kowal% 29, Kowal* 0).",
-  "paging": "30 rows; path form /names/search/surname/X/submit/Zoeken/birthdate_from//birthdate_until//deathdate_from//deathdate_until//page/2.",
+  "paging": "30 rows; --page N (path form, page is the last segment).",
   "response": "HTML table: forename, surname link /names/info/<id>/<name>, cemetery, birth and death date dd-mm-yyyy.",
   "limits": "The count line is unreliable for common surnames without filters (Jansen says 6 but has several pages).",
   "robots": "Disallows /details.php, /plaatsen.php and similar; /names/search is allowed.",
@@ -369,7 +377,10 @@
     "surname": "Kowalski"
    },
    "expect": "/names/info/\\d+/kowalski"
-  }
+  },
+  "tricks": [
+   "Feminine forms are separate (Kowalska 0 rows, Kowalski 12): try Kowal%."
+  ]
  },
  {
   "id": "fr-maitron",
@@ -387,7 +398,7 @@
   "coverage": "Biographies of labour-movement militants and of people shot or executed 1940-1944, many Polish-born.",
   "login": "partial",
   "automation": "http",
-  "status": "partial",
+  "status": "blocked",
   "checked": "2026-12",
   "recipe": "GET https://maitron.fr/?s=<surname>. Parse the embedded 'var D={...}' JSON: total, posts[]{title, url, periode, excerpt}. The search answered HTTP 503 twice on 2026-12-23 after working earlier; retry later.",
   "query": {
@@ -402,7 +413,8 @@
     "surname": "Kowalski"
    },
    "expect": "\"title\":\"KOWALSKI"
-  }
+  },
+  "limits": "maitron.fr answered HTTP 503 twice on 2026-12-23; open it in a browser or retry later."
  },
  {
   "id": "lu-eluxemburgensia",
@@ -423,7 +435,8 @@
   "checked": "2026-12",
   "recipe": "GET viewer.eluxemburgensia.lu/api/viewer2/search with query=<words> and the fixed parameters in the template. Narrow with startDate/endDate and sort=date; use quotes for a full name. Cite the article by its pid (ark:70795/...).",
   "query": {
-   "url": "https://viewer.eluxemburgensia.lu/api/viewer2/search?query={surname}[[%20AND%20{given}]]&rows=100&start=0&contains=true&exact=false&fragSize=100&snippets=1&fullText=true[[&startDate={from}-01-01&endDate={to}-12-31]]"
+   "url": "https://viewer.eluxemburgensia.lu/api/viewer2/search?query={surname}[[%20AND%20{given}]]&rows=100&start=0&contains=true&exact=false&fragSize=100&snippets=1&fullText=true[[&startDate={from}-01-01&endDate={to}-12-31]][[&startDate={year}-01-01&endDate={year}-12-31]]",
+   "error": "\"status\":\"OK\"\\}\\s*$"
   },
   "filters": [
    {
@@ -452,7 +465,11 @@
     "surname": "Kowalski"
    },
    "expect": "\"numFound\":[1-9]\\d*,\"articles\":\\[\\{\"id\":\"ark:"
-  }
+  },
+  "limits": "Now and then answers only {\"timestamp\":…,\"status\":\"OK\"} to every query (about 10 minutes on 2026-12-23): no numFound is a failure, not zero hits.",
+  "tricks": [
+   "Diacritics are folded (Wiśniewski = Wisniewski 228). --given is ANDed (Jan 65)."
+  ]
  },
  {
   "id": "fr-francearchives-names",
@@ -817,7 +834,10 @@
     "surname": "KOWALSKI"
    },
    "expect": "KOWALSKI, [A-Z]"
-  }
+  },
+  "tricks": [
+   "Surname case does not matter; no other fields are filled by the template."
+  ]
  },
  {
   "id": "fr-memorial-shoah",

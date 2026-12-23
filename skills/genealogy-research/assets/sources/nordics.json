@@ -86,7 +86,7 @@
    },
    {
     "param": "grooms_home_place / brides_home_place",
-    "does": "residence (not count-tested)"
+    "does": "residence (Johansson + Offerdal: 23)"
    },
    {
     "param": "parish",
@@ -167,7 +167,8 @@
   "response": "JSON: totalHits, items[] (BirthRecord, volumes, maps) with _links.self and _links.image.",
   "tricks": [
    "'<parish> husförhörslängder' with only_digitised_materials=true finds the household examination volumes to read.",
-   "text=Galizien (72 hits) surfaces records that mention Galicia."
+   "text=Galizien (72 hits) surfaces records that mention Galicia.",
+   "Feminine forms are separate (Kowalski 7, Kowalska 1)."
   ],
   "licence": "Open data API, marked beta.",
   "robots": "open (checked 2026-12); swagger at /swagger/v1/swagger.json",
@@ -220,7 +221,7 @@
   "checked": "2026-12",
   "recipe": "Search with a quoted full name and filter=date:[YYYYMMDD TO YYYYMMDD]. Snippet: /items/{id}/contentfragments?q=X returns the word and pageid; read context from /metadata/{id}/altos/{pageid}. Check accessInfo.viewability before linking a page image.",
   "query": {
-   "url": "https://api.nb.no/catalog/v1/items?searchType=FULL_TEXT_SEARCH&filter=mediatype:aviser&q=%22{surname}%22&size=50[[&filter=county:{place}]][[&filter=date:%5B{from}0101+TO+{to}1231%5D]]"
+   "url": "https://api.nb.no/catalog/v1/items?searchType=FULL_TEXT_SEARCH&filter=mediatype:aviser&q=%22{surname}%22&size=50[[&filter=county:{place}]][[&filter=date:%5B{from}0101+TO+{to}1231%5D]][[&page={page}]]"
   },
   "filters": [
    {
@@ -249,7 +250,8 @@
   "response": "JSON: page.totalElements, _embedded.items[] with id, metadata, accessInfo. IIIF v2 manifest /iiif/{id}/manifest.",
   "tricks": [
    "'Jan Kowalski' quoted 38 hits, unquoted 7,585.",
-   "Page image: https://www.nb.no/services/image/resolver/{pageid}/full/1000,/0/native.jpg"
+   "Page image: https://www.nb.no/services/image/resolver/{pageid}/full/1000,/0/native.jpg",
+   "Pages are 0-based: --page 1 is the second page."
   ],
   "poland_tip": "Polish workers and wartime deaths appear in local papers; search the surname with the county they lived in.",
   "robots": "open (checked 2026-12)",
@@ -428,17 +430,14 @@
   "automation": "http",
   "status": "partial",
   "checked": "2026-12",
-  "recipe": "POST county (required) and navn (3+ characters, substring match), kilde=1 for all years. Repeat per county; wait 30 s between requests (crawl-delay).",
+  "recipe": "POST county (required) and navn (3+ characters, substring match), kilde=1 for all years. Repeat per county; wait 30 s between requests (crawl-delay). Required values: --place (e.g. Maribo).",
   "query": {
    "url": "https://ddd.dda.dk/soegpersonenkelajax.asp?action=search",
    "method": "POST",
    "headers": {
     "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
    },
-   "body": "county={place}&herred=&parish=&kipnr=&stednavn=&navn={surname}&kilde=1",
-   "defaults": {
-    "place": "Maribo"
-   }
+   "body": "county={place}&herred=&parish=&kipnr=&stednavn=&navn={surname}&kilde=1"
   },
   "filters": [
    {
@@ -466,11 +465,12 @@
    "Surnames of Polish women were often misspelled: search given name Stanisl (65 in Maribo) or ska (2,352 in Maribo)."
   ],
   "poland_tip": "Maribo FT-1925 lists Polish beet workers with Fødested 'Polen' (e.g. Stanislawa Czaja, Stadager).",
-  "limits": "robots crawl-delay 30 s. Results read on first test; later requests timed out or gave HTTP 500, so retry later.",
+  "limits": "robots crawl-delay 30 s. Results read on first test; later requests timed out or gave HTTP 500, so retry later. Only the first 250 rows are shown (ska in Maribo: 2,352).",
   "robots": "open apart from /nygaard/ (checked 2026-12)",
   "test": {
    "vars": {
-    "surname": "Stanislawa"
+    "surname": "Stanislawa",
+    "place": "Maribo"
    },
    "expect": "Stanislawa (Rygas|Czaja)"
   }
@@ -495,7 +495,7 @@
   "status": "partial",
   "checked": "2026-12",
   "recipe": "Open the transcribed-sources search in a real browser, enter the name in person_search_term, pick the sources and submit.",
-  "access_note": "Scripts get an AWS WAF bot challenge (HTTP 202); a normal browser opens the page. Do not bypass.",
+  "access_note": "kbharkiv.dk and politietsregisterblade.dk answer scripts with an AWS WAF challenge (202). api.kbharkiv.dk is open (/collections, /collections/17/info documents page metadata for the police registration cards) but no name-search endpoint was found.",
   "robots": "open (checked 2026-12)",
   "poland_tip": "Police register cards give birth date and birthplace of adults who lived in Copenhagen."
  },
@@ -517,11 +517,12 @@
   "content": "index",
   "coverage": "Per site description: censuses 1787-1901, parish records 1813-1917, Copenhagen burials 1861-1912; bulk CSV via sa.dk.",
   "login": "none",
-  "automation": "browser",
-  "status": "partial",
+  "automation": "manual",
+  "status": "blocked",
   "checked": "2026-12",
   "recipe": "Open link-lives.dk/soeg; the site timed out from the test machine, retry later.",
-  "robots": "open (checked 2026-12)"
+  "robots": "open (checked 2026-12)",
+  "access_note": "Still unreachable from the test machine (60 s timeout, Dec 2026, second attempt)."
  },
  {
   "id": "is-manntal",
@@ -595,7 +596,8 @@
   "paging": "page, 25 per page; a huge result (Andersson, 243,485) reported only 4 pages, so narrow instead.",
   "response": "totalItems, buried[]{name 'Surname, Given', birthDate, deathDate, burialDate, homeTown, cemeteryName, graveNumber, otherBuried[]}.",
   "tricks": [
-   "otherBuried lists who shares the grave: a quick route to spouses and children."
+   "otherBuried lists who shares the grave: a quick route to spouses and children.",
+   "Diacritics are folded; Kowalska is a separate query. 'Kowalski Stockholm' narrows 18 to 1."
   ],
   "poland_tip": "Search the Polish surname as is; 'Kowalski' gives 18 graves.",
   "robots": "open (checked 2026-12)",
@@ -681,7 +683,10 @@
     "surname": "Virtanen"
    },
    "expect": "Virtanen, "
-  }
+  },
+  "tricks": [
+   "Exact, case-sensitive surname."
+  ]
  },
  {
   "id": "fi-digi",
@@ -845,9 +850,10 @@
   "coverage": "Volunteer and imported Danish indexes (censuses, police emigrants, graves); not tested.",
   "login": "partial",
   "automation": "manual",
-  "status": "partial",
+  "status": "blocked",
   "checked": "2026-12",
-  "recipe": "Ask the user to search by name; scripts hit a privacy gate or time out."
+  "recipe": "Ask the user to search by name; scripts hit a privacy gate or time out.",
+  "access_note": "Connection reset or timeout from the test machine (Dec 2026, second attempt)."
  },
  {
   "id": "dk-gravsten",
@@ -888,7 +894,8 @@
   "automation": "manual",
   "status": "partial",
   "checked": "2026-12",
-  "recipe": "Ask the user to open Arkivalieronline, choose parish registers, county, parish and year."
+  "recipe": "Ask the user to open Arkivalieronline, choose parish registers, county, parish and year.",
+  "access_note": "www.sa.dk timed out again (Dec 2026)."
  },
  {
   "id": "fi-astia",
@@ -907,9 +914,10 @@
   "coverage": "Archive catalogue and scans; timed out in testing.",
   "login": "partial",
   "automation": "manual",
-  "status": "partial",
+  "status": "blocked",
   "checked": "2026-12",
-  "recipe": "Ask the user to search the parish name and open the digitised volumes."
+  "recipe": "Ask the user to search the parish name and open the digitised volumes.",
+  "access_note": "Could not connect to astia.narc.fi (Dec 2026, second attempt)."
  },
  {
   "id": "fi-sshy",
@@ -931,5 +939,198 @@
   "status": "unverified",
   "checked": "2026-12",
   "recipe": "Ask the user to browse by parish and year."
+ },
+ {
+  "id": "dk-emigrant-protocols",
+  "name": "Danish Emigration Archive: police emigrant protocols (Udvandrerprotokollen), Aalborg",
+  "url": "https://www.aalborgstadsarkiv.dk/UA.asp?UA=UAProtokol",
+  "countries": [
+   "DK",
+   "PL"
+  ],
+  "types": [
+   "migration"
+  ],
+  "content": "index",
+  "coverage": "Police registration of emigrants leaving through Danish agents, 1868-1920 in the form: name, occupation, birthplace, last residence, destination, contract number.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "recipe": "GET the page, copy the Tekst*HIDDEN fields, POST them with ProtokolEfternavn (and ProtokolFornavn, ProtokolFST birthplace, ProtokolSOS last residence) and ProtokolSoeg=Start Søgning. Required values: --from (e.g. 1868), --to (e.g. 1920).",
+  "query": {
+   "steps": [
+    {
+     "url": "https://www.aalborgstadsarkiv.dk/UA.asp?UA=UAProtokol",
+     "grab": {
+      "Tekst3": "name=\"Tekst3HIDDEN\" value=\"([^\"]+)\"",
+      "Tekst5": "name=\"Tekst5HIDDEN\" value=\"([^\"]+)\"",
+      "Tekst6": "name=\"Tekst6HIDDEN\" value=\"([^\"]+)\"",
+      "Tekst7": "name=\"Tekst7HIDDEN\" value=\"([^\"]+)\""
+     }
+    }
+   ],
+   "url": "https://www.aalborgstadsarkiv.dk/UA.asp?UA=UAProtokol",
+   "encoding": "latin-1",
+   "body": "ProtokolEfternavn={surname}&ProtokolFornavn=[[{given}]]&ProtokolFST=[[{place}]]&ProtokolStilling=&ProtokolSOS=&ProtokolDEST=&ProtokolKONTRAKT=&Select_ProtokolFraAar={from}&Select_ProtokolTilAar={to}&Select_ProtokolDIIN=Begge&Tekst1HIDDEN=&Tekst2HIDDEN=&Tekst3HIDDEN={Tekst3}&Tekst4HIDDEN=&Tekst5HIDDEN={Tekst5}&Tekst6HIDDEN={Tekst6}&Tekst7HIDDEN={Tekst7}&TypeAfSoegningHIDDEN=HELE&ProtokolSoeg=Start+S%F8gning"
+  },
+  "filters": [
+   {
+    "param": "ProtokolFST / ProtokolSOS / ProtokolDEST",
+    "does": "birthplace / last residence / destination"
+   },
+   {
+    "param": "Select_ProtokolFraAar / TilAar / DIIN",
+    "does": "year range, direct or indirect route (from the form, not tested)"
+   }
+  ],
+  "response": "HTML latin-1: \"I alt N personer fundet\" plus rows; paged by PagProtokolValg buttons.",
+  "poland_tip": "Check for people leaving through Copenhagen; most Poles went via Hamburg or Bremen, and Kowalski gave 0 for 1868 alone.",
+  "tricks": [
+   "Nielsen 1868-1920: 23,274; Nielsen 1868 only: 62. Count uses a dot as thousands separator.",
+   "Kowalski gave 0; add the birthplace (ProtokolFST) to look for Poles under other spellings."
+  ],
+  "test": {
+   "vars": {
+    "surname": "Nielsen",
+    "from": "1868",
+    "to": "1920"
+   },
+   "expect": "I alt [1-9][\\d.]* personer fundet"
+  },
+  "checked": "2026-12"
+ },
+ {
+  "id": "dk-immibas",
+  "name": "DDD immigrant database: work residence 1812-1924 (Polish seasonal workers)",
+  "url": "https://ddd.dda.dk/immibas/immibas1.asp",
+  "countries": [
+   "DK",
+   "PL"
+  ],
+  "types": [
+   "migration",
+   "census"
+  ],
+  "content": "index",
+  "coverage": "About 125,000 entries for foreigners working in Frederiksborg and Copenhagen counties, Lolland, Falster, Moen, mainly 1875-1924, from police residence books and parish servant records.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "recipe": "POST efternavn (also fornavn, op_sted_sogn = parish of work, erhverv, fodeland) to immibas1ajax.asp?action=search.",
+  "query": {
+   "method": "POST",
+   "url": "https://ddd.dda.dk/immibas/immibas1ajax.asp?action=search",
+   "body": "efternavn={surname}&fornavn=[[{given}]]&op_sted_sogn=[[{place}]]&erhverv=&f%C3%B8deland="
+  },
+  "response": "HTML: \"N poster fundet\", then per person: names, birth date, arrival, occupation, country and region of origin, residence-book district, farm and parish, source.",
+  "poland_tip": "Polish beet workers (roepiger) from Galicia and Congress Poland: origin country/region, birth year, employer.",
+  "tricks": [
+   "Kowalski 26 records.",
+   "Origin is often only \"Oestrig / Galizien\" or \"Rusland\".",
+   "Spelling follows the Danish clerk (Maryanny, Malgarczaty): search surname alone.",
+   "Feminine forms are separate: Kowalski 26, Kowalska 37."
+  ],
+  "robots": "No rule for this path.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "Efternavn:(\\s|<[^>]*>|&nbsp;)*Kowalski"
+  },
+  "checked": "2026-12",
+  "filters": [
+   {
+    "param": "op_sted_sogn (--place)",
+    "does": "parish of work, not county (Vestenskov works, Maribo gives 0)"
+   }
+  ]
+ },
+ {
+  "id": "se-hittagraven-stockholm",
+  "name": "Hitta graven (Stockholm municipal cemeteries)",
+  "url": "https://etjanster.stockholm.se/hittagraven/",
+  "countries": [
+   "SE"
+  ],
+  "types": [
+   "death",
+   "burial",
+   "cemetery"
+  ],
+  "content": "index",
+  "coverage": "Graves in Stockholm's twelve public cemeteries: name, birth, death and burial dates, cemetery and grave number.",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "recipe": "Open https://etjanster.stockholm.se/hittagraven/sok?searchText=<name>&type=all&cemeteries=all-churches, accept only necessary cookies, read the results.",
+  "tricks": [
+   "Filters for birth, death and burial year and per cemetery are on the page (not tested).",
+   "Recent burials of people with living relatives appear: use only deceased ancestors."
+  ],
+  "checked": "2026-12"
+ },
+ {
+  "id": "dk-mediestream",
+  "name": "Mediestream newspapers (Royal Danish Library)",
+  "url": "https://www2.statsbiblioteket.dk/mediestream/avis",
+  "countries": [
+   "DK"
+  ],
+  "types": [
+   "newspaper",
+   "obituary"
+  ],
+  "content": "fulltext",
+  "coverage": "35.5 million newspaper pages (site counter); recent decades restricted.",
+  "login": "partial",
+  "automation": "browser",
+  "status": "verified",
+  "recipe": "Open /mediestream/avis/search/<words>; read the hit count, then narrow by period, title or place of publication.",
+  "access_note": "Anonymous search shows hit counts and title/place facets (Kowalski 7,436); reading restricted pages needs library access.",
+  "tricks": [
+   "Title list includes German-minority Der Nordschleswiger."
+  ],
+  "checked": "2026-12"
+ },
+ {
+  "id": "se-ddss",
+  "name": "DDSS Demographic Database South Sweden",
+  "url": "https://www.ddss.nu/",
+  "countries": [
+   "SE"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Church-record index for southern Sweden (not verified).",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "recipe": "Give the user the link.",
+  "access_note": "Did not connect from the test machine (Dec 2026).",
+  "checked": "2026-12"
+ },
+ {
+  "id": "se-rotemansarkivet",
+  "name": "Stockholm Rotemansarkivet (population register 1878-1926)",
+  "url": "https://sok.stadsarkivet.stockholm.se/Databas/rotemansarkivet/Sok",
+  "countries": [
+   "SE"
+  ],
+  "types": [
+   "census",
+   "directory"
+  ],
+  "content": "index",
+  "coverage": "Stockholm residents register 1878-1926 (not verified).",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "recipe": "Give the user the link; search by name and birth year.",
+  "access_note": "Did not connect from the test machine (Dec 2026).",
+  "checked": "2026-12"
  }
 ]

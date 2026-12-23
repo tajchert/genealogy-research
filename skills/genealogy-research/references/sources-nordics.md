@@ -108,6 +108,13 @@ store or repeat them, and report deceased people only.
   date and surname. Church-book marriage entries for foreigners may name a birthplace (not tested).
 - Copenhagen: police register cards record birthplace of adult residents (`dk-kbharkiv`; not searched in testing).
 
+## Added in the second pass (Checked December 2026)
+- Poles who worked in Denmark: `dk-immibas` first (beet workers, residence books; origin country, birth date, farm).
+- Emigration through Copenhagen 1868-1920: `dk-emigrant-protocols` (birthplace and last residence filters).
+- Danish newspapers: `dk-mediestream` (browser). Stockholm graves: `se-hittagraven-stockholm` (browser).
+- Still down from the test machine: Link-Lives, DanishFamilySearch, sa.dk, Astia, DDSS, Rotemansarkivet.
+- Copenhagen City Archives pages are behind a bot check; their open API gives no name search that we found.
+
 ## Not tested or blocked
 
 - Robots closed, never fetched: Digitalarkivet, sok.riksarkivet.se, HisKi, manntal.is.
@@ -117,4 +124,4 @@ store or repeat them, and report deceased people only.
 - `no-histreg`, `se-tidningar-kb`: searches returned nothing in the automated browser, even for common names.
 - Not looked at: Danish emigration database, Mediestream, Danish war databases, Dansk Vestindien, POPUM, Rötter,
   Swedish Death Index, rotemansarkivet, Lokalhistoriewiki, Finnish Institute of Migration, Geni.
-- norwayheritage.com loads and searches ships; no passenger name search was confirmed, so it has no entry.
+- norwayheritage.com: the passenger name search is `no-norwayheritage`, in the worldwide data file.
