@@ -21,7 +21,8 @@ Examples:
   newspaper_search.py --name "Jan Kowalski" --place Siedlce --years 1900-1939
   newspaper_search.py --name "Anna Kowalska" --maiden "Anna Nowak" --fetch-text 3 --md hits.md
   newspaper_search.py --query '"Jana Kowalskiego"' --portals polona --findings findings.json
-  newspaper_search.py --list
+  newspaper_search.py --name "Jan Kowalski" --country us-mi,ca --years 1900-1939    # only portals for those places
+  newspaper_search.py --list --country it
   newspaper_search.py --name "Jan Kowalski" --offline   # replay test fixtures, no network
 
 Advanced query (one portal-neutral query, compiled by each adapter to its native syntax and filters;
@@ -35,6 +36,7 @@ what a portal cannot do is post-filtered on the snippet and named in its status 
 Exit code 0 if any portal ran, 1 if none could. Standard library only.
 """
 import argparse
+import datetime
 import json
 import os
 import re
@@ -225,6 +227,28 @@ def resolve_place_forms(a):
     return forms
 
 
+def filter_countries(portals, spec):
+    """Portals covering the wanted countries: 'it,pt' (ISO-2; uk = gb), 'us-mi' = that state plus all-US portals,
+    'us' = every US portal, 'world' = worldwide ones. A code no portal covers stops the run: silence would look
+    like "nothing found" there."""
+    want = [{"uk": "gb"}.get(c.strip().lower(), c.strip().lower()) for c in spec.split(",") if c.strip()]
+    out, known = {}, set()
+    for pid, mod in portals.items():
+        regs = {{"uk": "gb"}.get(r, r) for r in mod.PORTAL.get("regions", [])}
+        known |= regs | {r.split("-")[0] for r in regs}
+        if any(w in regs or w.split("-")[0] in regs or any(r.startswith(w + "-") for r in regs) for w in want):
+            out[pid] = mod
+    missing = [w for w in want if w not in known and w.split("-")[0] not in known]
+    for w in want:
+        if "-" in w and w not in known and w not in missing:
+            print(f"note: --country {w}: no portal of its own, only those covering all of {w.split('-')[0]}; "
+                  f"for sites to open by hand: newspaper_links.py --regions {w}",
+                  file=sys.stderr)
+    if missing or not out:
+        raise SystemExit(f"--country: no portal covers {', '.join(missing) or spec}; known: {', '.join(sorted(known))}")
+    return out
+
+
 def parse_raw(values, portals):
     out = {}
     for v in values or []:
@@ -235,6 +259,18 @@ def parse_raw(values, portals):
             raise SystemExit(f"--raw: unknown portal {pid!r}; available: {', '.join(portals)}")
         out[pid.strip()] = q.strip()
     return out
+
+
+def flag_recent(hits, this_year=None):
+    """Mark hits printed in the last 100 years (extra["recent"]): they can name living people. Returns the count."""
+    limit = (this_year or datetime.date.today().year) - 100
+    n = 0
+    for h in hits:
+        m = re.search(r"\b(1[5-9]|20)\d\d\b", h.date or "")
+        if m and int(m.group(0)) > limit:
+            h.extra["recent"] = True
+            n += 1
+    return n
 
 
 def explain(portals, queries_for):
@@ -295,9 +331,13 @@ def main(argv=None):
                           "marked pass / unchecked / fail:<features> and sorted last; snippets are partial)")
     adv.add_argument("--explain", action="store_true",
                      help="print the native query and a manual URL per portal, without searching")
+    ap.add_argument("--country", metavar="CODES",
+                    help="only portals covering these countries: it,pt or us-mi (ISO-2; add world for worldwide ones)")
     pc.add_common_args(ap)
     a = ap.parse_args(argv)
     portals = pc.select_portals("newspaper", a.portals)
+    if a.country:
+        portals = filter_countries(portals, a.country)
     if a.list:
         pc.print_portal_list(portals)
         return 0
@@ -392,8 +432,12 @@ def main(argv=None):
                 shown = [s for s in shown if s[0] not in gone]
                 if gone:
                     print(f"--strict: {len(gone)} fetched hit(s) dropped, the full text fails the check")
+        recent = flag_recent(hits)
         print()
         print(pc.write_outputs(hits, a.json, a.md) if hits else "No hits.")
+        if recent:
+            print(f"Privacy: {recent} hit(s) are from the last 100 years and may name living people. "
+                  "Use only what concerns people known to be dead.")
         for h, path, level, snips in shown:
             n = hits.index(h) + 1
             if path is None:

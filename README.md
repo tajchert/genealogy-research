@@ -32,7 +32,7 @@ Two smaller skills ship alongside it and use the same `findings.json`, so anythi
 
 - **`old-photo-search`** finds photos of an ancestor's village, church, school, fire brigade or army unit in NAC, Polona, the regional digital libraries, fotopolska.eu, Europeana, Wikimedia Commons, the Bundesarchiv, the ÖNB, USHMM and others. Claude now runs the searches itself on the portals that allow it (Polona, Europeana, Wikimedia Commons, fotopolska.eu and the Bundesarchiv are the biggest) and hands you links only for the walled or robots-closed ones (Deutsche Fotothek, USHMM, Herder-Institut) (see [Automated access](#automated-access-robotstxt-and-site-terms)). It dates a family photo from its format, studio stamp, clothing and the writing on the back. It says who might be in it and on what basis, never from resemblance alone, and checks whether you may reuse a photo before it goes into a book.
   > "Find old photos of Biała Podlaska's railway station before 1939." · "Here's the front and back of a studio portrait from my grandmother. When and where was it taken?"
-- **`newspaper-archive-search`** looks for obituaries, wedding notices, court reports and emigrant-press mentions in Polona and the regional digital libraries, ANNO, Deutsches Zeitungsportal, Kramerius, epaveldas, Gallica, Chronicling America, Trove, Delpher, JPress and more. Claude now runs the searches itself on the portals that allow it (ANNO, Kramerius, the Deutsche Digitale Bibliothek newspaper portal and Internet Archive are the biggest) and hands you links only for the walled or robots-closed ones (Delpher, CompGen address books) (see [Automated access](#automated-access-robotstxt-and-site-terms)). It builds every form of a name you need to search for (Polish case endings such as *Kowalskiego*, pre-1936 spelling, German and pre-1918 Cyrillic forms, common OCR misreadings), reads the whole page around each hit and cites title, date, issue, page and column.
+- **`newspaper-archive-search`** looks for obituaries, wedding notices, court reports and emigrant-press mentions in Polona and the regional digital libraries, ANNO, Deutsches Zeitungsportal, Kramerius, epaveldas, Gallica, Chronicling America, Trove, Delpher, JPress and more, plus national and state newspaper sites in some 40 other countries (`--country se,us-mi`). Claude now runs the searches itself on the portals that allow it (ANNO, Kramerius, the Deutsche Digitale Bibliothek newspaper portal and Internet Archive are the biggest) and hands you links only for the walled or robots-closed ones (Delpher, CompGen address books) (see [Automated access](#automated-access-robotstxt-and-site-terms)). It builds every form of a name you need to search for (Polish case endings such as *Kowalskiego*, pre-1936 spelling, German and pre-1918 Cyrillic forms, common OCR misreadings), reads the whole page around each hit and cites title, date, issue, page and column.
   > "Was my great-uncle Stanisław Wróbel's death in 1931 in the Siedlce papers?" · "Search the Polish-American press for my family in Chicago, 1905–1925."
 
 ## Automated access, robots.txt and site terms
@@ -145,8 +145,8 @@ skills/old-photo-search/
 
 skills/newspaper-archive-search/
 ├── SKILL.md
-├── references/              # portal routing, sources (Poland & East, West & diaspora), OCR & names, citing
-└── scripts/                 # name_forms.py, newspaper_links.py
+├── references/              # portal routing, sources (Poland & East, West & diaspora, world), OCR & names, citing
+└── scripts/                 # newspaper_search.py, name_forms.py, newspaper_links.py, portals/
 ```
 
 ### Scripts
@@ -168,7 +168,7 @@ skills/newspaper-archive-search/
 | Script | What it does |
 |---|---|
 | `photo_search.py` | Runs the automatable photo portals for a place and years in parallel and prints one numbered, cited hit list; walled portals get a one-click link |
-| `newspaper_search.py` | Runs the automatable newspaper portals for a name and years, marks name matches, and saves the OCR of the top hits. Advanced search (phrase, proximity, boolean, wildcards, exact date range, title, place of publication, language, sort) is translated into each portal's own syntax; `--explain` shows it |
+| `newspaper_search.py` | Runs the automatable newspaper portals for a name and years, marks name matches, and saves the OCR of the top hits. Advanced search (phrase, proximity, boolean, wildcards, exact date range, title, place of publication, language, sort) is translated into each portal's own syntax; `--explain` shows it; `--country` picks the portals of a country or US state |
 | `photo_search_links.py` | Numbered photo-search links across portals for a place (old and new names) and years; `--fetch` adds Europeana and Commons hits |
 | `photo_catalog.py` | Lists a folder of your scanned photos, pairs fronts with backs, and reads scan dates and sizes |
 | `gov_places.py` | Historical names of a place (German, Polish, Russian…) from the GOV gazetteer; used by `newspaper_search.py --place-forms` |

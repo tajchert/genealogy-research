@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "text/html; charset=utf-8"
+ },
+ "body": "<html><div id=\"Body_pathDiv\" class=\"pathDiv\">Število rezultatov iskanja: 0<br/>Uporabite <a href='../AdvancedSearch.aspx'>napredno iskanje</a>!</div><div id=\"Body_ResultsDiv\"></div></html>",
+ "request": {
+  "method": "GET",
+  "url": "https://www.dlib.si/results/?query=%27fts%3DQzxwvkjq%27&pageSize=25",
+  "body": null
+ }
+}

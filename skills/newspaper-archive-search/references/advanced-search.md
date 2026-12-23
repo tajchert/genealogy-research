@@ -97,6 +97,33 @@ stay the real proof.
 | gallica (not proven live: wall) | ✓ `adj` | ✓ | ✓ | – | – | pf | day ✓ | ✓ name | – | ✓ ISO 639-2 | – | ✓ |
 | paperspast (manual link only) | ✓ | AND only | – | – | – | pf | day ✓ | ✓ paper code | – | – | – | – |
 <!-- /WEST -->
+<!-- WORLD -->
+| open_oni (Dec 2026) | ✓ one | ✓ one OR group | – | – | – | ✓ one | day ✓ | ✓ LCCN | ✓ city | – | ✓ ne nc ga sc | oldest only |
+| unt_newspapers (Dec 2026) | ✓ | AND; OR = common stem | ✓ | `*` | – | – | year ✓ (≤3 years exact) | – | – | – | ✓ tx ok | – |
+| udn (Dec 2026) | ✓ | ✓ | ✓ | `*` `?` | ✓ `~1` slow | ✓ `"a b"~N` | day ✓ (bisection) | – | – | – | – | ✓ date |
+| contentdm_news (Dec 2026) | ✓ | ✓ | – | `*` | – | – | day ✓ | – | – | – | – | ✓ date |
+| canadiana (Dec 2026) | ✓ | ✓ one word per box | ✓ `-word` | `*` | – | – | year ✓ | – | – | – | – | ✓ date |
+| banq (manual) | ✓ in URL | – | – | – | – | – | – | – | – | – | – | – |
+| no_nb (Dec 2026) | ✓ | ✓ | ✓ `-term` | `*` | ✓ `~` | ✓ `"a b"~N` | day ✓ | ✓ one | – | ✓ | ✓ fylke names | ✓ date |
+| nz_digitalnz (Dec 2026) | ✓ | ✓ | ✓ | `*` | ✓ `~` | ✓ | day ✓ | ✓ several | – | – | – | ✓ date |
+| gb_gazette (Dec 2026) | ✓ | ✓ | ✓ | – | – | – | day ✓ | – | – | – | – | ✓ date |
+| fi_digi (Dec 2026) | ✓ | ✓ | ✓ | `*` | ✓ `~` | ✓ | day ✓ | ✓ ID/ISSN | ✓ | ✓ | – | ✓ date |
+| se_kb (Dec 2026) | ✓ | ✓ | ✓ | `*` `?` | ✓ `~` | ✓ | day ✓, <1920 | ✓ exact name | – | – | – | – |
+| lu_bnl (Dec 2026) | ✓ | AND; OR = one request per form, max 3 | – | – | – | – | day ✓ | ✓ one code | – | ✓ | – | oldest only |
+| lastampa (Dec 2026) | ✓ | AND ✓; OR only as one bare group, else first form | ✓ | – | – | pf | day ✓ | ✓ one paper | – | – | – | ✓ |
+| digibis (Dec 2026) | ✓ | AND ✓; no OR, groups become stem* + pf | pf | ✓ | – | pf | year ✓ (day pf) | ✓ | – | – | – | ✓ |
+| hephaestus (Dec 2026) | ✓ | AND ✓; OR not tested, first form | pf | pf (not tested) | – | pf | day ✓ | pf | – | – | – | ✓ (not counted) |
+| efimeris_nlg (Dec 2026) | – | OR only (any word); no AND | pf | – | – | – | day ✓ | ✓ paper pick | – | – | – | – |
+| pretraziva (Dec 2026) | ✓ | AND, OR ✓; brackets do not group | ✓ | – (unreliable) | ✓ | pf | day ✓ | ✓ path slug | – | – | – | ✓ |
+| dlib_si (Dec 2026) | ✓ | AND ✓; OR only alone and without date | ✓ | ✓ | – | pf | year ✓ up to 5 years; longer = whole decades, max 5, trimmed by adapter; open range by adapter (noted) | ✓ | – | ✓ | – | ✓ |
+| dikda (Dec 2026) | ✓ | ✓ | ✓ | ✓ | ✓ `~1` | ✓ `"a b"~N` | day ✓ | ✓ | – | ✓ | – | ✓ |
+| moldavica (Dec 2026) | – | AND or OR, no mix | – | – | – | pf | year by adapter (first 200 issues) | – | – | – | – | – |
+| plovdiv (Dec 2026) | ✓ | AND ✓, OR `\|` alone | ✓ | ✓ | – | pf | filtered by adapter | – | – | – | – | ✓ year |
+| eggsa_newspapers (Dec 2026) | ✓ | ✓ | ✓ | ✓ | ✓ | pf | pf (year in page title) | ✓ paper name | – | – | – | – |
+| hndm (Dec 2026) | ✓ | ✓ | ✓ | ✓ `*` `?` | – | pf (no text) | day ✓ | ✓ exact title | – | es, en, fr | – | ✓ |
+| dloc (Dec 2026) | ✓ only mode | pf (OR variants as separate requests, max 3); AND – | – | – | – | pf | day ✓ | ✓ part of name | – | ✓ | – | – |
+| br_hemeroteca (manual) | ✓ in the form | – | – | – | – | – | decade via title id | one per link | – | – | – | – |
+<!-- /WORLD -->
 
 ### Notes per portal
 
@@ -149,6 +176,7 @@ stay the real proof.
   `sb`; BnF SRU `gallica all|adj`; Papers Past advanced-search form). Treat them as **not proven live**: use
   `--explain`, open the manual URL and compare the count by hand before relying on a filter.
 <!-- /WEST-NOTES -->
+- Rows between the WORLD marks (other countries): notes are in `automation-world.md`.
 
 ## Writing compile_query (for adapter authors)
 

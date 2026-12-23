@@ -16,7 +16,7 @@ the portals' own descriptions and was not verified title by title.
   libraries (e.g. `kramerius.mzk.cz`, 200). Czech and German-language local papers; full text search; the Solr
   API (tested, see `portals-routing.md`) lets you query by script. Many 20th-century items show "reading room
   only": say so, and cite the title so the user can request it.
-- Slovakia and Hungary: no dedicated portal was checked; use Europeana newspapers
+- Slovakia: `dikda` (Slovak National Library; see `sources-world-press.md`). Hungary: use Europeana newspapers
   (`qf=collection:newspaper`) and ANNO for the Habsburg-era press.
 
 ## 2. Germany, including the former German East
@@ -63,6 +63,8 @@ the portals' own descriptions and was not verified title by title.
 - **Canadiana** (https://www.canadiana.ca/): Canadian press and Polish-Canadian parish periodicals where scanned.
 - Ellis Island, naturalisation and Social Security records belong to the main skill (`sources-20th-century.md`);
   newspapers add arrival notices, wedding and funeral announcements, lodge and parish news.
+- **State newspaper sites**: `--country us-ne` and so on; connected and walled states, and a table of Polish-American
+  papers with where each is digitised, are in `sources-world-press.md`.
 - Polish-American local papers (Pennsylvania, Wisconsin, Michigan, New England) are often only on paid sites
   or on the state library's own portal: ask the user for state and town, then search "<state> digital
   newspaper program".
@@ -71,7 +73,7 @@ the portals' own descriptions and was not verified title by title.
 
 - **Trove** (https://trove.nla.gov.au/): free; OCR text is user-corrected; Polish settlers 1945+ and earlier
   Polish-Jewish arrivals. API v3 needs a free key (user registers: https://trove.nla.gov.au/about/create-something/using-api ).
-- **Papers Past** (https://paperspast.natlib.govt.nz/): NZ press to ~1950; Polish children's transport 1944.
+- **Papers Past** (https://paperspast.natlib.govt.nz/): NZ press; by script through `nz_digitalnz` (to 1945); Polish children's transport 1944.
 - **British Newspaper Archive** (https://www.britishnewspaperarchive.co.uk/): search is free (hit
   snippets), page images paid; Polish Resettlement Corps, Polish forces' notices.
   Findmypast sells the same content.
@@ -83,7 +85,8 @@ the portals' own descriptions and was not verified title by title.
 - **Delpher** (https://www.delpher.nl/): Dutch/Belgian-Limburg papers 1618-1995 free; Dutch OCR is decent.
 - **Hemeroteca Digital Brasileira** (https://bndigital.bn.gov.br/hemeroteca-digital/): Brazilian press; Polish
   colonies in Paraná (Curitiba) have local Polish papers mainly in libraries and Polish digital libraries;
-  search by title in Polona/FBC. Argentina: no portal verified; ask the user for the paper's name and search
+  search by title in Polona/FBC. The old search page moved: `br_hemeroteca` prints the working link per title and decade.
+  Argentina: no full-text portal found (Dec 2026); ask the user for the paper's name and search
   Polona/FBC, then write to the Biblioteca Nacional Mariano Moreno hemeroteca.
 
 ## 7. Paid aggregators (user-only)

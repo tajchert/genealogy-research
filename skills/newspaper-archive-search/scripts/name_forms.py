@@ -132,6 +132,8 @@ def decline_noun(w):
 
 def surname_forms(s):
     """Return dict of labelled Polish forms for a surname."""
+    if re.search(r"[\u0370-\u052f]", s):  # Greek or Cyrillic input: Polish endings would mix alphabets
+        return {"male": [s]}
     ls = s.lower()
     out = {}
     for suf in ADJ:

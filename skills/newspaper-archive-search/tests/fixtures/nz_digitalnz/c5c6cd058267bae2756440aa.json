@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json; charset=utf-8"
+ },
+ "body": "{\"search\":{\"page\":1,\"per_page\":3,\"result_count\":0,\"request_url\":\"https://api.digitalnz.org/records.json?and%5Bcategory%5D%5B%5D=Newspapers\\u0026and%5Bdate%5D=%5B1900-01-01+TO+1939-12-31%5D\\u0026fields=id%2Ctitle%2Cdate%2Cdisplay_collection%2Cpublisher%2Cfulltext%2Csource_url%2Clanding_url%2Crights\\u0026per_page=3\\u0026text=qzxvbnmqq\",\"results\":[],\"facets\":{}},\"api_terms_of_use\":\"https://api.digitalnz.org/terms-of-use\"}",
+ "request": {
+  "method": "GET",
+  "url": "https://api.digitalnz.org/records.json?and%5Bcategory%5D%5B%5D=Newspapers&and%5Bdate%5D=%5B1900-01-01+TO+1939-12-31%5D&fields=id%2Ctitle%2Cdate%2Cdisplay_collection%2Cpublisher%2Cfulltext%2Csource_url%2Clanding_url%2Crights&per_page=3&text=qzxvbnmqq",
+  "body": null
+ }
+}

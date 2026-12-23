@@ -1,0 +1,13 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json;charset=UTF-8",
+  "Last-Modified": "Fri, 10 Nov 2023 10:00:00 GMT"
+ },
+ "body": "{\"id\":\"https://www.thegazette.co.uk/all-notices/notice/data.feed?end-publish-date=1939-12-31&results-page-size=3&start-publish-date=1900-01-01&text=qzxvbnmqq&results-page=1\",\"link\":[{\"@href\":\"https://www.thegazette.co.uk/all-notices/notice/data.feed?end-publish-date=1939-12-31&results-page-size=3&start-publish-date=1900-01-01&text=qzxvbnmqq&results-page=1\",\"@rel\":\"alternate\",\"@type\":\"application/atom+xml\",\"@title\":\"ATOM\"},{\"@href\":\"https://www.thegazette.co.uk/all-notices/notice/data.json?end-publish-date=1939-12-31&results-page=1\",\"@rel\":\"first\",\"@type\":\"application/json\"},{\"@href\":\"https://www.thegazette.co.uk/all-notices/notice/data.json?end-publish-date=1939-12-31&results-page=0\",\"@rel\":\"last\",\"@type\":\"application/json\"},{\"@href\":\"https://www.thegazette.co.uk/all-notices/notice/data.htm?end-publish-date=1939-12-31&results-page-size=3&start-publish-date=1900-01-01&text=qzxvbnmqq&results-page=1\",\"@rel\":\"alternate\",\"@title\":\"HTML\",\"@type\":\"application/xhtml+xml\"},{\"@href\":\"https://www.thegazette.co.uk/all-notices/notice/data.json?end-publish-date=1939-12-31&results-page-size=3&start-publish-date=1900-01-01&text=qzxvbnmqq&results-page=1\",\"@rel\":\"self\",\"@type\":\"application/json\"}],\"title\":\"Search Result\",\"updated\":\"2026-12-23T18:36:41.88391Z\",\"openSearch:Query\":{\"@role\":\"request\",\"@searchTerms\":\"qzxvbnmqq\"},\"f:page-number\":\"1\",\"f:page-size\":\"3\",\"f:page-start\":\"0\",\"f:page-stop\":\"0\",\"f:total\":\"0\",\"f:facets\":null}",
+ "request": {
+  "method": "GET",
+  "url": "https://www.thegazette.co.uk/all-notices/notice/data.json?end-publish-date=1939-12-31&results-page=1&results-page-size=3&start-publish-date=1900-01-01&text=qzxvbnmqq",
+  "body": null
+ }
+}

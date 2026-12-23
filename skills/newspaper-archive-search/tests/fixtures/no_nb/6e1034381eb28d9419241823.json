@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json"
+ },
+ "body": "{\"_links\":{\"self\":{\"href\":\"https://api.nb.no/catalog/v1/items?q=qzxvbnmqq&searchType=FULL_TEXT_SEARCH&filter=date:%5B19000101%20TO%2019391231%5D&filter=mediatype:aviser&page=0&size=3\"}},\"page\":{\"number\":0,\"size\":3,\"totalElements\":0,\"totalPages\":0},\"_embedded\":{}}",
+ "request": {
+  "method": "GET",
+  "url": "https://api.nb.no/catalog/v1/items?filter=date%3A%5B19000101+TO+19391231%5D&filter=mediatype%3Aaviser&page=0&q=qzxvbnmqq&searchType=FULL_TEXT_SEARCH&size=3",
+  "body": null
+ }
+}

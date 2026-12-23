@@ -1,0 +1,33 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json; charset=utf-8"
+ },
+ "body": "{\"data\": [{\"_id\": \"62eaa3c3fbe70b6322131991\", \"year\": {\"_v\": 1906}, \"date\": {\"_v\": \"03.1906\"}, \"_title\": \"УЧИТЕЛ, Брой № 3, 03.1906\", \"_thumb\": \"199_1906_3.pdf\", \"_rank\": 12724.859}, {\"_id\": \"644b88b7cc1a9d501f0cd0a9\", \"year\": {\"_v\": 1910}, \"date\": {\"_v\": \"01.06.1910\"}, \"_title\": \"БЪЛГАРСКА СБИРКА, Брой № 6, 01.06.1910\", \"_thumb\": \"b5910d99-2aea-4e78-9001-7d8f5d11488c.pdf\", \"_ths\": {\"_w\": 197, \"_h\": 300, \"_wp\": true}, \"_rank\": 14834.428}, {\"_id\": \"647dccebcc1a9d501f0e1460\", \"year\": {\"_v\": 1910}, \"date\": {\"_v\": \"05.04.1910\"}, \"_title\": \"ДУХОВНА ПРОБУДА, Брой № 9, 05.04.1910\", \"_thumb\": \"89de8b24-ff7e-4be8-ac9e-75ecd62b3ecc.pdf\", \"_ths\": {\"_w\": 228, \"_h\": 300, \"_wp\": true}, \"_rank\": 14281.922}, {\"_id\": \"67c97b26f3c2ad054abbbaed\", \"year\": {\"_v\": 1924}, \"date\": {\"_v\": \"21.11.1924\"}, \"_title\": \"АШОФАР, Брой № 36, 21.11.1924\", \"_thumb\": \"663231cf-83d9-4337-92a8-cc9c0650cf5f.pdf\", \"_ths\": {\"_w\": 231, \"_h\": 300, \"_wp\": true}, \"_rank\": 12724.859}], \"header\": [\"year\", \"date\", \"_title\", \"_thumb\"], \"count\": 4}",
+ "request": {
+  "method": "POST",
+  "url": "https://digital.libplovdiv.com/api/object/search",
+  "body": {
+   "search": [
+    {
+     "match": {
+      "_t": "ct:PeriodicalIssue"
+     }
+    }
+   ],
+   "skip": 0,
+   "limit": 1000,
+   "content": "Ковалски",
+   "fts": [
+    "content"
+   ],
+   "sort": {
+    "issue.year": 1
+   },
+   "add": {
+    "year": "$issue.year",
+    "date": "$issue.date"
+   }
+  }
+ }
+}

@@ -228,6 +228,7 @@ class Http:
         self._browser = None
         self.robots = robots or ROBOTS_MODE      # robots.txt approach for live requests (see ROBOTS_MODES)
         self._robots = {}
+        self._crawl_delay = {}                   # host -> robots.txt Crawl-delay for us, capped at 10 s
         self.stats = {"requests": 0, "cache_hits": 0, "retries": 0}
         if offline and not fixtures_dir:
             raise ValueError("offline=True needs fixtures_dir")
@@ -256,12 +257,28 @@ class Http:
     def get_json(self, url, params=None, headers=None):
         h = {"Accept": "application/json"}
         h.update(headers or {})
-        return _parse_json(self._request("GET", _canon_url(url, params), None, h), url)
+        return self._json("GET", _canon_url(url, params), None, h, url)
 
     def post_json(self, url, json_body=None, params=None, headers=None):
         h = {"Accept": "application/json", "Content-Type": "application/json"}
         h.update(headers or {})
-        return _parse_json(self._request("POST", _canon_url(url, params), json_body, h), url)
+        return self._json("POST", _canon_url(url, params), json_body, h, url)
+
+    def _json(self, method, full_url, body, headers, url):
+        resp = self._request(method, full_url, body, headers)
+        try:
+            return _parse_json(resp, url)
+        except FetchError:
+            self.forget(full_url, body=body, method=method)
+            raise
+
+    def forget(self, url, params=None, body=None, method="GET"):
+        """Drop the cached reply of a request, so a broken 200 answer isn't replayed for a week."""
+        if self.cache_dir:
+            try:
+                os.remove(self._cache_path(request_key(method, _canon_url(url, params), body)))
+            except OSError:
+                pass
 
     def post_form(self, url, data, params=None, headers=None):
         """POST application/x-www-form-urlencoded; returns text. (Optional extra, not in the brief.)"""
@@ -313,7 +330,8 @@ class Http:
         with self._host_lock:
             lock = self._host_locks.setdefault(host, threading.Lock())
         with lock:
-            wait = self._last.get(host, 0) + self.min_interval - time.monotonic()
+            gap = max(self.min_interval, self._crawl_delay.get(host, 0))
+            wait = self._last.get(host, 0) + gap - time.monotonic()
             if wait > 0:
                 time.sleep(wait)
             self._last[host] = time.monotonic()
@@ -347,8 +365,10 @@ class Http:
                     rp.parse(raw.decode("utf-8", "replace").splitlines())
             except Exception:
                 rp = None        # no robots.txt, blocked fetch or unreachable: no rules (the request reports it)
+            delay = (rp.crawl_delay(self.ROBOTS_AGENTS[0]) or 0) if rp else 0
             with self._host_lock:
                 self._robots[origin] = rp
+                self._crawl_delay[parts.netloc] = min(delay, 10)
         return robots_allows(rp, url, self.ROBOTS_AGENTS, self.robots)
 
     def _request(self, method, url, body, headers):
@@ -744,7 +764,9 @@ def run_portals(http, portals, queries_for, *, years=None, place=None, limit=20,
         if st["state"] == "pending":
             st.update(state="ok" if hits else "none", msg=f"{len(hits)} hits" if hits else "none")
         if st["partial"] and st["state"] in ("ok", "none"):
-            st["msg"] += f" (partial: {'; '.join(dict.fromkeys(st['partial']))}; rerun with --patient to wait longer)"
+            notes = "; ".join(dict.fromkeys(st["partial"]))
+            st["msg"] += f" (partial: {notes}" + (
+                "; rerun with --patient to wait longer)" if re.search(r"slow|time", notes, re.I) else ")")
         if st["post"]:
             pf = st["pf"]
             parts = [f"{pf[k]} {k}" for k in ("pass", "fail", "unchecked") if pf[k] or k != "unchecked"]

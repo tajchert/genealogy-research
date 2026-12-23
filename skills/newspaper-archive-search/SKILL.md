@@ -1,6 +1,6 @@
 ---
 name: newspaper-archive-search
-description: Find ancestors and events in digitised historical newspapers and periodicals for Poland and Central/Eastern Europe and for Polish emigrants (France, Belgium, Germany, USA, Canada, UK, Australia, Brazil). Builds name variants (Polish declension, pre-1936 spelling, German/Cyrillic/French/English forms, OCR misreads), routes searches to the right portal (Polona, FBC and regional digital libraries, ANNO, Deutsches Zeitungsportal, Kramerius, epaveldas, periodika.lv, DIGAR, Gallica, Chronicling America, Trove, Delpher, JPress and more), reads the full page, cites it and records it in findings.json. Use whenever the user asks about newspapers, obituaries or death notices (nekrolog, klepsydra, Todesanzeige), wedding or court notices, "stara gazeta", "prasa archiwalna", "gazety z epoki", "czy był w gazecie", emigrant press (Narodowiec, Dziennik Związkowy), Chronicling America, ANNO, Polona newspapers, or wants to find a great-uncle, a village event, an emigration, or any person's mentions in old press — even if they never say "newspaper".
+description: Find ancestors and events in digitised historical newspapers and periodicals for Poland, Central/Eastern Europe, Polish emigrants and some 40 other countries (USA by state, Canada, UK, Nordics, Italy, Spain, Greece, Balkans, Mexico, South Africa, Australia, NZ…). Builds name variants (Polish declension, pre-1936 spelling, German/Cyrillic/French/English forms, OCR misreads), routes searches to the right portal (Polona, regional digital libraries, ANNO, Deutsches Zeitungsportal, Kramerius, Gallica, Chronicling America, Trove, Delpher and more), reads the full page, cites it and records it in findings.json. Use whenever the user asks about newspapers, obituaries or death notices (nekrolog, klepsydra, Todesanzeige), wedding or court notices, "stara gazeta", "prasa archiwalna", "gazety z epoki", "czy był w gazecie", emigrant press (Narodowiec, Dziennik Związkowy), or wants to find a great-uncle, a village event, an emigration, or any person's mentions in old press — even if they never say "newspaper".
 ---
 
 # Newspaper archive search
@@ -55,7 +55,8 @@ cite → record (including negatives) → next variant or portal.**
 2. **Place the paper.** Which papers covered that place and period? A village in the Russian partition
    around 1900: Warsaw dailies, the gubernia gazette, regional weeklies. Galicia: Kraków and Lviv press and
    ANNO. Emigrants: the destination's papers plus the Polish emigrant press. Pick portals with
-   `references/sources-poland-east.md` and `references/sources-west-diaspora.md`.
+   `references/sources-poland-east.md`, `references/sources-west-diaspora.md` and, for every other country,
+   `references/sources-world-press.md`.
 3. **Name forms.** `name_forms.py "Jan Kowalski" --lang pl,de --ocr [--maiden "Anna Wróbel"]`. Pick a short
    stem (`Kowalsk*`), the genitive and the oblique forms for notices, and one OCR variant per portal.
 4. **Run `newspaper_search.py` first** (§Scripts): `--name "Jan Kowalski" [--maiden …] --place Siedlce --years 1900-1939
@@ -63,13 +64,15 @@ cite → record (including negatives) → next variant or portal.**
    (name / surname only / place only). Name matches are listed first, and the OCR text of the top pages is
    saved to `texts/` with the passage around the name printed. Read those passages before you cite them: a
    `place only` hit is not about the person. Walled and robots-closed portals (chronam, gallica, paperspast, digar, jpress, prlib, rusneb, gwar, lehmann,
-   hungaricana; delpher and adressbuecher unless `--robots ignore`) print a
+   hungaricana; delpher and adressbuecher unless `--robots ignore`; more `manual` rows in `automation-world.md`) print a
    one-click link for the user; trove needs `TROVE_API_KEY`. For the rest, use `newspaper_links.py` for the link table;
    a screenshot or page citation per link number, and no screenshot means zero hits (log it).
    **Narrow on the server, not in the results.** When a name is common, add `--near "Stanisław Wróbel" --distance 3`, place forms as `--any "Siedlce,Siedlec,Siedlcach"`,
    `--date-from/--date-to` (day precision), `--title`, `--pub-place`, `--lang`, `--not Wróblewski` or `--sort date_asc`.
    Each portal gets these in its own syntax and filters. Run `--explain` to see the native query and manual URL.
    Hits are marked with a `check` column for anything a portal couldn't do itself (`references/advanced-search.md`).
+   **By country:** `--country se,no` runs only the portals for those countries (ISO codes; `us-mi` = Michigan plus the
+   all-US portals, `world` = the international ones). Type the local spelling and script (Greek, Cyrillic).
    **Lists and directories:** Prussian WWI loss lists → `compgen_verlustlisten`; Austro-Hungarian ones →
    `--portals anno --title Verlustliste --years 1914-1919`; German city address books → `adressbuecher` (manual link: robots.txt closes the site to scripts; runs with `--robots ignore`).
    Russian Empire: `nlr` (which titles/years exist) then `nekrasovka` (OCR); search both orthographies (Сѣдлецъ/Седлец).
@@ -90,6 +93,8 @@ cite → record (including negatives) → next variant or portal.**
 | `references/portals-routing.md` | Before searching: tool-routing table (what answers to scripts, what is user-only), exact URL patterns, Europeana and Kramerius API recipes, syntax per portal. |
 | `references/sources-poland-east.md` | Polish national and regional libraries, official gazettes, Galicia/Kresy, Lithuania, Latvia, Estonia, Ukraine, Belarus, Russia, Jewish press. |
 | `references/sources-west-diaspora.md` | Austria, Czech lands, Germany incl. the former German East, France/Belgium (Polish emigrant press), USA/Canada, UK/Australia/NZ, NL/Brazil/Argentina, paid aggregators. |
+| `references/sources-world-press.md` | Any other country (Americas, Nordics, UK, southern and south-eastern Europe, South Africa, NZ): where to search, local words for notices; Polish-American papers by state. |
+| `references/automation-world.md` | Running or debugging those portals: status, limits and traps per portal. |
 | `references/ocr-and-names.md` | Names don't hit: OCR confusions (incl. Fraktur), declension, spelling by era, Cyrillic pre-1918, search strategy when stuck. |
 | `references/item-types-and-citation.md` | What a hit can tell you, evidence quality, how to cite, how to write it into findings.json. |
 | `references/automation-east.md` | Which Polish, Central and East European portals the runner automates, speed, quirks, manual links (checked Dec 2026). |
@@ -146,7 +151,7 @@ If `findings.json` exists, append (schema: `references/findings-schema.md` in th
 
 ## Privacy
 
-Deceased people only. Possibly living = born within ~100 years with no known death: don't search
+Deceased people only. The runner counts hits from papers of the last 100 years (`recent` in `--json`): treat every name there as possibly living. Possibly living = born within ~100 years with no known death: don't search
 modern notices for them (a death notice from the last decades can name living relatives). In outputs, living
 people appear as name, birth year and relationship, no addresses or phone numbers from ads. Obituaries of
 the 1990s-2020s are published by families who named children and grandchildren: keep those names out of

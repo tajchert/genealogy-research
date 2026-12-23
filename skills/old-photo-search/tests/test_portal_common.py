@@ -381,5 +381,34 @@ class _NullHttp:
         return []
 
 
+class CacheAndCrawlDelayTest(unittest.TestCase):
+    def test_broken_json_reply_is_not_cached(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            h = pc.Http(cache_dir=d)
+            url = "https://example.org/a"
+            key = pc.request_key("GET", url + "?q=x")
+            h._cache_write(key, {"status": 200, "headers": {}, "body": "<html>busy</html>"})
+            with self.assertRaises(pc.FetchError):
+                h.get_json(url, {"q": "x"})
+            self.assertIsNone(h._cache_read(key))
+            h._cache_write(key, {"status": 200, "headers": {}, "body": "{}"})
+            self.assertEqual(h.get_json(url, {"q": "x"}), {})
+            h.forget(url, {"q": "x"})
+            self.assertIsNone(h._cache_read(key))
+
+    def test_crawl_delay_read_and_capped(self):
+        import io
+        from unittest import mock
+
+        class Resp(io.BytesIO):
+            headers = {}
+        for txt, want in (("Crawl-delay: 5", 5), ("Crawl-delay: 600", 10), ("Disallow: /x", 0)):
+            h = pc.Http()
+            with mock.patch("urllib.request.urlopen", return_value=Resp(f"User-agent: *\n{txt}\n".encode())):
+                self.assertTrue(h._robots_ok("https://example.org/a"))
+            self.assertEqual(h._crawl_delay["example.org"], want)
+
+
 if __name__ == "__main__":
     unittest.main()

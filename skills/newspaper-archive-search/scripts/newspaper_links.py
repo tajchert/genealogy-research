@@ -72,7 +72,8 @@ PORTALS = [
      "https://www.loc.gov/collections/chronicling-america/?q={q}&dates={y1}/{y2}"),
     ("idnc", "Illinois Digital Newspaper Collections", "us", "bot (403 to curl; browser)",
      "https://idnc.library.illinois.edu/?a=q&r=1&results=1&txq={q}"),
-    ("canadiana", "Canadiana", "ca", "ok (JS app)", "https://www.canadiana.ca/search?q={q}"),
+    ("canadiana", "Canadiana (reads only the first word of a box: search the surname)", "ca", "ok",
+     "https://www.canadiana.ca/search/browsable?q0.0={q}&df={y1}&dt={y2}"),
     ("trove", "Trove (Australia)", "au", "ok (JS app)",
      "https://trove.nla.gov.au/search/category/newspapers?keyword={q}&dateFrom={y1}-01-01&dateTo={y2}-12-31"),
     ("paperspast", "Papers Past (New Zealand)", "au,nz", "bot (JS challenge to curl; browser)",
@@ -87,6 +88,67 @@ PORTALS = [
      "https://bndigital.bn.gov.br/hemeroteca-digital/"),
     ("newspapers-com", "Newspapers.com (paid; search result counts free)", "us,ca,uk", "paid; ok page",
      "https://www.newspapers.com/search/?query={q}&dr_year={y1}-{y2}"),
+    # --- other countries (checked Dec 2026; portals with an adapter are in newspaper_search.py)
+    ("digmichnews", "Digital Michigan Newspapers", "us,us-mi", "bot (Cloudflare; browser)",
+     "https://digmichnews.cmich.edu/?a=q&txq={q}"),
+    ("cdnc", "California Digital Newspaper Collection", "us,us-ca", "bot (Cloudflare; browser)",
+     "https://cdnc.ucr.edu/?a=q&txq={q}"),
+    ("chnc", "Colorado Historic Newspapers", "us,us-co", "bot (Cloudflare; browser)",
+     "https://www.coloradohistoricnewspapers.org/?a=q&txq={q}"),
+    ("vachronicle", "Virginia Chronicle", "us,us-va", "bot (403; browser)", "https://virginiachronicle.com/?a=q&txq={q}"),
+    ("wadigital", "Washington Digital Newspapers", "us,us-wa", "bot (403; browser)",
+     "https://washingtondigitalnewspapers.org/?a=q&txq={q}"),
+    ("wyoming", "Wyoming Digital Newspapers", "us,us-wy", "bot (403; browser)", "https://wyomingnewspapers.org/?a=q&txq={q}"),
+    ("nyshn", "NYS Historic Newspapers", "us,us-ny", "bot (Cloudflare; browser)", "https://nyshistoricnewspapers.org/"),
+    ("oregonnews", "Historic Oregon Newspapers", "us,us-or", "bot check (browser)", "https://oregonnews.uoregon.edu/"),
+    ("mnhub", "Minnesota Digital Newspaper Hub", "us,us-mn", "JS app (search not tested)", "https://newspapers.mnhs.org/"),
+    ("panews", "Pennsylvania Newspaper Archive", "us,us-pa", "not reachable from here", "https://panewsarchive.psu.edu/"),
+    ("ourontario", "OurOntario community newspapers", "ca", "bot (Cloudflare; browser)", "https://news.ourontario.ca/"),
+    ("ubcbc", "UBC BC Historical Newspapers", "ca", "bot (blocked; browser)",
+     "https://open.library.ubc.ca/collections/bcnewspapers"),
+    ("peel", "Peel's Prairie Provinces", "ca", "ok (content on Internet Archive)", "https://library.ualberta.ca/peel"),
+    ("e-periodica", "e-periodica (Swiss periodicals)", "ch", "browser only",
+     "https://www.e-periodica.ch/search?q={q}"),
+    ("letemps", "Le Temps historical archives (Geneva, Lausanne)", "ch", "browser only",
+     "https://www.letempsarchives.ch/"),
+    ("scriptorium", "Scriptorium (Vaud newspapers)", "ch", "browser (JS app)",
+     "https://www.scriptorium.ch/"),
+    ("irishnewsarchive", "Irish Newspaper Archives (paid)", "ie", "user only",
+     "https://www.irishnewsarchive.com/"),
+    ("se_tidningar", "Svenska dagstidningar (tidningar.kb.se, full collection)", "se", "browser",
+     "https://tidningar.kb.se/search?q={q}"),
+    ("internetculturale", "Emeroteca Digitale Italiana", "it", "browse; page answered",
+     "https://www.internetculturale.it/it/913/emeroteca-digitale-italiana"),
+    ("bncr-emeroteca", "BNC Roma, emeroteca", "it", "browse titles and years",
+     "http://digitale.bnc.roma.sbn.it/tecadigitale/emeroteca/classic"),
+    ("giornali-piemonte", "Giornali del Piemonte", "it", "user only (robots.txt closed)",
+     "https://www.giornalidelpiemonte.it/"),
+    ("bvm-madrid", "Biblioteca Virtual de Madrid", "es", "full-text GET answered (14 hits for Kowalski)",
+     "https://bibliotecavirtualmadrid.comunidad.madrid/bvmadrid_publicacion/es/bib/results.do?busq_general={q}"
+     "&general_ocr=on&ocr=true"),
+    ("prensahistorica", "Biblioteca Virtual de Prensa Histórica", "es", "user only (403 to scripts)",
+     "https://prensahistorica.mcu.es/"),
+    ("bne-hemeroteca", "Hemeroteca Digital BNE", "es", "user only (403 to scripts)",
+     "https://hemerotecadigital.bne.es/"),
+    ("casacomum", "Casa Comum (Portugal)", "pt", "catalogue search of clippings, no full text",
+     "https://casacomum.org/pesqArquivo.php?termo={q}"),
+    ("bndigital-pt", "Biblioteca Nacional Digital (Portugal)", "pt", "user only (verification page)",
+     "https://bndigital.bnportugal.gov.pt/"),
+    ("anemi", "Anemi (University of Crete)", "gr", "mostly books; search paths closed to robots",
+     "https://anemi.lib.uoc.gr/"),
+    ("pleias-patras", "Pleias, University of Patras", "gr", "page answered; search not probed",
+     "https://pleias.library.upatras.gr/"),
+    ("parliament-gr", "Hellenic Parliament Library", "gr", "page answered; search not probed",
+     "https://library.parliament.gr/"),
+    ("kamunikat", "Kamunikat.org (Belarusian library)", "by", "ok", "https://kamunikat.org/search/?q={q}"),
+    ("ino-hr", "Istarske novine online (browse by issue)", "hr", "ok", "https://ino.com.hr/digitalizirana-gradja/novine"),
+    ("arcanum-ro", "Arcanum ADT (paid; Romanian, Hungarian)", "ro,hu,sk,hr,rs", "bot", "https://adt.arcanum.com/"),
+    ("ahira", "AHIRA (Argentine magazines, issue titles)", "ar", "ok", "https://ahira.com.ar/?s={q}"),
+    ("anaforas", "Anaforas (Uruguay press)", "uy", "bot (search 403)", "https://anaforas.fic.edu.uy/jspui/"),
+    ("bnd_chile", "Biblioteca Nacional Digital de Chile", "cl", "bot (search page 403, also in browser)",
+     "https://www.bibliotecanacionaldigital.gob.cl/"),
+    ("cepol", "CEPOL / UFPR Polish press in Brazil (browse)", "br,diaspora", "ok (browse only)", "https://acervodigital.ufpr.br/xmlui/handle/1884/94466"),
+    # --- end other countries
 ]
 
 
@@ -129,7 +191,8 @@ def main():
     ap.add_argument("--place", help="appended to every query (omit if you search names alone)")
     ap.add_argument("--years", help="e.g. 1900-1939 (used by portals that accept a date range)")
     ap.add_argument("--regions", default="pl",
-                    help="comma list: pl,east,balt,de,at,cz,fr,be,nl,us,ca,uk,au,nz,br,ar,jewish (default pl)")
+                    help="comma list: pl,east,balt,by,de,at,cz,sk,hu,fr,be,nl,ch,se,uk,ie,it,es,pt,gr,hr,rs,ro,us,"
+                         "us-mi (or another state),ca,br,ar,uy,cl,au,nz,jewish,diaspora (default pl)")
     ap.add_argument("--portals", help="comma list of portal ids, overrides --regions")
     ap.add_argument("--start-no", type=int, default=1, help="first row number (continue across rounds)")
     ap.add_argument("--markdown", action="store_true", help="markdown table instead of plain text")

@@ -1,0 +1,41 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json"
+ },
+ "body": "{\"isAggregation\":false,\"queryValidity\":\"VALID\",\"totalResults\":0,\"rows\":[],\"hitsByYear\":null,\"totalHitsByYear\":{},\"generalTypes\":{}}",
+ "request": {
+  "method": "POST",
+  "url": "https://digi.kansalliskirjasto.fi/rest/binding-search/search/binding?count=3&offset=0",
+  "body": {
+   "archiveCollections": [],
+   "authors": [],
+   "collections": [],
+   "districts": [],
+   "endDate": "1939-12-31",
+   "exactCollectionMaterialType": false,
+   "formats": [
+    "NEWSPAPER"
+   ],
+   "fuzzy": false,
+   "hasIllustrations": false,
+   "importStartDate": null,
+   "importTime": "ANY",
+   "includeUnauthorizedResults": false,
+   "languages": [],
+   "orderBy": "RELEVANCE",
+   "pages": "",
+   "publicationPlaces": [],
+   "publications": [],
+   "publishers": [],
+   "query": "qzxvbnmqq",
+   "queryTargetsMetadata": false,
+   "queryTargetsOcrText": true,
+   "requireAllKeywords": true,
+   "searchForBindings": false,
+   "showLastPage": false,
+   "startDate": "1900-01-01",
+   "tags": []
+  }
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json"
+ },
+ "body": "{\"@id\":\"https://data.kb.se/search?q=qzxvbnmqq&from=1900-01-01&genreForm=Dagstidningar&searchGranularity=part&to=1939-12-31&limit=3&offset=0\",\"@context\":\"https://id.kb.se/context.jsonld\",\"total\":0,\"hits\":[],\"aggs\":{\"datePublished\":{\"label\":\"Tidsperiod\",\"values\":[],\"precision\":\"year\"},\"genreForm\":{\"label\":\"Kategori\",\"values\":[]},\"instanceOf\":{\"label\":\"Verkstyp\",\"values\":[]},\"isPartOf\":{\"label\":\"Titel\",\"values\":[]},\"bibliography\":{\"label\":\"Bibliografi\",\"values\":[]},\"inDataset\":{\"label\":\"Titel\",\"values\":[]},\"facettes\":{}},\"search\":{\"mapping\":[{\"value\":\"qzxvbnmqq\",\"variable\":\"q\"},{\"value\":\"Dagstidningar\",\"variable\":\"genreForm\",\"up\":{\"@id\":\"https://data.kb.se/search?q=qzxvbnmqq&from=1900-01-01&searchGranularity=part&to=1939-12-31&limit=3\"}},{\"value\":\"part\",\"variable\":\"searchGranularity\"},{\"value\":\"1900-01-01\",\"variable\":\"from\",\"up\":{\"@id\":\"https://data.kb.se/search?q=qzxvbnmqq&genreForm=Dagstidningar&searchGranularity=part&to=1939-12-31&limit=3\"}},{\"value\":\"1939-12-31\",\"variable\":\"to\",\"up\":{\"@id\":\"https://data.kb.se/search?q=qzxvbnmqq&from=1900-01-01&genreForm=Dagstidningar&searchGranularity=part&limit=3\"}}]}}",
+ "request": {
+  "method": "GET",
+  "url": "https://data.kb.se/search?from=1900-01-01&genreForm=Dagstidningar&limit=3&offset=0&q=qzxvbnmqq&searchGranularity=part&to=1939-12-31",
+  "body": null
+ }
+}

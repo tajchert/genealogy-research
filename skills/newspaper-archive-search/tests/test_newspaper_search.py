@@ -100,5 +100,38 @@ class NewspaperSearchTest(unittest.TestCase):
         self.assertIn("polona", out.getvalue())
 
 
+class RecentHitsTest(unittest.TestCase):
+    def test_marks_only_papers_of_the_last_100_years(self):
+        hits = [pc.Hit(portal="x", query="q", title="t", date=d, url="u") for d in ("1981-03-02", "1901", "", "12.5.1930")]
+        self.assertEqual(ns.flag_recent(hits, 2026), 2)
+        self.assertEqual([bool(h.extra.get("recent")) for h in hits], [True, False, False, True])
+
+
+class NonLatinNameTest(unittest.TestCase):
+    def test_greek_and_cyrillic_surnames_get_no_polish_endings(self):
+        import name_forms
+        for s in ("Ελευθέριος", "Иванов"):
+            self.assertEqual(name_forms.surname_forms(s), {"male": [s]})
+
+
+class CountryFilterTest(unittest.TestCase):
+    def mods(self):
+        import types
+        regs = {"a": ["it", "world"], "b": ["us"], "c": ["us-mi", "us-oh"], "d": ["uk"], "e": ["us-oh"]}
+        return {k: types.SimpleNamespace(PORTAL={"id": k, "regions": v}) for k, v in regs.items()}
+
+    def test_codes(self):
+        f = lambda spec: "".join(ns.filter_countries(self.mods(), spec))
+        self.assertEqual(f("it"), "a")
+        self.assertEqual(f("us"), "bce")
+        self.assertEqual(f("us-mi"), "bc")          # the state plus all-US portals, not other states
+        self.assertEqual(f("uk"), f("GB"))
+        self.assertEqual(f("gb,world"), "ad")
+
+    def test_uncovered_country_stops(self):
+        with self.assertRaises(SystemExit):
+            ns.filter_countries(self.mods(), "it,xx")
+
+
 if __name__ == "__main__":
     unittest.main()

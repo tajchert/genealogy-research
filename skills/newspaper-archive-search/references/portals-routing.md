@@ -42,15 +42,16 @@ render. Sites change; if a recipe fails twice, stop, note it, and give the user 
 | RetroNews `retronews.fr` | 200 (JS) | Browser/User | Mostly paid subscription; free search results show snippets. |
 | Chronicling America | `chroniclingamerica.loc.gov` redirects to `loc.gov`; `loc.gov` 403 Cloudflare to curl | User/Browser | The JSON API (`?fo=json`) is also challenged. |
 | Illinois Digital Newspaper Collections `idnc.library.illinois.edu` | 403 | User/Browser | Veridian system. |
-| Canadiana `canadiana.ca` | 200 (JS) | Browser/User | |
+| Canadiana `canadiana.ca` | 200 (Dec 2026) | **Script** (`canadiana`) | See `automation-world.md`. |
 | Trove `trove.nla.gov.au` | 200 (JS); API v3 `api.trove.nla.gov.au/v3/result` 401 | Browser/User | API needs a free key (user registers). |
-| Papers Past | 200 but "Making sure you're not a bot" page to curl | User/Browser | |
+| Papers Past | 200 but "Making sure you're not a bot" page to curl | User/Browser | Same articles to 1945 by **script**: `nz_digitalnz`. |
 | British Newspaper Archive | 403 | User | Search free, reading pages paid. |
 | Delpher, `jsru.kb.nl`, `resolver.kb.nl` | robots.txt closes the hosts to automated clients (Dec 2026) | User (`delpher` prints the link; runs with `--robots ignore`) | Result pages are JS; the old SRU adapter was withdrawn. |
 | Belgicapress `belgicapress.be` | dead (timeout) | User | Unverified. |
 | Hemeroteca Digital Brasileira `bndigital.bn.gov.br/hemeroteca-digital/` | 403 | User/Browser | |
 | JPress / NLI `nli.org.il/en/newspapers/` | 403 | User/Browser | Old `web.nli.org.il/.../JPress` links are gone (410). |
 | Europeana | 200; **API 200** | **Bash/WebFetch** | The only open newspaper API that worked from scripts (§3). |
+| Other countries (Nordics, UK, Italy, Spain, Greece, Balkans, Slovakia, Latin America, South Africa, NZ, US states) | see list | **Script** or User | One row per portal in `automation-world.md`; run with `--country <code>`. |
 | Newspapers.com, GenealogyBank, MyHeritage, Findmypast, Ancestry | 200/403 | User only | Paid; free search shows counts or snippets only. |
 | Fulton History `fultonhistory.com` | 200 | User | NY State papers incl. Polish-American; Google-style search, clumsy. |
 
