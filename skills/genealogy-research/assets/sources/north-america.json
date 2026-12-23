@@ -71,7 +71,8 @@
   "response": "JSON data.hits[]: familyName, firstName, deathDateStart, county, certificateId, mothersMaidenName, birthDate, birthPlace (often null).",
   "tricks": [
    "Kowalski: 170 exact; mothersMaidenName=Kowalski: 104 - daughters' children you would not find by surname.",
-   "An unsupported op gives HTTP 422."
+   "An unsupported op gives HTTP 422.",
+   "Feminine forms are separate rows: run Kowalska too, or op '*' with 'Kowalsk.*'"
   ],
   "poland_tip": "Search mothersMaidenName as well as familyName; the certificate usually names parents and their birth country.",
   "robots": "open (checked 2026-12)",
@@ -293,7 +294,7 @@
    {
     "param": "year + DateType",
     "does": "year",
-    "values": "Match Year, Or Earlier, Or Later"
+    "values": "Or Earlier (Kowalski 1930: 18), Or Later, Match Year (not confirmed: returned nothing)"
    },
    {
     "param": "Sort",
@@ -725,7 +726,7 @@
   "recipe": "POST lastName with lastNameOpt=1 (exact) or 2 (begins), cemetery=all. Rows give birth and death dates, rank, war and plot.",
   "query": {
    "url": "https://gravelocator.cem.va.gov/ngl/result",
-   "body": "cemetery=all&lastName={surname}&lastNameOpt=1&firstName=[[{given}]]&firstNameOpt=2&middleName=&middleNameOpt=2&p_birthMM=&p_birthYY=[[{from}]]&p_deathMM=&p_deathYY=[[{to}]]"
+   "body": "cemetery=all&lastName={surname}&lastNameOpt=1&firstName=[[{given}]]&firstNameOpt=2&middleName=&middleNameOpt=2&p_birthMM=&p_birthYY=[[{year}]]&p_deathMM=&p_deathYY="
   },
   "filters": [
    {
@@ -735,7 +736,7 @@
    },
    {
     "param": "p_birthYY / p_deathYY",
-    "does": "exact birth/death year (not count-tested)"
+    "does": "exact birth / death year, not a range; --year sets the birth year"
    },
    {
     "param": "cemetery",
@@ -1018,9 +1019,9 @@
     "values": "see form"
    }
   ],
-  "paging": "on-page pager, only the first 2000 hits shown",
+  "paging": "on-page pager; only the first 2000 records of a search are shown, so narrow by arrival years or residence",
   "tricks": [
-   "'Kowalski' exact: 9390 records; with residence Warsaw 1900-1914: 16",
+   "'Kowalski' gives 18,572 records; with exact_match_last 9390; exact plus residence Warsaw 1900-1914: 16",
    "Try residence with the village name and the German or Russian spelling"
   ],
   "poland_tip": "'Last residence' on manifests from 1892 often names the village; from about 1907 the manifest also names the nearest relative left at home."
@@ -1069,43 +1070,6 @@
   ],
   "poland_tip": "Gives birthplace as country (often 'Poland') and age; use it to place people, not to find the village.",
   "robots": "Crawl-delay: 1"
- },
- {
-  "id": "us-findagrave",
-  "name": "Find a Grave",
-  "url": "https://www.findagrave.com/memorial/search?firstname={given}&lastname={surname}[[&location={place}]]",
-  "countries": [
-   "US",
-   "CA"
-  ],
-  "types": [
-   "cemetery",
-   "burial",
-   "death"
-  ],
-  "content": "index+scans",
-  "coverage": "Volunteer memorials with headstone photos, worldwide, densest in US/Canada",
-  "login": "none",
-  "automation": "browser",
-  "status": "verified",
-  "checked": "2026-12",
-  "recipe": "Open memorial/search in a browser (curl gets Cloudflare 403). Refine by location; the page states the number of matching records and lists dates and cemetery.",
-  "query": {
-   "url": "https://www.findagrave.com/memorial/search?lastname={surname}&firstname={given}"
-  },
-  "filters": [
-   {
-    "param": "location + locationId",
-    "does": "limit by place; Illinois is locationId=state_16",
-    "values": "name + id from the page's location box"
-   }
-  ],
-  "paging": "20 per page, up to 120 pages shown",
-  "tricks": [
-   "'Kowalski' in Illinois: 2397 records"
-  ],
-  "poland_tip": "Some memorials carry obituary text or a Polish birthplace; headstones in Polish give dates and sometimes the village.",
-  "robots": "'*' allowed on search; training crawlers banned"
  },
  {
   "id": "us-mo-death-certificates",
@@ -1460,5 +1424,873 @@
   "checked": "2026-12",
   "recipe": "Ask the user to open it; automated access did not connect.",
   "access_note": "connection reset and 40 s timeout"
+ },
+ {
+  "login": "none",
+  "checked": "2026-12",
+  "id": "us-ny-nyc-marriage-index",
+  "name": "NYC Marriage License Index (Reclaim The Records)",
+  "url": "https://www.nycmarriageindex.com/",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "marriage"
+  ],
+  "content": "index",
+  "coverage": "New York City marriage licences, five boroughs, about 4.5 million rows; the form offers 1950-2017. A few garbled dates exist.",
+  "automation": "http",
+  "status": "verified",
+  "recipe": "GET https://www.nycmarriageindex.com/solrsearch/?q=record_surnames:<SURNAME>&wt=json&rows=100 (the same Solr call the search page makes). Add AND record_givennames:<NAME> and fq ranges; read response.numFound and response.docs.",
+  "query": {
+   "url": "https://www.nycmarriageindex.com/solrsearch/?q=record_surnames:{surname}[[+AND+record_givennames:{given}]][[&fq=record_year:%5B{from}-01-01T00:00:00Z+TO+{to}-12-31T00:00:00Z%5D]]&wt=json&rows=100"
+  },
+  "filters": [
+   {
+    "param": "q=record_surnames:X",
+    "does": "exact surname, case- and accent-insensitive; X* wildcard; X~ fuzzy",
+    "values": "text"
+   },
+   {
+    "param": "q=record_surnames_bmpm:X",
+    "does": "Beider-Morse phonetic match",
+    "values": "text"
+   },
+   {
+    "param": "record_givennames:X",
+    "does": "given name",
+    "values": "text"
+   },
+   {
+    "param": "fq=record_year:[YYYY-01-01T00:00:00Z TO YYYY-12-31T00:00:00Z]",
+    "does": "year range",
+    "values": "both ends"
+   },
+   {
+    "param": "record_borough:X",
+    "does": "borough",
+    "values": "Bronx, Brooklyn, Manhattan, Queens, Staten*"
+   }
+  ],
+  "wildcards": "* and trailing ~ (Solr syntax) work in q",
+  "paging": "rows (1000 confirmed) and start; sort=<field> asc|desc",
+  "response": "JSON: BRIDE_/GROOM_ FIRST_NAME and SURNAME, record_year, record_borough, LICENSE_SEQ",
+  "tricks": [
+   "Kowalski 460, Kowal* 1312, bmpm 776; +1950-1969 = 190; +Brooklyn 134; +given Anna 28",
+   "Covers mostly post-war marriages; recent rows are living people, keep them reduced"
+  ],
+  "poland_tip": "Finds children of immigrants and post-war Polish arrivals; order the licence file from the NYC City Clerk or Archives for parents' names and birthplaces.",
+  "robots": "no Disallow rules in robots.txt",
+  "licence": "Reclaim The Records publishes these records free for re-use; see the site's about page",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"GROOM_SURNAME\"|\"BRIDE_SURNAME\""
+  }
+ },
+ {
+  "login": "none",
+  "checked": "2026-12",
+  "id": "us-nj-death-index",
+  "name": "New Jersey Death Index 2001-2017 and older entries (Reclaim The Records)",
+  "url": "https://www.newjerseydeathindex.com/",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "death"
+  ],
+  "content": "index",
+  "coverage": "New Jersey deaths, about 1.27 million rows, mostly 2001-2017; RTR describes the full index as 1904-2017, but Kowalski had no birth dates 1880-1899 here and some dates are garbled.",
+  "automation": "http",
+  "status": "verified",
+  "recipe": "GET https://www.newjerseydeathindex.com/solrsearch/?q=record_surnames:<SURNAME>&wt=json&rows=100 (the same Solr call the search page makes). Add AND record_givennames:<NAME> and fq ranges; read response.numFound and response.docs.",
+  "query": {
+   "url": "https://www.newjerseydeathindex.com/solrsearch/?q=record_surnames:{surname}[[+AND+record_givennames:{given}]][[&fq=record_date_death:%5B{from}-01-01T00:00:00Z+TO+{to}-12-31T00:00:00Z%5D]]&wt=json&rows=100"
+  },
+  "filters": [
+   {
+    "param": "q=record_surnames:X",
+    "does": "exact surname, case- and accent-insensitive; X* wildcard; X~ fuzzy",
+    "values": "text"
+   },
+   {
+    "param": "q=record_surnames_bmpm:X",
+    "does": "Beider-Morse phonetic match",
+    "values": "text"
+   },
+   {
+    "param": "record_givennames:X",
+    "does": "given name",
+    "values": "text"
+   },
+   {
+    "param": "fq=record_date_death:[YYYY-01-01T00:00:00Z TO YYYY-12-31T00:00:00Z]",
+    "does": "year range",
+    "values": "both ends"
+   }
+  ],
+  "wildcards": "* and trailing ~ (Solr syntax) work in q",
+  "paging": "rows (1000 confirmed) and start; sort=<field> asc|desc",
+  "response": "JSON: FirstName, MiddleName, LastName, DateOfBirth, DateOfDeath, StateFileNumber",
+  "tricks": [
+   "Kowalski 198, Kowal* 498, bmpm 273; 25 died 2001-2002; +given Anna 2"
+  ],
+  "poland_tip": "Gives an exact birth date for people born abroad or to immigrants; order the certificate by StateFileNumber for birthplace and parents.",
+  "robots": "no Disallow rules in robots.txt",
+  "licence": "Reclaim The Records publishes these records free for re-use; see the site's about page",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"LastName\":\\s*\"KOWALSKI\""
+  }
+ },
+ {
+  "login": "none",
+  "checked": "2026-12",
+  "id": "us-ct-genealogy-index",
+  "name": "Connecticut Genealogy Index 1897-2000s (Reclaim The Records)",
+  "url": "https://connecticutgenealogy.org/",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Connecticut births, marriages and deaths from 1897, about 5.5 million rows.",
+  "automation": "http",
+  "status": "verified",
+  "recipe": "GET https://connecticutgenealogy.org/solrsearch/?q=record_surnames:<SURNAME>&wt=json&rows=100 (the same Solr call the search page makes). Add AND record_givennames:<NAME> and fq ranges; read response.numFound and response.docs.",
+  "query": {
+   "url": "https://connecticutgenealogy.org/solrsearch/?q=record_surnames:{surname}[[+AND+record_givennames:{given}]][[&fq=record_date_formatted:%5B{from}-01-01T00:00:00Z+TO+{to}-12-31T00:00:00Z%5D]]&wt=json&rows=100"
+  },
+  "filters": [
+   {
+    "param": "q=record_surnames:X",
+    "does": "exact surname, case- and accent-insensitive; X* wildcard; X~ fuzzy",
+    "values": "text"
+   },
+   {
+    "param": "q=record_surnames_bmpm:X",
+    "does": "Beider-Morse phonetic match",
+    "values": "text"
+   },
+   {
+    "param": "record_givennames:X",
+    "does": "given name",
+    "values": "text"
+   },
+   {
+    "param": "fq=record_date_formatted:[YYYY-01-01T00:00:00Z TO YYYY-12-31T00:00:00Z]",
+    "does": "year range",
+    "values": "both ends"
+   },
+   {
+    "param": "record_type:X",
+    "does": "event",
+    "values": "BIRTH, MARRIAGE, DEATH"
+   },
+   {
+    "param": "record_location_town:\"X\"",
+    "does": "town",
+    "values": "e.g. \"NEW BRITAIN\""
+   }
+  ],
+  "wildcards": "* and trailing ~ (Solr syntax) work in q",
+  "paging": "rows (1000 confirmed) and start; sort=<field> asc|desc",
+  "response": "JSON: record_type, FIRST_NAME/LAST_NAME (BRIDE_/GROOM_ for marriages), DATE, TOWN",
+  "tricks": [
+   "Kowalski 1560 (145 births, 800 marriages, 613 deaths); 1897-1920: 262; +given Anna 25; town New Britain 105"
+  ],
+  "poland_tip": "New Britain, Meriden and Bridgeport had large Polish parishes; a date and town here lead to the town clerk's record and the parish register.",
+  "robots": "no Disallow rules in robots.txt",
+  "licence": "Reclaim The Records publishes these records free for re-use; see the site's about page",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"record_type\":\\s*\"(BIRTH|MARRIAGE|DEATH)\""
+  }
+ },
+ {
+  "login": "none",
+  "checked": "2026-12",
+  "id": "us-mo-birth-index",
+  "name": "Missouri Birth Index 1910-2024 (Reclaim The Records)",
+  "url": "https://www.missouribirthindex.com/",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "birth"
+  ],
+  "content": "index",
+  "coverage": "Missouri births from 1910 to 2024, about 8.2 million rows.",
+  "automation": "http",
+  "status": "verified",
+  "recipe": "GET https://www.missouribirthindex.com/solrsearch/?q=record_surnames:<SURNAME>&wt=json&rows=100 (the same Solr call the search page makes). Add AND record_givennames:<NAME> and fq ranges; read response.numFound and response.docs.",
+  "query": {
+   "url": "https://www.missouribirthindex.com/solrsearch/?q=record_surnames:{surname}[[+AND+record_givennames:{given}]][[&fq=record_date_birth_formatted:%5B{from}-01-01T00:00:00Z+TO+{to}-12-31T00:00:00Z%5D]]&wt=json&rows=100"
+  },
+  "filters": [
+   {
+    "param": "q=record_surnames:X",
+    "does": "exact surname, case- and accent-insensitive; X* wildcard; X~ fuzzy",
+    "values": "text"
+   },
+   {
+    "param": "q=record_surnames_bmpm:X",
+    "does": "Beider-Morse phonetic match",
+    "values": "text"
+   },
+   {
+    "param": "record_givennames:X",
+    "does": "given name",
+    "values": "text"
+   },
+   {
+    "param": "fq=record_date_birth_formatted:[YYYY-01-01T00:00:00Z TO YYYY-12-31T00:00:00Z]",
+    "does": "year range",
+    "values": "both ends"
+   }
+  ],
+  "wildcards": "* and trailing ~ (Solr syntax) work in q",
+  "paging": "rows (1000 confirmed) and start; sort=<field> asc|desc",
+  "response": "JSON: FIRST_NAME, MIDDLE_NAME, LAST_NAME, DATE_OF_BIRTH",
+  "tricks": [
+   "Kowalski 216, Kowal* 515, bmpm 250; 1910-1925: 10",
+   "Most rows are living people: use only births over 100 years old, or relatives already known to be dead"
+  ],
+  "poland_tip": "Dates children of St. Louis and Kansas City immigrants born after 1910.",
+  "robots": "no Disallow rules in robots.txt",
+  "licence": "Reclaim The Records publishes these records free for re-use; see the site's about page",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"LAST_NAME\":\\s*\"KOWALSKI\""
+  }
+ },
+ {
+  "login": "none",
+  "checked": "2026-12",
+  "id": "us-mo-death-index",
+  "name": "Missouri Death Index 1968-2024 (Reclaim The Records)",
+  "url": "https://www.missourideathindex.com/",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Missouri deaths, about 3.9 million rows, mostly 1968 onwards (older death certificates are in us-mo-death-certificates).",
+  "automation": "http",
+  "status": "verified",
+  "recipe": "GET https://www.missourideathindex.com/solrsearch/?q=record_surnames:<SURNAME>&wt=json&rows=100 (the same Solr call the search page makes). Add AND record_givennames:<NAME> and fq ranges; read response.numFound and response.docs.",
+  "query": {
+   "url": "https://www.missourideathindex.com/solrsearch/?q=record_surnames:{surname}[[+AND+record_givennames:{given}]][[&fq=record_date_death_formatted:%5B{from}-01-01T00:00:00Z+TO+{to}-12-31T00:00:00Z%5D]]&wt=json&rows=100"
+  },
+  "filters": [
+   {
+    "param": "q=record_surnames:X",
+    "does": "exact surname, case- and accent-insensitive; X* wildcard; X~ fuzzy",
+    "values": "text"
+   },
+   {
+    "param": "q=record_surnames_bmpm:X",
+    "does": "Beider-Morse phonetic match",
+    "values": "text"
+   },
+   {
+    "param": "record_givennames:X",
+    "does": "given name",
+    "values": "text"
+   },
+   {
+    "param": "fq=record_date_death_formatted:[YYYY-01-01T00:00:00Z TO YYYY-12-31T00:00:00Z]",
+    "does": "year range",
+    "values": "both ends"
+   }
+  ],
+  "wildcards": "* and trailing ~ (Solr syntax) work in q",
+  "paging": "rows (1000 confirmed) and start; sort=<field> asc|desc",
+  "response": "JSON: FIRST_NAME, MIDDLE_NAME, LAST_NAME, DATE_OF_DEATH",
+  "tricks": [
+   "Kowalski 119, Kowal* 261, bmpm 138; 1968-1980: 19; +given Anna 1"
+  ],
+  "poland_tip": "Death dates for immigrants who lived past 1968; then order the certificate.",
+  "robots": "no Disallow rules in robots.txt",
+  "licence": "Reclaim The Records publishes these records free for re-use; see the site's about page",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"LAST_NAME\":\\s*\"KOWALSKI\""
+  }
+ },
+ {
+  "login": "none",
+  "checked": "2026-12",
+  "id": "us-nj-marriage-index-ia",
+  "name": "New Jersey Marriage Index 1901-2016, page images (Reclaim The Records on Internet Archive)",
+  "url": "https://archive.org/details/njmarriageindex",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "marriage"
+  ],
+  "content": "scans",
+  "coverage": "331 items: New Jersey statewide marriage index, brides and grooms, 1901-2016 as described by Reclaim The Records.",
+  "automation": "manual",
+  "status": "partial",
+  "recipe": "Open the collection, pick the volume for the year and surname letters, page to the name; the certificate is then ordered from the New Jersey State Archives.",
+  "access_note": "Item list confirmed with the archive.org advanced search API (collection:njmarriageindex); no page was opened.",
+  "poland_tip": "Year and place of an immigrant's New Jersey marriage, which leads to the parish register."
+ },
+ {
+  "login": "none",
+  "checked": "2026-12",
+  "id": "us-ny-state-death-index",
+  "name": "New York State Death Index 1880-2017 (Reclaim The Records)",
+  "url": "https://www.newyorkdeathindex.com/search",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Deaths registered with New York State 1880-2017, outside New York City. Over 183,000 rows have a partial or missing given name.",
+  "automation": "browser",
+  "status": "verified",
+  "recipe": "Open /search, type the surname (soundalikes are ticked by default), add birth-year, death-year or town limits and press Enter; read 'Found N records' and the table (name, approximate birth year, death date, age, place, county).",
+  "filters": [
+   {
+    "param": "soundalike / soundalikeGivenName checkboxes",
+    "does": "spelling variants and nicknames",
+    "values": "on by default"
+   },
+   {
+    "param": "birth year range, age range, death year range, town, county, sex",
+    "does": "form filters (not count-tested)"
+   }
+  ],
+  "paging": "table pager; columns sortable",
+  "tricks": [
+   "'Kowalski' with soundalikes: 2214 records",
+   "Approximate birth year was calculated by the site, not in the state data",
+   "The search does not put the query in the URL"
+  ],
+  "poland_tip": "Buffalo, Schenectady, Utica and Yonkers Polish communities; the death date leads to the certificate (parents, birthplace).",
+  "robots": "'*' disallows /api/*; use the page in a browser, do not call the API directly",
+  "licence": "published free by Reclaim The Records"
+ },
+ {
+  "login": "none",
+  "checked": "2026-12",
+  "id": "us-oh-cleveland-necrology",
+  "name": "Cleveland Public Library: Necrology File and Cleveland News Index",
+  "url": "https://cpl.org/newsindex/",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "death",
+   "obituary",
+   "newspaper",
+   "burial"
+  ],
+  "content": "index",
+  "coverage": "Cleveland death notices and cemetery records (Necrology File, mainly 19th century to 1975 per the library) and the Cleveland News Index of later newspaper items.",
+  "automation": "http",
+  "status": "verified",
+  "recipe": "GET https://cpl.org/newsindex/results/?searchFor=<SURNAME>&searchType=necrology (or news, both); open each /newsindex/showrecord?record=<id>&type=necrology link for the cemetery, date and source notice.",
+  "query": {
+   "url": "https://cpl.org/newsindex/results/?searchFor={surname}&searchType=both[[&pg={page}]]"
+  },
+  "filters": [
+   {
+    "param": "searchType",
+    "does": "which index",
+    "values": "necrology, news, both"
+   }
+  ],
+  "paging": "100 per page, &pg=N",
+  "response": "HTML list of name links",
+  "tricks": [
+   "Necrology hits also list people whose notice only mentions the surname (married daughters, relatives), so read the whole list",
+   "Search maiden and married names"
+  ],
+  "poland_tip": "Covers Cleveland's Polish neighbourhoods (Warszawa / Slavic Village, Poznan, Kantowo); notices give address, parish and cemetery.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "showrecord\\?record=\\d+[^>]*>Kowalski,"
+  }
+ },
+ {
+  "login": "none",
+  "checked": "2026-12",
+  "id": "us-ct-deaths-data",
+  "name": "Connecticut State Library index of deaths 1897-2001 (data.ct.gov)",
+  "url": "https://data.ct.gov/d/psf6-3vsu",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Connecticut statewide death index 1897-2001 (Kowalski rows 1901-2001): first name, surname, date, town.",
+  "automation": "api",
+  "status": "verified",
+  "recipe": "Socrata API: GET https://data.ct.gov/resource/psf6-3vsu.json?$where=upper(lastname)='SURNAME'&$limit=1000; request the certificate from the clerk of the town shown.",
+  "query": {
+   "url": "https://data.ct.gov/resource/psf6-3vsu.json?$where=upper(lastname)=upper('{surname}')[[+AND+upper(firstname)=upper('{given}')]]&$limit=1000&$order=date"
+  },
+  "filters": [
+   {
+    "param": "$where",
+    "does": "SoQL: =, like 'KOWAL%', between on date, city='HARTFORD'"
+   },
+   {
+    "param": "$select=count(*)",
+    "does": "hit count"
+   }
+  ],
+  "wildcards": "% with like",
+  "paging": "$limit / $offset",
+  "response": "JSON array: firstname, lastname, date, city",
+  "tricks": [
+   "Kowalski: 483 rows"
+  ],
+  "poland_tip": "Gives the town clerk to ask for the certificate with parents and birthplace.",
+  "licence": "Connecticut open data",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"lastname\":\"KOWALSKI\""
+  }
+ },
+ {
+  "login": "none",
+  "checked": "2026-12",
+  "id": "us-wi-pre1907-vital",
+  "name": "Wisconsin Historical Society pre-1907 vital records index",
+  "url": "https://wisconsinhistory.org/global-content/global-search/?keyword={surname}&fq=content_type%3AVital%20Record",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Wisconsin births, marriages and deaths registered before 1 October 1907; not every county event was forwarded to the state.",
+  "automation": "browser",
+  "status": "verified",
+  "recipe": "Open the global-search URL with the surname in a browser, read 'N RESULTS' and the list (name, date, county, collection), open a /record/vital/<id>/ link; narrow with the County, Content Subtype and Decade filters.",
+  "query": {
+   "url": "https://wisconsinhistory.org/global-content/global-search/?keyword={surname}&fq=content_type%3AVital%20Record"
+  },
+  "filters": [
+   {
+    "param": "fq",
+    "does": "facets in the sidebar: year range, county, subtype, decade (not count-tested)"
+   }
+  ],
+  "paging": "25-100 per page",
+  "tricks": [
+   "'Kowalski' = 296 results",
+   "curl gets 403; use a browser"
+  ],
+  "poland_tip": "Early Milwaukee, Manitowoc and Portage County Poles; the index points to the certificate volume and page.",
+  "robots": "'*' disallows query-string pages (/*?, global-search) but allows the rest; no Claude-specific rule"
+ },
+ {
+  "login": "paid",
+  "checked": "2026-12",
+  "id": "us-il-cook-genealogy",
+  "name": "Cook County Clerk Genealogy Online",
+  "url": "https://cookcountygenealogy.com/",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index+scans",
+  "coverage": "Cook County (Chicago) birth certificates older than 75 years, marriages older than 50, deaths older than 20, as offered by the county.",
+  "automation": "manual",
+  "status": "unverified",
+  "recipe": "The user registers on the site, searches by name and pays per certificate image.",
+  "access_note": "Only the landing page was loaded; search and prices not tested.",
+  "poland_tip": "Chicago certificates name parents and birth country; use the PGSA indexes first to get the parish."
+ },
+ {
+  "login": "none",
+  "checked": "2026-12",
+  "id": "ca-ab-calgary-cemeteries",
+  "name": "Calgary civic cemeteries (City of Calgary plot layer)",
+  "url": "https://maps.calgary.ca/Cemeteries/",
+  "countries": [
+   "CA"
+  ],
+  "types": [
+   "burial",
+   "cemetery"
+  ],
+  "content": "index",
+  "coverage": "Burials in City of Calgary cemeteries (about 153,000 rows), with burial month, age and plot.",
+  "automation": "api",
+  "status": "verified",
+  "recipe": "GET the FeatureServer query with where=UPPER(LAST_NAME)='SURNAME' (SQL; LIKE 'KOWAL%' works), outFields=*&returnGeometry=false&f=json. returnCountOnly=true for counts.",
+  "query": {
+   "url": "https://services1.arcgis.com/AVP60cs0Q9PEA8rH/arcgis/rest/services/Cemetery_Plots/FeatureServer/0/query?where=UPPER(LAST_NAME)%3DUPPER(%27{surname}%27)&outFields=CEMETERY_NAME,FIRST_NAME,LAST_NAME,DATE_OF_BURIAL,DECEASED_AGE,SECTION,BLOCK,LOT&returnGeometry=false&f=json"
+  },
+  "response": "JSON features[].attributes: CEMETERY_NAME, FIRST_NAME, LAST_NAME, DATE_OF_BURIAL (YYYY-MON), DECEASED_AGE, SECTION, BLOCK, LOT",
+  "tricks": [
+   "Kowalski 13, Kowal* 35"
+  ],
+  "poland_tip": "Age at death plus burial month narrows the birth year; neighbouring lots often hold relatives.",
+  "robots": "services1.arcgis.com serves no robots.txt",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"LAST_NAME\":\\s*\"KOWALSKI\""
+  }
+ },
+ {
+  "login": "none",
+  "checked": "2026-12",
+  "id": "ca-ab-edmonton-cemeteries",
+  "name": "Edmonton municipal cemeteries search",
+  "url": "https://coewebapps.edmonton.ca/cemeteries/",
+  "countries": [
+   "CA"
+  ],
+  "types": [
+   "burial",
+   "cemetery"
+  ],
+  "content": "index",
+  "coverage": "City of Edmonton cemeteries (Edmonton, Beechmount, Mount Pleasant, South Haven, Northern Lights, Little Mountain, Clover Bar).",
+  "automation": "browser",
+  "status": "verified",
+  "recipe": "Open the page, type the last name (Starts With / Contains / Equal To), press Search; table gives name, burial date, cemetery, section, block, plot.",
+  "filters": [
+   {
+    "param": "First/Last Name operator",
+    "does": "Starts With, Contains, Ends With, Equal To",
+    "values": "select"
+   },
+   {
+    "param": "Cemetery",
+    "does": "one cemetery or All",
+    "values": "select"
+   }
+  ],
+  "tricks": [
+   "Kowalski: 8 results, burials 1940-2015"
+  ],
+  "robots": "not restricted for this page",
+  "access_note": "Cloudflare script runs in the background; a normal browser passes without a challenge."
+ },
+ {
+  "login": "none",
+  "checked": "2026-12",
+  "id": "ca-mb-winnipeg-burials",
+  "name": "Winnipeg municipal cemeteries: Burial Records open data",
+  "url": "https://data.winnipeg.ca/d/iibp-28fx",
+  "countries": [
+   "CA"
+  ],
+  "types": [
+   "burial",
+   "death",
+   "cemetery"
+  ],
+  "content": "index",
+  "coverage": "Burials in the City of Winnipeg cemeteries (Brookside, St. Vital, Transcona), with names, maiden name, age, death and burial dates and plot.",
+  "automation": "api",
+  "status": "verified",
+  "recipe": "GET the Socrata resource with $where=upper(last_name)='SURNAME' (also upper(maiden_name)); $limit up to 50000; $select=count(*) for counts.",
+  "query": {
+   "url": "https://data.winnipeg.ca/resource/iibp-28fx.json?$where=upper(last_name)=upper(%27{surname}%27)+OR+upper(maiden_name)=upper(%27{surname}%27)&$limit=1000"
+  },
+  "response": "JSON rows: last_name, first_name, middle_name, maiden_name, age, date_of_death, date_of_burial, cemetery, section_lot_grave",
+  "poland_tip": "Winnipeg was the main gateway for Polish and Ukrainian settlers on the Prairies; search maiden names too.",
+  "tricks": [
+   "Search Polish spellings and truncated forms: $where=upper(last_name) like 'KOWAL%'"
+  ],
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"last_name\":\\s*\"KOWALSKI\""
+  }
+ },
+ {
+  "login": "none",
+  "checked": "2026-12",
+  "id": "ca-canadian-headstones",
+  "name": "Canadian Headstones",
+  "url": "https://canadianheadstones.ca/wp/",
+  "countries": [
+   "CA"
+  ],
+  "types": [
+   "burial",
+   "cemetery"
+  ],
+  "content": "index+scans",
+  "coverage": "Headstone transcriptions with photos across Canada and Canadians buried overseas; 2,053,830 entries shown.",
+  "automation": "manual",
+  "status": "partial",
+  "recipe": "On the home page type the surname in the Lastname column box and press Enter (% is the wildcard); filter Province. Server-side search can take a long time.",
+  "wildcards": "%",
+  "tricks": [
+   "Use Firstname% because middle names share the first-name field"
+  ],
+  "access_note": "The table loaded in a browser but a surname filter had not returned after about 1.5 minutes in the test; the user can try it by hand.",
+  "robots": "no Claude-specific rule seen"
+ },
+ {
+  "login": "none",
+  "checked": "2026-12",
+  "id": "ca-on-mount-pleasant-group",
+  "name": "Mount Pleasant Group cemeteries, Toronto (Find A Grave search form)",
+  "url": "https://www.finditatmpg.com/Default.aspx",
+  "countries": [
+   "CA"
+  ],
+  "types": [
+   "burial",
+   "cemetery"
+  ],
+  "content": "index",
+  "coverage": "Burials in Mount Pleasant Group cemeteries in the Toronto area.",
+  "automation": "browser",
+  "status": "partial",
+  "recipe": "Choose one cemetery, enter the surname and at least a first initial (all three marked required), press Search.",
+  "access_note": "Form loads; no search was completed in the test.",
+  "limits": "one cemetery per search"
+ },
+ {
+  "login": "none",
+  "checked": "2026-12",
+  "id": "ca-sk-sgs-cemetery-index",
+  "name": "Saskatchewan Genealogical Society Cemetery Index",
+  "url": "https://db.saskgenealogy.com/public/cemeteries",
+  "countries": [
+   "CA"
+  ],
+  "types": [
+   "cemetery",
+   "finding-aid"
+  ],
+  "content": "finding-aid",
+  "coverage": "List of Saskatchewan cemeteries searchable by name, distance from a town or rural municipality (not a burial-name search).",
+  "automation": "browser",
+  "status": "partial",
+  "recipe": "Enter part of the cemetery name, or choose town plus radius, to find which cemeteries lie near the family's homestead.",
+  "access_note": "Form seen; no search run. Burial transcriptions are SGS research services or member databases."
+ },
+ {
+  "login": "none",
+  "checked": "2026-12",
+  "id": "ca-nl-ngb",
+  "name": "Newfoundland's Grand Banks genealogy site",
+  "url": "https://ngb.chebucto.org/",
+  "countries": [
+   "CA"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census",
+   "cemetery",
+   "directory"
+  ],
+  "content": "index",
+  "coverage": "Volunteer transcriptions of Newfoundland parish records, censuses, directories and headstones, one page per parish or district.",
+  "automation": "http",
+  "status": "partial",
+  "recipe": "Open the parish records index https://ngb.chebucto.org/Parish/1-2026-parish-main-index.shtml, follow the district, and search the page text for the surname.",
+  "access_note": "Index page loads; no transcription page was searched in the test."
+ },
+ {
+  "login": "free",
+  "checked": "2026-12",
+  "id": "us-pa-ancestry-pennsylvania",
+  "name": "Pennsylvania State Archives records on Ancestry Pennsylvania",
+  "url": "https://www.pa.gov/agencies/phmc/pa-state-archives/research-online",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "birth",
+   "death"
+  ],
+  "content": "index+scans",
+  "coverage": "State birth certificates 1906-1914 and death certificates 1906-1969 (per Archives pages seen in search results).",
+  "automation": "manual",
+  "status": "unverified",
+  "recipe": "User only: Pennsylvania residents register through the Archives' research-online page (ZIP code plus a free Ancestry account); others need Ancestry or FamilySearch.",
+  "poland_tip": "Death certificates name parents and often a Polish birthplace; coal-region and Pittsburgh families start here."
+ },
+ {
+  "login": "paid",
+  "checked": "2026-12",
+  "id": "us-pa-allegheny-marriages",
+  "name": "Allegheny County (Pittsburgh) marriage licence search",
+  "url": "https://dcr.alleghenycounty.us/",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "marriage"
+  ],
+  "content": "index+scans",
+  "coverage": "Marriage licences 1885 onwards (per search results).",
+  "automation": "manual",
+  "status": "unverified",
+  "recipe": "User: search on the county records site (paid, email and card). A free digitised index to licences vols 1-14 (1885-1925) is listed by the Carnegie Library of Pittsburgh guide; hosting site not located."
+ },
+ {
+  "login": "none",
+  "checked": "2026-12",
+  "id": "us-nj-archives-portal",
+  "name": "New Jersey State Archives searchable indexes",
+  "url": "https://wwwnet-dos.state.nj.us/DOS_ArchivesDBPortal/index.aspx",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "marriage",
+   "death",
+   "naturalisation",
+   "military"
+  ],
+  "content": "index",
+  "coverage": "State Archives index databases (not checked).",
+  "automation": "manual",
+  "status": "unverified",
+  "recipe": "User: open in a normal browser.",
+  "access_note": "Did not connect from the test machine (40 s timeout); may be a network restriction."
+ },
+ {
+  "login": "none",
+  "checked": "2026-12",
+  "id": "us-ma-archives-vital",
+  "name": "Massachusetts Archives vital records index search",
+  "url": "https://www.sec.state.ma.us/ArchivesSearch/VitalRecordsSearch.aspx",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Archives index of births, marriages and deaths (about 1841-1925, not confirmed here).",
+  "automation": "manual",
+  "status": "blocked",
+  "recipe": "User: search in own browser. Alternative: FamilySearch Massachusetts vital record collections.",
+  "access_note": "Incapsula bot wall: curl gets 403, the preview browser got an error page or an empty page."
+ },
+ {
+  "login": "none",
+  "checked": "2026-12",
+  "id": "us-in-hoosier-chronicles",
+  "name": "Hoosier State Chronicles (Indiana newspapers)",
+  "url": "https://newspapers.library.in.gov/",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "newspaper",
+   "obituary"
+  ],
+  "content": "fulltext",
+  "coverage": "Digitised Indiana newspapers.",
+  "automation": "manual",
+  "status": "blocked",
+  "recipe": "User: open in own browser; Chronicling America (chronam) covers part of the same material.",
+  "access_note": "Cloudflare 403. Indiana State Library/Archives hosts (in.gov, isl.in.gov) did not connect either."
+ },
+ {
+  "login": "none",
+  "checked": "2026-12",
+  "id": "us-md-vital-index",
+  "name": "Maryland State Archives vital records death indexes",
+  "url": "https://msa.maryland.gov/msa/stagser/s1400/s1483/html/ssi1483b.html",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Static per-letter index pages, e.g. Baltimore City deaths 1943-1949; search results cite county deaths 1898-1944 and Baltimore 1875-1972.",
+  "automation": "http",
+  "status": "partial",
+  "recipe": "Open the series index page, follow the first-letter page and scan for the surname; certificates are seen at the Archives or ordered.",
+  "access_note": "The example series page loads; no surname was looked up."
+ },
+ {
+  "login": "free",
+  "checked": "2026-12",
+  "id": "us-tx-death-indexes",
+  "name": "Texas state birth and death indexes",
+  "url": "https://www.tsl.texas.gov/",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "birth",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "State indexes are consulted on site; FamilySearch carries a Texas Death Index 1903-2000 (free account).",
+  "automation": "manual",
+  "status": "unverified",
+  "recipe": "User: FamilySearch collection 'Texas Death Index, 1903-2000', or order from Texas DSHS.",
+  "access_note": "indexes.tsl.texas.gov did not connect in the test."
+ },
+ {
+  "login": "none",
+  "checked": "2026-12",
+  "id": "us-mke-catholic-cemeteries",
+  "name": "Milwaukee Catholic cemeteries burial search",
+  "url": "https://milwaukee.cemsites.com/",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "burial",
+   "cemetery"
+  ],
+  "content": "index",
+  "coverage": "Catholic cemeteries of the Archdiocese of Milwaukee.",
+  "automation": "manual",
+  "status": "blocked",
+  "recipe": "User: search in own browser, or use int-findagrave.",
+  "access_note": "Cloudflare 403."
  }
 ]

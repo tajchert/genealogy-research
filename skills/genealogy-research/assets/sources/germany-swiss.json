@@ -487,7 +487,7 @@
   "checked": "2026-12",
   "recipe": "GET with every form field present (empty is fine) plus search=Search; open /search/show/ID for the record.",
   "query": {
-   "url": "https://des.genealogy.net/breslau_geburt/search?lastname={surname}&firstname=[[{given}]]&value01=&value02=&value03=&value04=&value05=&value06=&value07=&value08=&value09=&value10=&value11=&value12=&value13=&value14=&value15=&value16=&value17=&value18=&value19=&pageValue01=&pageValue02=[[{from}]]&pageValue03=&pageValue04=&pageName=&search=Search"
+   "url": "https://des.genealogy.net/breslau_geburt/search?lastname={surname}&firstname=[[{given}]]&value01=&value02=&value03=&value04=&value05=&value06=&value07=&value08=&value09=&value10=&value11=&value12=&value13=&value14=&value15=&value16=&value17=&value18=&value19=&pageValue01=&pageValue02=[[{year}]]&pageValue03=&pageValue04=&pageName=&search=Search"
   },
   "filters": [
    {
@@ -822,7 +822,7 @@
       "uniqueId": "{uuid}",
       "lang": "en",
       "archiveIds": [],
-      "strSearch": "{surname}[[ {given}]][[ {from}]][[ {place}]]",
+      "strSearch": "{surname}[[ {given}]][[ {year}]][[ {place}]]",
       "synSearch": true
      }
     }
@@ -845,7 +845,8 @@
     "given": "Stanislaw"
    },
    "expect": "\"LastName\":\\s*\"Kowalski"
-  }
+  },
+  "limits": "1000 rows per call and no total: exactly 1000 rows means more exist, so add --year or --place"
  },
  {
   "id": "de-allenstein-index",
@@ -961,7 +962,7 @@
  },
  {
   "id": "de-nrw-civil-registers",
-  "name": "Landesarchiv NRW digitised civil and parish registers",
+  "name": "Landesarchiv NRW digitised civil registers (archive.nrw.de)",
   "url": "https://www.archive.nrw.de/en/landesarchiv-nrw/geschichte-erfahren/familienforschung/digital-family-research",
   "countries": [
    "DE"
@@ -972,17 +973,30 @@
    "death"
   ],
   "content": "scans",
-  "coverage": "Westphalia-Lippe: civil death duplicates 1874-1938, marriages to 1899 and growing; parish duplicates and Jewish registers",
+  "coverage": "Westphalia-Lippe: death duplicates 1874-1938 and marriage duplicates to 1899 (ongoing) for every Standesamt incl. the Ruhr (Bochum, Dortmund, Herne, Gelsenkirchen, Wanne-Eickel, Bottrop, Recklinghausen); parish duplicates and civil records before 1874, Jewish registers. Rhineland death registers to June 1938 (collection PA 3103). No births.",
   "login": "none",
-  "automation": "manual",
-  "status": "unverified",
+  "automation": "browser",
+  "status": "verified",
   "checked": "2026-12",
-  "recipe": "User finds the Standesamt set on the archive portal and pages through the images; no name search.",
-  "poland_tip": "Ruhr death and marriage records name the Polish birthplace of migrant miners."
+  "recipe": "Browser: on the overview page follow the Kreis/town link (e.g. 'P 6/10 Stadt Herne'), expand the Standesamt > Sterbefaelle or Heiraten, and open the year's volume; each volume has a dfg-viewer link to a METS file whose images are plain JPGs that curl can download one by one.",
+  "poland_tip": "Ruhr death and marriage records name the Polish birthplace of migrant miners, parents often too.",
+  "response": "After the browser passed the Anubis check, the page's own JSON can be read in the same tab: fetch('/sufservice/api/childrenNodes?type=KLASSIFIKATION&nodeId=<id>') lists volumes (title, unitDate, signatur, daogrpDaolocHrefs = dfg-viewer link with the mets.xml URL). METS: xlink:href of each page JPG on www.landesarchiv-nrw.de.",
+  "filters": [
+   {
+    "param": "nodeId",
+    "does": "classification node: Standesamt > Geburten/Heiraten/Sterbefaelle (Herne deaths: 121 volumes, 1874-1938)"
+   }
+  ],
+  "limits": "One volume of Herne deaths 1874 has 451 files; fetch only the pages needed (name index at the volume end or start, then the entry).",
+  "access_note": "archive.nrw.de HTML shows an automatic Anubis check to scripts; the browser passes it by itself. METS and images on landesarchiv-nrw.de answer curl.",
+  "tricks": [
+   "Check the per-collection letters H/S in the overview list: H = marriages online, S = deaths online.",
+   "Cite as LAV NRW OWL, P 6/10 Nr. 322, plus image number."
+  ]
  },
  {
   "id": "de-hessen-registers",
-  "name": "Arcinsys/LAGIS Hessen digitised civil registers",
+  "name": "Arcinsys Hessen: digitised civil registers (Personenstandsarchiv Hessen)",
   "url": "https://arcinsys.hessen.de/",
   "countries": [
    "DE"
@@ -993,12 +1007,29 @@
    "death"
   ],
   "content": "scans",
-  "coverage": "Hessian civil register duplicates outside the protection periods",
+  "coverage": "All Hessian Standesamt duplicate registers, collections HStAM 900-926: births to 1910, marriages to 1940, deaths to 1965 online (later years in progress); closure 110/80/30 years. No name search.",
   "login": "none",
-  "automation": "manual",
-  "status": "unverified",
+  "automation": "browser",
+  "status": "verified",
   "checked": "2026-12",
-  "recipe": "Search the Standesamt name in Arcinsys, open the year volume and page through; no name search."
+  "recipe": "Browser: open /arcinsys/simpleSearch.action, fill filter.searchTerm (e.g. 'Sterbenebenregister Korbach'), tick 'Nur Objekte mit Digitalisaten', submit; open a hit (showArchivalDescriptionDetails.action?archivalDescriptionId=<id>, also readable with plain curl) and view the pages there.",
+  "filters": [
+   {
+    "param": "filter.searchTerm",
+    "does": "all words must match; trailing * works; ae/oe/ue equal umlauts"
+   },
+   {
+    "param": "filter.periodFrom, filter.periodTo",
+    "does": "years of the volume (not tested)"
+   },
+   {
+    "param": "filter.hasDigitalMedia",
+    "does": "only digitised volumes"
+   }
+  ],
+  "response": "HTML result list: signature (HStAM, 922, 6104), title 'Standesamt Korbach Sterbenebenregister 1887', years; detail page lists thumbnails and images on digitalisate-he.arcinsys.de and a METS at /arcinsys/mets?detailid=v<id>.",
+  "robots": "arcinsys.hessen.de open; the image host digitalisate-he.arcinsys.de disallows everything: view images in the browser, never download by script.",
+  "limits": "Korbach death registers: 100 hits (capped view, 10-50 rows)."
  },
  {
   "id": "de-archion",
@@ -1034,14 +1065,29 @@
    "death"
   ],
   "content": "scans",
-  "coverage": "Catholic registers of participating German dioceses",
+  "coverage": "Catholic registers of 20+ German dioceses and collections (Paderborn incl. the eastern Ruhr, Muenster, Essen incl. Bottrop, Osnabrueck, Passau, Regensburg, ...) plus Protestant Rhineland (ekir); no name index.",
   "login": "none",
-  "automation": "manual",
-  "status": "unverified",
+  "automation": "http",
+  "status": "verified",
   "checked": "2026-12",
-  "recipe": "Give the user the deep link diocese/parish/book/?pg=N.",
-  "access_note": "robots: closed",
-  "robots": "closed to Claude agents"
+  "recipe": "Run the query with place = village or town to get parish links (/de/deutschland/<diocese>/<parish>/); GET the parish page for its book list; open a book in the browser at <parish>/<book>/?pg=<image number>.",
+  "access_note": "Free, no login.",
+  "robots": "'*' disallows /*/suchen and /*?pg= (single paths, so single user-driven requests are used); ClaudeBot and GPTBot are disallowed entirely; the image host disallows everything. Never crawl.",
+  "query": {
+   "url": "https://data.matricula-online.eu/de/suchen/?place={place}"
+  },
+  "test": {
+   "vars": {
+    "place": "Bottrop"
+   },
+   "expect": "href=\"/de/deutschland/[^\"]+/[^\"]+/\"",
+   "control": false
+  },
+  "response": "HTML. Parish page /de/<country>/<diocese>/<parish>/ lists the books with plain GET: table rows of link, signature, type (Taufen, Trauungen, Tote, Index...) and years, 50 per page (?page=2). Book page: JS list of image labels and files; images come from img.data.matricula-online.eu (robots: Disallow /), so view them in the browser.",
+  "tricks": [
+   "Diocese page /de/deutschland/<diocese>/ lists all parishes, 50 per page (?page=N).",
+   "Deep link for a citation: diocese/parish/book-signature/?pg=N."
+  ]
  },
  {
   "id": "de-standesamt1-berlin",
@@ -1068,7 +1114,7 @@
  {
   "id": "de-leobw",
   "name": "LEO-BW and Landesarchiv Baden-Wuerttemberg emigrants",
-  "url": "https://www.leo-bw.de/",
+  "url": "https://www.leo-bw.de/en/web/guest/themenmodul/auswanderer",
   "countries": [
    "DE"
   ],
@@ -1076,14 +1122,14 @@
    "migration"
   ],
   "content": "finding-aid",
-  "coverage": "Emigration files from Baden and Wuerttemberg",
+  "coverage": "Emigrants from Baden, Wuerttemberg and Hohenzollern, 18th to early 20th century (Landesarchiv emigrant database), plus person and place search on the portal.",
   "login": "none",
   "automation": "manual",
-  "status": "unverified",
+  "status": "partial",
   "checked": "2026-12",
-  "recipe": "User searches the surname with the term Auswanderung.",
-  "access_note": "robots: closed to ClaudeBot",
-  "robots": "closed to ClaudeBot"
+  "recipe": "User opens the emigration module and searches the surname in the person search (name, place of residence, destination, dates).",
+  "access_note": "Free. Search is a Liferay POST with per-session tokens: neither a script nor the automated browser got a result list.",
+  "robots": "Only ClaudeBot is disallowed; open to user-driven agents."
  },
  {
   "id": "de-odessa3",
@@ -1264,5 +1310,52 @@
   "checked": "2026-12",
   "recipe": "User searches name and birth year with their own account.",
   "poland_tip": "Lists give last residence, often a Polish village."
+ },
+ {
+  "id": "de-berlin-standesamt-registers",
+  "name": "Landesarchiv Berlin: Standesamt registers and name indexes",
+  "url": "https://www.landesarchiv-berlin.findbuch.net/php/main.php",
+  "countries": [
+   "DE"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "finding-aid"
+  ],
+  "content": "finding-aid",
+  "coverage": "Berlin Standesamt registers 1874 onwards (P Rep.) and Standesamt I / former eastern territories (S Rep.), with name index volumes. Ancestry (paid) holds a name-searchable copy: births to 1899, marriages and deaths to 1920 (per search summary, not checked on site).",
+  "login": "none",
+  "automation": "manual",
+  "status": "partial",
+  "recipe": "User opens the findbuch.net catalogue > P Bestaende der Berliner Standesaemter > the district's Standesamt > name index volume for the year, then orders the entry; or uses Ancestry.",
+  "access_note": "Catalogue is free; name indexes are mostly not online as free images; copies cost a fee.",
+  "robots": "'*' disallows /php/ (single path).",
+  "poland_tip": "S Rep. 100 holds duplicates from eastern Prussian provinces now in Poland.",
+  "checked": "2026-12"
+ },
+ {
+  "id": "de-bremen-maus",
+  "name": "Die MAUS Bremen: civil register name indexes and Metasuche",
+  "url": "https://die-maus-bremen.info/index.php?id=668",
+  "countries": [
+   "DE"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "burial"
+  ],
+  "content": "index",
+  "coverage": "Bremen and Bremerhaven area: name indexes to civil registers (Zivilstand 1811-1875, Standesamt from 1874/76 incl. deaths), church and burial indexes, linked to Arcinsys Bremen volumes.",
+  "login": "partial",
+  "automation": "manual",
+  "status": "blocked",
+  "recipe": "User opens the Metasuche (wildcards, name and year range, max 10000 hits), notes the register number and follows the Arcinsys signature link to the scanned volume.",
+  "access_note": "On the check date the database frame (fileadmin/db_query/) asked for an HTTP sign-in ('Gesicherter Bereich') in the browser and returned 401 to scripts; not bypassed. The text pages are open. die-maus-bremen.de redirects to .info.",
+  "poland_tip": "Many Polish emigrants and migrants passed through Bremen; death entries name birthplaces.",
+  "checked": "2026-12"
  }
 ]

@@ -26,7 +26,14 @@ there. Archion, Matricula and the eastern-territory archives are also covered in
 6. Persecution: `de-arolsen`, `de-gedenkbuch`, `de-stolpersteine-hamburg`.
 7. Migration: `de-bremen-passenger`, `de-oldenburg-emigrants`, `de-ancestry-hamburg-lists` (paid), `de-leobw`.
 8. Scans, no name search: `de-nrw-civil-registers`, `de-hessen-registers`, `de-matricula`, `de-archion`,
-   `de-standesamt1-berlin`.
+   `de-standesamt1-berlin`, `de-berlin-standesamt-registers`, `de-bremen-maus` (name indexes; sign-in).
+   - NRW (Ruhr Poles): take the Standesamt from Meyers, find its collection (P 6/10 Herne etc.) on
+     archive.nrw.de, open the year's volume; pages open in the DFG viewer. Deaths 1874-1938, marriages to
+     1899, no births. The archive.nrw.de bot check passes by itself in a real browser.
+   - Hessen: Arcinsys simple search "Sterbenebenregister <town>" with "Nur Objekte mit Digitalisaten".
+     Births to 1910, marriages to 1940, deaths to 1965; no name search.
+   - Matricula: `?place=` finds German and Austrian parishes; book pages take `?pg=N`. View images in
+     the browser only.
 9. Places: `de-meyers-places` (Standesamt and parishes of 1900s), `de-gov` (name changes, hierarchy).
 10. Germans from the east: `de-odessa3`, `de-sggee`, `de-blackseagr`.
 11. Weak leads only: `de-gedbas` (user trees), `de-familienanzeigen`.
@@ -41,6 +48,8 @@ Newspapers (`ddb_zeitungsportal`, `digipress`) and casualty lists (`compgen_verl
 - DES single project: `*` works and every form field must be sent, even empty. Surname may be empty, so a
   birthplace search is possible (Hannover `value07=Lodz`, Cologne `value07=Bromberg`).
 - DES pages are 0-based; 50 rows.
+- Arolsen and grave databases include people who may still be living (children of displaced persons): report only the
+  deceased. A `de-arolsen` answer of exactly 1000 rows is cut off; add a year or a place.
 - Arolsen: put surname, given name and birth year in one string. Use the recipe; the web URL did not apply a query.
 - GOV `/api/` works with curl although its web pages are behind a bot check.
 - Meyers: download the list once, then one place page per id.
@@ -54,7 +63,7 @@ Newspapers (`ddb_zeitungsportal`, `digipress`) and casualty lists (`compgen_verl
 - Online-OFB `Kowal` is its own surname, not a prefix of Kowalski.
 
 ### Back to a Polish village
-- Civil death record (from 1874/76): birth date and birthplace, often the spouse; parents when known.
+- Civil death record (from 1874/76): age (as a rule the birth date only from 1938) and birthplace, often the spouse; parents when known.
   DES death indexes carry the birthplace column, the fastest route from a German town to a Polish one.
 - Civil marriage record: birthplaces of both, parents' names and residence. Ask for this first when you know
   where the couple married (Ruhr, Berlin, Hamburg); for Westphalia use `de-nrw-civil-registers`.
@@ -98,15 +107,18 @@ Newspapers (`ddb_zeitungsportal`, `digipress`) and casualty lists (`compgen_verl
 - Cloudflare check, also in a browser: `ch-enewspaperarchives`, `de-blackseagr`.
 - `de-volksbund`: bot check for scripts; the form loads in a browser.
 - Bern catalogue host asks for a proof-of-work check.
-- robots closed to Claude: `de-allenstein-index`, `de-matricula`, `de-adressbuecher` (all crawlers).
+- robots closed: `de-allenstein-index`, `de-adressbuecher` (all crawlers).
+- `de-bremen-maus` databases ask for an HTTP sign-in; hand the user the link.
 - `de-leobw` and `de-oldenburg-emigrants` robots name `ClaudeBot`; the latter is still allowed for single
   user-driven queries by the catalogue tool's `explicit` mode. Be sparing.
 - Paid: `de-archion`, `de-ancestry-hamburg-lists`.
 
 ## Not tested
-- Image viewers of `de-nrw-civil-registers`, `de-hessen-registers`, `de-matricula`, `de-archion`.
+- Image viewer of `de-archion`; Berlin register volumes and name indexes; `de-leobw` emigrant search
+  (form gave no result list).
 - Submitted results of `de-volksbund`; advanced search of `de-gedenkbuch`.
-- Kartenmeister (connection failed), Hamburg Staatsarchiv death registers, Berlin name index volumes, Saxon,
-  Thuringian, Brandenburg and Mecklenburg indexes, other cantonal archives, Swiss emigration databases,
+- Kartenmeister (connection failed), Hamburg Staatsarchiv death registers, Saxon,
+  Saxony-Anhalt, Thuringian, Brandenburg and Mecklenburg registers, familienanzeigen, Deutsche Digitale
+  Bibliothek / Archivportal-D search, other cantonal archives, Swiss emigration databases,
   Lippe and Rhineland-Palatinate emigrant databases.
-- `de-sggee`, `de-leobw`, `ch-federal-emigrants`, `li-earchiv` searches.
+- `de-sggee`, `ch-federal-emigrants`, `li-earchiv` searches.

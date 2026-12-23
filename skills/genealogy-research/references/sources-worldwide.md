@@ -30,6 +30,8 @@ Search first:
 Fast queries, learned by testing:
 - Stutthof accepts birthplace alone: `--place Latowicz` lists everyone born there. It matches prefixes, and a common
   surname alone is refused ("Za dużo osób").
+- Search the stem `Kowalsk`, or -ska separately: Auschwitz and Polskie Groby list women under the feminine form.
+- Stutthof mostly has larger towns in German (Warschau 12 Kowalski, Warszawa 0): try both names.
 - Auschwitz matches substrings of names only; a village name in the pattern does not search birthplaces.
   Add the given name after the surname to narrow.
 - Gross-Rosen needs `ooid=1`; without it the whole base comes back and looks like thousands of hits.

@@ -27,7 +27,8 @@ Search first:
 4. `fr-geneanet` - trees as leads, then the act.
 5. Departmental archives: `fr-ad-nord`, `fr-ad-pas-de-calais`, `fr-ad-moselle`, `fr-archives-paris`, `fr-ad-other`.
 6. `fr-francearchives-search` - naturalisation, expulsion and police file inventories.
-7. `fr-maitron`, `fr-bddm`, `fr-memorial-shoah`, `fr-memorialgenweb` - persecution, resistance, war memorials.
+7. `fr-maitron`, `fr-bddm` (plain POST by surname), `fr-memorial-shoah`, `fr-memorialgenweb` - persecution,
+   resistance, war memorials.
 8. Press: the gallica entry of the newspaper skill; RetroNews is partly paid (not tested).
 
 Tricks learned by testing:
@@ -60,7 +61,8 @@ Search first:
    Leiden, Amsterdam, Rotterdam); pick the holder with `archive_code`.
 2. `nl-graftombe`, then `nl-online-begraafplaatsen` (user only).
 3. `nl-oorlogsbronnen`, `nl-oorlogsgravenstichting`, `nl-joodsmonument` for 1939-45.
-4. `nl-wiewaswie` only by hand; Delpher (newspaper skill) for family notices.
+4. `nl-wiewaswie` in the browser (search the surname alone; a place added to the term can give zero
+   results); Delpher (newspaper skill) for family notices.
 
 Tricks:
 - `sourcetype` takes Dutch values only; an English value returns 0.
@@ -127,8 +129,11 @@ by the diocese (general knowledge, not checked). Check `fr-matchid` for people w
 ## Not tested or blocked
 
 - Blocked: `nl-online-begraafplaatsen` (429), `fr-ad-moselle` (bot check).
-- Unreachable on the check date: `fr-anom` (connection closed), `fr-ad-pas-de-calais` (maintenance).
+- Unreachable on the check date: `fr-anom` (connection closed), the old ANOM host.
+- `fr-ad-pas-de-calais`: online registers withdrawn since the October 2026 PHP security flaws.
 - Not searched (user link or browser): departmental archives, Paris, AGATHA, FelixArchief, Joods Monument,
-  ANLux, Luxracines, bddm, Geneanet cemeteries, FamilySearch, Filae, WieWasWie.
-- Closed to robots: `fr-memorial-shoah`, `fr-memorialgenweb`, `nl-wiewaswie` search, `nl-oorlogsgravenstichting`.
+  ANLux, Luxracines, Geneanet cemeteries, FamilySearch, Filae, Moselle, Meurthe-et-Moselle.
+- `fr-ad-nord`: forms for civil registers and tables decennales found; pick the commune from the list.
+- Closed to robots: `fr-memorial-shoah`. CAPTCHA: `fr-memorialgenweb`. Cloudflare check:
+  `nl-oorlogsgravenstichting`.
 - Legal opening periods and mining company file locations above are background knowledge; confirm before relying.

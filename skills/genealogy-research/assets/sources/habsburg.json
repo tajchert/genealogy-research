@@ -18,7 +18,8 @@
   "status": "verified",
   "recipe": "GET the JSON with name=<surname> (or 'Surname Given') and historisch=false; narrow with datumBestattung=01.01.YYYY..31.12.YYYY and friedhof=<code>.",
   "query": {
-   "url": "https://www.friedhoefewien.at/o/extapis/kosaperson/https%253A%252F%252Fapi.wstw.at%252Fgateway%252FWIT_LIFERAY_KOSA_API_V2%252F2.0%252Fv1%252Fkosa%252Fperson?name={surname}[[%20{given}]]&historisch=false[[&datumBestattung=01.01.{from}..31.12.{to}]]"
+   "url": "https://www.friedhoefewien.at/o/extapis/kosaperson/https%253A%252F%252Fapi.wstw.at%252Fgateway%252FWIT_LIFERAY_KOSA_API_V2%252F2.0%252Fv1%252Fkosa%252Fperson?name={surname}[[%20{given}]]&historisch=false[[&datumBestattung=01.01.{from}..31.12.{to}]]",
+   "error": "\"status\":\\s*\"timeout\""
   },
   "filters": [
    {
@@ -44,7 +45,8 @@
   "limits": "Very common names without a date range can answer {\"status\":\"timeout\"}; add datumBestattung.",
   "tricks": [
    "A vorname= parameter is ignored; put the given name inside name= after the surname.",
-   "Human link: /verstorbenensuche?name=Nowak&cemetery=Alle+Friedh%C3%B6fe&find=true&from=1940&till=1945."
+   "Human link: /verstorbenensuche?name=Nowak&cemetery=Alle+Friedh%C3%B6fe&find=true&from=1940&till=1945.",
+   "Feminine forms are separate: search the stem (Kowalsk) or run -ska/-cka as well"
   ],
   "poland_tip": "Galician and Czech migrants who died in Vienna: burial date plus birth date gives the age to search the home parish.",
   "robots": "Disallow is empty (open).",
@@ -130,7 +132,7 @@
   "status": "verified",
   "recipe": "GET /databaze-obeti/ with searchSurname (and searchFirstname, searchPlaceLast, searchDateBirthYear); read div.victims-wrapper rows and 'Celkem nalezeno'.",
   "query": {
-   "url": "https://www.holocaust.cz/databaze-obeti/?searchSurname={surname}[[&searchFirstname={given}]][[&searchPlaceLast={place}]][[&searchDateBirthYear={from}]]&searchSubmit=1"
+   "url": "https://www.holocaust.cz/databaze-obeti/?searchSurname={surname}[[&searchFirstname={given}]][[&searchPlaceLast={place}]][[&searchDateBirthYear={year}]]&searchSubmit=1"
   },
   "filters": [
    {
@@ -336,7 +338,7 @@
   "filters": [
    {
     "param": "name",
-    "does": "given name; required when no city"
+    "does": "given name; needed only for common surnames (Kowalski alone works)"
    },
    {
     "param": "city",
@@ -352,9 +354,9 @@
    }
   ],
   "wildcards": "Prefix match; diacritics fold (Kovac = Kováč); Hungarian variant Kovács also appears for Kovac.",
-  "paging": "Grouped by cemetery; counts shown as 'Počet záznamov'; 750 looks like a cap for common names. Narrow by city or dates.",
+  "paging": "Only the first 50 people come back whatever 'Počet záznamov' says; narrow by city or dates until the count is 50 or less.",
   "response": "HTML fragment: 'Počet záznamov: N', nested lists; a[data-deceased-id] = person, * birth, † death.",
-  "limits": "The server refuses broad queries: give name+surname, or city+surname.",
+  "limits": "The server refuses broad queries: for a common surname add a given name or a city.",
   "poland_tip": "Covers villages of Spiš and Orava next to the Polish border.",
   "test": {
    "vars": {
@@ -389,7 +391,7 @@
   "query": {
    "url": "https://ivh-katonahoseink.militaria.hu/kereses/lista",
    "method": "POST",
-   "body": "name={surname}[[+{given}]][[&birth_place={place}]][[&birth_year={from}]]&submit=Keres%C3%A9s"
+   "body": "name={surname}[[+{given}]][[&birth_place={place}]][[&birth_year={year}]]&submit=Keres%C3%A9s"
   },
   "filters": [
    {
@@ -666,9 +668,9 @@
   "content": "scans",
   "coverage": "Catholic and Protestant parish registers of Austrian dioceses, Slovenian dioceses (see country tree), Banja Luka, Vojvodina and others; the Czech entries in the diocese list are marked 'Test'.",
   "login": "none",
-  "automation": "browser",
+  "automation": "http",
   "status": "verified",
-  "recipe": "Open /de/suchen/?place=<village> (Krumau gave 4 parishes), open the parish page /de/<country>/<diocese>/<parish>/, pick a book (/01-01/ ...), then ?pg=<image> addresses a page.",
+  "recipe": "Run the query with place = village to get parish links /de/<country>/<diocese>/<parish>/; GET the parish page for its book list (signature, type, years; 50 per page, ?page=2); open a book in the browser at <parish>/<book>/?pg=<image>.",
   "query": {
    "url": "https://data.matricula-online.eu/de/suchen/?place={place}"
   },
@@ -686,7 +688,15 @@
   "tricks": [
    "No name index: you read the books (their own index volumes are listed among them)."
   ],
-  "checked": "2026-12"
+  "checked": "2026-12",
+  "test": {
+   "vars": {
+    "place": "Krumau"
+   },
+   "expect": "href=\"/de/(oesterreich|tschechien|deutschland|slowenien)/[^\"]+/[^\"]+/\"",
+   "control": false
+  },
+  "access_note": "Images are served by img.data.matricula-online.eu, whose robots.txt disallows everything: view them in a browser, do not download by script."
  },
  {
   "id": "si-zale-graves",
@@ -766,7 +776,7 @@
  {
   "id": "cz-ebadatelna-prague",
   "name": "SOA Praha eBadatelna (Central Bohemia registers)",
-  "url": "https://ebadatelna.soapraha.cz/",
+  "url": "https://ebadatelna.soapraha.cz/pages/SearchMatrikaPage",
   "countries": [
    "CZ"
   ],
@@ -777,14 +787,18 @@
    "finding-aid"
   ],
   "content": "scans",
-  "coverage": "All digitised registers of Central Bohemia; search by locality or register title and years. The home page links the other Czech regional portals.",
+  "coverage": "Digitised registers of Central Bohemia from the 16th century; search by locality or register title and years (Kladno: 95 books).",
   "login": "none",
-  "automation": "manual",
-  "status": "partial",
-  "recipe": "Home page, 'Register records', keyword 'in localities', enter the village and year range, open the book.",
-  "access_note": "Wicket application with per-session URLs: scripted POST returned no result list and the page rendered empty in the test browser; use a normal browser.",
-  "robots": "Disallows ClaudeBot and the scan paths /d/ and /a/ for all.",
-  "checked": "2026-12"
+  "automation": "browser",
+  "status": "verified",
+  "recipe": "Browser: open /pages/SearchMatrikaPage, type the village into input[name='keywordBox:searchToken'] ('in localities' is preselected) and press Enter; read the table of books (parish, localities, birth, marriage, death and index years, scan count). Each book is a plain URL /pages/MatrikaPage/matrikaId/<id>.",
+  "access_note": "Wicket application: a scripted POST of the search form is ignored; book permalinks answer plain GET.",
+  "robots": "Disallows ClaudeBot, GPTBot, Amazonbot and 'rodokmen' entirely; the scan paths /d/ and /a/ for all. Search the book list by script, view scans in the browser only.",
+  "checked": "2026-12",
+  "response": "HTML table: register title (e.g. 'Kladno 01'), confession, district, localities, year ranges, scans. Kladno gave 95 books, 5-100 per page.",
+  "tricks": [
+   "A village without its own parish may return nothing (Lidice gave 0): look up the parish village."
+  ]
  },
  {
   "id": "cz-nacr-jewish-registers",

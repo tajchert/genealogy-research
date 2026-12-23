@@ -172,7 +172,8 @@
   "tricks": [
    "POST /deces/api/v1/search/csv accepts a CSV of people for bulk matching (not tested).",
    "Try the German town name too (birthCity=Posen 649).",
-   "Full parameter list: /deces/api/v1/docs/swagger.json."
+   "Full parameter list: /deces/api/v1/docs/swagger.json.",
+   "The search is fuzzy: Kowalski Jan 135 hits include Kopanski; add fuzzy=false for the exact 6. Run both, and never read the fuzzy total as a count of namesakes."
   ],
   "poland_tip": "Birth town and country are written as declared in France, often misspelled: search several spellings, then take the birth date to Geneteka or the state archives.",
   "robots": "Only AhrefsBot is blocked.",
@@ -386,9 +387,9 @@
   "coverage": "Biographies of labour-movement militants and of people shot or executed 1940-1944, many Polish-born.",
   "login": "partial",
   "automation": "http",
-  "status": "verified",
+  "status": "partial",
   "checked": "2026-12",
-  "recipe": "GET https://maitron.fr/?s=<surname>. Parse the embedded 'var D={...}' JSON: total, posts[]{title, url, periode, excerpt}.",
+  "recipe": "GET https://maitron.fr/?s=<surname>. Parse the embedded 'var D={...}' JSON: total, posts[]{title, url, periode, excerpt}. The search answered HTTP 503 twice on 2026-12-23 after working earlier; retry later.",
   "query": {
    "url": "https://maitron.fr/?s={surname}"
   },
@@ -450,7 +451,7 @@
    "vars": {
     "surname": "Kowalski"
    },
-   "expect": "\"numFound\":[1-9]\\d*,\"articles\":\\[\\{.*Kowalski"
+   "expect": "\"numFound\":[1-9]\\d*,\"articles\":\\[\\{\"id\":\"ark:"
   }
  },
  {
@@ -673,13 +674,13 @@
   "automation": "browser",
   "status": "partial",
   "checked": "2026-12",
-  "recipe": "Choose the register type and commune in the site search, then browse images by year. Only the home page was reached; search not tested.",
+  "recipe": "Civil/parish registers form: https://archivesdepartementales.lenord.fr/search/form/dc4e871d-0b62-41fb-9921-5ded573781b8 ; tables decennales: https://archivesdepartementales.lenord.fr/search/form/25905104-0354-4e23-aea0-e3b68cf1f881 . Type the commune and pick it from the list, then open the volume for the year. A hand-built results URL with a bare commune name returns nothing; a full search was not completed (2026-12-23).",
   "robots": "Disallows /private/, /oai-pmh, /user/."
  },
  {
   "id": "fr-ad-pas-de-calais",
   "name": "Archives départementales du Pas-de-Calais",
-  "url": "https://archivesenligne.pasdecalais.fr/",
+  "url": "https://www.archivespasdecalais.fr/",
   "countries": [
    "FR"
   ],
@@ -693,10 +694,10 @@
   "content": "scans",
   "coverage": "Department 62 (Lens, Bruay, Béthune coalfield): civil registers, censuses, military registers.",
   "login": "none",
-  "automation": "browser",
-  "status": "partial",
+  "automation": "manual",
+  "status": "blocked",
   "checked": "2026-12",
-  "recipe": "Retry later: on 2026-12-23 the site answered 503 'Maintenance en cours'. Then select commune and year."
+  "recipe": "Online registers are offline: the page /archives-en-ligne-indisponibles says they were withdrawn after the October 2026 PHP security flaws and are still unavailable (2026-12-23). Check that page again, or ask the reading room / mairie for the act."
  },
  {
   "id": "fr-ad-moselle",
@@ -770,7 +771,7 @@
  {
   "id": "fr-anom",
   "name": "ANOM overseas archives (civil registers, bagnes)",
-  "url": "https://anom.archivesnationales.culture.gouv.fr/",
+  "url": "https://recherche-anom.culture.gouv.fr/",
   "countries": [
    "FR"
   ],
@@ -787,12 +788,12 @@
   "automation": "manual",
   "status": "unverified",
   "checked": "2026-12",
-  "recipe": "Give the user the link: the host closed the connection to both curl and the browser on 2026-12-23."
+  "recipe": "Give the user the link https://recherche-anom.culture.gouv.fr/ (answers curl with an Anubis bot check; open it in a browser, search not tested). The old host anom.archivesnationales.culture.gouv.fr failed."
  },
  {
   "id": "fr-bddm",
   "name": "Livre-Mémorial of deportees from France (FMD)",
-  "url": "https://www.bddm.org/",
+  "url": "https://www.bddm.org/liv/recherche.php",
   "countries": [
    "FR"
   ],
@@ -802,10 +803,21 @@
   "content": "index",
   "coverage": "People deported from France by repression measures 1940-1944, incl. Poles.",
   "login": "none",
-  "automation": "manual",
-  "status": "unverified",
+  "automation": "http",
+  "status": "verified",
   "checked": "2026-12",
-  "recipe": "Open the site and use the Livre-Mémorial name pages; search not tested."
+  "recipe": "POST https://www.bddm.org/liv/search.php with nom=SURNAME&prenom=&date1=&date2=&date3= . The result lists name, birth date and the Livre-Memorial part and transport list number.",
+  "query": {
+   "url": "https://www.bddm.org/liv/search.php",
+   "method": "POST",
+   "body": "nom={surname}&prenom=&date1=&date2=&date3="
+  },
+  "test": {
+   "vars": {
+    "surname": "KOWALSKI"
+   },
+   "expect": "KOWALSKI, [A-Z]"
+  }
  },
  {
   "id": "fr-memorial-shoah",
@@ -842,10 +854,11 @@
   "coverage": "Volunteer transcriptions of French war memorials and military graves.",
   "login": "none",
   "automation": "manual",
-  "status": "unverified",
+  "status": "blocked",
   "checked": "2026-12",
-  "recipe": "robots: closed to AI crawlers. Give the user the link.",
-  "robots": "closed"
+  "recipe": "The search needs a typed number captcha: give the user https://www.memorialgenweb.org/memorial3/html/fr/index.php.",
+  "robots": "Training crawlers including ClaudeBot and Claude-Web are disallowed; not closed to user-driven agents.",
+  "access_note": "Captcha before search (checked in the browser)."
  },
  {
   "id": "fr-filae",
@@ -871,7 +884,7 @@
  {
   "id": "nl-wiewaswie",
   "name": "WieWasWie",
-  "url": "https://www.wiewaswie.nl/",
+  "url": "https://www.wiewaswie.nl/nl/zoeken",
   "countries": [
    "NL"
   ],
@@ -884,11 +897,14 @@
   "content": "index",
   "coverage": "Dutch national genealogy index, largely the same archive data as nl-openarchives.",
   "login": "partial",
-  "automation": "manual",
-  "status": "unverified",
+  "automation": "browser",
+  "status": "verified",
   "checked": "2026-12",
-  "recipe": "robots: search pages closed. Use nl-openarchives first; give the user the link if needed.",
-  "robots": "/nl/zoeken/ and /en/search/ disallowed"
+  "recipe": "Browser: open /nl/zoeken?searchTerms=Kowalski&formType= (the page passes an automatic Anubis check by itself) and read the result table: name, birth date and place, death date and place; each row links a /nl/persoon/ark:... page.",
+  "robots": "'*' disallows /nl/zoeken/, /en/search/ and *searchTerms= (single paths): single user-driven searches only.",
+  "response": "HTML table, 'N resultaten' above it (Kowalski 181).",
+  "access_note": "Search and result list are free; parts of the records need a paid subscription. curl gets the Anubis bot check.",
+  "poland_tip": "Birth places of Ruhr-born Poles show directly (Gerthe, Steele)."
  },
  {
   "id": "nl-online-begraafplaatsen",
@@ -926,10 +942,10 @@
   "coverage": "Dutch war dead with birth data and grave.",
   "login": "none",
   "automation": "manual",
-  "status": "unverified",
+  "status": "blocked",
   "checked": "2026-12",
-  "recipe": "robots block ClaudeBot and curl got 403: give the user the link.",
-  "robots": "closed to AI crawlers"
+  "recipe": "Cloudflare check for scripts and the automated browser: give the user https://oorlogsgravenstichting.nl/.",
+  "robots": "Content-Signal search=yes, ai-train=no; '*' is allowed."
  },
  {
   "id": "nl-joodsmonument",

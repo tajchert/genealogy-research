@@ -6,7 +6,9 @@ Data: ../assets/sources/<region>.json (one JSON list per region; fields: ../refe
   record_sources.py --list --country NL --type death            which sources, how they are reachable
   record_sources.py --show nl-openarchives                      full recipe (filters, wildcards, paging, limits)
   record_sources.py --urls --country NL,BE --surname Nowak --from 1920 --to 1940     ready query links
-  record_sources.py --fetch nl-openarchives --surname Nowak     run one query (robots.txt policy applies)
+      --from/--to is a range, --year one exact year; what a source cannot use is reported as "ignored"
+  record_sources.py --fetch nl-openarchives --surname Nowak     run one query (robots.txt policy applies);
+                                                                --out FILE saves long answers
   record_sources.py --check [id,id|all]                         live test: known name found, nonsense name not
   record_sources.py --validate                                  schema check, offline
 """
@@ -29,7 +31,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "sources")
 UA = "Mozilla/5.0 (compatible; genealogy-research-skill/1.0; polite research tool)"
-AGENTS = ("genealogy-research-skill", "claude-user", "claude-code", "claude-searchbot")
+AGENTS = ("genealogy-research-skill", "claude-user", "claude-code", "claude-searchbot", "claude")
 TYPES = {"birth", "marriage", "death", "burial", "cemetery", "census", "migration", "military", "persecution",
          "newspaper", "obituary", "directory", "gazetteer", "tree", "probate", "naturalisation", "court",
          "land", "finding-aid"}
@@ -39,10 +41,11 @@ AUTOMATION = {"api", "http", "browser", "manual"}
 STATUS = {"verified", "partial", "blocked", "unverified"}
 REQUIRED = ("id", "name", "url", "countries", "types", "content", "coverage", "login", "automation", "status",
             "checked", "recipe")
-VARS = ("surname", "given", "place", "from", "to", "page")
+VARS = ("surname", "given", "place", "year", "from", "to", "page")
 SLOT = re.compile(r"\{(\w+)\}")                 # VARS, {uuid}, and names captured by query.steps
+OPTIONAL = re.compile(r"\[\[(.*?)\]\]")
 NONSENSE = "Zzyxqwvk"
-WALL = re.compile(r"just a moment\.\.\.|cf-challenge|challenge-platform/h/|_Incapsula_Resource|Request unsuccessful\. "
+WALL = re.compile(r"just a moment\.\.\.|cf-challenge|challenge-platform/h/|Request unsuccessful\. "
                   r"Incapsula|anubis_challenge|Making sure you're not a bot|/_sec/verify|px-captcha|"
                   r"Attention Required! \| Cloudflare|awsWafCookieDomainList|captcha-delivery\.com", re.I)
 
@@ -68,8 +71,8 @@ def fill(template, vals, enc="utf-8", quote=True):
 
     def one(m):
         v = str(vals[m.group(1)])
-        return urllib.parse.quote(v, safe="", encoding=enc, errors="replace") if quote else v
-    t = re.sub(r"\[\[(.*?)\]\]", optional, template)
+        return urllib.parse.quote(v, safe="", encoding=enc, errors="strict") if quote else v
+    t = OPTIONAL.sub(optional, template)
     missing = sorted({n for n in SLOT.findall(t) if not have(n)})
     if missing:
         raise KeyError(", ".join(missing))
@@ -77,14 +80,39 @@ def fill(template, vals, enc="utf-8", quote=True):
 
 
 def merged(q, vals):
-    return {**(q.get("defaults") or {}), **{k: v for k, v in vals.items() if v not in (None, "")}}
+    out = {**(q.get("defaults") or {}), **{k: v for k, v in vals.items() if v not in (None, "")}}
+    if out.get("from") and out.get("from") == out.get("to"):
+        out.setdefault("year", out["from"])
+    return out
+
+
+def unused(q, vals):
+    """Variables the user gave that no template sends: the answer is wider than asked."""
+    given = {k for k in VARS if vals.get(k) not in (None, "")}
+    have, sent = set(merged(q, vals)), set()
+
+    def walk(x):
+        if isinstance(x, dict):
+            x = list(x.values())
+        if isinstance(x, list):
+            for v in x:
+                walk(v)
+        elif isinstance(x, str):
+            sent.update(SLOT.findall(OPTIONAL.sub(
+                lambda m: m.group(1) if set(SLOT.findall(m.group(1))) & set(VARS) <= have else "", x)))
+    for part in [*(q.get("steps") or []), q]:
+        walk([part["url"], part.get("body"), part.get("headers")])
+    if "year" in sent and vals.get("from") == vals.get("to"):
+        sent |= {"from", "to"}
+    return sorted(given - sent)
 
 
 def request_for(q, vals):
     """q: a query or one of its steps -> (method, url, body bytes or None, headers)"""
     vals = merged(q, vals)
     enc = q.get("encoding", "utf-8")
-    url, headers, body = fill(q["url"], vals, enc), dict(q.get("headers") or {}), None
+    url, body = fill(q["url"], vals, enc), None
+    headers = {k: fill(v, vals, quote=False) for k, v in (q.get("headers") or {}).items()}
     if q.get("body") is not None:
         b = q["body"]
         if isinstance(b, str):
@@ -96,7 +124,10 @@ def request_for(q, vals):
                     return {k: walk(v) for k, v in x.items()}
                 if isinstance(x, list):
                     return [walk(v) for v in x]
-                return fill(x, vals, quote=False) if isinstance(x, str) else x
+                if not isinstance(x, str):
+                    return x
+                v = fill(x, vals, quote=False)
+                return int(v) if x == "{page}" and v.isdigit() else v
             body = json.dumps(walk(b), ensure_ascii=False).encode()
             headers.setdefault("Content-Type", "application/json")
     return q.get("method", "POST" if body is not None else "GET"), url, body, headers
@@ -116,22 +147,29 @@ def robots_ok(url, mode):
             req = urllib.request.Request(origin + "/robots.txt", headers={"User-Agent": "genealogy-research-skill/1.0"})
             with urllib.request.urlopen(req, timeout=20) as r:
                 rp.parse(_decode(r.read(500_000), r.headers).splitlines())
+        except urllib.error.HTTPError as e:
+            rp = "down" if e.code >= 500 else None
         except Exception:
             rp = None                               # none or unreachable: no rules, the request itself will tell
         _robots[origin] = rp
     rp = _robots[origin]
+    if rp == "down":                                # rules unknown: strict stays out, explicit needs a named ban
+        return mode != "strict"
     if rp is None:
         return True
     if mode == "strict":
         return all(rp.can_fetch(a, url) for a in AGENTS)
-    path = urllib.parse.quote(p.path or "/") + ("?" + p.query if p.query else "")
+    path = urllib.parse.quote(urllib.parse.unquote(p.path or "/")) + ("?" + p.query if p.query else "")
+    named, star = [], []
     for e in list(rp.entries) + ([rp.default_entry] if rp.default_entry else []):
         names = {u.lower().split("/")[0].strip() for u in e.useragents}
-        if names & set(AGENTS) and not e.allowance(path):
-            return False
-        if "*" in names and not e.allowance("/") and not e.allowance(path):
-            return False
-    return True
+        if names & set(AGENTS):
+            named.append(e)
+        elif "*" in names:
+            star.append(e)
+    if named:                                       # a group for us overrides the * group
+        return all(e.allowance(path) for e in named)
+    return not any(not e.allowance("/") and not e.allowance(path) for e in star)
 
 
 def _decode(raw, headers):
@@ -167,11 +205,15 @@ def _send(opener, q, vals, mode, timeout):
             text = _decode(e.read(200_000), e.headers)
         except Exception:
             pass
+        if q.get("error") and re.search(q["error"], text, re.I):
+            return "refused", text[:300]
         return ("wall" if WALL.search(text) else f"HTTP {e.code}"), url
     except Exception as e:
         return "error", f"{type(e).__name__}: {e} {url}"
-    if len(text) < 60_000 and WALL.search(text):
+    if len(text) < 60_000 and WALL.search(text) or len(text) < 5_000 and "_Incapsula_Resource" in text:
         return "wall", url
+    if q.get("error") and re.search(q["error"], text[:5_000], re.I):
+        return "refused", text[:300]                # HTTP 200, but the site declined the query
     return "ok", text
 
 
@@ -264,6 +306,8 @@ def validate(sources):
                 re.compile(s["test"]["expect"])
             except (KeyError, re.error) as e:
                 bad(f"test.expect: {e!r}")
+        if q and set(q.get("defaults") or {}) - {"page"}:
+            bad("query.defaults may only set page: other defaults narrow a search unseen")
     return errs
 
 
@@ -303,6 +347,8 @@ def main():
     ap.add_argument("--no-login", action="store_true", help="only sources searchable without an account")
     for v in VARS:
         ap.add_argument("--" + v, dest="v_" + v)
+    ap.add_argument("--out", metavar="FILE", help="write the --fetch answer to a file")
+    ap.add_argument("--max-chars", type=int, metavar="N", help="print only the first N characters of a --fetch answer")
     ap.add_argument("--robots", choices=("strict", "explicit", "ignore"), default="explicit",
                     help="the user's meta.automation choice (default explicit)")
     ap.add_argument("--json", action="store_true", help="JSON output for --list, --urls and --check")
@@ -330,8 +376,21 @@ def main():
             state, text = fetch(s, vals, a.robots)
         except KeyError as e:
             ap.error(f"{s['id']} needs --{e.args[0]}")
-        print(text if state == "ok" else f"{state}: {text}", file=sys.stdout if state == "ok" else sys.stderr)
-        return 0 if state == "ok" else 1
+        except UnicodeEncodeError as e:
+            ap.error(f"{s['id']} cannot take {e.object[e.start:e.end]!r}: spell the name without it")
+        extra = unused(s["query"], vals)
+        if extra:
+            print("ignored by this source: " + ", ".join("--" + v for v in extra), file=sys.stderr)
+        if state != "ok":
+            print(f"{state}: {text}", file=sys.stderr)
+            return 1
+        print(f"ok: {len(text)} characters" + (f"; limits: {s['limits']}" if s.get("limits") else ""), file=sys.stderr)
+        if a.out:
+            with open(a.out, "w", encoding="utf-8") as f:
+                f.write(text)
+        else:
+            print(text[:a.max_chars] if a.max_chars else text)
+        return 0
     if a.check:
         ids = None if a.check == "all" else a.check.split(",")
         for i in ids or []:
@@ -374,8 +433,13 @@ def main():
                         method, url, body, _ = request_for(q, vals)
                         row["query"] = url if body is None else s["url"]
                         row["note"] = "" if body is None else f"{method} — use --fetch {s['id']}"
+                    extra = unused(q, vals)
+                    if extra:
+                        row["note"] += ("; " if row["note"] else "") + "ignores " + ", ".join("--" + v for v in extra)
                 except KeyError as e:
                     row["note"] = f"needs --{e.args[0]}"
+                except UnicodeEncodeError as e:
+                    row["note"] = f"cannot take {e.object[e.start:e.end]!r}"
         rows.append(row)
     if a.json:
         print(json.dumps(rows, ensure_ascii=False, indent=1))

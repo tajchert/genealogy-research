@@ -50,7 +50,10 @@ card; military file; death notice; child's birth or baptism. The country guide s
 
 ## Reading results honestly
 
-- `--fetch` prints the raw answer. Exit code 1 (`wall`, `robots`, `HTTP 5xx`, `error`) is `retry` or blocked, never "not found".
+- `--fetch` prints the raw answer (`--out FILE` for long ones). Exit code 1 (`wall`, `robots`, `refused`, `HTTP 5xx`, `error`) is `retry` or blocked, never "not found".
+- `--from`/`--to` is a range, `--year` one exact year. `ignored by this source: --to` on stderr means the answer is wider
+  than you asked: filter it yourself or use a parameter from `filters`.
+- Many indexes list women under the feminine form: search the stem (`Kowalsk`) where prefixes work, else -ski and -ska.
 - Zero hits is a negative only within the entry's `coverage`. Repeat with a common surname to see that the source answers.
 - A huge hit count usually means the site ignored a filter. Compare with the count without it.
 - The same name abroad is a lead. Tie it to the family by birth date plus birthplace, or by parents (`methodology.md`).
@@ -61,7 +64,8 @@ card; military file; death notice; child's birth or baptism. The country guide s
 `status`: verified (tested as described) · partial (works in part, see the notes) · blocked (bot check, geoblock or down) ·
 unverified (known, not tested). `automation`: api, http (`--fetch` works) · browser (page needs JavaScript) · manual (the user
 opens it). `login`: what searching needs; `partial` = search is free, images or details need an account.
-`query.url`/`body`: `{surname} {given} {place} {from} {to} {page}`, `[[optional part]]` dropped when its value is missing.
+`query.url`/`body`: `{surname} {given} {place} {year} {from} {to} {page}`, `[[optional part]]` dropped when its value is missing.
+`query.defaults` may only set `page`; `query.error` is a pattern for refusals sent with HTTP 200.
 `query.steps`: requests sent first in one cookie session; `grab` captures a form token or the page's own public key.
 `test`: a known name and a pattern that must match a result row; `--check` repeats it with a nonsense surname, which must
 not match.

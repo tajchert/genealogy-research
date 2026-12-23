@@ -34,7 +34,11 @@ Fast queries:
 Traps:
 - actapublica.eu (still cited as the MZA address) returned a Cloudflare block; use mza.cz/actapublica.
 - Porta fontium is portafontium.eu.
-- Four portals refused the script (bot check, 403 or robots). Hand the user the link.
+- Ebadatelna (Central Bohemia): browser only. Type the village in the keyword box and press Enter; each
+  book is `/pages/MatrikaPage/matrikaId/<id>`. A village without its own parish returns nothing.
+- `at-matricula` parish and book lists answer a plain request; images need the browser.
+- `cz-opava-digi` is closed by robots (`Disallow: /`). Hand the user the link there and on other blocked
+  portals.
 
 ## Austria
 Registration: Catholic registers generally from the 17th century; the church stayed the registrar for its members
@@ -58,7 +62,7 @@ Registration: Hungarian kingdom. Church registers (Latin, Hungarian, Slovak) unt
 
 Search this first:
 1. `int-familysearch-habsburg` (free account) for registers.
-2. `sk-cintoriny` for graves: surname plus given name, or a town.
+2. `sk-cintoriny` for graves: surname, plus given name or town when it is common. Only the first 50 people are returned.
 3. `hu-katonahoseink-ww1` for soldiers born there under Hungary.
 4. `sk-minv-war-graves`, `sk-vhu-ww1`.
 
@@ -128,6 +132,8 @@ Most Galicians met here are soldiers, war dead, victims, migrant workers in Vien
 - Galician and Cieszyn places themselves belong to the Polish sources, not here.
 
 ## Not tested
+- Not retested: `cz-nacr-jewish-registers`, `cz-vua-military-registers`, `sk-vhu-ww1`, `sk-minv-war-graves`,
+  Hungarian name indexes.
 - All entries with status unverified or blocked, and the filters marked "not tested" in the catalogue.
 - Scan viewing: only result lists were checked, not image downloads.
 - Slovak archive portals, slovakiana, Hungarian county archives, MACSE, Budapest and Belgrade cemetery searches

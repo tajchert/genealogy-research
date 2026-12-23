@@ -41,14 +41,24 @@ Start with the place where the person lived. Then go in this order.
 ### Deaths and graves
 1. Minnesota: `us-mn-deaths`, `us-mn-births` (JSON API, mother's maiden name searchable).
 2. Michigan: `us-mi-michiganology`. Washington: `us-wa-digital-archives`.
-3. Any state: `us-findagrave`; veterans: `us-va-gravelocator`.
-4. Missouri, Illinois, Ohio, New York City, West Virginia: see Blocked; give the user the link
-   (`us-mo-death-certificates`, `us-il-state-archives`, `us-oh-death-certificates`, `us-ny-nyc-vital`,
-   `us-wv-deaths`).
+3. New York City marriages: `us-ny-nyc-marriage-index`; New York State outside the city: `us-ny-state-death-index`.
+4. New Jersey: `us-nj-death-index`; `us-nj-marriage-index-ia` (scanned books on Internet Archive, page by page).
+5. Connecticut: `us-ct-genealogy-index`, `us-ct-deaths-data`. Missouri: `us-mo-birth-index`, `us-mo-death-index`
+   (older certificates: `us-mo-death-certificates`, blocked).
+6. Cleveland: `us-oh-cleveland-necrology`. Wisconsin before 1907: `us-wi-pre1907-vital`.
+7. Pennsylvania: `us-pa-ancestry-pennsylvania` (residents), `us-pa-allegheny-marriages` (paid). Maryland:
+   `us-md-vital-index`. Texas: `us-tx-death-indexes`. Cook County: `us-il-cook-genealogy` (paid).
+8. Graves anywhere: `int-findagrave` (worldwide catalogue; manual, the user searches). Veterans:
+   `us-va-gravelocator`.
+9. Blocked, give the user the link: `us-il-state-archives`, `us-oh-death-certificates`, `us-ny-nyc-vital`,
+   `us-ma-archives-vital`, `us-wv-deaths`.
 
 ### Canada
 1. Manitoba: `ca-mb-vital`. Nova Scotia: `ca-ns-vital`.
 2. British Columbia, Saskatchewan: `ca-bc-vital`, `ca-sk-vital` (did not connect; ask the user).
+   Burials: `ca-mb-winnipeg-burials`, `ca-ab-calgary-cemeteries`, `ca-ab-edmonton-cemeteries`,
+   `ca-on-mount-pleasant-group`, `ca-canadian-headstones`; `ca-sk-sgs-cemetery-index` finds the cemetery.
+   Newfoundland: `ca-nl-ngb`.
 3. New Brunswick: `ca-nb-vital`. Quebec parish lines: `ca-genealogie-quebec` (paid).
 4. War dead: `ca-cvwm`. Books and periodicals: `ca-canadiana`.
 5. Census, passenger lists, naturalisation: `ca-lac` (blocked for automation), or `us-familysearch`.
@@ -64,18 +74,23 @@ Start with the place where the person lived. Then go in this order.
   searchable. Nonce first, then POST. Crawl delay 10 s.
 - `us-pgsa-*`: one GET, all hits on one page; "match first letters" works, typed wildcards returned nothing.
 - `us-ellis-arrivals`: add `residence_place`; "Warsaw" also matched "Warschau". Only 2000 hits are shown,
-  so narrow by arrival years or residence.
+  so narrow by arrival years or residence (Kowalski: 18,572 hits).
 - `us-nara-aad`: request the same URL twice with cookies; the first answer is only "Please Wait".
 - `us-census-1950`: machine-read names are noisy; search surname only, narrow by state and county.
-- `us-findagrave`: curl is refused, a normal browser works.
+- Reclaim The Records sites (`us-ny-nyc-marriage-index`, `us-nj-death-index`, `us-ct-genealogy-index`,
+  `us-mo-birth-index`, `us-mo-death-index`): the best free US indexes tested. One Solr GET returns JSON;
+  `X*`, `X~` and `record_surnames_bmpm:` work. Some dates are garbled (NJ rows "before 1850").
+- `ca-ab-calgary-cemeteries`, `ca-mb-winnipeg-burials`: SQL-like open data queries; also search maiden names.
 - `us-va-gravelocator`: use "begins with" to catch feminine and truncated forms.
 - `ca-canadiana`: use the `/search/browsable?q0.0=` URL; `/search?q=` silently ignores the term.
 
 ## Blocked for automation (the user can try in their own browser)
 
 `us-mo-death-certificates`, `us-ny-nyc-vital` (possibly a geoblock from Poland), `us-il-state-archives`,
-`us-oh-death-certificates`, `ca-lac`, `ca-nb-vital`, `ca-automated-genealogy`. Refused curl only, browser not
-tried: `us-idnc`, `us-nys-historic-newspapers`, `us-catholic-cemeteries-chicago`. Never work round a bot check.
+`us-oh-death-certificates`, `us-ma-archives-vital`, `us-mke-catholic-cemeteries`, `us-in-hoosier-chronicles`,
+`ca-lac` (its Ukrainian and Russian Empire immigrant databases too), `ca-nb-vital`, `ca-automated-genealogy`.
+Refused curl only, browser not tried: `us-idnc`, `us-nys-historic-newspapers`, `us-catholic-cemeteries-chicago`.
+Never work round a bot check.
 
 ## Traps
 
@@ -105,7 +120,7 @@ In rough order of usefulness (record contents are background unless an id says o
 6. Polish Army in France recruit papers (FamilySearch collection 3023813; paid copies from the Polish Museum of
    America): birth date, birthplace, next of kin.
 7. Fraternal insurance claims (`us-pgsa-prcua-insurance`), obituaries in Polish newspapers
-   (`us-pgsa-dc-deaths-1890`), headstones (`us-findagrave`).
+   (`us-pgsa-dc-deaths-1890`), headstones (`int-findagrave`, manual).
 
 For Canada: naturalisation files of 1915-1951 and passenger lists (`ca-lac`), provincial marriage and death
 registrations (parents and birthplace, detail varies), and Polish parish registers.
@@ -116,9 +131,11 @@ After finding a village, identify its parish and partition before searching Poli
 
 - No certificate image was opened on any site, and no paid or login site was searched.
 - `us-wv-deaths` returned HTTP 522; `us-nara-catalog` is closed by robots.txt to automated clients.
-- No working source was established for Pennsylvania, New Jersey, Massachusetts, Connecticut, Wisconsin,
-  Indiana, Maryland, Texas, Ontario, Alberta, Prince Edward Island or Newfoundland. Candidate state archive
-  sites there are worth a WebSearch for the current database URL.
-- Also untested: Steve Morse One-Step pages (site timed out), Canadian Headstones search, BAnQ, Castle Garden,
-  1940 census site, Cleveland Necrology File, Arizona, Kentucky and California indexes, Reclaim The Records.
+- Entries marked partial or unverified were not searched: Pennsylvania, New Jersey State Archives (did not
+  connect), Texas, Maryland surname pages, Mount Pleasant Group, Canadian Headstones (filter did not return),
+  Saskatchewan and Newfoundland.
+- No source established for: Philadelphia, a coal-region Polish cemetery index, Indiana (hosts blocked or did
+  not connect), Prince Edward Island, BAnQ, the Alberta provincial archives index, Arizona, Kentucky, California.
+- newyorkmarriageindex.com and newjerseymarriageindex.com were not working search sites.
+- Also untested: Steve Morse One-Step pages (site timed out), Castle Garden, 1940 census site.
 - Chronicling America and Internet Archive are automated by the newspaper skill.

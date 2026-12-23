@@ -31,7 +31,8 @@
   "response": "JSON list: nazwisko, imie, miejsce_ur, data_ur, numer_auschwitz, zawod_pl, id_transport, los_data.",
   "tricks": [
    "The pattern searches names only, not birthplace: 'Latowicz' returns people whose name contains it.",
-   "A given name after the surname narrows ('Kowalski Jan' 37)."
+   "A given name after the surname narrows ('Kowalski Jan' 37).",
+   "Feminine forms are separate: search the stem (Kowalsk) or run -ska/-cka as well"
   ],
   "poland_tip": "miejsce_ur and data_ur point straight to the birth parish.",
   "limits": "Undocumented backend of the official search page; it may move. No birthplace filter."
@@ -55,7 +56,8 @@
   "recipe": "POST surname, given name or birthplace. A common surname alone is refused, so add imie, miejsce_ur or data_ur.",
   "query": {
    "url": "https://stutthof.org/wp-admin/admin-ajax.php",
-   "body": "action=nt_former_prisoners&[[&nazwisko={surname}]][[&imie={given}]][[&miejsce_ur={place}]]"
+   "body": "action=nt_former_prisoners&[[&nazwisko={surname}]][[&imie={given}]][[&miejsce_ur={place}]]",
+   "error": "Za dużo osób|Za du\\\\u017co"
   },
   "filters": [
    {
@@ -83,7 +85,8 @@
   "response": "JSON list: imie, nazwisko, data_urodzenia, miejsce_urodzenia, miejsce_zamieszkania, nr, data_zgonu, zawod, sygnatura.",
   "tricks": [
    "Search miejsce_ur alone to list everyone born in a village (Latowicz: 2).",
-   "A message 'Za dużo osób' means add another field."
+   "A message 'Za dużo osób' means add another field.",
+   "Try the German and the Polish town name: Warschau 12 Kowalski, Warszawa 0."
   ],
   "poland_tip": "Birthplace and residence are given; try German spellings too.",
   "test": {
@@ -322,7 +325,10 @@
    "expect": "osobaok=\\d+[^>]*>Kowalsk"
   },
   "limits": "Place search (szukaj.php) lists German federal states only; not useful for Italy.",
-  "poland_tip": "Children born to forced labourers appear too."
+  "poland_tip": "Children born to forced labourers appear too.",
+  "tricks": [
+   "Feminine forms are separate: search the stem (Kowalsk) or run -ska/-cka as well"
+  ]
  },
  {
   "id": "int-twgpp",
@@ -549,7 +555,7 @@
    },
    "expect": "<a [^>]*href=\"(https://www\\.geni\\.com)?/people/[^\"]*Kowalsk"
   },
-  "limits": "Details of many profiles need an account; the API needs a token. record_sources.py reads a small result page as a bot wall (Geni embeds an Incapsula script), so zero-result searches show as 'wall'."
+  "limits": "Details of many profiles need an account; the API needs a token."
  },
  {
   "id": "int-familysearch-places",

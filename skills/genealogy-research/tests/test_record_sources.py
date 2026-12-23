@@ -28,6 +28,21 @@ class Fill(unittest.TestCase):
         self.assertEqual((m, body.decode(), h["Content-Type"]), ("POST", '{"q": ["Łoś"]}', "application/json"))
 
 
+    def test_unused_variables_are_reported(self):
+        q = {"url": "https://x/?n={surname}[[&y={from}-{to}]]"}
+        self.assertEqual(r.unused(q, {"surname": "N", "from": "1900"}), ["from"])
+        self.assertEqual(r.unused(q, {"surname": "N", "from": "1900", "to": "1910"}), [])
+        self.assertEqual(r.unused({"url": "{surname}[[{year}]]"}, {"surname": "N", "from": "1900", "to": "1900"}), [])
+
+    def test_unencodable_letter_is_an_error(self):
+        with self.assertRaises(UnicodeEncodeError):
+            r.fill("{surname}", {"surname": "Wiśniewski"}, "iso-8859-1")
+
+    def test_page_number_in_json(self):
+        body = r.request_for({"url": "u", "body": {"start": "{page}"}}, {"page": "50"})[2]
+        self.assertEqual(body, b'{"start": 50}')
+
+
 class Robots(unittest.TestCase):
     def ok(self, txt, mode="explicit", url="https://e.org/search?q=1"):
         rp = urllib.robotparser.RobotFileParser()
@@ -40,6 +55,13 @@ class Robots(unittest.TestCase):
         self.assertFalse(self.ok("User-agent: *\nDisallow: /"))
         self.assertTrue(self.ok("User-agent: ClaudeBot\nDisallow: /"))
         self.assertTrue(self.ok("User-agent: *\nDisallow: /search"))
+
+    def test_group_for_us_overrides_star(self):
+        self.assertTrue(self.ok("User-agent: *\nDisallow: /\n\nUser-agent: Claude-User\nAllow: /"))
+        self.assertFalse(self.ok("User-agent: Claude\nDisallow: /"))
+
+    def test_encoded_path(self):
+        self.assertFalse(self.ok("User-agent: Claude-User\nDisallow: /s/A%20B", url="https://e.org/s/A%20B"))
 
     def test_other_modes(self):
         self.assertFalse(self.ok("User-agent: *\nDisallow: /search", "strict"))
