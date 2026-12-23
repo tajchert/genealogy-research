@@ -1,0 +1,869 @@
+[
+ {
+  "id": "es-euskadi-baptisms",
+  "name": "Basque sacramental registers index: baptisms (Dokuklik / Euskadiko Artxibo Historikoa)",
+  "types": [
+   "birth"
+  ],
+  "coverage": "Index of parish registers of the dioceses of Bilbao, San Sebastian and Vitoria, about 1500 to the 1900s; unfiltered 3.18 million baptisms, 751,734 marriages, 1.71 million deaths.",
+  "recipe": "POST the JSON body with the child's, groom's or deceased's first surname; add years to narrow. Use signature and folio from the row to ask the diocesan archive or find the book on FamilySearch.",
+  "query": {
+   "url": "https://www.artxibo.euskadi.eus/webartxi00-containersacramentales/eu/ad53aArchivoHistoricoWar/sacramentales/busquedaBautismo",
+   "method": "POST",
+   "body": {
+    "archivosDiocesanos": [
+     1,
+     2,
+     3
+    ],
+    "municipio": [],
+    "localidad": [],
+    "parroquia": [],
+    "anioInicial": "[[{from}]]",
+    "anioFinal": "[[{to}]]",
+    "bautismoHijoApellido1": "{surname}",
+    "bautismoHijoNombre": "[[{given}]]",
+    "draw": 1,
+    "start": 0,
+    "length": 100,
+    "columns": [
+     {
+      "data": "baudfecsacra",
+      "name": "",
+      "searchable": true,
+      "orderable": true,
+      "search": {
+       "value": "",
+       "regex": false
+      }
+     }
+    ],
+    "order": [
+     {
+      "column": 0,
+      "dir": "asc"
+     }
+    ]
+   },
+   "headers": {
+    "Accept": "*/*"
+   }
+  },
+  "filters": [
+   {
+    "param": "archivosDiocesanos",
+    "does": "diocesan archive",
+    "values": "1 Vitoria (Álava), 2 Donostia (Gipuzkoa), 3 Bilbao (Bizkaia); list of numbers, empty list = no results"
+   },
+   {
+    "param": "bautismoHijoApellido1 / bautismoHijoApellido2 / bautismoHijoNombre",
+    "does": "exact, case-insensitive name match"
+   },
+   {
+    "param": "anioInicial / anioFinal",
+    "does": "year range (Aguirre baptisms 66,905, 1850-1860: 3,336)"
+   },
+   {
+    "param": "municipio",
+    "does": "list of municipality names (Zeanuri: 389 Aguirre)"
+   }
+  ],
+  "access_note": "The columns and order arrays must be in the body and an Accept header present, or the server answers with an HTML error page when there are hits.",
+  "tricks": [
+   "Entries carry two surnames; the second is the mother's line.",
+   "All three record types take the surname in bautismoHijoApellido1 (the site does the same); parent-name filters did not work in testing."
+  ],
+  "test": {
+   "vars": {
+    "surname": "Aguirre"
+   },
+   "expect": "\"baubautizadoape1\":\"Aguirre\""
+  },
+  "countries": [
+   "ES"
+  ],
+  "content": "index",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "url": "https://www.artxibo.euskadi.eus/webartxi00-containersacramentales/eu/ad53aArchivoHistoricoWar/sacramentales/maintSimple?locale=es",
+  "response": "JSON: recordsTotal plus data[] rows with date, names with both surnames, parish, municipality, province, book signature, folio. No images.",
+  "paging": "start + length; length 500 returned 500 rows.",
+  "wildcards": "% works (Aguir% 90,561 baptisms vs Aguirre 66,905); * returns nothing; a bare prefix returns nothing; case-insensitive.",
+  "licence": "Basque Government archive portal; index of diocesan parish books.",
+  "checked": "2026-12"
+ },
+ {
+  "id": "es-euskadi-marriages",
+  "name": "Basque sacramental registers index: marriages",
+  "types": [
+   "marriage"
+  ],
+  "coverage": "Index of parish registers of the dioceses of Bilbao, San Sebastian and Vitoria, about 1500 to the 1900s; unfiltered 3.18 million baptisms, 751,734 marriages, 1.71 million deaths.",
+  "recipe": "POST the JSON body with the child's, groom's or deceased's first surname; add years to narrow. Use signature and folio from the row to ask the diocesan archive or find the book on FamilySearch.",
+  "query": {
+   "url": "https://www.artxibo.euskadi.eus/webartxi00-containersacramentales/eu/ad53aArchivoHistoricoWar/sacramentales/busquedaMatrimonio",
+   "method": "POST",
+   "body": {
+    "archivosDiocesanos": [
+     1,
+     2,
+     3
+    ],
+    "municipio": [],
+    "localidad": [],
+    "parroquia": [],
+    "anioInicial": "[[{from}]]",
+    "anioFinal": "[[{to}]]",
+    "bautismoHijoApellido1": "{surname}",
+    "bautismoHijoNombre": "[[{given}]]",
+    "draw": 1,
+    "start": 0,
+    "length": 100,
+    "columns": [
+     {
+      "data": "matdfecsacra",
+      "name": "",
+      "searchable": true,
+      "orderable": true,
+      "search": {
+       "value": "",
+       "regex": false
+      }
+     }
+    ],
+    "order": [
+     {
+      "column": 0,
+      "dir": "asc"
+     }
+    ]
+   },
+   "headers": {
+    "Accept": "*/*"
+   }
+  },
+  "filters": [
+   {
+    "param": "archivosDiocesanos",
+    "does": "diocesan archive",
+    "values": "1 Vitoria (Álava), 2 Donostia (Gipuzkoa), 3 Bilbao (Bizkaia); list of numbers, empty list = no results"
+   },
+   {
+    "param": "bautismoHijoApellido1 / bautismoHijoApellido2 / bautismoHijoNombre",
+    "does": "exact, case-insensitive name match"
+   },
+   {
+    "param": "anioInicial / anioFinal",
+    "does": "year range (Aguirre baptisms 66,905, 1850-1860: 3,336)"
+   },
+   {
+    "param": "municipio",
+    "does": "list of municipality names (Zeanuri: 389 Aguirre)"
+   }
+  ],
+  "access_note": "The columns and order arrays must be in the body and an Accept header present, or the server answers with an HTML error page when there are hits.",
+  "tricks": [
+   "Entries carry two surnames; the second is the mother's line.",
+   "All three record types take the surname in bautismoHijoApellido1 (the site does the same); parent-name filters did not work in testing."
+  ],
+  "test": {
+   "vars": {
+    "surname": "Aguirre"
+   },
+   "expect": "\"matesposoape1\":\"Aguirre\""
+  },
+  "countries": [
+   "ES"
+  ],
+  "content": "index",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "url": "https://www.artxibo.euskadi.eus/webartxi00-containersacramentales/eu/ad53aArchivoHistoricoWar/sacramentales/maintSimple?locale=es",
+  "response": "JSON: recordsTotal plus data[] rows with date, names with both surnames, parish, municipality, province, book signature, folio. No images.",
+  "paging": "start + length; length 500 returned 500 rows.",
+  "wildcards": "% works (Aguir% 90,561 baptisms vs Aguirre 66,905); * returns nothing; a bare prefix returns nothing; case-insensitive.",
+  "licence": "Basque Government archive portal; index of diocesan parish books.",
+  "checked": "2026-12"
+ },
+ {
+  "id": "es-euskadi-deaths",
+  "name": "Basque sacramental registers index: deaths",
+  "types": [
+   "death"
+  ],
+  "coverage": "Index of parish registers of the dioceses of Bilbao, San Sebastian and Vitoria, about 1500 to the 1900s; unfiltered 3.18 million baptisms, 751,734 marriages, 1.71 million deaths.",
+  "recipe": "POST the JSON body with the child's, groom's or deceased's first surname; add years to narrow. Use signature and folio from the row to ask the diocesan archive or find the book on FamilySearch.",
+  "query": {
+   "url": "https://www.artxibo.euskadi.eus/webartxi00-containersacramentales/eu/ad53aArchivoHistoricoWar/sacramentales/busquedaDefuncion",
+   "method": "POST",
+   "body": {
+    "archivosDiocesanos": [
+     1,
+     2,
+     3
+    ],
+    "municipio": [],
+    "localidad": [],
+    "parroquia": [],
+    "anioInicial": "[[{from}]]",
+    "anioFinal": "[[{to}]]",
+    "bautismoHijoApellido1": "{surname}",
+    "bautismoHijoNombre": "[[{given}]]",
+    "draw": 1,
+    "start": 0,
+    "length": 100,
+    "columns": [
+     {
+      "data": "deffecsacra",
+      "name": "",
+      "searchable": true,
+      "orderable": true,
+      "search": {
+       "value": "",
+       "regex": false
+      }
+     }
+    ],
+    "order": [
+     {
+      "column": 0,
+      "dir": "asc"
+     }
+    ]
+   },
+   "headers": {
+    "Accept": "*/*"
+   }
+  },
+  "filters": [
+   {
+    "param": "archivosDiocesanos",
+    "does": "diocesan archive",
+    "values": "1 Vitoria (Álava), 2 Donostia (Gipuzkoa), 3 Bilbao (Bizkaia); list of numbers, empty list = no results"
+   },
+   {
+    "param": "bautismoHijoApellido1 / bautismoHijoApellido2 / bautismoHijoNombre",
+    "does": "exact, case-insensitive name match"
+   },
+   {
+    "param": "anioInicial / anioFinal",
+    "does": "year range (Aguirre baptisms 66,905, 1850-1860: 3,336)"
+   },
+   {
+    "param": "municipio",
+    "does": "list of municipality names (Zeanuri: 389 Aguirre)"
+   }
+  ],
+  "access_note": "The columns and order arrays must be in the body and an Accept header present, or the server answers with an HTML error page when there are hits.",
+  "tricks": [
+   "Entries carry two surnames; the second is the mother's line.",
+   "All three record types take the surname in bautismoHijoApellido1 (the site does the same); parent-name filters did not work in testing."
+  ],
+  "test": {
+   "vars": {
+    "surname": "Aguirre"
+   },
+   "expect": "\"defdifuntoape1\":\"Aguirre\""
+  },
+  "countries": [
+   "ES"
+  ],
+  "content": "index",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "url": "https://www.artxibo.euskadi.eus/webartxi00-containersacramentales/eu/ad53aArchivoHistoricoWar/sacramentales/maintSimple?locale=es",
+  "response": "JSON: recordsTotal plus data[] rows with date, names with both surnames, parish, municipality, province, book signature, folio. No images.",
+  "paging": "start + length; length 500 returned 500 rows.",
+  "wildcards": "% works (Aguir% 90,561 baptisms vs Aguirre 66,905); * returns nothing; a bare prefix returns nothing; case-insensitive.",
+  "licence": "Basque Government archive portal; index of diocesan parish books.",
+  "checked": "2026-12"
+ },
+ {
+  "id": "it-antenati-names",
+  "name": "Portale Antenati: name search (indexed civil records)",
+  "url": "https://antenati.cultura.gov.it/search-nominative/",
+  "countries": [
+   "IT"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index+scans",
+  "coverage": "Italian State Archives civil registration (Napoleonic, restoration and post-unification stato civile to about 1900-1940); only a part of the digitised registers is name-indexed. About 77,500 rows for Ferrari.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "recipe": "GET with cognome (plus nome, localita, anno); open the detail-nominative or ark link for parents, spouse and the register image. No hit does not mean no record: go to it-antenati-registers.",
+  "query": {
+   "url": "https://antenati.cultura.gov.it/search-nominative/?cognome={surname}[[&nome={given}]][[&localita={place}]][[&anno={from}]][[&s_page={page}]]"
+  },
+  "filters": [
+   {
+    "param": "localita",
+    "does": "commune of the record (Ferrari: 7752 pages -> Viadana 76)"
+   },
+   {
+    "param": "localita_nascita / localita_morte",
+    "does": "birth / death place (Ferrari born Viadana: 20 pages)"
+   },
+   {
+    "param": "anno",
+    "does": "one year (Ferrari 1850: 3 pages)"
+   },
+   {
+    "param": "nome",
+    "does": "given name (Ferrari+Giuseppe: 446 pages)"
+   },
+   {
+    "param": "s_facet_query",
+    "does": "facet restriction",
+    "values": "localita_ss:Viadana, nome_s:..., cognome_s:..., comma-joined"
+   },
+   {
+    "param": "s_page",
+    "does": "result page, 10 rows"
+   }
+  ],
+  "wildcards": "* works (Ferr* 23169 pages, Kowalsk* finds Kowalsky).",
+  "paging": "s_page=N, 10 rows per page.",
+  "response": "Server-rendered HTML; rows in div.search-item with name, spouse and links /ark:/12657/an_ud... (record) and detail-nominative/?s_id=... A comment in the page shows the Solr query actually run.",
+  "tricks": [
+   "anno_nascita_inizio/fine did not change the count in testing; use anno.",
+   "The record page embeds a IIIF manifest URL (dam-antenati); the image server answers scripts with a Cloudflare block page, so view images in the browser."
+  ],
+  "poland_tip": "Search Kowalsk* and Polish given names: Italian clerks changed endings (Kowalsky).",
+  "test": {
+   "vars": {
+    "surname": "Ferrari"
+   },
+   "expect": "class=\"text-primary\" title=\"\">\\s*[^<]*Ferrari"
+  },
+  "checked": "2026-12"
+ },
+ {
+  "id": "it-antenati-registers",
+  "name": "Portale Antenati: register search by commune and year (scans)",
+  "url": "https://antenati.cultura.gov.it/search-registry/",
+  "countries": [
+   "IT"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "scans",
+  "coverage": "Digitised civil registers of the Italian State Archives (some with parish or military series); varies strongly by province. Napoli alone 4774 result pages.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "recipe": "GET with localita (commune or frazione) and anno, open the ark link and page through the register; use the register's own yearly indexes (indici) at the back.",
+  "query": {
+   "url": "https://antenati.cultura.gov.it/search-registry/?localita={place}[[&anno={from}]][[&s_page={page}]]"
+  },
+  "filters": [
+   {
+    "param": "localita",
+    "does": "commune"
+   },
+   {
+    "param": "anno",
+    "does": "year"
+   },
+   {
+    "param": "anno_inizio / anno_fine, tipologia, nominativi",
+    "does": "in the form; not tested"
+   }
+  ],
+  "paging": "s_page=N.",
+  "response": "HTML list of registers, links /ark:/12657/an_ud... and archive hierarchy.",
+  "tricks": [
+   "Viadana 1850 returned nothing although Viadana has indexed names: coverage is per series, drop the year first."
+  ],
+  "test": {
+   "vars": {
+    "place": "Napoli"
+   },
+   "expect": "href=\"/ark:/12657/an_u[a-z]\\d+",
+   "control": false
+  },
+  "checked": "2026-12"
+ },
+ {
+  "id": "it-caduti-grande-guerra",
+  "name": "Albo d'Oro dei Caduti della Grande Guerra (name search)",
+  "url": "https://www.cadutigrandeguerra.it/CercaNome.aspx",
+  "countries": [
+   "IT"
+  ],
+  "types": [
+   "military",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Italian soldiers who died in the 1915-18 war (Albo d'Oro volumes by region plus additions).",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "recipe": "Load the form, then POST it back with the three ASP.NET hidden fields and tNome (surname, optionally with given name); the query template does this.",
+  "query": {
+   "url": "https://www.cadutigrandeguerra.it/CercaNome.aspx",
+   "method": "POST",
+   "steps": [
+    {
+     "url": "https://www.cadutigrandeguerra.it/CercaNome.aspx",
+     "grab": {
+      "vs": "id=\"__VIEWSTATE\" value=\"([^\"]*)\"",
+      "vg": "id=\"__VIEWSTATEGENERATOR\" value=\"([^\"]*)\"",
+      "ev": "id=\"__EVENTVALIDATION\" value=\"([^\"]*)\""
+     }
+    }
+   ],
+   "body": "__VIEWSTATE={vs}&__VIEWSTATEGENERATOR={vg}&__EVENTVALIDATION={ev}&tNome={surname}&btCerca=CERCA"
+  },
+  "filters": [
+   {
+    "param": "tAnnoNasc / tMeseNasc / tggNasc, tNascitaTH, tProvTH, tReg",
+    "does": "birth date, commune, province, region fields in the form; not count-tested"
+   }
+  ],
+  "response": "HTML grid of soldiers.",
+  "test": {
+   "vars": {
+    "surname": "Ferrari"
+   },
+   "expect": "<td[^>]*>\\s*(<[^>]+>\\s*)*FERRARI "
+  },
+  "checked": "2026-12"
+ },
+ {
+  "id": "br-cepol-polish-press",
+  "name": "Acervo Digital de Periodicos Polonicos (UFPR/CEPOL, Polish press in Brazil)",
+  "url": "https://acervodigital.ufpr.br/xmlui/handle/1884/94466",
+  "countries": [
+   "BR"
+  ],
+  "types": [
+   "newspaper"
+  ],
+  "content": "scans",
+  "coverage": "Polish-language periodicals printed in Brazil, 28 items listed (e.g. Gazeta Polska w Brazylii, Glos Paranski, Nasza Szkola, Nasza Praca, Narod)",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "recipe": "Open the collection page, browse by title or date (?type=title or ?type=dateissued), open an item and download its PDF; read pages visually, there is no text layer.",
+  "tricks": "One tested PDF (3.7 MB) gave no text with pdftotext, so search covers metadata only.",
+  "robots": "User-agent * disallows /discover, /search and /rest/ paths only; do not fetch those",
+  "checked": "2026-12"
+ },
+ {
+  "id": "br-hemeroteca",
+  "name": "Hemeroteca Digital Brasileira (Biblioteca Nacional)",
+  "url": "https://memoria.bn.gov.br/DocReader/DocReader.aspx",
+  "countries": [
+   "BR"
+  ],
+  "types": [
+   "newspaper",
+   "obituary",
+   "directory",
+   "migration"
+  ],
+  "content": "fulltext",
+  "coverage": "Brazilian newspapers and periodicals, one bib code per title and decade",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "query": {
+   "url": "https://memoria.bn.gov.br/DocReader/DocReader.aspx?bib=089842_01&pesq={surname}&pagfis=1"
+  },
+  "recipe": "Open the URL in a browser with the bib code of the title (089842_01 is Correio da Manha 1901-1909) and pesq=surname; read the 'Ocorrencias n/N' counter ('Sem ocorrencias' means none) and step through the hits.",
+  "tricks": "Tested: pesq=Kosciuszko in 089842_01 showed Ocorrencias 0/1, Kowalski showed Sem ocorrencias. The page loads a hidden captcha frame; if a captcha appears, stop. Other bib codes and phrase quoting were not tested.",
+  "robots": "no robots.txt",
+  "checked": "2026-12"
+ },
+ {
+  "id": "br-parana-imigrantes",
+  "name": "Arquivo Publico do Parana: Registro de Imigrantes",
+  "url": "https://www.administracao.pr.gov.br/consultas/registro-imigrantes",
+  "countries": [
+   "BR"
+  ],
+  "types": [
+   "migration"
+  ],
+  "content": "index",
+  "coverage": "about 100,000 immigrants: port of Paranagua, hostels and colonies, 1876-1879 and 1885-1896",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "recipe": "Give the user the link: search by surname (field Sobrenome, optional year and nationality) and solve the image CAPTCHA; note name, nationality, date and book, then ask the archive for the free certificate.",
+  "access_note": "image CAPTCHA on the search form",
+  "tricks": "The archive also publishes a PDF catalogue of immigrant petitions 1854-1902: https://www.administracao.pr.gov.br/sites/default/arquivos_restritos/files/documento/2023-10/af114_scm_0012-23_-_catalogo_imigracao_vol_3_0.pdf (not searched).",
+  "checked": "2026-12"
+ },
+ {
+  "id": "br-sian",
+  "name": "Arquivo Nacional SIAN (entry of foreigners, passenger lists)",
+  "url": "https://sian.an.gov.br/sianex/consulta/login.asp",
+  "countries": [
+   "BR"
+  ],
+  "types": [
+   "migration",
+   "naturalisation",
+   "finding-aid"
+  ],
+  "content": "index+scans",
+  "coverage": "national archive holdings, incl. registers of foreigners' entry",
+  "login": "free",
+  "automation": "manual",
+  "status": "unverified",
+  "recipe": "Ask the user to register (free) on SIAN and search the immigrant's surname in the entry-of-foreigners holdings, trying several spellings.",
+  "access_note": "login required; not tested",
+  "robots": "no robots.txt",
+  "checked": "2026-12"
+ },
+ {
+  "id": "br-museu-imigracao-sp",
+  "name": "Museu da Imigracao de Sao Paulo, Acervo Digital",
+  "url": "http://acervodigital.museudaimigracao.org.br/",
+  "countries": [
+   "BR"
+  ],
+  "types": [
+   "migration"
+  ],
+  "content": "index+scans",
+  "coverage": "Sao Paulo immigrant hostel registers (matriculas) 1882-1958; ship passenger lists 1888-1973 as scans",
+  "login": "none",
+  "automation": "manual",
+  "status": "partial",
+  "recipe": "Give the user the link: search the registros de matricula by nome, sobrenome, nacionalidade, data or vapor, using a partial surname because East European spellings were altered.",
+  "access_note": "host timed out on 2026-12-23 (curl 40 s and browser 45 s); field list and partial-string search are from the museum's own e-book, not tested",
+  "tricks": "FamilySearch collection 1967737 (login) has the hostel records.",
+  "checked": "2026-12"
+ },
+ {
+  "id": "ar-cemla",
+  "name": "CEMLA immigrant arrivals database (Argentina)",
+  "url": "https://search.cemla.com/",
+  "countries": [
+   "AR"
+  ],
+  "types": [
+   "migration"
+  ],
+  "content": "index",
+  "coverage": "arrivals by sea at Buenos Aires, form range 1800-1960 (press reports about 4.4 million entries)",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "recipe": "Give the user https://cemla.com/buscador/: enter surname (Lastname), optionally given name and date range, and solve the CAPTCHA.",
+  "access_note": "BotDetect CAPTCHA on every search",
+  "robots": "allows *, bans training crawlers",
+  "checked": "2026-12"
+ },
+ {
+  "id": "es-sidbrint-brigades",
+  "name": "SIDBRINT: volunteers of the International Brigades",
+  "url": "https://sidbrint.ub.edu/cerca",
+  "countries": [
+   "ES",
+   "PL"
+  ],
+  "types": [
+   "military"
+  ],
+  "content": "index",
+  "coverage": "International Brigades volunteers of all nationalities, incl. Poles; project still growing",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "query": {
+   "url": "https://sidbrint.ub.edu/cerca?keys={surname}"
+  },
+  "recipe": "GET with keys=surname; follow the /brigadista/<surname>-<given> links for birthplace, unit and archive references; count is shown as 'Mostrant resultats a - b de N'.",
+  "filters": [
+   {
+    "param": "keys",
+    "does": "free text over names and aliases"
+   }
+  ],
+  "response": "HTML list of /brigadista/ links",
+  "tricks": "Kowalski returned Jan, Jozef and Stanislaw plus records carrying Kowalski as an alias (5 results shown).",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "href=\"/brigadista/kowalski-[^\"]*\""
+  },
+  "checked": "2026-12"
+ },
+ {
+  "id": "pt-tombo",
+  "name": "tombo.pt (guide to Portuguese parish and civil register books online)",
+  "url": "https://tombo.pt/",
+  "countries": [
+   "PT"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "finding-aid"
+  ],
+  "content": "finding-aid",
+  "coverage": "parishes of Portugal by district, municipality and freguesia, with links to the scans at district archives (Digitarq) and FamilySearch",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "query": {
+   "url": "https://tombo.pt/d/{place}"
+  },
+  "recipe": "Open /d/<district slug>, follow the /m/<municipality> link, then the /f/<parish code> page, and use its Digitarq or FamilySearch links to page through the scans.",
+  "tricks": "It is a link directory, not a name index. Its home page warns that one archive server (AUC) is unavailable and points to FamilySearch collection 1928593.",
+  "test": {
+   "vars": {
+    "place": "aveiro"
+   },
+   "expect": "href=\"/m/[a-z]+\"",
+   "control": false
+  },
+  "checked": "2026-12"
+ },
+ {
+  "id": "pt-digitarq",
+  "name": "Digitarq (Portuguese national and district archives)",
+  "url": "https://digitarq.arquivos.pt/",
+  "countries": [
+   "PT"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "migration",
+   "finding-aid"
+  ],
+  "content": "index+scans",
+  "coverage": "archival descriptions and digitised books of Portuguese archives (parish registers, passports)",
+  "login": "none",
+  "automation": "manual",
+  "status": "partial",
+  "recipe": "Give the user the link or reach a book through pt-tombo; simple search takes free words, advanced search is at /search?isAdvancedSearch=true.",
+  "access_note": "on 2026-12-23 the browser search stayed on 'A atualizar dados' and showed no results",
+  "robots": "User-agent * with Crawl-delay 1",
+  "checked": "2026-12"
+ },
+ {
+  "id": "gr-gak-arxeiomnimon",
+  "name": "Arxeiomnimon (General State Archives of Greece)",
+  "url": "http://arxeiomnimon.gak.gr/search/index.html",
+  "countries": [
+   "GR"
+  ],
+  "types": [
+   "finding-aid"
+  ],
+  "content": "finding-aid",
+  "coverage": "archival descriptions of the Greek state archives, central and prefecture services",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "query": {
+   "url": "http://arxeiomnimon.gak.gr/search/index.html?q={surname}"
+  },
+  "recipe": "GET with q in Greek script (port 80 only, https fails); read the 'N εγγραφές' counter and note the fonds codes, then ask the holding archive.",
+  "tricks": "Latin 'Kowalski' gives 0; a Greek surname (Papadopoulos in Greek letters) gave 542. It is not a register index.",
+  "test": {
+   "vars": {
+    "surname": "Παπαδόπουλος"
+   },
+   "expect": "Παπαδ"
+  },
+  "checked": "2026-12"
+ },
+ {
+  "id": "it-natitrentino",
+  "name": "Nati in Trentino (births and baptisms 1815-1923)",
+  "url": "https://www.natitrentino.mondotrentino.net/",
+  "countries": [
+   "IT",
+   "PL"
+  ],
+  "types": [
+   "birth"
+  ],
+  "content": "index",
+  "coverage": "about 1.3 million people born in Trentino 1815-1923 (then Austrian), from parish registers",
+  "login": "none",
+  "automation": "manual",
+  "status": "partial",
+  "recipe": "Give the user the link: press ACCETTO on the research-ethics notice, then search Cognome (required), Nome, parents' names, birth-year range, Parrocchia, Comune.",
+  "access_note": "terms must be accepted by the person searching; search not run",
+  "robots": "allows the home page; Crawl-delay 10",
+  "tricks": "Use https://www.natitrentino.mondotrentino.net (without www the certificate does not match).",
+  "checked": "2026-12"
+ },
+ {
+  "id": "es-pares",
+  "name": "PARES (Spanish state archives portal)",
+  "url": "https://pares.cultura.gob.es/ParesBusquedas20/catalogo/search",
+  "countries": [
+   "ES",
+   "PL"
+  ],
+  "types": [
+   "military",
+   "migration",
+   "finding-aid"
+  ],
+  "content": "index+scans",
+  "coverage": "Spanish state archives incl. civil war records (Salamanca) and migration files",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "recipe": "Give the user the link and have them search the surname, then open the digitised documents.",
+  "access_note": "403 Forbidden to curl and to the automated browser on 2026-12-23",
+  "checked": "2026-12"
+ },
+ {
+  "id": "es-prensa-historica",
+  "name": "Biblioteca Virtual de Prensa Historica",
+  "url": "https://prensahistorica.mcu.es/",
+  "countries": [
+   "ES"
+  ],
+  "types": [
+   "newspaper",
+   "obituary"
+  ],
+  "content": "fulltext",
+  "coverage": "historical Spanish provincial and national press",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "recipe": "Give the user the link for a full-text surname search.",
+  "access_note": "403 to scripts",
+  "checked": "2026-12"
+ },
+ {
+  "id": "es-hemeroteca-bne",
+  "name": "Hemeroteca Digital (Biblioteca Nacional de Espana)",
+  "url": "https://hemerotecadigital.bne.es/",
+  "countries": [
+   "ES"
+  ],
+  "types": [
+   "newspaper",
+   "obituary"
+  ],
+  "content": "fulltext",
+  "coverage": "Spanish periodicals held by the BNE",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "recipe": "Give the user the link; do not fetch it.",
+  "access_note": "403",
+  "robots": "closed",
+  "checked": "2026-12"
+ },
+ {
+  "id": "uy-inmigrantes",
+  "name": "Uruguay: certificate of immigrant entry (gub.uy)",
+  "url": "https://www.gub.uy/tramites/informacion-ingreso-inmigrantes",
+  "countries": [
+   "UY"
+  ],
+  "types": [
+   "migration"
+  ],
+  "content": "reference",
+  "coverage": "entry records held by the Uruguayan state; incomplete",
+  "login": "none",
+  "automation": "manual",
+  "status": "partial",
+  "recipe": "Ask the user to file the request with full name, nationality and approximate year of entry.",
+  "access_note": "request service, not a search; page reachable, form not opened",
+  "checked": "2026-12"
+ },
+ {
+  "id": "br-apers-rs",
+  "name": "Arquivo Publico do Rio Grande do Sul (APERS), genealogy guide",
+  "url": "https://admin.apers.rs.gov.br/upload/arquivos/202203/07172955-orientacao-para-pesquisa-genealogica.pdf",
+  "countries": [
+   "BR"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "court",
+   "land",
+   "finding-aid"
+  ],
+  "content": "reference",
+  "coverage": "guide to judicial, civil registration and notarial holdings of Rio Grande do Sul (Sept 2021)",
+  "login": "none",
+  "automation": "manual",
+  "status": "partial",
+  "recipe": "Read the guide, then give the user the archive's contact for a search in civil registration, marriage banns files (habilitacoes) or notary books.",
+  "tricks": "The search host pesquisa.apers.rs.gov.br reset the connection in one test.",
+  "checked": "2026-12"
+ },
+ {
+  "id": "br-familysearch-latin",
+  "name": "FamilySearch: Latin American civil and church registers",
+  "url": "https://www.familysearch.org/en/search/collection/list",
+  "countries": [
+   "BR",
+   "AR",
+   "UY",
+   "PY",
+   "CL",
+   "PE",
+   "MX",
+   "PT",
+   "MT"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "migration"
+  ],
+  "content": "index+scans",
+  "coverage": "civil registration, parish books and arrival lists; e.g. Sao Paulo hostel records 1967737, Uruguay passenger lists 2691993",
+  "login": "free",
+  "automation": "manual",
+  "status": "unverified",
+  "recipe": "Ask the user to sign in (free) and search the collection for the country or state; browse by place when a collection is not indexed.",
+  "access_note": "login required",
+  "checked": "2026-12"
+ },
+ {
+  "id": "mt-national-archives",
+  "name": "National Archives of Malta",
+  "url": "https://nationalarchives.gov.mt/",
+  "countries": [
+   "MT"
+  ],
+  "types": [
+   "finding-aid"
+  ],
+  "content": "finding-aid",
+  "coverage": "Maltese state records",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "recipe": "Give the user the link.",
+  "access_note": "Cloudflare 'Attention Required' page (403) to scripts",
+  "checked": "2026-12"
+ }
+]

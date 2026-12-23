@@ -1,0 +1,1026 @@
+[
+ {
+  "id": "au-prov-api",
+  "name": "Public Record Office Victoria search API",
+  "url": "https://api.prov.vic.gov.au/search/query",
+  "countries": [
+   "AU"
+  ],
+  "types": [
+   "probate",
+   "migration",
+   "census",
+   "court",
+   "death",
+   "land"
+  ],
+  "content": "index+scans",
+  "coverage": "Victoria, 1830s to 20th century: passenger lists inward and outward, wills and probate files, inquests, assisted immigrants, prisoners, hospital ward registers",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Query the Solr index with family_name:{surname}, then narrow with series_id (947 inward overseas passengers, 948 outward, 7591 wills, 28 probate files, 24 inquests, 14 assisted immigrants). Person rows are entity:Record; open iiif-manifest for the images.",
+  "query": {
+   "url": "https://api.prov.vic.gov.au/search/query?q=family_name:{surname}[[%20AND%20series_id:{series}]]&wt=json&rows=20"
+  },
+  "filters": [
+   {
+    "param": "series_id",
+    "does": "restrict to one record series; (A OR B) for several",
+    "values": "947, 948, 7591, 28, 24, 14, 10010, 515, 516"
+   },
+   {
+    "param": "q",
+    "does": "field search family_name:, given_name:, or free text:"
+   },
+   {
+    "param": "fl",
+    "does": "limit returned fields"
+   },
+   {
+    "param": "facet=true&facet.field=series_id",
+    "does": "count hits per series before paging"
+   }
+  ],
+  "wildcards": "* and ? work (family_name:Kowalsk?, family_name:Now*); case-insensitive; no diacritic folding (search Lukasz, not the Polish L with stroke)",
+  "paging": "start= and rows=; rows has no observed cap",
+  "response": "Solr JSON: response.numFound, response.docs[] with title, family_name, given_name, date_range.date_of_death, description.residence, citation, iiif-manifest",
+  "tricks": [
+   "Run one facet query first: it shows which series hold the name.",
+   "Kowalski: 50 rows, 8 of them in wills (VPRS 7591), 4 in inward passengers."
+  ],
+  "poland_tip": "Post-war migrants often appear only as wills or probate with a Victorian residence; passenger rows may give a foreign port, not a village.",
+  "robots": "api host has no robots.txt",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"numFound\":[1-9]"
+  }
+ },
+ {
+  "id": "au-sa-genealogysa",
+  "name": "Genealogy SA online database search",
+  "url": "https://www.genealogysa.org.au/",
+  "countries": [
+   "AU"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "cemetery",
+   "newspaper",
+   "migration"
+  ],
+  "content": "index",
+  "coverage": "South Australia: civil birth, marriage and death indexes, newspaper notices, cemeteries, church records, school admissions, shipping",
+  "login": "partial",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET the search with Surname (and GivenName); the reply is a table of hit counts per collection. Counts are free; full records and copies may cost money (not tested).",
+  "query": {
+   "url": "https://www.genealogysa.org.au/index.php?option=com_gsa&view=gsa&layout=essearch&Itemid=193&collection_id=&page_no=&sort_by=&sort_direction=asc&Surname={surname}&[[&GivenName={given}]]"
+  },
+  "filters": [
+   {
+    "param": "collection_id",
+    "does": "one collection (drill-down rows not tested)",
+    "values": "birth, death, marriage, newspaper-death, cemeteries, shipping, naturalisation-like collections listed in the form"
+   },
+   {
+    "param": "year_from",
+    "does": "year, with accuracy = +/- years (form fields, not tested)"
+   }
+  ],
+  "response": "HTML table: collection name and 'N results'",
+  "tricks": [
+   "Use it to see whether a name exists in SA at all before paying for anything."
+  ],
+  "robots": "only Joomla folders disallowed",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "data-collection-id=\"death\">Death Registrations</a></td><td[^>]*>[1-9]"
+  }
+ },
+ {
+  "id": "au-dva-ww2-nominal-roll",
+  "name": "DVA WWII Nominal Roll (JSON)",
+  "url": "https://nominal-rolls.dva.gov.au/",
+  "countries": [
+   "AU"
+  ],
+  "types": [
+   "military"
+  ],
+  "content": "index",
+  "coverage": "About a million Australians who served 1939-1945, with birth date and birth place and next of kin",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Call searchAdvancedJSON.json with surname (the shorter searchJSON.json worked once, then returned an error page); take id and open /veteran?id=ID&c=WW2 for place of birth, place of enlistment and next of kin.",
+  "query": {
+   "url": "https://nominal-rolls.dva.gov.au/searchAdvancedJSON.json?surname={surname}&firstName=[[{given}]]&secondName=&serviceName=ALL&honours=&rank=&specialityId=0&branchId=0&categoryId=0&serviceNumber=&pow=All&nokLastName=&nokFirstName=&searchType=ADVANCED&conflict=WW2"
+  },
+  "filters": [
+   {
+    "param": "firstName, nokLastName, serviceNumber ...",
+    "does": "keep every parameter of the query URL (empty allowed) or an HTML error page returns",
+    "values": "nokLastName, nokFirstName, serviceNumber, pow=All"
+   }
+  ],
+  "wildcards": "advanced surname is a prefix match",
+  "response": "JSON array: id, attributes Name, DateOfBirth, PlaceOfBirth, ServiceNumber, ServiceName",
+  "tricks": [
+   "nokLastName finds a relative of a soldier with a different surname.",
+   "Korea and Vietnam rolls use the other conflict tabs."
+  ],
+  "limits": "place-of-birth search failed by direct call; use the browser page /placeSearch",
+  "poland_tip": "PlaceOfBirth shows Polish towns for migrants who enlisted.",
+  "robots": "no robots.txt",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"Name\":\"KOWALSKI, "
+  }
+ },
+ {
+  "id": "au-awm-people",
+  "name": "Australian War Memorial people search",
+  "url": "https://www.awm.gov.au/advanced-search/people",
+  "countries": [
+   "AU"
+  ],
+  "types": [
+   "military"
+  ],
+  "content": "index",
+  "coverage": "Australian war dead, rolls of honour and people profiles, Boer War onwards",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET with people_preferred_name; follow the facet links (roll, conflict) on the page to narrow, then open the profile.",
+  "query": {
+   "url": "https://www.awm.gov.au/advanced-search/people?roll=&people_preferred_name={surname}"
+  },
+  "filters": [
+   {
+    "param": "roll",
+    "does": "one roll",
+    "values": "Roll of Honour"
+   },
+   {
+    "param": "facet_related_conflict_sort",
+    "does": "one conflict, copy the value from the facet link"
+   }
+  ],
+  "response": "server-rendered HTML with facet counts",
+  "robots": "no rule against our agents",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "Roll of Honour\\s*\\([1-9]"
+  }
+ },
+ {
+  "id": "au-qld-qsa-opendata",
+  "name": "Queensland State Archives name indexes (open data API)",
+  "url": "https://www.data.qld.gov.au/organization/queensland-state-archives",
+  "countries": [
+   "AU"
+  ],
+  "types": [
+   "naturalisation",
+   "migration",
+   "probate",
+   "death"
+  ],
+  "content": "index+scans",
+  "coverage": "Queensland: naturalisations 1851-1908, assisted immigration 1848-1912, immigrant registers, inquests, wills, ship lists, school admissions",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Use CKAN datastore_search with a resource_id and q=surname. Rows carry Item ID and often a Digital Image ID Source URL that downloads the scan.",
+  "query": {
+   "url": "https://www.data.qld.gov.au/api/3/action/datastore_search?resource_id=7b5ddae5-78ef-4d8e-b800-56e6f30d26d5&q={surname}&limit=20"
+  },
+  "filters": [
+   {
+    "param": "resource_id",
+    "does": "pick the index",
+    "values": "7b5ddae5-78ef-4d8e-b800-56e6f30d26d5 naturalisations 1851-1908; a0c77999-38b0-4306-b36b-ecf0b107aded assisted immigration 1848-1912; fbdbc235-45c3-4f55-96c4-29acfdd04c86 Oronsay immigration; list others with package_search?fq=organization:queensland-state-archives"
+   }
+  ],
+  "wildcards": "prefix: q=Kowal:*&plain=false",
+  "paging": "limit and offset",
+  "response": "JSON result.total and result.records[]",
+  "limits": "datastore_search_sql returned HTTP 500",
+  "tricks": [
+   "filters= needs the exact column name, e.g. 'Last name', not Surname."
+  ],
+  "robots": "robots disallows /api/ for * (single path); documented public API, pace gently",
+  "licence": "Queensland open data (check dataset page)",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"total\": [1-9]"
+  }
+ },
+ {
+  "id": "nz-bdm-historical",
+  "name": "New Zealand BDM Historical Records",
+  "url": "https://www.bdmhistoricalrecords.dia.govt.nz/search/",
+  "countries": [
+   "NZ"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Civil registrations: births 100+ years ago (or deceased 50+ / born 80+), marriages 75+ years, deaths 50+ years or born 80+",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Open the deaths, births or marriages search page, enter family name and a from date (dd/mm/yyyy), press Submit Search. Rows give registration number, names, date of birth or age; certificates cost money.",
+  "query": {
+   "url": "https://www.bdmhistoricalrecords.dia.govt.nz/search/search?path=%2FqueryEntry.m%3Ftype%3Ddeaths"
+  },
+  "filters": [
+   {
+    "param": "ddate_lower",
+    "does": "required from date"
+   },
+   {
+    "param": "ddate_upper",
+    "does": "to date"
+   }
+  ],
+  "paging": "30 per page",
+  "limits": "curl is stopped by Incapsula; a normal browser loads",
+  "tricks": [
+   "A surname search also returns people who had it at birth or earlier, so other surnames appear.",
+   "Births and marriages field names not tested."
+  ],
+  "robots": "not checked for search path by curl",
+  "access_note": "paid certificate or printout for full details"
+ },
+ {
+  "id": "nz-christchurch-cemeteries",
+  "name": "Christchurch City Council cemeteries database",
+  "url": "https://heritage.christchurchcitylibraries.com/Cemeteries/",
+  "countries": [
+   "NZ"
+  ],
+  "types": [
+   "burial",
+   "cemetery",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Burials in Christchurch council cemeteries, historical to recent",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET interment.asp with surname (contains match), optionally firstname and year1/year2 of death; open the Detail link for age, occupation and plot.",
+  "query": {
+   "url": "https://heritage.christchurchcitylibraries.com/Cemeteries/interment.asp?surname={surname}[[&firstname={given}]][[&year1={from}]][[&year2={to}]]"
+  },
+  "filters": [
+   {
+    "param": "year1/year2",
+    "does": "year of death range"
+   }
+  ],
+  "wildcards": "surname is a 'contains' match",
+  "paging": "10 per page, &page=N",
+  "response": "HTML table: surname, first name, date of death, date of burial",
+  "test": {
+   "vars": {
+    "surname": "Smith",
+    "from": "1880",
+    "to": "1885"
+   },
+   "expect": "<td>Smith\\s*</td>"
+  }
+ },
+ {
+  "id": "in-fibis-database",
+  "name": "FIBIS database (British India)",
+  "url": "https://search.fibis.org/",
+  "countries": [
+   "IN",
+   "PK",
+   "BD",
+   "MM",
+   "LK",
+   "IR"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "burial",
+   "military",
+   "migration",
+   "directory"
+  ],
+  "content": "index",
+  "coverage": "Europeans in British India and nearby: baptisms, marriages, burials and monumental inscriptions, BACSA cemetery files, directories, ship lists",
+  "login": "partial",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "POST surname to the simple search; the reply counts matches per category and source. Open sources in the browser for entries.",
+  "query": {
+   "url": "https://search.fibis.org/bin/simplesearchsummarycat.php?mode=q",
+   "method": "POST",
+   "body": "surname={surname}&country=[[&firstname={given}]][[&town={place}]][[&from={from}]][[&to={to}]]"
+  },
+  "filters": [
+   {
+    "param": "town",
+    "does": "place"
+   },
+   {
+    "param": "from/to",
+    "does": "year range (not tested)"
+   }
+  ],
+  "wildcards": "default search includes variant spellings",
+  "response": "HTML summary: 'Number of matches' with category",
+  "access_note": "some detail may need FIBIS membership (not tested)",
+  "robots": "no robots.txt",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "Number of matches"
+  }
+ },
+ {
+  "id": "nz-digitalnz-api",
+  "name": "DigitalNZ API",
+  "url": "https://digitalnz.org/",
+  "countries": [
+   "NZ"
+  ],
+  "types": [
+   "newspaper",
+   "obituary",
+   "finding-aid",
+   "cemetery"
+  ],
+  "content": "finding-aid",
+  "coverage": "Aggregated New Zealand libraries, archives and museums: photos, papers, manuscripts, some cemetery and person records",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET records.json with text=surname; narrow with and[category][]=Images or another category.",
+  "query": {
+   "url": "https://api.digitalnz.org/v3/records.json?text={surname}&per_page=20"
+  },
+  "filters": [
+   {
+    "param": "and[category][]",
+    "does": "restrict category (Images gave 7 of 1293 for Kowalski)"
+   }
+  ],
+  "paging": "page and per_page",
+  "response": "JSON search.result_count and search.results[]",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"result_count\":[1-9]"
+  }
+ },
+ {
+  "id": "au-nsw-bdm",
+  "name": "NSW BDM Family History search",
+  "url": "https://familyhistory.bdm.nsw.gov.au/",
+  "countries": [
+   "AU"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "New South Wales civil registration indexes; births older than 100 years, marriages 50, deaths 30 (background)",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Give the user the link: choose Births, Deaths or Marriages, enter surname and year range. A Cloudflare check blocks automated clients.",
+  "access_note": "Cloudflare 'Just a moment' persisted in the shared browser",
+  "poland_tip": "Death entries name parents, a way back to the Polish generation (background)."
+ },
+ {
+  "id": "au-tas-names-index",
+  "name": "Libraries Tasmania Names Index",
+  "url": "https://librariestas.ent.sirsidynix.net.au/client/en_AU/names/",
+  "countries": [
+   "AU"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "migration",
+   "probate",
+   "naturalisation",
+   "court"
+  ],
+  "content": "index+scans",
+  "coverage": "Tasmania: BDM, arrivals, departures, wills, naturalisations, convicts, many with images (background)",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Give the user the link and have them search the surname; a Cloudflare loop blocks automated clients.",
+  "access_note": "curl 403; browser verification loop"
+ },
+ {
+  "id": "au-naa-recordsearch",
+  "name": "National Archives of Australia RecordSearch",
+  "url": "https://recordsearch.naa.gov.au/",
+  "countries": [
+   "AU"
+  ],
+  "types": [
+   "migration",
+   "naturalisation",
+   "military",
+   "finding-aid"
+  ],
+  "content": "index+scans",
+  "coverage": "Post-war migrant and displaced person files, naturalisation, passenger arrivals, service dossiers; many digitised (background)",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Ask the user to open RecordSearch, choose Search as a guest, then NameSearch or Passenger arrivals, enter surname; item pages show digitised files.",
+  "access_note": "curl 403; browser was answered 'Sorry, you have been blocked'",
+  "poland_tip": "Selection and naturalisation files of 1947-1950s migrants normally give exact Polish birthplace and date (background).",
+  "robots": "bans training crawlers, not our agents"
+ },
+ {
+  "id": "au-adelaide-cemeteries",
+  "name": "Adelaide Cemeteries Authority record search",
+  "url": "https://aca.sa.gov.au/record-search/",
+  "countries": [
+   "AU"
+  ],
+  "types": [
+   "burial",
+   "cemetery",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Enfield, West Terrace, Cheltenham and Smithfield cemeteries, Adelaide",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET the records JSON with surname (contains match); keep the empty parameters. Rows give birth and death dates, service date, age and grave site.",
+  "query": {
+   "url": "https://aca.sa.gov.au/wp-json/aca/v1/records?location=&surname={surname}&givenNames=[[{given}]]&middleName=&fromYearOfDeath=[[{from}]]&toYearOfDeath=[[{to}]]&fromYearOfService=&toYearOfService=&pageSize=1000"
+  },
+  "filters": [
+   {
+    "param": "fromYearOfDeath/toYearOfDeath",
+    "does": "year of death range (Kowalski 19, 1970-1980 gave 3)"
+   },
+   {
+    "param": "givenNames",
+    "does": "first name contains"
+   }
+  ],
+  "wildcards": "surname is a 'contains' match (Kowal returns Kowalski, Kowalczyk and others)",
+  "paging": "pageSize; 1000 accepted",
+  "response": "JSON TotalHitCount and SearchHits[]",
+  "limits": "robots Crawl-delay 10",
+  "robots": "allows all, Crawl-delay: 10",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"TotalHitCount\":[1-9]"
+  }
+ },
+ {
+  "id": "au-gmct-melbourne",
+  "name": "Greater Metropolitan Cemeteries Trust, Melbourne",
+  "url": "https://www.gmct.com.au/find-a-grave",
+  "countries": [
+   "AU"
+  ],
+  "types": [
+   "burial",
+   "cemetery",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "18 Melbourne cemeteries including Fawkner, Keilor, Altona, Footscray, Northern, Templestowe",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "POST JSON with surname (partial match) to the Deceased endpoint; rows give birth, death and service dates, cemetery and grave.",
+  "query": {
+   "url": "https://gmct-api-prod.azurewebsites.net/Deceased?pageNumber=1&pageSize=50",
+   "method": "POST",
+   "headers": {
+    "Content-Type": "application/json"
+   },
+   "body": {
+    "surname": "{surname}",
+    "givenNames": "[[{given}]]",
+    "middleName": "",
+    "fromDateOfDeath": "1800-01-01",
+    "toDateOfDeath": "3000-01-01",
+    "fromDateOfService": "1800-01-01",
+    "toDateOfService": "3000-01-01",
+    "fromDateOfBirth": "1800-01-01",
+    "toDateOfBirth": "3000-01-01",
+    "sortBy": "givenNames",
+    "sortDesc": false
+   }
+  },
+  "filters": [
+   {
+    "param": "fromDateOfDeath/toDateOfDeath",
+    "does": "date of death range, yyyy-mm-dd (Kowalski 37, 1950-1960 gave 3)"
+   },
+   {
+    "param": "fromDateOfBirth/toDateOfBirth",
+    "does": "date of birth range"
+   }
+  ],
+  "wildcards": "surname is partial (Kowal gave 114)",
+  "paging": "pageNumber and pageSize",
+  "response": "JSON data.totalHitCount and data.items[]",
+  "robots": "API host has no robots.txt",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"totalHitCount\":[1-9]"
+  }
+ },
+ {
+  "id": "au-austcemindex",
+  "name": "Australian Cemeteries Index",
+  "url": "https://austcemindex.com/",
+  "countries": [
+   "AU"
+  ],
+  "types": [
+   "cemetery",
+   "burial",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Headstone inscriptions and photos, over 6300 cemeteries, all states",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Open the URL with family_name in the shared browser and read the table (name, birth, death, age, cemetery, plot).",
+  "query": {
+   "url": "https://austcemindex.com/?family_name={surname}"
+  },
+  "filters": [
+   {
+    "param": "given_names, cemetery, postcode, gender",
+    "does": "narrow"
+   },
+   {
+    "param": "min_birth, max_birth, min_death, max_death",
+    "does": "year ranges (not tested)"
+   }
+  ],
+  "limits": "curl got HTTP 429, so use the browser only, one search at a time",
+  "tricks": [
+   "Kowalski: 76 inscriptions across states."
+  ],
+  "robots": "disallows /bdm /contributor /image /inscription for *; search page not listed"
+ },
+ {
+  "id": "au-ryerson",
+  "name": "Ryerson Index of death notices and obituaries",
+  "url": "https://ryersonindex.org/search.php",
+  "countries": [
+   "AU"
+  ],
+  "types": [
+   "death",
+   "obituary",
+   "newspaper",
+   "probate"
+  ],
+  "content": "index",
+  "coverage": "Death notices, funeral notices, obituaries and NSW probate notices in Australian newspapers, mostly recent decades",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "In the shared browser type the surname (field search_sn) and press Search Ryerson; rows give name, notice type, date, age, residence and newspaper.",
+  "query": {
+   "url": "https://ryersonindex.org/search.php"
+  },
+  "filters": [
+   {
+    "param": "search_gn, search_lo",
+    "does": "given name; location exactly as written in the notice"
+   },
+   {
+    "param": "search_y1, search_y2",
+    "does": "year range"
+   },
+   {
+    "param": "search_sx",
+    "does": "sounds-like surname"
+   }
+  ],
+  "limits": "curl got 429 'Server Overloaded'; robots Crawl-delay 10",
+  "tricks": [
+   "Kowalski: 236 notices.",
+   "The index covers notices of living-memory dates: report deceased people only."
+  ],
+  "robots": "disallows /request /search /upload for *, Crawl-delay 10",
+  "poland_tip": "'formerly of' residence and age help match a migrant to European records."
+ },
+ {
+  "id": "world-cwgc",
+  "name": "Commonwealth War Graves Commission",
+  "url": "https://www.cwgc.org/find-records/find-war-dead/",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "military",
+   "burial",
+   "cemetery",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Commonwealth war dead of both world wars, including Polish Resettlement Corps and Polish-named servicemen",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Open search-results with Surname in the shared browser; use Download all results for a spreadsheet, or add CountryCommemoratedIn.",
+  "query": {
+   "url": "https://www.cwgc.org/find-records/find-war-dead/search-results/?Surname={surname}"
+  },
+  "filters": [
+   {
+    "param": "CountryCommemoratedIn",
+    "does": "country of grave, e.g. 'Israel and Palestine (including Gaza)' (gave 0 for Kowalski)"
+   }
+  ],
+  "paging": "10 per page, up to 100",
+  "limits": "curl is stopped by Azure WAF",
+  "tricks": [
+   "Kowalski: 20 exact matches."
+  ],
+  "poland_tip": "Free Polish forces are mostly not Commonwealth war dead; see au-polish-exiles lists for Polish war graves."
+ },
+ {
+  "id": "nz-cenotaph",
+  "name": "Auckland Museum Online Cenotaph",
+  "url": "https://www.aucklandmuseum.com/war-memorial/online-cenotaph/search",
+  "countries": [
+   "NZ"
+  ],
+  "types": [
+   "military",
+   "death",
+   "burial"
+  ],
+  "content": "index",
+  "coverage": "New Zealand service people, South African War onwards, with biographies, cemetery and photos",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Open search?n=NAME in the shared browser; add Place, Cemetery or Keyword filters; Export button gives the list.",
+  "query": {
+   "url": "https://www.aucklandmuseum.com/war-memorial/online-cenotaph/search?n={surname}"
+  },
+  "paging": "10 to 500 per page",
+  "limits": "curl and the API host answer 403",
+  "tricks": [
+   "Wilson gave 2318, Kowalski 0.",
+   "The name box matches given names too."
+  ]
+ },
+ {
+  "id": "world-polish-exiles-lists",
+  "name": "Polish Exiles of WWII: name lists (Africa, India, Persia, war graves)",
+  "url": "https://www.polishexilesofww2.org/lists-civilian-exiles",
+  "countries": [
+   "IR",
+   "IN",
+   "TZ",
+   "UG",
+   "KE",
+   "ZM",
+   "ZW",
+   "ZA",
+   "MX",
+   "NZ",
+   "LB",
+   "IL"
+  ],
+  "types": [
+   "migration",
+   "persecution",
+   "military",
+   "cemetery"
+  ],
+  "content": "index",
+  "coverage": "PDF lists: Nairobi Red Cross list 1943 (18,677), India lists (4,863; 3,605 with birth place, parents, last Polish address), Balachadi (1,058), civilian and military graves",
+  "login": "none",
+  "automation": "manual",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "Give the user the page; each PDF button opens a Google Drive viewer. Search there (Ctrl+F), and in the two other pages lists-civilian-graves and lists-military-graves.",
+  "access_note": "the Nairobi PDF has download disabled by its owner: view only; other files not tried",
+  "tricks": [
+   "Nairobi list and Balachadi list have no Polish diacritics; India book list has them.",
+   "The detailed India list is a poor scan: browse alphabetically."
+  ],
+  "poland_tip": "The detailed India list gives place of birth, parents and last address in Poland: the fastest way back to a Kresy village.",
+  "robots": "allows all"
+ },
+ {
+  "id": "au-brisbane-cemeteries",
+  "name": "Brisbane City Council memorial search",
+  "url": "https://brisbane.discovereverafter.com/",
+  "countries": [
+   "AU"
+  ],
+  "types": [
+   "burial",
+   "cemetery",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Over 360,000 burials and cremations in Brisbane council cemeteries (council page)",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Give the user the link and have them enter the surname.",
+  "access_note": "opening /search in the shared browser gave Cloudflare 'Sorry, you have been blocked'"
+ },
+ {
+  "id": "il-gravez",
+  "name": "Gravez: Israel burial search",
+  "url": "https://gravez.me/en/search",
+  "countries": [
+   "IL"
+  ],
+  "types": [
+   "burial",
+   "cemetery",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Deceased in Israeli cemeteries, searchable by name, cemetery and father's name",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Give the user the link: enter surname (Hebrew or Latin, spelling matters), press Continue, then narrow by year, cemetery or father's name.",
+  "access_note": "curl 403; browser met a Cloudflare check on the second load",
+  "robots": "allows Claude-User except /kiosk and /manage; * disallowed"
+ },
+ {
+  "id": "il-igra-aid",
+  "name": "IGRA All Israel Database",
+  "url": "https://genealogy.org.il/AID/",
+  "countries": [
+   "IL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "migration",
+   "naturalisation",
+   "directory"
+  ],
+  "content": "index",
+  "coverage": "4.2 million records from Mandate Palestine and Israel (site figure, updated December 2026)",
+  "login": "free",
+  "automation": "manual",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "Ask the user to register or log in (free) and search; the page states that searching needs a login.",
+  "poland_tip": "Mandate-era naturalisation and marriage files often state the Polish birth town (background)."
+ },
+ {
+  "id": "za-eggsa-graves",
+  "name": "eGGSA gravestone photo library and records",
+  "url": "https://graves.eggsa.org/",
+  "countries": [
+   "ZA",
+   "NA"
+  ],
+  "types": [
+   "cemetery",
+   "burial",
+   "birth",
+   "marriage",
+   "death",
+   "migration"
+  ],
+  "content": "index+scans",
+  "coverage": "South African (and some neighbouring) gravestone photos; sister sites for baptisms, passenger lists, newspaper extracts",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Open the library and use its search, or browse the province sites; passenger lists are at eggsa.org/arrivals/lists.html.",
+  "tricks": [
+   "Related: www.eggsa.org/bdms/Baptisms.html, newspapers.eggsa.org."
+  ],
+  "robots": "blocks named SEO bots, not our agents"
+ },
+ {
+  "id": "za-naairs",
+  "name": "NAAIRS: National Archives of South Africa index",
+  "url": "http://www.national.archives.gov.za/",
+  "countries": [
+   "ZA"
+  ],
+  "types": [
+   "probate",
+   "naturalisation",
+   "court",
+   "migration",
+   "finding-aid"
+  ],
+  "content": "finding-aid",
+  "coverage": "Deceased estate files (give birth place, spouse, children), naturalisations, court files (background)",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Start at the national archives homepage and follow its NAAIRS link; search the surname in the all-depot database and order the file.",
+  "access_note": "the search host national.archsrch.gov.za did not connect from here",
+  "poland_tip": "Death notices inside estate files state place of birth (background)."
+ },
+ {
+  "id": "au-rookwood-mmp",
+  "name": "Metropolitan Memorial Parks, Sydney (incl. Rookwood)",
+  "url": "https://www.metropolitanmemorialparks.com.au/find-a-loved-one",
+  "countries": [
+   "AU"
+  ],
+  "types": [
+   "burial",
+   "cemetery",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Burials and interments at this operator's Sydney memorial parks",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Give the user the link: first name, last name and memorial park are all required. For wider Rookwood coverage use au-austcemindex.",
+  "access_note": "form seen; no search performed because all three fields are required"
+ },
+ {
+  "id": "nz-archives-collections",
+  "name": "Archives New Zealand Collections",
+  "url": "https://collections.archives.govt.nz/web/arena/search",
+  "countries": [
+   "NZ"
+  ],
+  "types": [
+   "naturalisation",
+   "probate",
+   "migration",
+   "military",
+   "court",
+   "finding-aid"
+  ],
+  "content": "finding-aid",
+  "coverage": "New Zealand government archives: probates, naturalisation files, war files, passenger lists (background)",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Give the user the link and have them search the surname.",
+  "access_note": "page stayed blank in the shared browser"
+ },
+ {
+  "id": "au-wa-pioneers",
+  "name": "Western Australia online index / pioneers index",
+  "url": "https://bdm.justice.wa.gov.au/_apps/pioneersindex/default.aspx",
+  "countries": [
+   "AU"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Western Australia civil registration index, historical years",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Open the page and follow it to the online index search; search by surname and year range.",
+  "access_note": "landing page loads by curl; search not tried"
+ },
+ {
+  "id": "il-billiongraves",
+  "name": "BillionGraves",
+  "url": "https://billiongraves.com/search/results",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "cemetery",
+   "burial"
+  ],
+  "content": "index+scans",
+  "coverage": "Worldwide volunteer headstone photos, including Israel",
+  "login": "partial",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Give the user the link with family_names and country filled in.",
+  "access_note": "curl met Cloudflare 'Just a moment'; browser not tried"
+ },
+ {
+  "id": "world-familysearch",
+  "name": "FamilySearch",
+  "url": "https://www.familysearch.org/search/",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census",
+   "migration",
+   "probate"
+  ],
+  "content": "index+scans",
+  "coverage": "Australian, New Zealand, South African (church registers, estate files) and other collections (background)",
+  "login": "free",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Ask the user to sign in (free) and search name plus country; browse film by place in the Catalog.",
+  "access_note": "needs a free account"
+ },
+ {
+  "id": "world-ancestry-findmypast",
+  "name": "Ancestry, Findmypast, MyHeritage",
+  "url": "https://www.ancestry.com/",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census",
+   "migration",
+   "military"
+  ],
+  "content": "index+scans",
+  "coverage": "Australian electoral rolls, passenger lists, India Office records (Findmypast) (background)",
+  "login": "paid",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Use only if the user subscribes; search by name and birth year."
+ }
+]

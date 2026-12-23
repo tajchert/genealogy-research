@@ -1,0 +1,1030 @@
+[
+ {
+  "id": "int-auschwitz-prisoners",
+  "name": "Auschwitz-Birkenau Museum: prisoner database",
+  "url": "https://victims.auschwitz.org/",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "persecution",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Surviving Auschwitz camp records only (a fraction of those deported); unregistered people are absent.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Query by surname, then add the given name after a space. Read miejsce_ur (birthplace), data_ur, numer_auschwitz and los_data (fate) from the JSON.",
+  "query": {
+   "url": "https://chronologia-django.lm.r.appspot.com//people/search/?pattern={surname}[[%20{given}]]"
+  },
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"nazwisko\":\\s*\"Kowalski"
+  },
+  "wildcards": "None needed: the pattern matches as a substring of the name fields.",
+  "paging": "None: all hits in one JSON list (Kowalski = 352, 317 KB).",
+  "response": "JSON list: nazwisko, imie, miejsce_ur, data_ur, numer_auschwitz, zawod_pl, id_transport, los_data.",
+  "tricks": [
+   "The pattern searches names only, not birthplace: 'Latowicz' returns people whose name contains it.",
+   "A given name after the surname narrows ('Kowalski Jan' 37)."
+  ],
+  "poland_tip": "miejsce_ur and data_ur point straight to the birth parish.",
+  "limits": "Undocumented backend of the official search page; it may move. No birthplace filter."
+ },
+ {
+  "id": "int-stutthof-prisoners",
+  "name": "Stutthof Museum: former prisoners search",
+  "url": "https://stutthof.org/archiwum/poszukiwanie-wiezniow/",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "persecution"
+  ],
+  "content": "index",
+  "coverage": "Prisoners of KL Stutthof 1939-1945 from the museum archive card index.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "POST surname, given name or birthplace. A common surname alone is refused, so add imie, miejsce_ur or data_ur.",
+  "query": {
+   "url": "https://stutthof.org/wp-admin/admin-ajax.php",
+   "body": "action=nt_former_prisoners&[[&nazwisko={surname}]][[&imie={given}]][[&miejsce_ur={place}]]"
+  },
+  "filters": [
+   {
+    "param": "miejsce_ur",
+    "does": "birthplace (German spellings occur: Warschau)"
+   },
+   {
+    "param": "data_ur",
+    "does": "birth date or year"
+   },
+   {
+    "param": "nr_obozowy",
+    "does": "prisoner number"
+   },
+   {
+    "param": "miejsce_zam",
+    "does": "residence"
+   },
+   {
+    "param": "zawod",
+    "does": "occupation"
+   }
+  ],
+  "wildcards": "Automatic prefix match (Kowal + Jan also finds Kowalczyk).",
+  "response": "JSON list: imie, nazwisko, data_urodzenia, miejsce_urodzenia, miejsce_zamieszkania, nr, data_zgonu, zawod, sygnatura.",
+  "tricks": [
+   "Search miejsce_ur alone to list everyone born in a village (Latowicz: 2).",
+   "A message 'Za dużo osób' means add another field."
+  ],
+  "poland_tip": "Birthplace and residence are given; try German spellings too.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski",
+    "place": "Warschau"
+   },
+   "expect": "\"nazwisko\":\\s*\"Kowalski"
+  }
+ },
+ {
+  "id": "int-gross-rosen-dead",
+  "name": "Gross-Rosen Museum: database of prisoners who died",
+  "url": "https://en.gross-rosen.eu/baza-zmarlych-wiezniow/przegladaj-baze",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "persecution",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "About 18,800 prisoners of KL Gross-Rosen and subcamps known to have died.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET the grid endpoint with ooid=1 and search_nazwisko (add search_imie); read name, birth date, death date and source from rows[].cell.",
+  "query": {
+   "url": "https://en.gross-rosen.eu/wp-content/themes/gross-rosen/baza-wiezniow.php?ooid=1&search_nazwisko={surname}[[&search_imie={given}]]&rows=100&page={page}&sidx=nazwisko&sord=asc",
+   "defaults": {
+    "page": "1"
+   }
+  },
+  "paging": "page=N, rows per page set by rows.",
+  "response": "JSON {page,total,records,rows:[{id,cell:[surname,given,born,died,source]}]}.",
+  "tricks": [
+   "Without ooid=1 the filters are silently ignored and the whole base comes back.",
+   "Old German spellings occur (Kasimierz)."
+  ],
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"cell\":\\[\"KOWALSKI\""
+  }
+ },
+ {
+  "id": "int-mauthausen-raum-der-namen",
+  "name": "Mauthausen Memorial: Room of Names",
+  "url": "https://raumdernamen.mauthausen-memorial.org/",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "persecution",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "People who died in Mauthausen, Gusen and subcamps (about 84,000 names).",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "POST str=<surname> to the search action; open the site with the returned person to read dates and places.",
+  "query": {
+   "url": "https://raumdernamen.mauthausen-memorial.org/?type=5000&action=search",
+   "body": "str={surname}&L=0",
+   "headers": {
+    "X-Requested-With": "XMLHttpRequest"
+   }
+  },
+  "response": "JSON {results1:[HTML links openPersonInfoBox(id) with full name], results2:[...]}.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "openPersonInfoBox\\(\\'\\d+\\'\\);\\\\?\"?>[^<]*Kowalski"
+  },
+  "limits": "Dead only; the person detail call was not replayed by script."
+ },
+ {
+  "id": "int-dachau-stevemorse",
+  "name": "Dachau prisoner registers (Steve Morse one-step form)",
+  "url": "https://stevemorse.org/dachau/dachau.php",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "persecution"
+  ],
+  "content": "index",
+  "coverage": "Index of Dachau entry registers (USHMM/Dachau memorial data), many Poles.",
+  "login": "none",
+  "automation": "http",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "GET with lastnameMax and lastnameKind; add townMax (residence) or a birthyear range. 50 records per page.",
+  "query": {
+   "url": "https://stevemorse.org/dachau/dachau.php?lastnameMax={surname}&lastnameKind=exact"
+  },
+  "filters": [
+   {
+    "param": "lastnameKind",
+    "does": "match mode",
+    "values": "exact|starts|contains|ends|sounds|phonetic"
+   },
+   {
+    "param": "townMax + townKind",
+    "does": "residence town (tested townKind=contains)"
+   },
+   {
+    "param": "birthyearMin, birthyearMax, birthyearKind=between",
+    "does": "birth year range"
+   }
+  ],
+  "limits": "Answered in December 2026 (kowalski 143), then timed out on a later run.",
+  "response": "HTML table: last, first, title, birth date, birth place, residence town, street, details.",
+  "test": {
+   "vars": {
+    "surname": "kowalski"
+   },
+   "expect": "records \\d+ to \\d+ out of \\d+"
+  },
+  "poland_tip": "Birth place column; German names of towns (Litzmannstadt = Łódź)."
+ },
+ {
+  "id": "de-neuengamme-deaths",
+  "name": "Neuengamme Memorial: register of deaths",
+  "url": "https://www.kz-gedenkstaette-neuengamme.de/en/history/death-register/deaths-1940-1945/",
+  "countries": [
+   "DE",
+   "PL"
+  ],
+  "types": [
+   "persecution",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Deaths in Neuengamme concentration camp and subcamps 1940-1945.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Fetch the page for the form token, then POST the filter; lastName, firstName and placeOfBirth are separate fields.",
+  "query": {
+   "steps": [
+    {
+     "url": "https://www.kz-gedenkstaette-neuengamme.de/en/history/death-register/deaths-1940-1945/",
+     "grab": {
+      "chash": "class=\"c-form\" action=\"[^\"]*cHash=(\\w+)",
+      "trusted": "\\[__trustedProperties\\]\" value=\"([^\"]*)\""
+     }
+    }
+   ],
+   "url": "https://www.kz-gedenkstaette-neuengamme.de/en/history/death-register/deaths-1940-1945/?tx_registerofdeaths_registerofdeaths%5Baction%5D=list&tx_registerofdeaths_registerofdeaths%5Bcontroller%5D=Person&cHash={chash}",
+   "body": "tx_registerofdeaths_registerofdeaths%5Bfilter%5D%5BlastName%5D={surname}[[&tx_registerofdeaths_registerofdeaths%5Bfilter%5D%5BfirstName%5D={given}]][[&tx_registerofdeaths_registerofdeaths%5Bfilter%5D%5BplaceOfBirth%5D={place}]]&tx_registerofdeaths_registerofdeaths%5B__trustedProperties%5D={trusted}"
+  },
+  "filters": [
+   {
+    "param": "filter[placeOfBirth], filter[countryOfBirth], filter[placeOfDeath], filter[prisonerNumber]",
+    "does": "further form fields"
+   }
+  ],
+  "response": "HTML table: first name, last name, date of birth, place of birth, country.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "<td[^>]*>\\s*(<[^>]+>\\s*)*Kowalski\\b"
+  },
+  "poland_tip": "Country of birth is in German (Polen); birthplaces often German forms (Thorn-Mocker)."
+ },
+ {
+  "id": "pl-katyn-ksiegi",
+  "name": "Katyń Museum: cemetery books (ksiegi cmentarne)",
+  "url": "https://ksiegicmentarne.muzeumkatynskie.pl/",
+  "countries": [
+   "PL",
+   "RU",
+   "UA"
+  ],
+  "types": [
+   "military",
+   "death",
+   "burial"
+  ],
+  "content": "index",
+  "coverage": "Polish officers and officials murdered in 1940, buried at Katyń, Kharkiv, Mednoye, Kyiv-Bykivnia.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET /query/<surname>. Rows give full name, father's name, birth year and cemetery.",
+  "query": {
+   "url": "https://ksiegicmentarne.muzeumkatynskie.pl/query/{surname}"
+  },
+  "response": "HTML list 'Given SURNAME, s. <father>, ur. <year>, <cemetery>'.",
+  "paging": "Paginated (Kowalski 79 results, 7 pages).",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "<b>KOWALSKI</b>,<br />\\s*s\\."
+  },
+  "poland_tip": "Father's given name and birth year identify the man in a parish index."
+ },
+ {
+  "id": "pl-polskiegroby-germany",
+  "name": "polskiegroby.pl: Polish graves in Germany",
+  "url": "https://www.polskiegroby.pl/",
+  "countries": [
+   "DE",
+   "PL"
+  ],
+  "types": [
+   "cemetery",
+   "burial",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Graves of Poles (war victims, forced labourers) in German cemeteries; Fundacja Polsko-Niemieckie Pojednanie.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET the person search with surname (optionally 'Surname Given'). Each row gives birth and death year, town and cemetery.",
+  "query": {
+   "url": "https://www.polskiegroby.pl/szukaj_osoby.php?jez=pl&nazwiskoimie={surname}[[%20{given}]]"
+  },
+  "response": "HTML links osoba.php?osobaok=<id> with 'Name, born, died, town, cemetery'.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "osobaok=\\d+[^>]*>Kowalsk"
+  },
+  "limits": "Place search (szukaj.php) lists German federal states only; not useful for Italy.",
+  "poland_tip": "Children born to forced labourers appear too."
+ },
+ {
+  "id": "int-twgpp",
+  "name": "The War Graves Photographic Project",
+  "url": "https://www.twgpp.org/",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "cemetery",
+   "burial",
+   "military"
+  ],
+  "content": "index",
+  "coverage": "Photographs of war graves and memorials worldwide, including Polish war graves and Polish Resettlement Corps burials.",
+  "login": "partial",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET /photograph/search with surname (and forenames). The list names the person, unit and cemetery; photo copies are ordered on the site.",
+  "query": {
+   "url": "https://www.twgpp.org/photograph/search?surname={surname}[[&forenames={given}]]"
+  },
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "KOWALSKI,"
+  },
+  "limits": "Full-size photographs may cost a donation (not tested)."
+ },
+ {
+  "id": "pl-polonika",
+  "name": "Polonika: database of Polish heritage abroad",
+  "url": "https://baza.polonika.pl/pl",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "cemetery",
+   "burial",
+   "finding-aid"
+  ],
+  "content": "reference",
+  "coverage": "Objects and people of Polish cultural heritage abroad (cemeteries, monuments, tombstones), mainly Ukraine, Lithuania, Belarus and western Europe.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Search the object list with search=<surname or place>; follow /pl/osoby/<slug> links for people and object pages for gravestones.",
+  "query": {
+   "url": "https://baza.polonika.pl/pl/obiekty?search={surname}"
+  },
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "/pl/osoby/[\\w-]*kowalsk"
+  },
+  "limits": "Pages are about 3 MB. Covers notable monuments, not every grave."
+ },
+ {
+  "id": "pl-porta-polonica",
+  "name": "Porta Polonica: documentation centre on Poles in Germany",
+  "url": "https://www.porta-polonica.de/",
+  "countries": [
+   "DE",
+   "PL"
+  ],
+  "types": [
+   "finding-aid"
+  ],
+  "content": "reference",
+  "coverage": "Articles and biographies on Polish people, organisations and places in Germany.",
+  "login": "none",
+  "automation": "browser",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "Open /de/search/content?fulltext=<term> and read article titles.",
+  "query": {
+   "url": "https://www.porta-polonica.de/de/search/content?fulltext={surname}"
+  },
+  "limits": "Notable people only; context rather than records."
+ },
+ {
+  "id": "pl-chronicles-of-terror",
+  "name": "Chronicles of Terror (Pilecki Institute testimonies)",
+  "url": "https://www.zapisyterroru.pl/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "persecution"
+  ],
+  "content": "fulltext",
+  "coverage": "About 20,000 witness testimonies on German and Soviet crimes against Polish citizens.",
+  "login": "none",
+  "automation": "browser",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "Open the site in a browser, let the load check pass, and type a village or surname into the site's search box.",
+  "limits": "Scripts get a browser check ('High Load - Verifying Browser'); the q= URL parameter is ignored. Search box not tested.",
+  "poland_tip": "Testimonies name residents of the witness's village and give the witness's age and residence."
+ },
+ {
+  "id": "int-ellis-island",
+  "name": "Statue of Liberty - Ellis Island passenger search",
+  "url": "https://www.statueofliberty.org/discover/heritagesearch/",
+  "countries": [
+   "US",
+   "PL"
+  ],
+  "types": [
+   "migration"
+  ],
+  "content": "index",
+  "coverage": "Arrivals in New York and other US ports, 1820-1957 and later.",
+  "login": "partial",
+  "automation": "browser",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Open the arrival-result URL with last_name, first_name, arrival_year_from/to and exact_match_last=1; read name, arrival date and last residence from the list.",
+  "query": {
+   "url": "https://www.statueofliberty.org/arrival-result/?last_name={surname}[[&first_name={given}]]&exact_match_last=1&arrival_year_from={from}&arrival_year_to={to}",
+   "defaults": {
+    "from": "1820",
+    "to": "1957"
+   }
+  },
+  "filters": [
+   {
+    "param": "birth_year_from, birth_year_to, residence_place, ship_name, sex, arrival_location_us, exact_match_first",
+    "does": "form fields (not all tested)"
+   }
+  ],
+  "limits": "Only the first 2000 records are shown, so always add a given name or years. Manifest images may need a free account.",
+  "tricks": [
+   "Kowalski, all years: 18,572; Jan Kowalski exact 1900-1914: 885."
+  ],
+  "poland_tip": "Last residence is spelled by the clerk and often gives only the partition ('Russia')."
+ },
+ {
+  "id": "no-norwayheritage",
+  "name": "Norway Heritage passenger lists",
+  "url": "https://www.norwayheritage.com/emigration/passengers/advanced/passengerlist/",
+  "countries": [
+   "NO",
+   "GB",
+   "US",
+   "CA"
+  ],
+  "types": [
+   "migration"
+  ],
+  "content": "index",
+  "coverage": "Transcribed passenger lists of ships from Norway (and via Britain) to North America, mostly 1836-1900s.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET with lastName and matchType (required); add year_from/year_to, shipName or departure.",
+  "query": {
+   "url": "https://www.norwayheritage.com/emigration/passengers/advanced/passengerlist/?lastName={surname}&matchType=exact[[&firstName={given}]]"
+  },
+  "filters": [
+   {
+    "param": "matchType",
+    "does": "match mode, required",
+    "values": "exact|starts|contains|soundex"
+   },
+   {
+    "param": "shipName, departure, arrival, keyword, year_from, year_to",
+    "does": "further form fields"
+   }
+  ],
+  "test": {
+   "vars": {
+    "surname": "Olsen"
+   },
+   "expect": "Search Results\\D{1,20}\\d+ total"
+  },
+  "limits": "Scandinavian focus; a minor source for Poles."
+ },
+ {
+  "id": "int-wikitree",
+  "name": "WikiTree API (collaborative tree)",
+  "url": "https://www.wikitree.com/",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "tree"
+  ],
+  "content": "index",
+  "coverage": "Tens of millions of user-contributed profiles; quality varies, many cite sources.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Call searchPerson with LastName, then add FirstName, BirthLocation or DeathLocation; fetch getPeople&keys=<Name>&ancestors=N for a line. Treat as a lead.",
+  "query": {
+   "url": "https://api.wikitree.com/api.php?action=searchPerson&appId=genealogy-research-skill&LastName={surname}[[&FirstName={given}]][[&BirthLocation={place}]]&fields=Id,Name,FirstName,LastNameAtBirth,LastNameCurrent,BirthDate,DeathDate,BirthLocation,DeathLocation&limit=100&start=0",
+   "headers": {
+    "User-Agent": "genealogy-research-skill/1.0"
+   }
+  },
+  "filters": [
+   {
+    "param": "BirthDate + dateSpread",
+    "does": "year window, BirthDate=1850-00-00&dateSpread=10"
+   },
+   {
+    "param": "dateInclude=both",
+    "does": "require dates"
+   },
+   {
+    "param": "DeathLocation",
+    "does": "place of death"
+   },
+   {
+    "param": "lastNameMatch=strict / skipVariants=1",
+    "does": "narrow surname variants"
+   }
+  ],
+  "wildcards": "Trailing * works (Kowal*).",
+  "paging": "start=N, limit up to 100.",
+  "response": "JSON [{status, matches:[...], total}].",
+  "tricks": [
+   "Diacritics are folded (Müller = Muller)."
+  ],
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"LastNameAtBirth\":\\s*\"Kowalski"
+  }
+ },
+ {
+  "id": "int-geni",
+  "name": "Geni public profile search",
+  "url": "https://www.geni.com/",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "tree"
+  ],
+  "content": "index",
+  "coverage": "Collaborative world tree; many Polish and Jewish profiles.",
+  "login": "partial",
+  "automation": "http",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "GET the people search with 'Given Surname' in names; read profile links, then open a profile. Treat as a lead.",
+  "query": {
+   "url": "https://www.geni.com/search?search_type=people&names={surname}"
+  },
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "<a [^>]*href=\"(https://www\\.geni\\.com)?/people/[^\"]*Kowalsk"
+  },
+  "limits": "Details of many profiles need an account; the API needs a token. record_sources.py reads a small result page as a bot wall (Geni embeds an Incapsula script), so zero-result searches show as 'wall'."
+ },
+ {
+  "id": "int-familysearch-places",
+  "name": "FamilySearch Places API",
+  "url": "https://www.familysearch.org/en/search/place",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "gazetteer"
+  ],
+  "content": "reference",
+  "coverage": "Historical places worldwide with jurisdictions, date ranges and coordinates.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET places/search?q=name:<place>; read display.fullName, type, temporalDescription and latitude/longitude.",
+  "query": {
+   "url": "https://api.familysearch.org/platform/places/search?q=name:{place}",
+   "headers": {
+    "Accept": "application/json"
+   }
+  },
+  "test": {
+   "vars": {
+    "place": "Latowicz"
+   },
+   "expect": "Latowicz, [^\\\"]*Poland",
+   "control": false
+  }
+ },
+ {
+  "id": "int-familysearch-records",
+  "name": "FamilySearch historical records and catalogue",
+  "url": "https://www.familysearch.org/en/search/",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census",
+   "migration",
+   "military",
+   "probate"
+  ],
+  "content": "index+scans",
+  "coverage": "The largest free collection of record indexes and images from most countries.",
+  "login": "free",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Needs a free account: give the user a search link (https://www.familysearch.org/en/search/record/results?q.surname=<surname>) and ask for results.",
+  "query": {
+   "url": "https://www.familysearch.org/en/search/record/results?q.surname={surname}[[&q.givenName={given}]][[&q.birthLikePlace={place}]]"
+  },
+  "limits": "Records and catalogue need login; some images only at FamilySearch centres. Link format not tested while logged in."
+ },
+ {
+  "id": "int-osm-overpass",
+  "name": "OpenStreetMap Overpass: cemeteries and churches near a village",
+  "url": "https://overpass-turbo.eu/",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "cemetery",
+   "gazetteer"
+  ],
+  "content": "reference",
+  "coverage": "Mapped cemeteries, places of worship and memorials worldwide, including abandoned and Jewish cemeteries.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "POST the query with the exact local village name; it returns cemeteries, churches and memorials within 7 km of every place of that name.",
+  "query": {
+   "url": "https://overpass-api.de/api/interpreter",
+   "body": "data=%5Bout%3Ajson%5D%5Btimeout%3A60%5D%3Bnode%5B%22place%22~%22%5E%28village%7Ctown%7Ccity%7Chamlet%29%24%22%5D%5B%22name%22%3D%22{place}%22%5D-%3E.v%3B%28nwr%5B%22landuse%22%3D%22cemetery%22%5D%28around.v%3A7000%29%3Bnwr%5B%22amenity%22%3D%22grave_yard%22%5D%28around.v%3A7000%29%3Bnwr%5B%22amenity%22%3D%22place_of_worship%22%5D%5B%22religion%22%5D%28around.v%3A7000%29%3Bnwr%5B%22historic%22~%22%5E%28cemetery%7Cmemorial%29%24%22%5D%28around.v%3A7000%29%3B%29%3Bout%20center%20tags%3B",
+   "headers": {
+    "User-Agent": "genealogy-research-skill/1.0"
+   }
+  },
+  "response": "JSON elements with tags (name, religion) and center coordinates.",
+  "tricks": [
+   "A browser-like User-Agent gets HTTP 406; send a plain tool name.",
+   "Same-named villages are all searched; use around:10000,<lat>,<lon> instead when ambiguous."
+  ],
+  "test": {
+   "vars": {
+    "place": "Latowicz"
+   },
+   "expect": "\"(amenity|landuse)\":\\s*\"(place_of_worship|cemetery|grave_yard)\"",
+   "control": false
+  },
+  "licence": "ODbL, credit OpenStreetMap contributors."
+ },
+ {
+  "id": "int-wikidata-born-abroad",
+  "name": "Wikidata: people born in a town who died abroad",
+  "url": "https://query.wikidata.org/",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "tree",
+   "finding-aid"
+  ],
+  "content": "reference",
+  "coverage": "Notable people only; birth and death places.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Run with the town name in Polish; follow names to biographies that name parents or emigration.",
+  "query": {
+   "url": "https://query.wikidata.org/sparql?format=json&query=SELECT%20%3FpLabel%20%28SAMPLE%28%3FdcLabel_%29%20AS%20%3FdiedIn%29%20WHERE%20%7B%20SERVICE%20wikibase%3Amwapi%20%7B%20bd%3AserviceParam%20wikibase%3Aendpoint%20%22www.wikidata.org%22%3B%20wikibase%3Aapi%20%22EntitySearch%22%3B%20mwapi%3Asearch%20%22{place}%22%3B%20mwapi%3Alanguage%20%22pl%22.%20%3Fplace%20wikibase%3AapiOutputItem%20mwapi%3Aitem.%20%7D%20%3Fp%20wdt%3AP19%20%3Fplace%3B%20wdt%3AP20%20%3Fdc.%20FILTER%20NOT%20EXISTS%20%7B%20%3Fdc%20wdt%3AP17%20wd%3AQ36%20%7D%20%3Fdc%20rdfs%3Alabel%20%3FdcLabel_.%20FILTER%28LANG%28%3FdcLabel_%29%3D%22pl%22%29%20%3Fp%20rdfs%3Alabel%20%3FpLabel.%20FILTER%28LANG%28%3FpLabel%29%3D%22pl%22%29%20%7D%20GROUP%20BY%20%3FpLabel%20LIMIT%20100",
+   "headers": {
+    "User-Agent": "genealogy-research-skill/1.0"
+   }
+  },
+  "test": {
+   "vars": {
+    "place": "Tarnów"
+   },
+   "expect": "\"pLabel\"\\s*:\\s*\\{",
+   "control": false
+  },
+  "licence": "CC0",
+  "limits": "Only people with Wikidata items."
+ },
+ {
+  "id": "int-wikidata-place-names",
+  "name": "Wikidata: former and foreign names of a village",
+  "url": "https://query.wikidata.org/",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "gazetteer"
+  ],
+  "content": "reference",
+  "coverage": "Labels, aliases and official names in Polish, German, Russian, Ukrainian, Lithuanian, Yiddish, Latin, Czech.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Run with the Polish name before searching foreign records, to collect the spellings a clerk may have used.",
+  "query": {
+   "url": "https://query.wikidata.org/sparql?format=json&query=SELECT%20DISTINCT%20%3Fplace%20%3Fname%20%28LANG%28%3Fname%29%20AS%20%3Flang%29%20%3Fcoord%20WHERE%20%7B%20%3Fplace%20rdfs%3Alabel%20%22{place}%22%40pl%3B%20wdt%3AP625%20%3Fcoord.%20%7B%3Fplace%20skos%3AaltLabel%20%3Fname%7D%20UNION%20%7B%3Fplace%20rdfs%3Alabel%20%3Fname%7D%20UNION%20%7B%3Fplace%20wdt%3AP1448%20%3Fname%7D%20FILTER%28LANG%28%3Fname%29%20IN%20%28%22pl%22%2C%22de%22%2C%22ru%22%2C%22uk%22%2C%22lt%22%2C%22yi%22%2C%22la%22%2C%22cs%22%29%29%20%7D%20LIMIT%20100",
+   "headers": {
+    "User-Agent": "genealogy-research-skill/1.0"
+   }
+  },
+  "test": {
+   "vars": {
+    "place": "Latowicz"
+   },
+   "expect": "\"name\"\\s*:\\s*\\{",
+   "control": false
+  },
+  "licence": "CC0"
+ },
+ {
+  "id": "int-wikidata-around",
+  "name": "Wikidata: parishes, churches and Jewish cemeteries near a village",
+  "url": "https://query.wikidata.org/",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "gazetteer",
+   "cemetery",
+   "finding-aid"
+  ],
+  "content": "reference",
+  "coverage": "Items with coordinates within 10 km of the village in Poland.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Run with the village name to find the likely parish and neighbouring churches before opening metric books.",
+  "query": {
+   "url": "https://query.wikidata.org/sparql?format=json&query=SELECT%20DISTINCT%20%3FxLabel%20%3Fdist%20WHERE%20%7B%20%3Fv%20rdfs%3Alabel%20%22{place}%22%40pl%3B%20wdt%3AP625%20%3Fc%3B%20wdt%3AP17%20wd%3AQ36.%20SERVICE%20wikibase%3Aaround%20%7B%20%3Fx%20wdt%3AP625%20%3Floc.%20bd%3AserviceParam%20wikibase%3Acenter%20%3Fc%3B%20wikibase%3Aradius%20%2210%22%3B%20wikibase%3Adistance%20%3Fdist.%20%7D%20%3Fx%20wdt%3AP31%20%3Ftype.%20%3Ftype%20wdt%3AP279%2A%20%3Froot.%20VALUES%20%3Froot%20%7B%20wd%3AQ39614%20wd%3AQ16970%20wd%3AQ102496%20%7D%20%3Fx%20rdfs%3Alabel%20%3FxLabel.%20FILTER%28LANG%28%3FxLabel%29%3D%22pl%22%29%20%7D%20ORDER%20BY%20%3Fdist%20LIMIT%20100",
+   "headers": {
+    "User-Agent": "genealogy-research-skill/1.0"
+   }
+  },
+  "test": {
+   "vars": {
+    "place": "Latowicz"
+   },
+   "expect": "\"xLabel\"\\s*:\\s*\\{",
+   "control": false
+  },
+  "licence": "CC0",
+  "limits": "Nearest church is not proof of the parish; confirm the boundary."
+ },
+ {
+  "id": "int-commons-category",
+  "name": "Wikimedia Commons: files in a place category",
+  "url": "https://commons.wikimedia.org/",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "cemetery",
+   "gazetteer"
+  ],
+  "content": "scans",
+  "coverage": "Photographs, old maps and some scanned documents filed by place.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "List members of Category:<Place>; open subcategories (cemetery, church) with another call.",
+  "query": {
+   "url": "https://commons.wikimedia.org/w/api.php?action=query&list=categorymembers&cmtitle=Category:{place}&cmlimit=500&format=json",
+   "headers": {
+    "User-Agent": "genealogy-research-skill/1.0"
+   }
+  },
+  "test": {
+   "vars": {
+    "place": "Latowicz"
+   },
+   "expect": "\"title\":\\s*\"(File|Category):",
+   "control": false
+  },
+  "tricks": [
+   "list=search and geosearch often answer cirrussearch-too-busy-error; categories are reliable.",
+   "Find category spellings with list=allpages&apnamespace=14&apprefix=<Place>."
+  ]
+ },
+ {
+  "id": "pl-mapywig-igrek",
+  "name": "Archiwum Map WIG: sheet index (igrek.amzp.pl)",
+  "url": "http://igrek.amzp.pl/",
+  "countries": [
+   "PL",
+   "UA",
+   "BY",
+   "LT"
+  ],
+  "types": [
+   "gazetteer"
+  ],
+  "content": "scans",
+  "coverage": "Scanned interwar Polish military maps (1:25,000 to 1:100,000 and more).",
+  "login": "none",
+  "automation": "browser",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "Open mapindex.php?cat=WIG100, pick the sheet by name, then download the JPG from the sheet page (maps.mapywig.org).",
+  "limits": "HTTP only. No place search was tested; you need to know the sheet (nearest town)."
+ },
+ {
+  "id": "int-findagrave",
+  "name": "Find a Grave",
+  "url": "https://www.findagrave.com/",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "cemetery",
+   "burial",
+   "death",
+   "obituary"
+  ],
+  "content": "index",
+  "coverage": "Very large volunteer grave database, strongest in the USA.",
+  "login": "partial",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Do not fetch. Give the user the search link and ask them to paste the memorial.",
+  "query": {
+   "url": "https://www.findagrave.com/memorial/search?lastname={surname}[[&firstname={given}]][[&location={place}]]"
+  },
+  "robots": "robots: closed (Claude-User disallowed)."
+ },
+ {
+  "id": "int-billiongraves",
+  "name": "BillionGraves",
+  "url": "https://billiongraves.com/",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "cemetery",
+   "burial",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "GPS-tagged headstone photographs.",
+  "login": "partial",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Do not fetch. Give the user the search link and ask for the result.",
+  "query": {
+   "url": "https://billiongraves.com/search/results?family_names={surname}[[&given_names={given}]]"
+  },
+  "robots": "robots: closed (Claude-User disallowed).",
+  "limits": "Link format not tested."
+ },
+ {
+  "id": "int-jewish-cemetery-project",
+  "name": "IAJGS Cemetery Project (cdp.jewishgen.org)",
+  "url": "https://cdp.jewishgen.org/",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "cemetery",
+   "finding-aid"
+  ],
+  "content": "reference",
+  "coverage": "Town-by-town descriptions of Jewish cemeteries and their records.",
+  "login": "none",
+  "automation": "browser",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "Search by town name, then read the town article for cemetery location and surviving registers.",
+  "query": {
+   "url": "https://cdp.jewishgen.org/search?q={place}"
+  },
+  "limits": "Result rows were not inspected."
+ },
+ {
+  "id": "int-genealogyindexer",
+  "name": "Genealogy Indexer (directories, yizkor books, gazetteers)",
+  "url": "https://genealogyindexer.org/",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "directory",
+   "finding-aid"
+  ],
+  "content": "fulltext",
+  "coverage": "OCR of historical business directories and yizkor books, strong for Polish lands.",
+  "login": "none",
+  "automation": "browser",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "Open the site and search the surname; if it says the engine is offline, come back later.",
+  "limits": "'Search engine is temporarily offline' when tested in December 2026."
+ },
+ {
+  "id": "pl-pck-tracing",
+  "name": "Polish Red Cross Information and Tracing Bureau",
+  "url": "https://pck.pl/en/co-robimy/kbiip",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "persecution",
+   "military",
+   "migration"
+  ],
+  "content": "finding-aid",
+  "coverage": "Fates of people lost or displaced by war; written requests.",
+  "login": "free",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Help the user write a request with name, birth date and place, and last known whereabouts; the bureau answers by post or email.",
+  "limits": "Response time and fees not checked."
+ },
+ {
+  "id": "int-forebears",
+  "name": "Forebears: surname distribution",
+  "url": "https://forebears.io/surnames",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "finding-aid"
+  ],
+  "content": "reference",
+  "coverage": "Surname incidence by country.",
+  "login": "partial",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Give the user the link https://forebears.io/surnames/<surname>; scripts get a bot check.",
+  "limits": "HTTP 403 'Just a moment' in December 2026."
+ },
+ {
+  "id": "int-ancestry",
+  "name": "Ancestry",
+  "url": "https://www.ancestry.com/",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census",
+   "migration",
+   "military",
+   "tree"
+  ],
+  "content": "index+scans",
+  "coverage": "Large paid collections for the USA, UK, Germany and elsewhere; US arrival and naturalisation images.",
+  "login": "paid",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Ask the user whether they or a local library have access; give the collection name to search.",
+  "limits": "Not tested."
+ },
+ {
+  "id": "int-myheritage",
+  "name": "MyHeritage",
+  "url": "https://www.myheritage.com/",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "tree",
+   "birth",
+   "marriage",
+   "death",
+   "census",
+   "newspaper"
+  ],
+  "content": "index",
+  "coverage": "Paid records and many Polish users' trees.",
+  "login": "paid",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Ask the user to search and paste matches; treat tree matches as leads.",
+  "limits": "Not tested."
+ }
+]

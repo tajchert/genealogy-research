@@ -1,0 +1,1464 @@
+[
+ {
+  "id": "us-mn-deaths",
+  "name": "Minnesota People Records: death index 1904-2001",
+  "url": "https://www.mnhs.org/search/people?recordtype=deathrecords",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Minnesota death certificates 1904-2001; name, date, county, certificate id, mother's birth surname where indexed.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "POST the JSON query (exact surname). Change field to mothersMaidenName to find children of a woman by her Polish maiden name. Order the certificate (certificateId) for parents' names and birthplace.",
+  "query": {
+   "url": "https://www.mnhs.org/hs/serverless/death/getAllDeathRecords?pageNum={page}&pageSize=100",
+   "body": {
+    "query": "",
+    "sorts": [
+     {
+      "field": "familyName",
+      "direction": "asc",
+      "sortNulls": "last"
+     }
+    ],
+    "filters": [
+     {
+      "conjunction": "and",
+      "filters": [
+       {
+        "field": "familyName",
+        "term": "{surname}",
+        "op": "="
+       }
+      ]
+     }
+    ]
+   },
+   "defaults": {
+    "page": "1"
+   }
+  },
+  "filters": [
+   {
+    "param": "filters[].filters[].field + term + op",
+    "does": "one object per condition, ANDed",
+    "values": "field: familyName, firstName, middleName, mothersMaidenName, county (full, 'Morrison County'), deathDateStart"
+   },
+   {
+    "param": "op '='",
+    "does": "exact value"
+   },
+   {
+    "param": "op '*'",
+    "does": "pattern: 'Kowal.*' starts with, '.*owalski' ends with (172 v. 170 exact), '.' one letter (Kow.lsk. 205)"
+   },
+   {
+    "param": "op '$'",
+    "does": "sounds-like (Kowalski 4,178 deaths)"
+   },
+   {
+    "param": "op '<=' on deathDateStart",
+    "does": "date ceiling (<=1925-12-31: 23 of 170)"
+   }
+  ],
+  "paging": "pageNum + pageSize (100 tested); data.totalHitCount, data.pageCount.",
+  "response": "JSON data.hits[]: familyName, firstName, deathDateStart, county, certificateId, mothersMaidenName, birthDate, birthPlace (often null).",
+  "tricks": [
+   "Kowalski: 170 exact; mothersMaidenName=Kowalski: 104 - daughters' children you would not find by surname.",
+   "An unsupported op gives HTTP 422."
+  ],
+  "poland_tip": "Search mothersMaidenName as well as familyName; the certificate usually names parents and their birth country.",
+  "robots": "open (checked 2026-12)",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"familyName\":\"Kowalski\""
+  }
+ },
+ {
+  "id": "us-mn-births",
+  "name": "Minnesota People Records: birth index 1900-1934 with certificate images",
+  "url": "https://www.mnhs.org/search/people?recordtype=birthrecords",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "birth"
+  ],
+  "content": "index+scans",
+  "coverage": "Public Minnesota birth records 1900-1934; name, date, county, mother's maiden name, certificate number; many hits have a certificate image.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "POST the JSON query; try mothersMaidenName too. Open the hit in the web search to view the certificate image (image hash in the JSON).",
+  "query": {
+   "url": "https://www.mnhs.org/hs/serverless/birth/getAllBirthRecords?pageNum={page}&pageSize=100",
+   "body": {
+    "query": "",
+    "sorts": [
+     {
+      "field": "familyName",
+      "direction": "asc",
+      "sortNulls": "last"
+     }
+    ],
+    "filters": [
+     {
+      "conjunction": "and",
+      "filters": [
+       {
+        "field": "familyName",
+        "term": "{surname}",
+        "op": "="
+       }
+      ]
+     }
+    ]
+   },
+   "defaults": {
+    "page": "1"
+   }
+  },
+  "filters": [
+   {
+    "param": "filters[].filters[].field + term + op",
+    "does": "one object per condition, ANDed",
+    "values": "field: familyName, firstName, middleName, mothersMaidenName, county (full, 'Morrison County'), deathDateStart"
+   },
+   {
+    "param": "op '='",
+    "does": "exact value"
+   },
+   {
+    "param": "op '*'",
+    "does": "pattern: 'Kowal.*' starts with, '.*owalski' ends with (172 v. 170 exact), '.' one letter (Kow.lsk. 205)"
+   },
+   {
+    "param": "op '$'",
+    "does": "sounds-like (Kowalski 4,178 deaths)"
+   }
+  ],
+  "paging": "as us-mn-deaths.",
+  "response": "JSON data.hits[]: familyName, firstName, birthDateStart, county, mothersMaidenName, certificateNumber, imageFrontSHA256.",
+  "tricks": [
+   "Kowalski: 79 births; 118 with mother born Kowalski."
+  ],
+  "poland_tip": "Birth certificates give both parents and their birthplaces - often the only US source naming the village or partition.",
+  "robots": "open (checked 2026-12)",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"familyName\":\"Kowalski\""
+  }
+ },
+ {
+  "id": "us-mi-michiganology",
+  "name": "Michiganology (Archives of Michigan) death records and naturalisations",
+  "url": "https://michigan.access.preservica.com/",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "death",
+   "naturalisation"
+  ],
+  "content": "index+scans",
+  "coverage": "Michigan death records with images (early 20th century, later years added yearly) and other state archive collections; Kowalski 1,695 results across the archive.",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "In a real browser open https://michigan.access.preservica.com/?s={surname}&search_type=advanced, sort by family name, filter by county (Wayne = Detroit), open the IO_ link for the certificate image.",
+  "query": {
+   "url": "https://michigan.access.preservica.com/?s={surname}&search_type=advanced"
+  },
+  "response": "Table of family name, given name, county; row links /uncategorized/IO_<uuid>/.",
+  "access_note": "curl gets a Cloudflare challenge (HTTP 403); a normal browser loads it without interaction.",
+  "filters": [
+   {
+    "param": "County / Type / Report Year facets",
+    "does": "refine results in the sidebar"
+   }
+  ],
+  "poland_tip": "Death certificates name parents and their birthplaces; Detroit/Hamtramck Poles are in Wayne County.",
+  "robots": "only /wp-admin/ disallowed"
+ },
+ {
+  "id": "ca-ns-vital",
+  "name": "Nova Scotia Births, Marriages and Deaths (scans free)",
+  "url": "https://archives.novascotia.ca/vital-statistics/",
+  "countries": [
+   "CA"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index+scans",
+  "coverage": "Births 1864-1877 and 1908-1924 (delayed 1830-1924); marriages 1864-1949 (bonds 1763-1864); deaths 1864-1877, Halifax 1890-1908, 1908-1974.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET results with Last= and at least one of B=birth, M=marriage, D=death (without them: 'No records found'). Each row links to the free register image.",
+  "query": {
+   "url": "https://archives.novascotia.ca/vital-statistics/results/?B=birth&M=marriage&D=death&Last={surname}[[&First={given}]][[&sYear={from}]][[&eYear={to}]][[&County={place}]]"
+  },
+  "filters": [
+   {
+    "param": "LastS / FirstS",
+    "does": "match mode (default contains)",
+    "values": "< starts with, > ends with, <> exactly"
+   },
+   {
+    "param": "sYear / eYear",
+    "does": "year range (Kowalski 1920-1930: 6 of 23)"
+   },
+   {
+    "param": "County",
+    "does": "county name without 'County' (Pictou: 17)"
+   },
+   {
+    "param": "First",
+    "does": "given name"
+   },
+   {
+    "param": "B / M / D",
+    "does": "record types (marriages only: 11)"
+   }
+  ],
+  "paging": "25 per page, Start=26, 51, ...",
+  "response": "HTML table: name, place, date, 'view ... record' link.",
+  "tricks": [
+   "Last=ski&LastS=> lists everyone with a -ski ending (547).",
+   "Polish families cluster in Pictou County (Stellarton mines)."
+  ],
+  "poland_tip": "Marriage registrations name birthplace and parents of bride and groom.",
+  "robots": "no robots.txt",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "&nbsp;Kowalski"
+  }
+ },
+ {
+  "id": "ca-mb-vital",
+  "name": "Manitoba Vital Statistics genealogy search",
+  "url": "https://vitalstats.gov.mb.ca/Query.php",
+  "countries": [
+   "CA"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Unrestricted records only: births over 100 years old, marriages over 80, deaths over 70; from 1882 (some earlier church entries).",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "POST ListView.php (the template searches deaths; change BthDthMge to Birth or Marriage for the others). Images/certificates are ordered for a fee by registration number.",
+  "query": {
+   "url": "https://vitalstats.gov.mb.ca/ListView.php",
+   "body": "BthDthMge=Death&lastname={surname}&LNameType=Match+Exactly&givenname=[[{given}]]&GNameType=Match+Any&city=[[{place}]]&PlaceType=Match+Any&year=[[{to}]]&DateType=Or+Earlier&Sort=Date(asc)&Upper=100&Lower=1"
+  },
+  "filters": [
+   {
+    "param": "BthDthMge",
+    "does": "record type",
+    "values": "Birth, Marriage, Death (Kowalski 62/53/47)"
+   },
+   {
+    "param": "LNameType / GNameType",
+    "does": "match mode",
+    "values": "Match Any, Match Exactly, Sounds Like (444), Do Not Match"
+   },
+   {
+    "param": "city + PlaceType",
+    "does": "place (Winnipeg: 8)"
+   },
+   {
+    "param": "year + DateType",
+    "does": "year",
+    "values": "Match Year, Or Earlier, Or Later"
+   },
+   {
+    "param": "Sort",
+    "does": "order",
+    "values": "Surname(asc), Surname(desc), Date(asc), Date(desc)"
+   }
+  ],
+  "wildcards": "Match Any is a substring match (Kowal 69); 'Kowal*' returned 343.",
+  "paging": "Lower/Upper row numbers; max 100 per page.",
+  "response": "HTML: LAST NAME, GIVEN NAMES, date, place, age, registration number.",
+  "tricks": [
+   "Marriage rows give both bride's and groom's names; women appear under maiden name there.",
+   "The year filter is 'Or Earlier' here; empty year means all."
+  ],
+  "poland_tip": "Registration numbers let you order the registration, which names parents and birthplaces.",
+  "robots": "no robots.txt",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "LAST NAME:</strong> KOWALSKI"
+  }
+ },
+ {
+  "id": "us-wa-digital-archives",
+  "name": "Washington State Digital Archives",
+  "url": "https://digitalarchives.wa.gov/Search",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census",
+   "naturalisation",
+   "cemetery"
+  ],
+  "content": "index+scans",
+  "coverage": "County registers 1890s-1907 and later state indexes (deaths to 2024 seen), marriages, naturalisation, census.",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Open /Search, choose Record Series (e.g. Death Records), type LastName (optionally soundex, years), submit. Results table shows name, year, place, county, image flag.",
+  "access_note": "Invisible reCAPTCHA; works from a normal browser.",
+  "filters": [
+   {
+    "param": "Record Series / County / Title",
+    "does": "narrow collection"
+   },
+   {
+    "param": "FirstName, MiddleName, StartYear, EndYear, UseSoundex",
+    "does": "name and year filters (not count-tested)"
+   }
+  ],
+  "robots": "disallows /Record/, /Order/, /include/; search allowed"
+ },
+ {
+  "id": "us-pgsa-hallers-army",
+  "name": "PGSA Haller's Army (Polish Army in France) recruit index",
+  "url": "https://pgsa.org/hallers-army-index/",
+  "countries": [
+   "US",
+   "PL",
+   "FR",
+   "CA"
+  ],
+  "types": [
+   "military",
+   "migration"
+  ],
+  "content": "index",
+  "coverage": "US/Canadian volunteers for the Polish Army in France 1917-1919; name, recruiting city, form type (A, B, C, L).",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET with the surname (letters only). type=match-first finds variants from the first 3+ letters; all hits come on one page. Order copies from PGSA or the source archive.",
+  "query": {
+   "url": "https://pgsa.org/results/?pgsa_search=other_search&surname={surname}&first_name=[[{given}]]&type=exact-match&records=hallersarmy"
+  },
+  "filters": [
+   {
+    "param": "type",
+    "does": "match mode",
+    "values": "exact-match, match-first (Kow: 400 Haller rows), wild-card (tested patterns gave 0)"
+   },
+   {
+    "param": "first_name",
+    "does": "given name, Polish spelling (Jan: 20 Haller rows)"
+   }
+  ],
+  "paging": "none: every hit on one page (357 rows seen).",
+  "response": "HTML result blocks: name, database, date or place; 'Discovered N results'.",
+  "tricks": [
+   "Kowalski: 213 rows.",
+   "Given names are as in the source, mostly Polish forms (Wojciech, not Albert); try both."
+  ],
+  "poland_tip": "Recruitment papers (Polish Museum of America, paid copy) usually give birth date and birthplace in Poland and next of kin.",
+  "robots": "only cart/admin paths disallowed",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "Kowalski, Adam\\s*(<[^>]+>\\s*)*Haller|Kowalski, A"
+  }
+ },
+ {
+  "id": "us-pgsa-dc-deaths-1890",
+  "name": "PGSA Dziennik Chicagoski death notices 1890-1929",
+  "url": "https://pgsa.org/dziennik-chicagoski-death-notices-1890-1929/",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "death",
+   "obituary"
+  ],
+  "content": "index",
+  "coverage": "105,337 death notices from Chicago's Polish Catholic daily, 1890-1929.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET with the surname (letters only). type=match-first finds variants from the first 3+ letters; all hits come on one page. Order copies from PGSA or the source archive.",
+  "query": {
+   "url": "https://pgsa.org/results/?pgsa_search=death_search&surname={surname}&first_name=[[{given}]]&type=exact-match&records=dc9029"
+  },
+  "filters": [
+   {
+    "param": "type",
+    "does": "match mode",
+    "values": "exact-match, match-first (Kow: 400 Haller rows), wild-card (tested patterns gave 0)"
+   },
+   {
+    "param": "first_name",
+    "does": "given name, Polish spelling (Jan: 20 Haller rows)"
+   }
+  ],
+  "paging": "none: every hit on one page (357 rows seen).",
+  "response": "HTML result blocks: name, database, date or place; 'Discovered N results'.",
+  "tricks": [
+   "Kowalski: 210 rows.",
+   "Given names are as in the source, mostly Polish forms (Wojciech, not Albert); try both."
+  ],
+  "poland_tip": "Notices name the Chicago parish and cemetery, leading to the parish marriage record with the Polish birthplace.",
+  "robots": "only cart/admin paths disallowed",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "Kowalski, A"
+  }
+ },
+ {
+  "id": "us-pgsa-dc-deaths-1930",
+  "name": "PGSA Dziennik Chicagoski death notices 1930-1971",
+  "url": "https://pgsa.org/dziennik-chicagoski-death-notices-1930-1971/",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "death",
+   "obituary"
+  ],
+  "content": "index",
+  "coverage": "147,573 death notices 1930-1971 with death and notice dates.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET with the surname (letters only). type=match-first finds variants from the first 3+ letters; all hits come on one page. Order copies from PGSA or the source archive.",
+  "query": {
+   "url": "https://pgsa.org/results/?pgsa_search=death_search&surname={surname}&first_name=[[{given}]]&type=exact-match&records=dc3071"
+  },
+  "filters": [
+   {
+    "param": "type",
+    "does": "match mode",
+    "values": "exact-match, match-first (Kow: 400 Haller rows), wild-card (tested patterns gave 0)"
+   },
+   {
+    "param": "first_name",
+    "does": "given name, Polish spelling (Jan: 20 Haller rows)"
+   }
+  ],
+  "paging": "none: every hit on one page (357 rows seen).",
+  "response": "HTML result blocks: name, database, date or place; 'Discovered N results'.",
+  "tricks": [
+   "Kowalski: 473 rows.",
+   "Given names are as in the source, mostly Polish forms (Wojciech, not Albert); try both."
+  ],
+  "poland_tip": "Get the notice, then the Cook County death certificate and parish.",
+  "robots": "only cart/admin paths disallowed",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "Kowalski, A"
+  }
+ },
+ {
+  "id": "us-pgsa-chicago-marriages",
+  "name": "PGSA marriage index, Chicago Polish parishes through 1915",
+  "url": "https://pgsa.org/marriage-index-for-polish-parishes-in-chicago-through-1915/",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "marriage"
+  ],
+  "content": "index",
+  "coverage": "Church marriages in Chicago's Polish Roman Catholic parishes up to 1915: bride, groom, date.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET with the surname (letters only). type=match-first finds variants from the first 3+ letters; all hits come on one page. Order copies from PGSA or the source archive.",
+  "query": {
+   "url": "https://pgsa.org/results/?pgsa_search=marriage_search&surname={surname}&first_name=[[{given}]]&type=exact-match&records=chicagomarriage"
+  },
+  "filters": [
+   {
+    "param": "type",
+    "does": "match mode",
+    "values": "exact-match, match-first (Kow: 400 Haller rows), wild-card (tested patterns gave 0)"
+   },
+   {
+    "param": "first_name",
+    "does": "given name, Polish spelling (Jan: 20 Haller rows)"
+   }
+  ],
+  "paging": "none: every hit on one page (357 rows seen).",
+  "response": "HTML result blocks: name, database, date or place; 'Discovered N results'.",
+  "tricks": [
+   "Kowalski: 357 rows (bride or groom).",
+   "Given names are as in the source, mostly Polish forms (Wojciech, not Albert); try both."
+  ],
+  "poland_tip": "Polish parish marriage entries often name the home village or parish of both spouses: the best Chicago route back to Poland.",
+  "robots": "only cart/admin paths disallowed",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "(Bride|Groom):(<[^>]+>|\\s)*Kowalski"
+  }
+ },
+ {
+  "id": "us-pgsa-chicago-births",
+  "name": "PGSA birth index, Chicago Polish parishes",
+  "url": "https://pgsa.org/birth-index/",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "birth"
+  ],
+  "content": "index",
+  "coverage": "Baptism index from Chicago Polish parishes; name, birth date, sometimes church. Includes birth dates before immigration.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET with the surname (letters only). type=match-first finds variants from the first 3+ letters; all hits come on one page. Order copies from PGSA or the source archive.",
+  "query": {
+   "url": "https://pgsa.org/results/?pgsa_search=birth_search&surname={surname}&first_name=[[{given}]]&type=exact-match&records=chicagobirth"
+  },
+  "filters": [
+   {
+    "param": "type",
+    "does": "match mode",
+    "values": "exact-match, match-first (Kow: 400 Haller rows), wild-card (tested patterns gave 0)"
+   },
+   {
+    "param": "first_name",
+    "does": "given name, Polish spelling (Jan: 20 Haller rows)"
+   }
+  ],
+  "paging": "none: every hit on one page (357 rows seen).",
+  "response": "HTML result blocks: name, database, date or place; 'Discovered N results'.",
+  "tricks": [
+   "Kowalski: 254 rows.",
+   "Given names are as in the source, mostly Polish forms (Wojciech, not Albert); try both."
+  ],
+  "poland_tip": "Use the church to order or browse the baptism with parents' names.",
+  "robots": "only cart/admin paths disallowed",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "Kowalski, A"
+  }
+ },
+ {
+  "id": "us-pgsa-prcua-insurance",
+  "name": "PGSA PRCUA insurance claim file index",
+  "url": "https://pgsa.org/societies-of-the-polish-roman-catholic-union-of-america-prcua/prcua-insurance-claim-file-index/",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "death",
+   "probate"
+  ],
+  "content": "index",
+  "coverage": "Death-benefit claims of the Polish Roman Catholic Union of America: name, claim date and number.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET with the surname (letters only). type=match-first finds variants from the first 3+ letters; all hits come on one page. Order copies from PGSA or the source archive.",
+  "query": {
+   "url": "https://pgsa.org/results/?pgsa_search=other_search&surname={surname}&first_name=[[{given}]]&type=exact-match&records=prcuainsurance"
+  },
+  "filters": [
+   {
+    "param": "type",
+    "does": "match mode",
+    "values": "exact-match, match-first (Kow: 400 Haller rows), wild-card (tested patterns gave 0)"
+   },
+   {
+    "param": "first_name",
+    "does": "given name, Polish spelling (Jan: 20 Haller rows)"
+   }
+  ],
+  "paging": "none: every hit on one page (357 rows seen).",
+  "response": "HTML result blocks: name, database, date or place; 'Discovered N results'.",
+  "tricks": [
+   "Kowalski: 233 rows.",
+   "Given names are as in the source, mostly Polish forms (Wojciech, not Albert); try both."
+  ],
+  "poland_tip": "Claim files of a fraternal member can hold birth date/place and beneficiaries, including relatives in Poland (check with the Polish Museum of America).",
+  "robots": "only cart/admin paths disallowed",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "Kowalski, A"
+  }
+ },
+ {
+  "id": "us-pgsa-jubilee-books",
+  "name": "PGSA jubilee book surname index (US Polish parishes)",
+  "url": "https://pgsa.org/jubilee-book-index-search/",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "directory"
+  ],
+  "content": "index",
+  "coverage": "Surnames in 568 jubilee books and financial reports of US Polish parishes (IL, MI, WI and others).",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET with the surname (letters only). type=match-first finds variants from the first 3+ letters; all hits come on one page. Order copies from PGSA or the source archive.",
+  "query": {
+   "url": "https://pgsa.org/results/?pgsa_search=other_search&surname={surname}&first_name=[[{given}]]&type=exact-match&records=jubileeother"
+  },
+  "filters": [
+   {
+    "param": "type",
+    "does": "match mode",
+    "values": "exact-match, match-first (Kow: 400 Haller rows), wild-card (tested patterns gave 0)"
+   },
+   {
+    "param": "first_name",
+    "does": "given name, Polish spelling (Jan: 20 Haller rows)"
+   }
+  ],
+  "paging": "none: every hit on one page (357 rows seen).",
+  "response": "HTML result blocks: name, database, date or place; 'Discovered N results'.",
+  "tricks": [
+   "Kowalski: 1,524 rows.",
+   "Given names are as in the source, mostly Polish forms (Wojciech, not Albert); try both."
+  ],
+  "poland_tip": "Finds which Polish parish and city a surname belonged to when no record says where the family lived.",
+  "robots": "only cart/admin paths disallowed",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "Kowalski,"
+  }
+ },
+ {
+  "id": "us-pgsa-other-indexes",
+  "name": "PGSA further indexes (Milwaukee, Toledo, Minnesota, Indiana, White Eagle)",
+  "url": "https://pgsa.org/surname-search-us/",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "directory"
+  ],
+  "content": "index",
+  "coverage": "Kuryer Polski (Milwaukee) death notices and marriages, Poles of Milwaukee, Toledo Polonia births/marriages/deaths, Minnesota church records, St. Joseph/LaPorte marriages, White Eagle claims, Poles of Chicago, Jednosc Polonia (Baltimore).",
+  "login": "partial",
+  "automation": "manual",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "Open the database page from the list and search in a browser. The script-style GET returned 0 rows for Kowalski in all of these, so membership is probably needed; do not read 0 as absence.",
+  "access_note": "Public PGSA results URL gave 0 hits for these record sets (2026-12); not tested with a member login.",
+  "poland_tip": "Kuryer Polski and Toledo/Milwaukee indexes cover Polish colonies that civil indexes index poorly."
+ },
+ {
+  "id": "us-va-gravelocator",
+  "name": "VA Nationwide Gravesite Locator",
+  "url": "https://gravelocator.cem.va.gov/ngl/",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "burial",
+   "cemetery",
+   "military"
+  ],
+  "content": "index",
+  "coverage": "Veterans and dependants in VA national cemeteries, state veterans cemeteries and private graves with government markers.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "POST lastName with lastNameOpt=1 (exact) or 2 (begins), cemetery=all. Rows give birth and death dates, rank, war and plot.",
+  "query": {
+   "url": "https://gravelocator.cem.va.gov/ngl/result",
+   "body": "cemetery=all&lastName={surname}&lastNameOpt=1&firstName=[[{given}]]&firstNameOpt=2&middleName=&middleNameOpt=2&p_birthMM=&p_birthYY=[[{from}]]&p_deathMM=&p_deathYY=[[{to}]]"
+  },
+  "filters": [
+   {
+    "param": "lastNameOpt",
+    "does": "match",
+    "values": "1 exact, 2 begins with, 3 (contains, offered for some fields)"
+   },
+   {
+    "param": "p_birthYY / p_deathYY",
+    "does": "exact birth/death year (not count-tested)"
+   },
+   {
+    "param": "cemetery",
+    "does": "one cemetery or 'all'"
+   }
+  ],
+  "paging": "10 per page; page links are form posts.",
+  "response": "HTML: Name, Rank & Branch, War Period, Date of Birth, Date of Death, Buried At, Cemetery.",
+  "tricks": [
+   "Kowalski exact: about 979 rows, so add first name or a year."
+  ],
+  "poland_tip": "Exact birth dates of US-born sons of immigrants, useful to tie families.",
+  "robots": "no robots.txt",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "KOWALSKI, [A-Z]"
+  }
+ },
+ {
+  "id": "us-wv-deaths",
+  "name": "West Virginia Vital Research Records: death records with certificate images",
+  "url": "https://archive.wvculture.org/vrr/va_dcsearch.aspx",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "death",
+   "birth",
+   "marriage"
+  ],
+  "content": "index+scans",
+  "coverage": "County and state death records; companion pages va_bcsearch.aspx (births) and va_mcsearch.aspx (marriages). Coverage varies by county.",
+  "login": "none",
+  "automation": "manual",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "Ask the user to open the West Virginia Vital Research death search and search by last name, county or year.",
+  "filters": [
+   {
+    "param": "SearchType",
+    "does": "ExactMatchRadioButton or SimilarRadioButton (not count-tested)"
+   },
+   {
+    "param": "County / Year / PlusMinus",
+    "does": "narrow (not count-tested)"
+   }
+  ],
+  "access_note": "form loaded once; search requests returned HTTP 522 twice (retried later). Not confirmed to work."
+ },
+ {
+  "id": "us-nara-aad",
+  "name": "NARA Access to Archival Databases: WWII Army enlistments",
+  "url": "https://aad.archives.gov/aad/display-partial-records.jsp?dt=893&sc=24994%2C24995%2C24996%2C24998%2C24997%2C24993%2C24981%2C24983&cat=all&tf=F&bc=%2Csl%2Cfd&q={surname}&btnSearch=Search",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "military"
+  ],
+  "content": "index",
+  "coverage": "WWII Army enlistment records ca. 1938-1946, 8.7 million, incomplete; AAD also holds other series (list at aad.archives.gov/aad/series-list.jsp, not tested)",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET the display-partial-records URL twice in one cookie session: the first answer is a 'Please Wait' page, the second the table. Open record-detail links for birth year and birthplace.",
+  "query": {
+   "url": "https://aad.archives.gov/aad/display-partial-records.jsp?dt=893&sc=24994%2C24995%2C24996%2C24998%2C24997%2C24993%2C24981%2C24983&cat=all&tf=F&bc=%2Csl%2Cfd&q={surname}&btnSearch=Search",
+   "steps": [
+    {
+     "url": "https://aad.archives.gov/aad/display-partial-records.jsp?dt=893&sc=24994%2C24995%2C24996%2C24998%2C24997%2C24993%2C24981%2C24983&cat=all&tf=F&bc=%2Csl%2Cfd&q={surname}&btnSearch=Search"
+    }
+   ]
+  },
+  "paging": "&mtch=<total>&pg=2; results per page 10, 20 or 50",
+  "limits": "over 1000 hits: no sort or download",
+  "tricks": [
+   "'Kowalski' gives 868 records"
+  ],
+  "poland_tip": "Enlistment records give year and nativity (state or country) of the recruit, not the village.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "You found <b>[1-9]",
+   "control": true
+  }
+ },
+ {
+  "id": "ca-cvwm",
+  "name": "Canadian Virtual War Memorial",
+  "url": "https://www.veterans.gc.ca/en/remembrance/memorials/canadian-virtual-war-memorial?field_surname={surname}[[&field_given_names={given}]]",
+  "countries": [
+   "CA"
+  ],
+  "types": [
+   "military",
+   "death",
+   "burial"
+  ],
+  "content": "index+scans",
+  "coverage": "Canadians who died in military service, with photos and documents",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET with field_surname (and field_given_names); the page states 'Displaying 1 to N of N results' with service number, birth and death dates.",
+  "query": {
+   "url": "https://www.veterans.gc.ca/en/remembrance/memorials/canadian-virtual-war-memorial?field_surname={surname}[[&field_given_names={given}]]"
+  },
+  "tricks": [
+   "'Kowalski' gives 2 results"
+  ],
+  "filters": [
+   {
+    "param": "field_alternate_alias",
+    "does": "alternate spelling (not tested)",
+    "values": "text"
+   },
+   {
+    "param": "items_per_page",
+    "does": "page size (not tested)",
+    "values": "number"
+   }
+  ],
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "Displaying [0-9 a-z,]+ results",
+   "control": true
+  }
+ },
+ {
+  "id": "ca-canadiana",
+  "name": "Canadiana (CRKN) historical publications",
+  "url": "https://www.canadiana.ca/search/browsable?q0.0={surname}",
+  "countries": [
+   "CA"
+  ],
+  "types": [
+   "newspaper",
+   "directory"
+  ],
+  "content": "fulltext",
+  "coverage": "Early Canadian books, periodicals, government publications; about 420,000 titles/issues; French and English",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET /search/browsable?q0.0= (the older /search?q= ignores the term). The page says '<n> results for <term>' or 'No results'.",
+  "query": {
+   "url": "https://www.canadiana.ca/search/browsable?q0.0={surname}"
+  },
+  "filters": [],
+  "paging": "10 per page, pager on the page",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "[0-9,]+ results\\s+for <i>",
+   "control": true
+  },
+  "tricks": [
+   "'Kowalski' gives 27 results",
+   "A new beta platform is announced, so URLs may change"
+  ]
+ },
+ {
+  "id": "us-pgsny-databases",
+  "name": "Polish Genealogical Society of New York State: Western NY databases",
+  "url": "https://pgsnys.org/databases-2/",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "burial",
+   "obituary",
+   "naturalisation",
+   "military",
+   "newspaper"
+  ],
+  "content": "index",
+  "coverage": "49 indexed collections for Buffalo/Western New York: Polish parish baptisms, marriages, deaths (mostly 1873-1920s, deaths to 1970s), Polish newspaper death notices, cemetery burials, Erie County naturalisations 1895-1906, Haller's Army",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET the databases page for the wdtNonceFrontendServerSide_1 value, then POST admin-ajax.php?action=get_wdtable&table_id=1 with the surname in columns[2][search][value]. The answer is JSON rows: database, date, surname, given, page, father, mother, remarks, other, title.",
+  "query": {
+   "steps": [
+    {
+     "url": "https://pgsnys.org/databases-2/",
+     "grab": {
+      "nonce": "name=\"wdtNonceFrontendServerSide_1\" value=\"([0-9a-f]+)\""
+     }
+    }
+   ],
+   "url": "https://pgsnys.org/wp-admin/admin-ajax.php?action=get_wdtable&table_id=1",
+   "method": "POST",
+   "body": "draw=1&start=0&length=100&wdtNonce={nonce}&columns%5B0%5D%5Bdata%5D=0&columns%5B0%5D%5Bsearchable%5D=true&columns%5B1%5D%5Bdata%5D=1&columns%5B1%5D%5Bsearchable%5D=true&columns%5B2%5D%5Bdata%5D=2&columns%5B2%5D%5Bsearchable%5D=true&columns%5B3%5D%5Bdata%5D=3&columns%5B3%5D%5Bsearchable%5D=true&columns%5B4%5D%5Bdata%5D=4&columns%5B4%5D%5Bsearchable%5D=true&columns%5B5%5D%5Bdata%5D=5&columns%5B5%5D%5Bsearchable%5D=true&columns%5B6%5D%5Bdata%5D=6&columns%5B6%5D%5Bsearchable%5D=true&columns%5B7%5D%5Bdata%5D=7&columns%5B7%5D%5Bsearchable%5D=true&columns%5B8%5D%5Bdata%5D=8&columns%5B8%5D%5Bsearchable%5D=true&columns%5B9%5D%5Bdata%5D=9&columns%5B9%5D%5Bsearchable%5D=true&columns%5B2%5D%5Bsearch%5D%5Bvalue%5D={surname}[[&columns%5B3%5D%5Bsearch%5D%5Bvalue%5D={given}]]"
+  },
+  "filters": [
+   {
+    "param": "columns[2][search][value]",
+    "does": "surname, substring",
+    "values": "Kowalsk finds -ski and -ska"
+   },
+   {
+    "param": "columns[3][search][value]",
+    "does": "given name",
+    "values": "text"
+   },
+   {
+    "param": "columns[5][search][value] / columns[6]",
+    "does": "father / mother",
+    "values": "text"
+   },
+   {
+    "param": "columns[0][search][value]",
+    "does": "database",
+    "values": "source number from the page's Database list"
+   }
+  ],
+  "paging": "start / length",
+  "response": "JSON data[] plus recordsFiltered",
+  "licence": "page states that unauthorised reproduction is prohibited; record single facts and cite",
+  "poland_tip": "Parish baptisms and marriages name both parents; with the parish known, ask PGSNY for a copy (Church Record Request) or read the register on FamilySearch.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"recordsFiltered\":\"?[1-9]",
+   "control": true
+  },
+  "robots": "Crawl-delay: 10; '*' disallows /wp-admin/ (the search endpoint is there); not closed to Claude agents. One request per 10 s.",
+  "tricks": [
+   "'Kowalski' gives 593 of 288,741 rows"
+  ]
+ },
+ {
+  "id": "us-ellis-arrivals",
+  "name": "Statue of Liberty-Ellis Island Foundation arrival search",
+  "url": "https://www.statueofliberty.org/arrival-result/?last_name={surname}&exact_match_last=on[[&first_name={given}]][[&residence_place={place}]][[&arrival_year_from={from}]][[&arrival_year_to={to}]]",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "migration"
+  ],
+  "content": "index",
+  "coverage": "Passenger arrival indexes for major US ports, years 1790-1974 offered; includes Ellis Island 1892-1925, New York 1909-1958, Baltimore",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Open the arrival-result URL in a browser (the table loads by script), read '<n> Records Found' and the table. 'Quick View' opens the record; images were not checked.",
+  "query": {
+   "url": "https://www.statueofliberty.org/arrival-result/?last_name={surname}&exact_match_last=on[[&first_name={given}]][[&residence_place={place}]][[&arrival_year_from={from}]][[&arrival_year_to={to}]]"
+  },
+  "filters": [
+   {
+    "param": "residence_place",
+    "does": "last residence; matched 'Warsaw' to 'Warschau'",
+    "values": "text"
+   },
+   {
+    "param": "exact_match_last / exact_match_first",
+    "does": "exact name",
+    "values": "on"
+   },
+   {
+    "param": "sex, birth_year_from, birth_year_to, arrival_location_us, ship_name, passenger_id",
+    "does": "further filters in the form (not tested)",
+    "values": "see form"
+   }
+  ],
+  "paging": "on-page pager, only the first 2000 hits shown",
+  "tricks": [
+   "'Kowalski' exact: 9390 records; with residence Warsaw 1900-1914: 16",
+   "Try residence with the village name and the German or Russian spelling"
+  ],
+  "poland_tip": "'Last residence' on manifests from 1892 often names the village; from about 1907 the manifest also names the nearest relative left at home."
+ },
+ {
+  "id": "us-census-1950",
+  "name": "1950 US Census official site (NARA)",
+  "url": "https://1950census.archives.gov/search/",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "census"
+  ],
+  "content": "index+scans",
+  "coverage": "All 1950 population schedules with machine-read and volunteer names",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Open search/?state=IL&county=Cook&name=Kowalski&page=1 in a browser; hits are enumeration-district pages with 'Matched Name(s)' and the page image in a viewer.",
+  "query": {
+   "url": "https://1950census.archives.gov/search/?state={place}&name={surname}&page=1"
+  },
+  "filters": [
+   {
+    "param": "state / county",
+    "does": "limit by place",
+    "values": "state code / county name"
+   },
+   {
+    "param": "name",
+    "does": "name search (fuzzy, AI transcription)",
+    "values": "surname first"
+   },
+   {
+    "param": "ed",
+    "does": "enumeration district (not tested)",
+    "values": "e.g. 16-571"
+   }
+  ],
+  "paging": "page=N; 25, 50, 75 or 100 per page",
+  "tricks": [
+   "Kowalski in Cook County IL: 47 schedules",
+   "Names are OCR-like (Fencis for Francis): search the surname only"
+  ],
+  "poland_tip": "Gives birthplace as country (often 'Poland') and age; use it to place people, not to find the village.",
+  "robots": "Crawl-delay: 1"
+ },
+ {
+  "id": "us-findagrave",
+  "name": "Find a Grave",
+  "url": "https://www.findagrave.com/memorial/search?firstname={given}&lastname={surname}[[&location={place}]]",
+  "countries": [
+   "US",
+   "CA"
+  ],
+  "types": [
+   "cemetery",
+   "burial",
+   "death"
+  ],
+  "content": "index+scans",
+  "coverage": "Volunteer memorials with headstone photos, worldwide, densest in US/Canada",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Open memorial/search in a browser (curl gets Cloudflare 403). Refine by location; the page states the number of matching records and lists dates and cemetery.",
+  "query": {
+   "url": "https://www.findagrave.com/memorial/search?lastname={surname}&firstname={given}"
+  },
+  "filters": [
+   {
+    "param": "location + locationId",
+    "does": "limit by place; Illinois is locationId=state_16",
+    "values": "name + id from the page's location box"
+   }
+  ],
+  "paging": "20 per page, up to 120 pages shown",
+  "tricks": [
+   "'Kowalski' in Illinois: 2397 records"
+  ],
+  "poland_tip": "Some memorials carry obituary text or a Polish birthplace; headstones in Polish give dates and sometimes the village.",
+  "robots": "'*' allowed on search; training crawlers banned"
+ },
+ {
+  "id": "us-mo-death-certificates",
+  "name": "Missouri death certificates with images (SOS)",
+  "url": "https://s1.sos.mo.gov/records/archives/archivesmvc/deathcertificates",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "death"
+  ],
+  "content": "index+scans",
+  "coverage": "Missouri death certificates from 1910 (images free; not seen)",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Give the user the link; open it in their own browser. Automated access showed: Cloudflare 'Just a moment' in curl and browser.",
+  "access_note": "Cloudflare 'Just a moment' in curl and browser"
+ },
+ {
+  "id": "us-ny-nyc-vital",
+  "name": "NYC Municipal Archives historical vital records",
+  "url": "https://a860-historicalvitalrecords.nyc.gov/search",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index+scans",
+  "coverage": "New York City birth, marriage, death certificate images (not seen)",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Give the user the link; open it in their own browser. Automated access showed: Akamai 'Access Denied' from a Polish IP (curl and browser); may be a geoblock.",
+  "access_note": "Akamai 'Access Denied' from a Polish IP (curl and browser); may be a geoblock"
+ },
+ {
+  "id": "us-il-state-archives",
+  "name": "Illinois State Archives vital record databases",
+  "url": "https://apps.ilsos.gov/isavital/deathsearch.jsp",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "death",
+   "marriage"
+  ],
+  "content": "index",
+  "coverage": "Illinois death indexes and marriage index (not seen)",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Give the user the link; open it in their own browser. Automated access showed: Akamai 'Access Denied' (curl and browser).",
+  "access_note": "Akamai 'Access Denied' (curl and browser)"
+ },
+ {
+  "id": "us-oh-death-certificates",
+  "name": "Ohio History Connection death certificate index",
+  "url": "https://resources.ohiohistory.org/death/search_dc.php",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Ohio death certificate index; form: first name, last name, county, years, soundex",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Give the user the link; open it in their own browser. Automated access showed: search form loads, results page is a Cloudflare bot check.",
+  "access_note": "search form loads, results page is a Cloudflare bot check"
+ },
+ {
+  "id": "ca-lac",
+  "name": "Library and Archives Canada collection search",
+  "url": "https://recherche-collection-search.bac-lac.gc.ca/",
+  "countries": [
+   "CA"
+  ],
+  "types": [
+   "census",
+   "migration",
+   "naturalisation",
+   "military"
+  ],
+  "content": "index+scans",
+  "coverage": "National databases: censuses, passenger lists, naturalisations, WWI files (not seen)",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Give the user the link; open it in their own browser. Automated access showed: 'We are validating your web browser' never completed.",
+  "access_note": "'We are validating your web browser' never completed"
+ },
+ {
+  "id": "ca-nb-vital",
+  "name": "Provincial Archives of New Brunswick vital statistics",
+  "url": "https://archives.gnb.ca/Search/VISSE/Default.aspx",
+  "countries": [
+   "CA"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index+scans",
+  "coverage": "New Brunswick birth, marriage, death records (not seen)",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Give the user the link; open it in their own browser. Automated access showed: Cloudflare bot check in curl and browser.",
+  "access_note": "Cloudflare bot check in curl and browser"
+ },
+ {
+  "id": "ca-automated-genealogy",
+  "name": "Automated Genealogy (Canadian census transcriptions)",
+  "url": "https://automatedgenealogy.com/",
+  "countries": [
+   "CA"
+  ],
+  "types": [
+   "census"
+  ],
+  "content": "index",
+  "coverage": "Volunteer transcriptions of early 20th century censuses (not seen)",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Give the user the link; open it in their own browser. Automated access showed: SafeLine bot wall, HTTP 468.",
+  "access_note": "SafeLine bot wall, HTTP 468"
+ },
+ {
+  "id": "us-nara-catalog",
+  "name": "NARA Catalog",
+  "url": "https://catalog.archives.gov/",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "finding-aid",
+   "naturalisation",
+   "military"
+  ],
+  "content": "finding-aid",
+  "coverage": "National Archives descriptions and digitised files",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Open in the user's browser; robots.txt disallows everything for automated clients.",
+  "robots": "closed: User-agent * Disallow /"
+ },
+ {
+  "id": "us-familysearch",
+  "name": "FamilySearch Historical Records",
+  "url": "https://www.familysearch.org/search/",
+  "countries": [
+   "US",
+   "CA",
+   "PL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census",
+   "migration",
+   "naturalisation"
+  ],
+  "content": "index+scans",
+  "coverage": "US/Canada indexes and images, SSDI; Polish Army in France recruit files (collection 3023813)",
+  "login": "free",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Ask the user to sign in with a free account; search by name, then filter by birthplace and residence."
+ },
+ {
+  "id": "us-ancestry",
+  "name": "Ancestry",
+  "url": "https://www.ancestry.com/",
+  "countries": [
+   "US",
+   "CA"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census",
+   "migration",
+   "naturalisation",
+   "military"
+  ],
+  "content": "index+scans",
+  "coverage": "Largest US/Canada collections, incl. several state certificate image sets",
+  "login": "paid",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Ask the user to search with their account or a library edition."
+ },
+ {
+  "id": "us-newspapers-com",
+  "name": "Newspapers.com",
+  "url": "https://www.newspapers.com/",
+  "countries": [
+   "US",
+   "CA"
+  ],
+  "types": [
+   "newspaper",
+   "obituary"
+  ],
+  "content": "fulltext",
+  "coverage": "Commercial US/Canada newspaper pages with OCR",
+  "login": "paid",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Ask the user to search '<surname>' plus town; obituaries name relatives and sometimes the Polish village."
+ },
+ {
+  "id": "ca-genealogie-quebec",
+  "name": "Genealogy Quebec / PRDH",
+  "url": "https://www.genealogiequebec.com/",
+  "countries": [
+   "CA"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index+scans",
+  "coverage": "Quebec parish records (mainly older French-Canadian lines)",
+  "login": "paid",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Ask the user; relevant to Polish families only for Quebec parish acts."
+ },
+ {
+  "id": "us-idnc",
+  "name": "Illinois Digital Newspaper Collections",
+  "url": "https://idnc.library.illinois.edu/",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "newspaper",
+   "obituary"
+  ],
+  "content": "fulltext",
+  "coverage": "Illinois newspapers",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Give the user the link; open it in their own browser. Automated access showed: Cloudflare 403 in curl; browser not tried.",
+  "access_note": "Cloudflare 403 in curl; browser not tried"
+ },
+ {
+  "id": "us-nys-historic-newspapers",
+  "name": "NYS Historic Newspapers",
+  "url": "https://nyshistoricnewspapers.org/",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "newspaper",
+   "obituary"
+  ],
+  "content": "fulltext",
+  "coverage": "New York State newspapers",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Give the user the link; open it in their own browser. Automated access showed: Cloudflare 403 in curl; browser not tried.",
+  "access_note": "Cloudflare 403 in curl; browser not tried"
+ },
+ {
+  "id": "us-catholic-cemeteries-chicago",
+  "name": "Catholic Cemeteries of Chicago burial search",
+  "url": "https://www.catholiccemeterieschicago.org/Burial/Access",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "cemetery",
+   "burial"
+  ],
+  "content": "index",
+  "coverage": "Archdiocese of Chicago burials",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Give the user the link; open it in their own browser. Automated access showed: Cloudflare 403 in curl; browser not tried.",
+  "access_note": "Cloudflare 403 in curl; browser not tried"
+ },
+ {
+  "id": "ca-bc-vital",
+  "name": "BC Archives genealogy search",
+  "url": "https://search-collections.royalbcmuseum.bc.ca/Genealogy",
+  "countries": [
+   "CA"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index+scans",
+  "coverage": "Provincial vital event genealogy index (not seen)",
+  "login": "none",
+  "automation": "manual",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "Ask the user to open it; automated access did not connect.",
+  "access_note": "timed out in curl (45 s) and browser (60 s)"
+ },
+ {
+  "id": "ca-sk-vital",
+  "name": "Saskatchewan eHealth genealogy index search",
+  "url": "https://genealogy.ehealthsask.ca/",
+  "countries": [
+   "CA"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index+scans",
+  "coverage": "Provincial vital event genealogy index (not seen)",
+  "login": "none",
+  "automation": "manual",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "Ask the user to open it; automated access did not connect.",
+  "access_note": "connection reset and 40 s timeout"
+ }
+]

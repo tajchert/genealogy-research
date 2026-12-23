@@ -1,0 +1,1130 @@
+[
+ {
+  "id": "gb-freebmd",
+  "name": "FreeBMD civil registration index",
+  "url": "https://www.freebmd.org.uk/cgi/search.pl",
+  "countries": [
+   "GB"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "England and Wales GRO birth, marriage and death index from 1837, volunteer transcription; years complete vary (check the site)",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Give the user the search page: set Type, surname, given name, district or county and the quarter range; tick phonetic search for Polish spellings.",
+  "access_note": "Terms forbid any program or front-end submitting searches: 'only permitted manually via the search page'.",
+  "robots": "/cgi/ disallowed for *",
+  "tricks": [
+   "Form also has spouse surname, mother's maiden surname, age at death, volume and page.",
+   "Note district, quarter, volume and page: they are what the GRO certificate order needs."
+  ]
+ },
+ {
+  "id": "gb-freecen",
+  "name": "FreeCEN census transcriptions",
+  "url": "https://www.freecen.org.uk/search_queries/new",
+  "countries": [
+   "GB"
+  ],
+  "types": [
+   "census"
+  ],
+  "content": "index",
+  "coverage": "UK census returns 1841-1911, partial coverage by county and year",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Give the user the search page: last name, first name, birth county, census county and year; widen with nearby places or fuzzy.",
+  "access_note": "Terms forbid any program or front-end submitting searches: 'only permitted manually via the search page'."
+ },
+ {
+  "id": "gb-freereg",
+  "name": "FreeREG parish register transcriptions",
+  "url": "https://www.freereg.org.uk/search_queries/new",
+  "countries": [
+   "GB"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "burial"
+  ],
+  "content": "index",
+  "coverage": "Baptisms, marriages and burials from UK parish and nonconformist registers, partial coverage",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Give the user the search page: name, county, place, record type (ba/ma/bu); 'include family members' also finds parents and witnesses.",
+  "access_note": "Terms forbid any program or front-end submitting searches: 'only permitted manually via the search page'."
+ },
+ {
+  "id": "gb-ukbmd-regional",
+  "name": "UKBMD and local BMD indexes (Lancashire, Cheshire, Yorkshire and others)",
+  "url": "https://www.ukbmd.org.uk/",
+  "countries": [
+   "GB"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "directory"
+  ],
+  "content": "finding-aid",
+  "coverage": "Links to local register office indexes from 1837; Lancashire BMD alone lists over 11 million births",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Pick the regional site (lancashirebmd.org.uk, yorkshirebmd.org.uk, cheshirebmd.org.uk) and use its birth, marriage or death search page; certificates are ordered from the local register office.",
+  "tricks": [
+   "The regional sites share one layout: birthsearch.php, marriagesearch.php, deathsearch.php; birthcov.php shows coverage."
+  ],
+  "access_note": "Search request not tested."
+ },
+ {
+  "id": "gb-lancashirebmd",
+  "name": "Lancashire BMD: birth index",
+  "url": "https://www.lancashirebmd.org.uk/birthsearch.php",
+  "countries": [
+   "GB"
+  ],
+  "types": [
+   "birth"
+  ],
+  "content": "index",
+  "coverage": "Lancashire local register office birth indexes from 1837, transcription still incomplete for some years",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "POST the search with the surname and one year_date[] per year; the page gives the total and lists missing years. Marriages and deaths have their own pages.",
+  "query": {
+   "url": "https://www.lancashirebmd.org.uk/birthsearch.php",
+   "method": "POST",
+   "body": "county=lancashire&lang=&year_date%5B%5D=1946&year_date%5B%5D=1947&year_date%5B%5D=1948&year_date%5B%5D=1949&year_date%5B%5D=1950&year_date%5B%5D=1951&year_date%5B%5D=1952&year_date%5B%5D=1953&year_date%5B%5D=1954&year_date%5B%5D=1955&year_date%5B%5D=1956&year_date%5B%5D=1957&year_date%5B%5D=1958&year_date%5B%5D=1959&year_date%5B%5D=1960&year_plus_minus_val=0&search_region%5B%5D=All&sort_by=alpha&search_district=all&surname={surname}&initial=&maiden_surname=&ignore_blank_mmn=no&ignore_flag=1&match=exact&csv_or_list=screen&submit=Display+Results"
+  },
+  "filters": [
+   {
+    "param": "year_date[]",
+    "does": "years, repeat the parameter; the example searches 1946-1960",
+    "values": "1837 onwards"
+   },
+   {
+    "param": "search_region[]",
+    "does": "register district",
+    "values": "All, BN (Blackburn), BL, BO (Bolton), ..."
+   },
+   {
+    "param": "match",
+    "does": "name matching",
+    "values": "exact, soundex, near, vague"
+   },
+   {
+    "param": "maiden_surname",
+    "does": "mother's maiden surname"
+   }
+  ],
+  "poland_tip": "Post-war births with a Polish surname; mother's maiden name leads to the parents' marriage.",
+  "access_note": "Indexes include births under 100 years ago: use only for the deceased. Marriage and death requests not tested.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "Total records matching[^0-9]{0,40}[1-9]"
+  }
+ },
+ {
+  "id": "gb-gro",
+  "name": "General Register Office certificate and index service",
+  "url": "https://www.gro.gov.uk/",
+  "countries": [
+   "GB"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "England and Wales civil registration from 1837",
+  "login": "paid",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "The user signs in, searches the birth or death index and orders a copy; give them year, quarter, district, volume and page.",
+  "access_note": "Free account to search, fee per copy (not tested)."
+ },
+ {
+  "id": "gb-probate-grants",
+  "name": "Find a will: probate grants and soldiers' wills (England and Wales)",
+  "url": "https://probatesearch.service.gov.uk/",
+  "countries": [
+   "GB"
+  ],
+  "types": [
+   "probate",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "England and Wales grants of probate and administration, digital index from 1996 by date of death",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET the query with header 'properties: *'; read surname, firstnames, date of death, registry and probate number from each entry; page with currentPageIndex.",
+  "query": {
+   "url": "https://probatesearch.service.gov.uk/api/csp/api/v1/search/pp/pp_mainstream_default_search/execute?pageProvider=pp_mainstream_default_search&currentPageIndex={page}&hmcts_grant_schema_grantdocTypeOf=1&hmcts_grant_schema_surname={surname}[[&hmcts_grant_schema_firstnames={given}]]",
+   "headers": {
+    "properties": "*"
+   },
+   "defaults": {
+    "page": "0"
+   }
+  },
+  "filters": [
+   {
+    "param": "hmcts_grant_schema_dateofdeath_min / _max",
+    "does": "date of death range",
+    "values": "ISO, e.g. 1996-01-01T00:00:00.000Z"
+   },
+   {
+    "param": "hmcts_grant_schema_dateofprobate_min / _max",
+    "does": "date of grant range"
+   },
+   {
+    "param": "hmcts_grant_schema_firstnames",
+    "does": "forenames"
+   },
+   {
+    "param": "pageSize",
+    "does": "results per page",
+    "values": "default 10, max 1000"
+   }
+  ],
+  "wildcards": "None: KOWALSK* and % return 0. Case-insensitive.",
+  "paging": "currentPageIndex from 0; resultsCount gives the total; limit 10000.",
+  "response": "JSON; fields under each entry's properties (hmctsgrant:...).",
+  "limits": "KOWALSKI 109, NOWAK 186 (Dec 2026).",
+  "licence": "Open Government Licence",
+  "test": {
+   "vars": {
+    "surname": "KOWALSKI"
+   },
+   "expect": "\"hmctsgrant:surname\"\\s*:\\s*\"(?i:kowalski)\""
+  }
+ },
+ {
+  "id": "gb-probate-calendar",
+  "name": "National Probate Calendar 1858-1995 (OCR text and free page PDFs)",
+  "url": "https://probatesearch.service.gov.uk/",
+  "countries": [
+   "GB"
+  ],
+  "types": [
+   "probate",
+   "death"
+  ],
+  "content": "fulltext",
+  "coverage": "England and Wales probate calendar pages 1858-1995: name, address, death date and place, executors",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Search one death/grant year at a time with the surname; read textract:docContent for the entry text, then GET the page PDF from /api/csp/nxfile/default/{uid}/file:content/{file name}.pdf.",
+  "query": {
+   "url": "https://probatesearch.service.gov.uk/api/csp/api/v1/search/pp/pp_cowindex_default_search/execute?pageProvider=pp_cowindex_default_search&currentPageIndex=0&hmcts_calendarindex_schema_year={from}&textract_schema_docContent={surname}",
+   "headers": {
+    "properties": "*"
+   },
+   "defaults": {
+    "from": "1950"
+   }
+  },
+  "response": "JSON; each entry is a whole calendar page, not a person.",
+  "tricks": [
+   "Entries name executors and administrators, often relatives.",
+   "The absolute hmcts.irm31-insight file URL in the data returns 401; use the relative /api/csp/nxfile path."
+  ],
+  "licence": "Open Government Licence",
+  "test": {
+   "vars": {
+    "surname": "KOWALSKI",
+    "from": "1950"
+   },
+   "expect": "KOWALSKI [A-Z][a-z]+ of "
+  }
+ },
+ {
+  "id": "gb-tna-discovery",
+  "name": "The National Archives Discovery: catalogue search API",
+  "url": "https://discovery.nationalarchives.gov.uk/",
+  "countries": [
+   "GB",
+   "PL"
+  ],
+  "types": [
+   "migration",
+   "naturalisation",
+   "military",
+   "court",
+   "finding-aid"
+  ],
+  "content": "finding-aid",
+  "coverage": "Catalogue of TNA and other UK archives; many item descriptions carry personal names",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET the query with the surname (no diacritics); narrow with sps.recordSeries, sps.heldByCode or dates; details at /API/records/v1/details/{id}, web page /details/r/{id}.",
+  "query": {
+   "url": "https://discovery.nationalarchives.gov.uk/API/search/records?sps.searchQuery={surname}&sps.resultsPageSize=30&sps.page={page}",
+   "defaults": {
+    "page": "1"
+   }
+  },
+  "filters": [
+   {
+    "param": "sps.recordSeries",
+    "does": "series; repeat for several",
+    "values": "HO 334, HO 405, HO 396, HO 409, HO 144"
+   },
+   {
+    "param": "sps.heldByCode",
+    "does": "holding archive",
+    "values": "TNA, OTH"
+   },
+   {
+    "param": "sps.departments",
+    "does": "department",
+    "values": "HO, ..."
+   },
+   {
+    "param": "sps.dateFrom / sps.dateTo",
+    "does": "covering dates",
+    "values": "YYYY-MM-DD"
+   },
+   {
+    "param": "sps.sortByOption",
+    "does": "sort",
+    "values": "DATE_ASCENDING"
+   }
+  ],
+  "wildcards": "Kowalsk* works; quote a full name for a phrase; AND works; diacritics folded (Wojcik = Wójcik).",
+  "paging": "sps.page; sps.resultsPageSize up to 1000.",
+  "response": "JSON count, records[] with reference, coveringDates, description, id.",
+  "limits": "Kowalski 339 records (Dec 2026).",
+  "licence": "Open Government Licence (catalogue data)",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"description\":\"[^\"]*Kowalski"
+  }
+ },
+ {
+  "id": "gb-tna-naturalisation",
+  "name": "TNA HO 334: naturalisation certificates",
+  "url": "https://discovery.nationalarchives.gov.uk/browse/r/h/C9143",
+  "countries": [
+   "GB",
+   "PL"
+  ],
+  "types": [
+   "naturalisation",
+   "migration"
+  ],
+  "content": "index",
+  "coverage": "Duplicate British naturalisation certificates; newer descriptions give date and place of birth, older ones country, residence, spouse",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Query the Discovery API with sps.recordSeries=HO 334; try the surname, then the Polish birth town (without diacritics).",
+  "query": {
+   "url": "https://discovery.nationalarchives.gov.uk/API/search/records?sps.searchQuery={surname}&sps.recordSeries=HO%20334&sps.resultsPageSize=100"
+  },
+  "tricks": [
+   "Description example: 'From Poland. Resident in Widnes, Lancashire. Wife's name ... Certificate AZ47501 issued 7 October 1948'.",
+   "A birth place works as the query: Zakopane gave 3 certificates."
+  ],
+  "limits": "Kowalski 144, Kowalsk* 161 (Dec 2026).",
+  "access_note": "Catalogue entry is free; the certificate image needs a copy order or visit.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "Naturalisation Certificate: [^.\"]*Kowalski"
+  }
+ },
+ {
+  "id": "gb-tna-aliens",
+  "name": "TNA HO 396 internee cards and HO 405 aliens' personal files",
+  "url": "https://discovery.nationalarchives.gov.uk/",
+  "countries": [
+   "GB",
+   "PL",
+   "DE",
+   "AT"
+  ],
+  "types": [
+   "migration",
+   "persecution",
+   "military"
+  ],
+  "content": "index",
+  "coverage": "HO 396 tribunal cards of 'enemy aliens' 1939-42 with birth date and place; HO 405 post-war aliens' files listed with initials and birth dates",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Query the Discovery API with both series; in HO 396 search by surname or by Polish birth place.",
+  "query": {
+   "url": "https://discovery.nationalarchives.gov.uk/API/search/records?sps.searchQuery={surname}&sps.recordSeries=HO%20396&sps.recordSeries=HO%20405&sps.resultsPageSize=100"
+  },
+  "tricks": [
+   "HO 396 place search works: 'Tarnow' gave 69 cards."
+  ],
+  "access_note": "Some files are closed; sps.closureStatuses=O keeps open ones.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"description\":\"[^\"]*Kowalski"
+  }
+ },
+ {
+  "id": "gb-gazette",
+  "name": "The Gazette (London, Edinburgh, Belfast): notices data API",
+  "url": "https://www.thegazette.co.uk/all-notices/notice",
+  "countries": [
+   "GB"
+  ],
+  "types": [
+   "naturalisation",
+   "probate",
+   "military",
+   "obituary"
+  ],
+  "content": "fulltext",
+  "coverage": "Official notices incl. naturalisation lists, deceased estates, military awards and commissions",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET data.json with text and a publication date range; open the notice PDF link for the entry. Wait 10 s between requests (robots Crawl-delay).",
+  "query": {
+   "url": "https://www.thegazette.co.uk/all-notices/notice/data.json?text={surname}[[&start-publish-date={from}]][[&end-publish-date={to}]]&results-page={page}&results-page-size=100",
+   "defaults": {
+    "page": "1"
+   }
+  },
+  "filters": [
+   {
+    "param": "noticetypes",
+    "does": "notice type",
+    "values": "2903 = deceased estates"
+   }
+  ],
+  "paging": "results-page; results-page-size up to 100; total in f:total.",
+  "response": "JSON entry[] with published, content snippet, PDF link.",
+  "limits": "Kowalski 973 notices, 85 in 1946-1960 (Dec 2026).",
+  "robots": "Crawl-delay 10",
+  "licence": "Open Government Licence",
+  "tricks": [
+   "Naturalisation lists read 'Surname, Forename; Poland; occupation; address. date'.",
+   "Add \"Poland\" to the text for a common surname."
+  ],
+  "poland_tip": "Gives country, occupation and address, not birth place; take the name and date to HO 334.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski",
+    "from": "1946-01-01",
+    "to": "1960-12-31"
+   },
+   "expect": "class=.{0,3}highlight[^>]*>Kowalski"
+  }
+ },
+ {
+  "id": "gb-cwgc",
+  "name": "Commonwealth War Graves Commission casualty search",
+  "url": "https://www.cwgc.org/find-records/find-war-dead/",
+  "countries": [
+   "*",
+   "GB",
+   "PL"
+  ],
+  "types": [
+   "military",
+   "death",
+   "cemetery",
+   "burial"
+  ],
+  "content": "index",
+  "coverage": "Commonwealth war dead of both world wars, and Polish servicemen recorded as non-Commonwealth burials in CWGC care",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "Open the search-results URL with Surname and Tab=exact in a real browser; add ServedWith=Polish for Polish forces; read rank, service number, cemetery and grave.",
+  "query": {
+   "url": "https://www.cwgc.org/find-records/find-war-dead/search-results/?Surname={surname}&Tab=exact&Size=50&Page={page}",
+   "defaults": {
+    "page": "1"
+   }
+  },
+  "filters": [
+   {
+    "param": "ServedWith",
+    "does": "force",
+    "values": "Polish, ..."
+   },
+   {
+    "param": "Tab",
+    "does": "match mode",
+    "values": "exact, close, all"
+   },
+   {
+    "param": "Size",
+    "does": "page size",
+    "values": "10, 20, 50, 100"
+   }
+  ],
+  "access_note": "curl gets 403 (bot challenge); a normal browser loads it. A 'download all results' link exists (not tested)."
+ },
+ {
+  "id": "gb-listakrzystka",
+  "name": "Krzystek's List: Polish Air Force personnel in Britain 1940-47",
+  "url": "https://listakrzystka.pl/en/",
+  "countries": [
+   "PL",
+   "GB"
+  ],
+  "types": [
+   "military"
+  ],
+  "content": "index",
+  "coverage": "Polish Air Force personnel with service number, rank, trade and date of birth",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET ?s=surname; each result heading is a person, followed by service number, rank, trade and birth date; page with /en/page/N/?s=.",
+  "query": {
+   "url": "https://listakrzystka.pl/en/?s={surname}"
+  },
+  "paging": "10 per page: /en/page/2/?s=",
+  "tricks": [
+   "Former surnames in brackets also match."
+  ],
+  "poland_tip": "Date of birth identifies the parish record to look for; service number is the key for a service-record request.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "blog-thumbnail-title[\\s\\S]{0,300}?Kowalski"
+  }
+ },
+ {
+  "id": "gb-tna-polish-resettlement",
+  "name": "TNA WO 315 / AST 18: Polish Resettlement Corps records",
+  "url": "https://discovery.nationalarchives.gov.uk/details/r/C14519",
+  "countries": [
+   "GB",
+   "PL"
+  ],
+  "types": [
+   "military",
+   "migration"
+  ],
+  "content": "finding-aid",
+  "coverage": "War Office (Polish Section) records of Polish forces and the Resettlement Corps from 1946; Assistance Board resettlement files",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Browse the series in Discovery; for one person's service record the family applies to the Ministry of Defence (check the current procedure on gov.uk).",
+  "access_note": "Name searches in WO 315 returned 0; files are by subject."
+ },
+ {
+  "id": "gb-lives-ww1",
+  "name": "Lives of the First World War (IWM)",
+  "url": "https://livesofthefirstworldwar.iwm.org.uk/",
+  "countries": [
+   "GB"
+  ],
+  "types": [
+   "military"
+  ],
+  "content": "index",
+  "coverage": "Life stories of people from Britain and the Commonwealth who served in 1914-18",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Give the user the site to search by name.",
+  "access_note": "curl gets 403; loads in a browser, but guessed search URLs showed 0 results. Search not verified."
+ },
+ {
+  "id": "gb-deceasedonline",
+  "name": "Deceased Online burial and cremation records",
+  "url": "https://www.deceasedonline.com/",
+  "countries": [
+   "GB",
+   "IE"
+  ],
+  "types": [
+   "burial",
+   "cemetery",
+   "death"
+  ],
+  "content": "index+scans",
+  "coverage": "Council burial and cremation registers for participating UK and Irish authorities",
+  "login": "partial",
+  "automation": "http",
+  "status": "partial",
+  "checked": "2026-12",
+  "recipe": "GET dec_search.php with s=surname to learn the record count; the user needs an account to see entries.",
+  "query": {
+   "url": "https://www.deceasedonline.com/dec_search.php?n=&l=&a=&s={surname}[[&f={given}]][[&b={from}]][[&e={to}]]"
+  },
+  "access_note": "Without login only the number of matches is shown; records are paid.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "found <strong>[1-9][0-9,]*</strong> records"
+  }
+ },
+ {
+  "id": "gb-gravestonephotos",
+  "name": "Gravestone Photographic Resource",
+  "url": "https://www.gravestonephotos.com/",
+  "countries": [
+   "GB",
+   "*"
+  ],
+  "types": [
+   "cemetery",
+   "burial",
+   "death"
+  ],
+  "content": "index+scans",
+  "coverage": "Photographed and transcribed headstones, mostly UK and Australia",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "POST the full-name search; rows give names, age, death date, cemetery and grave id.",
+  "query": {
+   "url": "https://www.gravestonephotos.com/search/fullnamesearch.php",
+   "method": "POST",
+   "body": "surname={surname}&search=Full+name&exactforename=no&exactsurname=yes[[&forename={given}]]"
+  },
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "[1-9][0-9]* names found"
+  }
+ },
+ {
+  "id": "ie-historicgraves",
+  "name": "Historic Graves (Ireland)",
+  "url": "https://historicgraves.com/graves-search",
+  "countries": [
+   "IE",
+   "GB"
+  ],
+  "types": [
+   "cemetery",
+   "burial",
+   "death"
+  ],
+  "content": "index+scans",
+  "coverage": "Community-surveyed Irish graveyards with photos",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET graves-search with field_surname1_value; follow the grave code link for the photo.",
+  "query": {
+   "url": "https://historicgraves.com/graves-search?field_surname1_value={surname}"
+  },
+  "test": {
+   "vars": {
+    "surname": "Murphy"
+   },
+   "expect": "field-item even\\\\u0022\\\\u003EMurphy"
+  }
+ },
+ {
+  "id": "gb-belfast-burials",
+  "name": "Belfast City Council burial records",
+  "url": "https://www.belfastcity.gov.uk/births-deaths-and-ceremonies/burial-records/search-for-a-burial-record",
+  "countries": [
+   "GB"
+  ],
+  "types": [
+   "burial",
+   "cemetery"
+  ],
+  "content": "index",
+  "coverage": "Belfast council cemeteries, Belfast City Cemetery from 1869",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Give the user the online search (forename, surname, year).",
+  "robots": "closed: online.belfastcity.gov.uk disallows all",
+  "access_note": "Robots closed; not tested."
+ },
+ {
+  "id": "ie-census-1901-1911",
+  "name": "National Archives of Ireland: census 1901 and 1911 API",
+  "url": "https://nationalarchives.ie/collections/search-the-census/",
+  "countries": [
+   "IE",
+   "GB"
+  ],
+  "types": [
+   "census"
+  ],
+  "content": "index+scans",
+  "coverage": "All 32 counties, 1901 and 1911, household returns with form images; fragments of 1821-1851",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET the query with surname and census_year; narrow by firstname and county; form images are PDFs at /census/image/{name}.pdf.",
+  "query": {
+   "url": "https://api-census.nationalarchives.ie/census/query?surname={surname}[[&firstname={given}]][[&county={place}]][[&census_year={from}]]&limit=100"
+  },
+  "filters": [
+   {
+    "param": "surname__icontains",
+    "does": "substring match"
+   },
+   {
+    "param": "firstname / county",
+    "does": "exact, case-insensitive"
+   },
+   {
+    "param": "age__gte / age__lte",
+    "does": "age range"
+   },
+   {
+    "param": "birthplace, birthplace__icontains",
+    "does": "place of birth",
+    "values": "Poland 191 exact, 269 containing"
+   },
+   {
+    "param": "census_year",
+    "does": "year",
+    "values": "1901, 1911"
+   }
+  ],
+  "wildcards": "None; use surname__icontains.",
+  "paging": "limit up to 1000, offset; meta.count is the total.",
+  "response": "JSON results[]: townland, age, relation_to_head, religion, birthplace, images[].url.",
+  "limits": "Kelly 92318 rows (Dec 2026).",
+  "robots": "Crawl-delay 1",
+  "tricks": [
+   "1821-1851 fragments: /census/query_c19?surname=.",
+   "Image URL redirects to a signed file URL; follow redirects."
+  ],
+  "test": {
+   "vars": {
+    "surname": "Kelly"
+   },
+   "expect": "\"surname\":\\s*\"Kelly\""
+  }
+ },
+ {
+  "id": "ie-census-1926",
+  "name": "National Archives of Ireland: census 1926 API",
+  "url": "https://nationalarchives.ie/",
+  "countries": [
+   "IE"
+  ],
+  "types": [
+   "census"
+  ],
+  "content": "index+scans",
+  "coverage": "Irish Free State (26 counties) census of 1926",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET query_c26a with surname, first_name and county.",
+  "query": {
+   "url": "https://c26-api.nationalarchives.ie/api/census/query_c26a?surname={surname}[[&first_name={given}]][[&county={place}]]&limit=100"
+  },
+  "filters": [
+   {
+    "param": "first_name",
+    "does": "forename (not 'firstname' as in 1901/1911)"
+   },
+   {
+    "param": "county",
+    "does": "county"
+   }
+  ],
+  "paging": "limit, offset.",
+  "limits": "Kelly 37468 (Dec 2026).",
+  "robots": "Crawl-delay 6",
+  "access_note": "May list people born less than 100 years ago: use only for the deceased.",
+  "test": {
+   "vars": {
+    "surname": "Kelly"
+   },
+   "expect": "\"surname\":\\s*\"Kelly\""
+  }
+ },
+ {
+  "id": "ie-irishgenealogy",
+  "name": "IrishGenealogy.ie civil and church records",
+  "url": "https://www.irishgenealogy.ie/",
+  "countries": [
+   "IE"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index+scans",
+  "coverage": "Irish civil registration images and some church registers (Dublin, Kerry, Cork and others)",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Give the user the site; they pass the check and search by name.",
+  "access_note": "Cloudflare check in curl and browser."
+ },
+ {
+  "id": "ie-nli-registers",
+  "name": "National Library of Ireland: Catholic parish registers",
+  "url": "https://registers.nli.ie/",
+  "countries": [
+   "IE"
+  ],
+  "types": [
+   "birth",
+   "marriage"
+  ],
+  "content": "scans",
+  "coverage": "Microfilm images of Catholic parish registers up to about 1880, no name index",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Give the user the site; browse by parish and date.",
+  "robots": "closed: robots.txt disallows Claude-User",
+  "access_note": "Not fetched."
+ },
+ {
+  "id": "ie-griffiths",
+  "name": "Griffith's Valuation (Libraries Ireland / AskAboutIreland)",
+  "url": "https://griffiths.librariesireland.ie/",
+  "countries": [
+   "IE",
+   "GB"
+  ],
+  "types": [
+   "land",
+   "directory"
+  ],
+  "content": "index+scans",
+  "coverage": "Property valuation of all Ireland, mid 19th century, by occupier",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Give the user the site; search by surname and county or parish.",
+  "access_note": "JavaScript app; search not tested."
+ },
+ {
+  "id": "gb-proni-covenant",
+  "name": "PRONI: Ulster Covenant 1912 signatures",
+  "url": "https://apps.proni.gov.uk/UlsterCovenant/Search.aspx",
+  "countries": [
+   "GB",
+   "IE"
+  ],
+  "types": [
+   "directory"
+  ],
+  "content": "index+scans",
+  "coverage": "Signatories of the 1912 Covenant and Declaration with address and signature image",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET the form to take the three hidden ASP.NET fields, then POST surname (and forename) in the same session.",
+  "query": {
+   "steps": [
+    {
+     "url": "https://apps.proni.gov.uk/UlsterCovenant/Search.aspx",
+     "grab": {
+      "__VIEWSTATE": "id=\"__VIEWSTATE\" value=\"([^\"]*)\"",
+      "__VIEWSTATEGENERATOR": "id=\"__VIEWSTATEGENERATOR\" value=\"([^\"]*)\"",
+      "__EVENTVALIDATION": "id=\"__EVENTVALIDATION\" value=\"([^\"]*)\""
+     }
+    }
+   ],
+   "url": "https://apps.proni.gov.uk/UlsterCovenant/Search.aspx",
+   "method": "POST",
+   "body": "__VIEWSTATE={__VIEWSTATE}&__VIEWSTATEGENERATOR={__VIEWSTATEGENERATOR}&__EVENTVALIDATION={__EVENTVALIDATION}&_ctl0%3Acontent%3Asurname={surname}[[&_ctl0%3Acontent%3Aforename={given}]]&_ctl0%3Acontent%3Agender=B&_ctl0%3Acontent%3AfindButton=Search"
+  },
+  "test": {
+   "vars": {
+    "surname": "Craig"
+   },
+   "expect": "<td>Craig</td><td>"
+  }
+ },
+ {
+  "id": "gb-proni-wills",
+  "name": "PRONI Will Calendars",
+  "url": "https://apps.proni.gov.uk/WillsCalendar_IE/WillsSearch.aspx",
+  "countries": [
+   "GB",
+   "IE"
+  ],
+  "types": [
+   "probate",
+   "death"
+  ],
+  "content": "index+scans",
+  "coverage": "Will calendar entries of the Northern Ireland probate registries and earlier Irish ones",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "In a browser fill #ctl00_ContentPlaceHolder1_txtSurname, click #ctl00_ContentPlaceHolder1_btnSearch, wait for WillsSearchResults.aspx.",
+  "tricks": [
+   "Results list surname, forename, death and grant dates, abstract and image link; Wilson gave 3725.",
+   "Form also filters by forename, registry and date ranges. A plain HTTP POST only returns the wait page."
+  ]
+ },
+ {
+  "id": "gb-groni",
+  "name": "GRONI: General Register Office Northern Ireland",
+  "url": "https://geni.nidirect.gov.uk/",
+  "countries": [
+   "GB"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index+scans",
+  "coverage": "Northern Ireland civil records (historic births, marriages, deaths)",
+  "login": "paid",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "The user registers and buys credits to search and view.",
+  "access_note": "Paid; not tested."
+ },
+ {
+  "id": "gb-scotlandspeople",
+  "name": "ScotlandsPeople (official Scottish records)",
+  "url": "https://www.scotlandspeople.gov.uk/",
+  "countries": [
+   "GB"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census",
+   "probate"
+  ],
+  "content": "index+scans",
+  "coverage": "Scottish statutory registers from 1855, church registers, census, wills",
+  "login": "paid",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "The user searches with an account and buys credits to view images; post-war Polish marriages and deaths are here.",
+  "access_note": "Paid images; not tested."
+ },
+ {
+  "id": "gb-scottishindexes",
+  "name": "Scottish Indexes",
+  "url": "https://www.scottishindexes.com/search.aspx",
+  "countries": [
+   "GB"
+  ],
+  "types": [
+   "birth",
+   "death",
+   "court",
+   "census"
+  ],
+  "content": "index",
+  "coverage": "Volunteer indexes of Scottish paternity cases, prison, mental health and other records",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Give the user the search page; use * and ? wildcards, or pick one record set for a common name.",
+  "wildcards": "* any run of characters, ? one character (site help page).",
+  "access_note": "Search request not tested."
+ },
+ {
+  "id": "im-imuseum",
+  "name": "iMuseum (Manx National Heritage)",
+  "url": "https://imuseum.im/",
+  "countries": [
+   "IM"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "newspaper",
+   "census"
+  ],
+  "content": "index+scans",
+  "coverage": "Isle of Man newspapers, BMD and other collections",
+  "login": "partial",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Give the user the site to search by name.",
+  "access_note": "Not tested; internment of aliens on Man is also covered by TNA HO 396."
+ },
+ {
+  "id": "je-jersey-heritage",
+  "name": "Jersey Heritage catalogue",
+  "url": "https://catalogue.jerseyheritage.org/",
+  "countries": [
+   "JE"
+  ],
+  "types": [
+   "migration",
+   "birth",
+   "death"
+  ],
+  "content": "finding-aid",
+  "coverage": "Jersey archive catalogue incl. occupation-era registration cards",
+  "login": "partial",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Give the user the catalogue to search by name.",
+  "access_note": "Cloudflare check in curl and browser."
+ },
+ {
+  "id": "gb-oldbailey",
+  "name": "Old Bailey Proceedings API",
+  "url": "https://www.oldbaileyonline.org/",
+  "countries": [
+   "GB"
+  ],
+  "types": [
+   "court"
+  ],
+  "content": "fulltext",
+  "coverage": "Trials at London's Central Criminal Court 1674-1913",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET the data API with text=; page with from and size.",
+  "query": {
+   "url": "https://www.dhi.ac.uk/api/data/oldbailey_record?text={surname}&from=0&size=10"
+  },
+  "paging": "from, size; total in hits.total.",
+  "limits": "text=Poland 2990.",
+  "tricks": [
+   "A name= parameter is ignored; use text=.",
+   "One record: /api/data/oldbailey_record_single?idkey=..."
+  ],
+  "test": {
+   "vars": {
+    "surname": "Lipski"
+   },
+   "expect": "\"idkey\""
+  }
+ },
+ {
+  "id": "gb-welsh-newspapers",
+  "name": "Welsh Newspapers Online (National Library of Wales)",
+  "url": "https://newspapers.library.wales/",
+  "countries": [
+   "GB"
+  ],
+  "types": [
+   "newspaper",
+   "obituary"
+  ],
+  "content": "fulltext",
+  "coverage": "Welsh newspapers to about 1919, free",
+  "login": "none",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Give the user the site to search by name.",
+  "access_note": "Cloudflare check in curl and browser (journals.library.wales too)."
+ },
+ {
+  "id": "gb-bna",
+  "name": "British Newspaper Archive",
+  "url": "https://www.britishnewspaperarchive.co.uk/",
+  "countries": [
+   "GB",
+   "IE"
+  ],
+  "types": [
+   "newspaper",
+   "obituary"
+  ],
+  "content": "fulltext",
+  "coverage": "British and Irish newspapers",
+  "login": "paid",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2026-12",
+  "recipe": "Give the user the site; search, then subscription to read.",
+  "access_note": "Bot check page in the browser, curl gets 403; reading is paid."
+ },
+ {
+  "id": "gb-paid-aggregators",
+  "name": "Findmypast, Ancestry, Irish Newspaper Archives",
+  "url": "https://www.findmypast.co.uk/",
+  "countries": [
+   "GB",
+   "IE"
+  ],
+  "types": [
+   "migration",
+   "census",
+   "birth",
+   "marriage",
+   "death",
+   "newspaper"
+  ],
+  "content": "index+scans",
+  "coverage": "Outgoing and incoming passenger lists, 1939 Register, parish registers, Irish newspapers",
+  "login": "paid",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "List the exact name, years and record set wanted and let the user search with their subscription or at a library.",
+  "access_note": "Paid; not tested."
+ }
+]
