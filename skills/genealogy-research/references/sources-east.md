@@ -2,6 +2,7 @@
 
 Contents: Ukraine · Belarus · Lithuania · Latvia · Estonia · Russia / USSR · 20th-century
 repression & war databases · Jewish lines. Status checked December 2026.
+Tested search routes: `sources-east-automation.md`.
 
 ## Ukraine (East Galicia, Volhynia, Podolia, Kyiv gov.)
 
@@ -17,8 +18,8 @@ repression & war databases · Jewish lines. Status checked December 2026.
   (fond 618 op. 2 Roman Catholic, fond 201 Greek Catholic) are fetchable; DATO (Ternopil) Greek Catholic
   books are probably fond 487.
 - **Alex Krakovsky's uploads**: millions of archive scans since 2017 on Wikimedia projects (uk.wikisource
-  "Архів:" pages / Commons). The MediaWiki API was refused from the sandbox in real sessions — use the
-  browser or give the user the link.
+  "Архів:" pages / Commons). The MediaWiki API answers an honest User-Agent
+  (`record_sources.py`: ua-wikisource, ua-commons-files); where it is refused, use the browser.
 - **FamilySearch**: Lviv metrical books 1786–1937 (from the State Archives of Lviv Oblast), Poltava 1741–1937,
   Cherkasy 1734–1930 (5M+ records indexed), Odesa 1780–1898, Mykolaiv 1790–1917, Zhytomyr and more.
 - **Geneteka Ukraina** section (w=21uk) and **Gesher Galicia**.

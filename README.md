@@ -123,6 +123,8 @@ skills/genealogy-research/
 │   ├── sources-east.md              # Ukraine, Belarus, Baltics, Russia, Jewish lines
 │   ├── sources-germany-central.md   # German, Czech, Austrian, Slovak/Hungarian lines
 │   ├── sources-france.md            # Polish emigrants to France and Belgium
+│   ├── sources-catalogue.md         # sources outside Poland: how to query them, which guide to open
+│   ├── sources-<region>.md          # ten tested regional guides, from Czech lands to Oceania
 │   ├── search-recipes.md            # tool routing, Geneteka hand-off, name variants
 │   ├── scan-viewers.md              # reading scans in the browser
 │   ├── reading-records.md           # formats by era, vocabulary, place-name ambiguity
@@ -133,6 +135,7 @@ skills/genealogy-research/
 │   ├── model-choice.md              # which model/effort reads scans best (ranking, run times)
 │   └── ai-tools.md                  # Gramps/GEDCOM/WikiTree MCP servers
 ├── scripts/                 # Python 3, standard library only (extras optional)
+├── assets/sources/          # catalogue of record sources worldwide (JSON, one file per region)
 └── assets/browser/          # JS helpers for archive scan viewers
 
 skills/old-photo-search/
@@ -156,6 +159,7 @@ skills/newspaper-archive-search/
 | `findings_to_xlsx.py` | Builds the findings workbook (People, Records, Research log, To-do, Assumptions) |
 | `geneteka_url.py` | Generates numbered Geneteka search links for you to open |
 | `parse_geneteka_pdf.py` | Parses your Geneteka print-to-PDFs back into rows |
+| `record_sources.py` | Finds and queries record sources outside Poland (births, marriages, deaths, cemeteries, migration, war and persecution), most without an account; `--check` re-tests them live |
 | `record_access.py` | Says whether a record is archival or still at the civil registry, and who may order it |
 | `gedcom_photos.py` | Lists photos attached in a GEDCOM export, with the people on them |
 

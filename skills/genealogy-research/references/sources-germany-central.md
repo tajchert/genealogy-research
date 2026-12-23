@@ -2,6 +2,7 @@
 
 Contents: Germany (church books · civil records of the former East · finding aids & APIs · place tools ·
 military & WWII) · Czech lands · Austria · Slovakia & Hungary. Status checked December 2026.
+Tested search routes: `sources-germany-swiss.md`, `sources-habsburg.md`.
 
 ## Germany
 
@@ -61,7 +62,7 @@ military & WWII) · Czech lands · Austria · Slovakia & Hungary. Status checked
 
 Almost all pre-1900 parish registers (matriky) are online, one portal per regional archive:
 SOA Praha (ebadatelna.soapraha.cz), SOA Zámrsk (East Bohemia), SOA Třeboň (South Bohemia, "Digi"),
-SOA Litoměřice (North), SOA Plzeň (Porta fontium, portafontium.cz), MZA Brno (actapublica.eu),
+SOA Litoměřice (North), SOA Plzeň (Porta fontium, portafontium.eu), MZA Brno (mza.cz/actapublica),
 ZA Opava (Czech Silesia — useful for the Cieszyn area). Jewish registers for the whole country at the
 National Archives (badatelna.eu). Latin, German or Czech, often with indexes.
 

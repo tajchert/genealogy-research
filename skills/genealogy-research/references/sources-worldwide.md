@@ -59,7 +59,7 @@ History: departure lists (Bremen mostly destroyed, Hamburg largely complete) and
 Canada, Brazil, Argentina) are separate. Poles appear as Russian, Austrian or German subjects before 1918.
 
 Search first:
-1. `int-ellis-island` (browser): surname plus years, then `exact_match_last=1`. Only 2000 rows are shown.
+1. `us-ellis-arrivals` (browser): surname plus years, exact match on. Only 2000 rows are shown.
 2. `de-ancestry-hamburg-lists` (paid) and `de-bremen-passenger` for departures.
 3. Destination-country guide for naturalisation and arrivals (`sources-*.md`).
 4. `no-norwayheritage` only for routes through Scandinavia; `matchType` is required.

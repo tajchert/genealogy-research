@@ -1,6 +1,6 @@
 # France (and Polish emigrants there)
 
-Status checked December 2026.
+Status checked December 2026. Tested search routes: `sources-benelux-france.md`.
 
 ## Core records
 
@@ -34,7 +34,7 @@ Status checked December 2026.
 
 ## Military
 
-- **Mémoire des hommes** (memoiredeshommes.sga.defense.gouv.fr): "Morts pour la France" WWI/WWII, incl.
+- **Mémoire des hommes** (memoiredeshommes.defense.gouv.fr): "Morts pour la France" WWI/WWII, incl.
   foreign volunteers; also records of the **Polish Army in France (Haller's Army, 1917–19)** — many
   volunteers came from the US and Canada.
 
@@ -67,5 +67,5 @@ Status checked December 2026.
 
 ## Belgium & Netherlands (often on the same migration path)
 
-- Belgian State Archives (search.arch.be) and **Open Archives** (openarchieven.nl — free REST API) for
+- Belgian State Archives (agatha.arch.be) and **Open Archives** (openarchieven.nl — free REST API) for
   Poles in Limburg/Liège mines and Dutch Limburg.

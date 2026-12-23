@@ -428,43 +428,6 @@
   "poland_tip": "Testimonies name residents of the witness's village and give the witness's age and residence."
  },
  {
-  "id": "int-ellis-island",
-  "name": "Statue of Liberty - Ellis Island passenger search",
-  "url": "https://www.statueofliberty.org/discover/heritagesearch/",
-  "countries": [
-   "US",
-   "PL"
-  ],
-  "types": [
-   "migration"
-  ],
-  "content": "index",
-  "coverage": "Arrivals in New York and other US ports, 1820-1957 and later.",
-  "login": "partial",
-  "automation": "browser",
-  "status": "verified",
-  "checked": "2026-12",
-  "recipe": "Open the arrival-result URL with last_name, first_name, arrival_year_from/to and exact_match_last=1; read name, arrival date and last residence from the list.",
-  "query": {
-   "url": "https://www.statueofliberty.org/arrival-result/?last_name={surname}[[&first_name={given}]]&exact_match_last=1&arrival_year_from={from}&arrival_year_to={to}",
-   "defaults": {
-    "from": "1820",
-    "to": "1957"
-   }
-  },
-  "filters": [
-   {
-    "param": "birth_year_from, birth_year_to, residence_place, ship_name, sex, arrival_location_us, exact_match_first",
-    "does": "form fields (not all tested)"
-   }
-  ],
-  "limits": "Only the first 2000 records are shown, so always add a given name or years. Manifest images may need a free account.",
-  "tricks": [
-   "Kowalski, all years: 18,572; Jan Kowalski exact 1900-1914: 885."
-  ],
-  "poland_tip": "Last residence is spelled by the clerk and often gives only the partition ('Russia')."
- },
- {
   "id": "no-norwayheritage",
   "name": "Norway Heritage passenger lists",
   "url": "https://www.norwayheritage.com/emigration/passengers/advanced/passengerlist/",

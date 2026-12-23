@@ -10,6 +10,9 @@ hand the step to the user with a link.
 
 ## 1. Tool routing
 
+Outside Poland start with `sources-catalogue.md`: tested sources worldwide, with queries `record_sources.py` runs.
+The table below covers the sites used most from Polish research.
+
 WebFetch = WebFetch or a web-only helper. Browser = the built-in browser / Claude in Chrome with
 JavaScript. User = only the person can do it (login, CAPTCHA, human-paced search). Bash/curl: this
 environment may reach only allowlisted hosts (in one session GitHub raw and PyPI worked — e.g. historical
@@ -29,21 +32,21 @@ fonds, and use the portals for names. A compressed PDF the fetch tool can't read
 | FamilySearch images / records | ✗ (robots) | ✓ after login | login | Padlocked films = FamilySearch centre only |
 | AGAD inventories | ✓ XML (`agad.gov.pl/inwentarze/KLwo301new.xml` and siblings) | ✓ | | Tells which books exist |
 | TsDIAL catalogue PDFs | ✓ | | | Fond 618 op. 2 Roman Catholic; fond 201 Greek Catholic |
-| des.genealogy.net | ✓ `search/allProjects?lastname=X` (GET) | | | Form ignores other GET params |
+| des.genealogy.net | ✓ GET | | | `record_sources.py --show de-des-all`: `firstname` and `page` work, project searches take more fields |
 | IPN inventory | ✓ via `site:inwentarz.ipn.gov.pl` search + `/print/pdf/node/<id>` | | | |
 | Indeks Represjonowanych | ✗ | ✓ (JS search) | | Host `indeksrepresjonowanych.pl` |
 | straty.pl | ✗ | ✓ in-page POST (§7) | | |
 | Arolsen | finding-aid pages `/en/archive/<sig>` ✓ | ✓ name index | accept terms for documents | |
 | OBD Memorial / Pamyat Naroda | ✗ | ✓ (may hang) | | |
 | grobonet (grave finders) | ✗ | ✓ | CAPTCHA after bursts | e.g. `siedlce.grobonet.com/wyszukiwarka/wyniki?name=` |
-| BillionGraves / Find a Grave | ✗ / partly | ✓ | | |
+| BillionGraves / Find a Grave | ✗ (robots names Claude-User) | only in `ignore` mode | ✓ link | |
 | BBC dLibra (Bialska Biblioteka Cyfrowa) | single PDFs ✓, search ✗ | ✓ | | Parish originals for Biała |
 | bazhum.muzhp.pl, repozytorium.uwb.edu.pl | ✓ PDFs | | | Local history articles |
 | Polona, MBC, PBC, Lubelska BC | ✗ | ✓ | | |
 | MyHeritage, Geni, moikrewni, forebears | ✗ bot wall | ✓ partly | | Leads only |
-| WikiTree site & API | ✗ (refused) | try | | Despite the public API |
-| GOV / GenWiki / GEDBAS | ✗ (bot protection) | ✓ | | API exists but blocked from the sandbox |
-| Krakovsky uploads (uk.wikisource) | ✗ (refused) | ✓ | | |
+| WikiTree API | ✓ with an honest User-Agent | ✓ | | `record_sources.py --show int-wikitree`; a sandbox may refuse the host |
+| GOV / GenWiki / GEDBAS | GOV `/api/` and GEDBAS ✓; GOV pages and GenWiki ✗ | ✓ | | `record_sources.py --show de-gov`, `de-gedbas` |
+| Krakovsky uploads (uk.wikisource) | ✓ MediaWiki API | ✓ | | `record_sources.py --show ua-wikisource` |
 | Lubgens, SGGEE | ✗ | ✓ | | |
 | nashipredki.com, Yandex Archive | ✓ / ✗ | ✓ | | Moscow archive inventories, handwriting-search |
 | nazwiska-polskie.pl | ✓ | | | Surname distribution — origin heuristic |
@@ -178,15 +181,17 @@ Geneo (JZI), Galicia Genealogy: each has its own form — browser, or give the u
 
 ## 9. Sources with real APIs
 
+Ids in the last column are for `record_sources.py`; about a hundred more are in the catalogue.
+
 | Source | Endpoint | Reality check |
 |---|---|---|
 | Deutsche Digitale Bibliothek / Archivportal-D | `https://api.deutsche-digitale-bibliothek.de/2/q/openapi` (free key) | Untested from the sandbox |
 | Gallica (BnF) | `https://gallica.bnf.fr/SRU?version=1.2&operation=searchRetrieve&query=(gallica all "Nowak")`; IIIF manifests | Untested from the sandbox |
-| INSEE deaths (France, 1970+) | deces.matchid.io (UI + API) | Untested from the sandbox |
-| Open Archives (NL/BE/DE) | openarchieven.nl API, OAI-PMH | Untested from the sandbox |
-| GOV gazetteer | webservice / LOD | **Blocked** from the sandbox (bot protection) — browser |
-| WikiTree | public read-only API | **Refused** from the sandbox in two sessions — browser or user |
-| Krakovsky scans (Wikimedia) | MediaWiki API | **Refused** from the sandbox — browser |
+| INSEE deaths (France, 1970+) | deces.matchid.io (UI + API) | Works: `fr-matchid` |
+| Open Archives (NL/BE/DE) | openarchieven.nl API | Works: `nl-openarchives` |
+| GOV gazetteer | gov.genealogy.net/api/ | Works: `de-gov` |
+| WikiTree | public read-only API | Works: `int-wikitree` |
+| Krakovsky scans (Wikimedia) | MediaWiki API | Works: `ua-wikisource`, `ua-commons-files` |
 
 ## 10. Bot checks and politeness
 
