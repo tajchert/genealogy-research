@@ -5,6 +5,7 @@ docstrings (checked Dec 2026).
 """
 import contextlib
 import io
+import tempfile
 import unittest
 
 from harness import portal
@@ -260,9 +261,10 @@ class PostFilterRunnerTest(unittest.TestCase):
         ns.pc.select_portals = lambda kind, spec: {"fake": Fake()}
         try:
             out = io.StringIO()
-            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            with tempfile.TemporaryDirectory() as texts, contextlib.redirect_stdout(out), \
+                    contextlib.redirect_stderr(io.StringIO()):
                 rc = ns.main(["--near", "Jan Wróbel", "--distance", "0", "--offline", "/nonexistent", "--no-cache",
-                              *extra])
+                              "--texts-dir", texts, *extra])
             return rc, out.getvalue()
         finally:
             ns.pc.select_portals = orig
