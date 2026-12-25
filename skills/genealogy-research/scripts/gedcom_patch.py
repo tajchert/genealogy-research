@@ -639,7 +639,8 @@ class Ged:
                 if tg in ("BURI", "CREM"):
                     if deat and hi < deat[0]:
                         out.append(f"{who}: {tg} {text} is before death ({dtext})")
-                elif died and tg not in ("BIRT", "DEAT") and lo > died[1]:
+                elif died and tg not in ("BIRT", "DEAT", "EVEN") and lo > died[1]:
+                    # EVEN is free-form: memorials, exhumations and estate notices do come after a death
                     out.append(f"{who}: {tg} {text} is after death ({dtext})")
             if born and died and _age(died, born)[0] > 105:
                 out.append(f"{who}: more than 105 years old at death ({btext} – {dtext})")

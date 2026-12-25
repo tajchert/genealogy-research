@@ -43,6 +43,11 @@ def chronology(path):
 
 
 class ChronologyTest(unittest.TestCase):
+    def test_a_free_form_event_may_follow_the_death(self):
+        dates = [("BIRT", "1850"), ("DEAT", "3 MAR 1900")]
+        self.assertEqual(chronology(tree(indi("A", dates + [("EVEN", "1968")]))), [])  # memorial, estate notice
+        self.assertEqual(len(chronology(tree(indi("A", dates + [("OCCU", "1968")])))), 1)
+
     def assert_one(self, path, *words):
         out = chronology(path)
         self.assertEqual(len(out), 1, out)
