@@ -38,7 +38,7 @@ The Polish ones answer a plain request (checked Dec 2026). Take URL and paramete
 
 - **straty.pl** (`pl-straty`): POST form `szukaj-osoby.php`; details by posting `id<N>=1`. A common surname alone answers
   "too many results": add a given name or birthplace. Surname not found: search
-  the birthplace alone.
+  the village of birth alone (`--place`; a town is too many).
 - **Indeks Represjonowanych** (`pl-indeks-represjonowanych`): search by surname; rows link to a detail page.
 - **Arolsen**: the name index is readable without accepting the terms; opening documents needs the user
   to accept them (`record_sources.py --show de-arolsen`). No online hit ≠ no record (send an inquiry).

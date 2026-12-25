@@ -59,14 +59,15 @@ relatives, a simple tree with the "to confirm" people marked worked better than 
   what to check next → records catalogue with clickable links → searched-without-result → glossary.
 - **Stories chapter** ("Rodzinne historie"): formal but engaging ("ciekawie, ale oficjalnie"); each story
   ends with an italic confidence line; guesses only when labelled as guesses. Several people of one name in a story: put a
-  three-generation strip beside it with them marked. Cite oral testimony as "from the recollections of <name>, <year>", without
+  three-generation strip beside it with them marked. Cite oral testimony as "from the recollections of <name>, <year>" (a living
+  witness in a public edition: "a family member"), without
   calls, recordings or tools.
 - **Gallery of records** (rated the most interesting part): a tight crop of each key act or signature
   (below), archive reference, transliteration, translation of the key line; chronological; mark
   uncertain readings.
 - **Images for the gallery**: render the act with `V.view(src,{w:3000,x,y,filter:'grayscale(1) contrast(1.15)'})`
   (`scan-viewers.md`), take a screenshot at scale 1, copy the newest `/tmp/claude-tool-results/*/…blob-*.jpg`
-  (`command ls -t | head -1`) into the working folder and crop with PIL (≈200–380 dpi on A4). Don't move images as base64 through
+  (`command ls -t | head -1`; `command` skips a shell alias) into the working folder and crop with PIL (≈200–380 dpi on A4). Don't move images as base64 through
   javascript_tool output: large results get cut off. Building a gallery is also a re-read: check every name again.
 - **Family album** from the user's photos (`gedcom_photos.py`): people and date from captions, skip photos
   with living people, put an annotated reverse next to the front; if an annotation conflicts with what the

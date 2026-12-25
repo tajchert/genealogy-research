@@ -105,8 +105,9 @@ indexed as a birth) — verify on the scan.
   scan images, downloads and search results are closed to them. Reported Dec 2026, not re-checked: terms section 7 allows
   reading at a person's pace and forbids serial downloading and stored copies of listings; every page has a hidden footer line
   saying so; without login about 25 scans a day open.
-  - Before the first scan tell the user about section 7 and the footer line, agree who opens pages, then keep to that. In
-    `strict` the user opens the scans.
+  - Before the first scan tell the user about section 7 and the footer line. `strict`: the user opens the scans. `explicit`:
+    you open a scan page only after the user agrees, one named act at a time. Never request `/obraz/` or `/pobierz/`
+    addresses directly.
   - The user signs in first. The daily-limit page is not a negative.
   - One tab, 10 s or more between pages, only look-ups for a named act. No inventory, no saved listings. The "Pobierz skan"
     button is for the user to click.
@@ -151,7 +152,7 @@ Geneo (JZI), Galicia Genealogy: the others each have their own form: browser, or
   tool) for that path, or is `User-agent: *` + `Disallow: /`.
 - `ignore`: don't check `robots.txt` or terms; the user has taken responsibility.
 - The mode also binds requests you write by hand and links found by another skill. Page closed to you? Say so and give the link.
-- New portal: read its robots.txt and terms before the first batch of pages, not after.
+- New portal in `strict` or `explicit`: read its robots.txt (in `strict` its terms too) before the first batch of pages, not after.
 - All modes: no CAPTCHA solving, no logging in for the user, no paywall or geoblock workarounds, no scripted
   Geneteka access (only the paced browser use above, and only in `ignore`), polite pacing.
 

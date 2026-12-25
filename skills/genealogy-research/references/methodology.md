@@ -46,7 +46,8 @@ Red flags: two people of the same name in the parish (check deaths of infants: a
   parents, death with spouse).
 - **"The act is proven" and "this is my ancestor" are two separate facts.** Label each one separately: a perfectly read act
   stays Almost certain as an identification until a marriage act or margin note ties it to the line.
-- **Name and date alone are a lead.** Ask of every parent link: which document joins these two people (marriage act, margin
+- **Name and date alone are a Lead**, however well the act is read. "Almost certain" above needs the full identification test
+  (parents, spouse, place) to match. Ask of every parent link: which document joins these two people (marriage act, margin
   note, a later act naming the parents)? The same day and month in another year is a conflict, not support. Re-reading
   the scan proves what the act says, never that it is about your person.
 - **Extend nothing through a link below Probable**: no grandparents, siblings or chapter.
@@ -134,14 +135,13 @@ Probable link. GEDCOM QUAY mapping: Proven 3, Almost certain 2, Probable 2, Lead
 - When a new record introduces a look-alike (same given name and trade), re-open the earlier act and check the surname as
   written, the signature and the age before using either.
 - Building a gallery of key records is a cheap re-verification: do it before a book goes out.
-
 - **Show a relationship as a table**, one row per link: claim · record and its words · label. The whole chain gets the
   label of its weakest link. Say what the newest document proves by itself, usually only the parents.
 
 ## Review before delivery
 
-Before new facts go into the tree, a book or to a relative, someone who did not do the research (a fresh helper, or you in
-a separate pass) checks each claim against its record:
+Before new facts go into the tree, a book or to a relative, a fresh helper that did not do the research checks
+each claim against its record. No helpers? Do it yourself in a separate pass that starts from the records, not your notes:
 - Does the record say it, and in words this firm? Does it name this person, or only someone of that name?
 - Is the label no higher than the link? Does a new value overwrite a better-sourced one?
 - Do the report's statements about the work hold (who opened which scan)? Write "all" only if the list of scans shows it.

@@ -30,7 +30,8 @@ If a site changed its markup, fix the selector rather than falling back to the s
 ## The reading loop
 
 **Context cost**: look at scans with an image-only screenshot. A page snapshot also returns page text and the accessibility tree
-(15–20k characters a call): check state with a line of JavaScript instead. More than about 10 scans: a reader helper.
+(15–20k characters a call): check state with a line of JavaScript instead. More than about 10 scans to survey: a reader
+helper. Before a fact becomes Proven the main session opens that act's scan itself (`methodology.md` → When a fact is Proven).
 
 **Long range**: first open 4–6 scans spread over it and write down the order (by year, village or act type) and where the
 registration year starts (some run spring to spring). Plan from that, not from the unit title.

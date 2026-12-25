@@ -126,12 +126,12 @@ English summary. Mark illegible parts instead of guessing.
 
 1. Ask for the original files: chat apps shrink pictures.
 2. Write a manifest first: file, type, date, issuer, whom it is about. Take that from the document, not from the sender's
-   description (papers of a parent arrive as the child's).
+   description (relatives often label a parent's paper with the child's name).
 3. Write per claim what the paper can show. A CV is the person's own account; a diploma shows only what it prints, not when
    studies began; a burial permit shows intent, not burial; an unlabelled mark on a family chart shows nothing. Never
    complete a stamp or name without [?], and don't assume living or dead from someone else's age.
-4. Undated form: the printer's code gives the earliest year. Telegram and registry numbers are not years, and "mother died"
-   is the sender's mother. Check old street names for renamings.
+4. Undated form: the printer's code gives the earliest year. A number on a telegram or registry stamp is not a year.
+   Kinship words in a letter or telegram ("mother", "uncle") are relative to the sender, not the recipient. Check old street names for renamings.
 5. Handwriting gets a blind second reader.
 6. Scans show addresses, phone numbers and living relatives even when your text leaves them out: mark those files and don't
    publish them.

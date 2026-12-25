@@ -4469,7 +4469,7 @@
    "fulltext": true,
    "text_access": null,
    "parallel": "ok",
-   "robots": "open",
+   "robots": "none",
    "fbc_provider": "CBN Polona",
    "query_url": "https://polona.pl/objects?searchLike={q}&copyright=false",
    "notes": "checked Dec 2026. Full-text search of scanned pages works for books and periodicals (polona adapter, library mode). Query URL taken from the repo adapter; headless Chrome renders only the app shell. There is no robots.txt: that address returns the web app's HTML."

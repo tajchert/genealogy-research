@@ -93,7 +93,7 @@
   "status": "unverified",
   "checked": "2026-12",
   "recipe": "Browser: voivodeship, then state archive (one page lists all its parishes), parish (table of years, folder per year), folder. '/<n>' after a folder address opens scan n. Rules, limits and navigation: search-recipes.md.",
-  "access_note": "robots.txt read Dec 2026: pages may be read, also by AI tools, one request every 10 s; scan images (/obraz/), downloads (/pobierz/) and search results are closed to automated tools. Scripts got a bot check. Reported Dec 2026, not re-checked: terms section 7 forbids serial downloading; without login about 25 scans a day open.",
+  "access_note": "robots.txt read Dec 2026: pages may be read, also by AI tools, one request every 10 s; scan images (/obraz/), downloads (/pobierz/) and search results are closed to automated tools: never request those addresses directly. Scripts got a bot check. Reported Dec 2026, not re-checked: terms section 7 forbids serial downloading; without login about 25 scans a day open.",
   "limits": "The daily-limit page is not a negative: ask the user to sign in."
  },
  {
@@ -510,7 +510,7 @@
   "query": {
    "url": "https://straty.pl/szukaj-osoby.php",
    "method": "POST",
-   "body": "nazwisko={surname}&imie=[[{given}]]&ur_miejsce=[[{place}]]&zam_miejsce=&szukaj=Szukaj",
+   "body": "nazwisko=[[{surname}]]&imie=[[{given}]]&ur_miejsce=[[{place}]]&zam_miejsce=&szukaj=Szukaj",
    "steps": [
     {
      "url": "https://straty.pl/szukaj-osoby.php"
@@ -527,7 +527,7 @@
   },
   "robots": "no robots.txt (404) (checked 2026-12)",
   "tricks": [
-   "Birthplace alone (ur_miejsce, no surname) lists people repressed from one village, with parents: a way to siblings (reported Dec 2026, not re-checked)."
+   "Birthplace alone (--place, no surname) lists everyone from one village, with parents: a way to siblings and misspelt surnames. A town answers 'too many results' (checked Dec 2026)."
   ]
  },
  {

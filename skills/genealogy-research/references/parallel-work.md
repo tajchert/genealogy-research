@@ -40,6 +40,7 @@ Contents: split and ownership · small main session · wide sweeps · the brief 
 
 - Helpers write facts to files (`facts_<topic>.json`) and return counts, decisions and paths, not transcriptions.
 - Look at crops or contact images, not full pages; more than a few photos go to a reader helper that returns text.
+  This is for surveying: before a fact becomes Proven the main session opens that act's scan itself (`methodology.md` → When a fact is Proven).
 - Summarise old reports once, into a file. Keep a state file (done, running, open, next) and update it before each wave.
 - Importing into the tree or a book is a job for a separate session that starts from the files.
 
@@ -77,7 +78,7 @@ Template:
 - First: load skill(s) <names>; automation mode <strict|explicit|ignore>, also for requests you write by hand; call each tool
   you need once and report at once if one is missing.
 - Sites: <site>: robots/terms status, pages allowed, seconds between requests (copy limits already in our notes). Site not listed:
-  read its robots.txt and report before loading more than a few pages.
+  in `strict` or `explicit` read its robots.txt (in `strict` its terms too) and report before loading more than a few pages.
 - Allowed tool per site: <site>: browser only (no curl/fetch: it trips the bot wall for hours) · <site>: WebFetch ok
 - Budget: <n> page loads (or scans) on <site>. Budgets are a session total per site, split across helpers
   (szukajwarchiwach shows its check after ~40 rapid loads); when yours runs out, stop and list what's not
