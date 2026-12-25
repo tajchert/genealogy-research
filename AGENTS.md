@@ -9,6 +9,8 @@
   digital libraries; registry in `assets/libraries.json`).
 - `docs/` — maintainer notes that no skill loads (scan-model benchmark).
 - `.claude-plugin/marketplace.json` — one plugin listing every skill.
+- `scripts/check-*.py`, `gen-tables.py` — consistency checks run by `check.sh` (tests in `scripts/tests/`); after changing an
+  adapter's `PORTAL` or `libraries.json`, run `python3 scripts/gen-tables.py`.
 - `scripts/build-skill.sh` — builds `dist/<skill>.skill` (+ `.zip`) for every skill folder.
 - `.github/workflows/` — `ci.yml` runs `scripts/check.sh` on pushes to `main` and pull requests; `release.yml` builds and
   attaches the bundles on a `v*` tag.
