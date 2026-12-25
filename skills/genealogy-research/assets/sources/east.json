@@ -1478,7 +1478,7 @@
  "status": "unverified",
  "checked": "2026-12",
  "recipe": "Fetch the fond catalogue PDFs, or give the user the link.",
- "access_note": "403 to a script (Dec 2026), although the older guide notes say the catalogue PDFs are fetchable."
+ "access_note": "403 to a script (Dec 2026), although search-recipes.md says the catalogue PDFs are fetchable. The guides give no address; this one is assumed and was not confirmed beyond the 403."
 },
 {
  "id": "ru-nashipredki",
