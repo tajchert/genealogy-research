@@ -5,7 +5,7 @@ One row per media file (deduplicated by MyHeritage photo id or by FILE), with ev
 to, its title/date, whether a living person is on it (born < 100 years ago with no death), and a safe file
 name "<photoId> <people> - <title> (<date>).<ext>" for downloads.
 MyHeritage FILE URLs in an export expire (403) after a while: download through the user's signed-in browser
-instead (search-recipes.md, MyHeritage photos). Usage:
+instead (search-other-sites.md, MyHeritage photos). Usage:
   gedcom_photos.py tree.ged [--json photos.json] [--skip-living]
 """
 import argparse

@@ -33,12 +33,12 @@ python3 $R --check de-arolsen,nl-openarchives          # is the site still worki
 
 | Person went to / came from | Guide | Data (`--region`) |
 |---|---|---|
-| Poland (incl. Polish-held records of the lost east) | sources-poland.md | poland |
+| Poland (incl. Polish-held records of the lost east) | `sources-poland.md` | poland |
 | Czech lands, Slovakia, Austria, Hungary, Slovenia, Croatia, Romania | `sources-habsburg.md` | habsburg |
-| Germany (incl. Ruhr Poles), Switzerland | sources-germany.md | germany-swiss |
-| Lithuania, Latvia, Estonia, Ukraine, Belarus, Russia, Moldova; Jewish sources | sources-east.md | east |
-| France | sources-france.md | benelux-france |
-| Belgium, Netherlands, Luxembourg | sources-benelux-france.md | benelux-france |
+| Germany (incl. Ruhr Poles), Switzerland | `sources-germany.md` | germany-swiss |
+| Lithuania, Latvia, Estonia, Ukraine, Belarus, Russia, Moldova; Jewish sources | `sources-east.md` | east |
+| France | `sources-france.md` | benelux-france |
+| Belgium, Netherlands, Luxembourg | `sources-benelux.md` | benelux-france |
 | Sweden, Denmark, Norway, Finland, Iceland | `sources-nordics.md` | nordics |
 | United Kingdom, Ireland | `sources-uk-ireland.md` | uk-ireland |
 | USA, Canada | `sources-north-america.md` | north-america |
