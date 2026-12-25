@@ -11,7 +11,7 @@ Politeness: 1 s between requests per host, retries 10/30/60 s, responses cached 
 
 | id | needs | what works | speed | manual URL (the user opens it) |
 |---|---|---|---|---|
-| `dlibra_fulltext` | api | full-text search over periodicals in 10 dLibra libraries at once; OCR context per page | 1-5 s per library, dead ones wait out the 75 s grace | `https://jbc.bj.uj.edu.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0` |
+| `dlibra_fulltext` | api | full-text search over periodicals in 10 dLibra libraries at once; OCR context from dLibra 7 | 1-5 s per library, dead ones wait out the 75 s grace | `https://jbc.bj.uj.edu.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0` |
 | `anno` | api | ÖNB ANNO full text 1700-1950 (Galicia in Austrian papers), snippets with page number; `fetch_text` = snippets of top 5 hits | 1-3 s | `https://anno.onb.ac.at/anno-suche#searchMode=simple&query={q}` |
 | `kramerius` | api | Czech Digital Library, public periodical pages, OCR highlights; `fetch_text` = full page OCR | 0.5-3 s | `https://ndk.cz/search?q={q}&availability=public` |
 | `epaveldas` | api | Lithuanian ePaveldas full-text flag; issues, books and archive files; no OCR context | 0.1-15 s (first call slow) | `https://www.epaveldas.lt/search?query={q}` |
@@ -25,16 +25,20 @@ Polona (national library, Poland) is in `portals/polona.py`, written in the foun
 ## dlibra_fulltext
 
 - Libraries: JBC, ŚBC, PBC (Gdańsk), UMCS Lublin, bibliotekacyfrowa.eu, Kujawsko-Pomorska (dLibra 7 GraphQL
-  at `/graphql`); Mazowiecka, Dolnośląska, Podkarpacka, WBC (dLibra 6 HTML result pages).
+  at `/graphql`); Mazowiecka, Dolnośląska, Podkarpacka, WBC at `www.wbc.poznan.pl` (dLibra 6 HTML result pages).
 - Each library runs in its own thread. After the first answer the rest get 75 s; libraries still retrying are
   listed on stderr as skipped. A year is taken from the date field, or from the title when the date is empty.
-- GraphQL libraries filter to `Type:czasopismo` (periodicals) and return `contentHighlight` (OCR context). HTML
-  libraries give titles and dates only, no snippet. `fetch_text` returns the OCR context of the hit.
-- The server date facet (`qf2`) answers 500, so years are filtered after fetching (over-fetch x2).
-- Walls and failures seen: WBC intermittently shows "High Load - Verifying Browser" (skipped, not bypassed);
-  Mazowiecka (`mbc.cyfrowemazowsze.pl`) fails TLS verification in Python (skipped, we do not disable
-  verification); KPBC often answers 503.
-- Query syntax: words ANDed, `"phrase"`, `*` wildcard.
+- Both generations search the scanned text and are filtered to periodicals (GraphQL only, `Type:czasopismo`).
+  GraphQL libraries return `contentHighlight` (OCR context); HTML result pages give titles and dates, no snippet.
+  `fetch_text` returns the OCR context of the hit.
+- Years: the GraphQL libraries, DBC and WBC filter on the server (`qf` `Date_range:19000101~19391231`, WBC
+  `CreationPublicationDate_range`). The filter drops objects without a date field, so a second, undated query is
+  filtered here. Mazowiecka and Podkarpacka are filtered here only (over-fetch x2).
+- Walls and failures seen: WBC and DBC now and then show "High Load - Verifying Browser" (skipped, not bypassed);
+  `mbc.cyfrowemazowsze.pl` closes its robots.txt (skipped unless `--robots ignore`); UMCS Lublin has an expired
+  certificate (skipped, verification stays on); ŚBC is slow at times.
+- Query syntax: words ANDed, `"phrase"`, `*` wildcard, `AND OR NOT ( )`, `"a b"~5`, `Kowalski~1`.
+- For books, other document types and many more libraries use the `digital-library-search` skill.
 
 ## anno
 

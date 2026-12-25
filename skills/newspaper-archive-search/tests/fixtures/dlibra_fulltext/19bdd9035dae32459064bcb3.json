@@ -1,0 +1,50 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json;charset=UTF-8"
+ },
+ "body": "{\"data\":{\"components\":{\"searchResults\":{\"searchResults\":[{\"Title\":[\"Rocznik Statystyki Miast Polski. R. 2, 1930\"],\"Creator\":null,\"Date\":[\"1931\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"32260\",\"publicationId\":\"35605\",\"contentHighlight\":\"\\n366,8\\n199,1\\n445,4 50,1\\n<em>Siedlce</em>..............................\\nRówne..............\"},{\"Title\":[\"Kreis-Blatt des Kreises Bendzin, 1917, Nr. 14\"],\"Creator\":null,\"Date\":[\"1917\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"1009536\",\"publicationId\":\"1087832\",\"contentHighlight\":\"Besitzer Wladyslaus Mateja aus <em>Siedlce</em> 1st von \\nmir als Ortsschulze von <em>Siedlce</em> Gemeinde\"},{\"Title\":[\"Rybniker Zeitung, 1906, Jg. 2, Nr. 109\"],\"Creator\":null,\"Date\":[\"1906\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"998104\",\"publicationId\":\"1091768\",\"contentHighlight\":\"revolutionäre Organijation in <em>Siedlce</em> \\nüberhaupt nicht vorhanden ift, ift dadurd erwiejen\"},{\"Title\":[\"Rybniker Zeitung, 1906, Jg. 2, Nr. 106\"],\"Creator\":null,\"Date\":[\"1906\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"998097\",\"publicationId\":\"1091765\",\"contentHighlight\":\"der Militär: \\nbewadung in <em>Siedlce</em> ift gejtern nachmittag von zwei Nevo- \\nIntionären\"},{\"Title\":[\"Ostdeutsche Wirtschaftszeitung, 1928/1929, Jg. 7, Nr. 7\"],\"Creator\":null,\"Date\":[\"1928\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"697706\",\"publicationId\":\"741083\",\"contentHighlight\":\"........... 37 37 37 37\\n<em>Siedlce</em>.................... 23 27,5 27,5 27,5\\nPosen......\"},{\"Title\":[\"Kattowitzer Zeitung, 1930, Jg. 62, nr 85\"],\"Creator\":null,\"Date\":[\"1930\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"96937\",\"publicationId\":\"102989\",\"contentHighlight\":\"37,00 34,00 — 8%\\nRadom \\n<em>Siedlce</em>\\n32,00\\n33,00\\n33.00\\n29,50 — 11%\\nPoznań 32.50\\nBydgoszcz\"},{\"Title\":[\"Katholische Volkszeitung, 1938, Jg. 21, Nr. 40\"],\"Creator\":null,\"Date\":[\"1938\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"454625\",\"publicationId\":\"485217\",\"contentHighlight\":\" \\nDorf Zawady im Kreise <em>Siedlce</em>, Hier haben pol­\\nnische Bauern nach altslawischem\"},{\"Title\":[\"Rybniker Stadt-Blatt, 1906, Jg. 48, Nr. 109\"],\"Creator\":null,\"Date\":[\"1906\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"999102\",\"publicationId\":\"1091266\",\"contentHighlight\":\"revolutionäre Organifation in \\n<em>Siedlce</em> überhaupt nicht vorhanden war, ift \\ndadurch erwielen\"},{\"Title\":[\"Schlesische Zeitung. Organ der Deutschen Partei, 1933, Jg. 11, Nr. 202\"],\"Creator\":[\"Deutsche Partei (Bielsko-Biała)\"],\"Date\":[\"1933\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"1054470\",\"publicationId\":\"1140924\",\"contentHighlight\":\" Brzescia 3:1 (2:0). In <em>Siedlce</em> blieb \\nHasmonea Nowno über Strzelec <em>Siedlce</em> \\n6:1 \"},{\"Title\":[\"Rybniker Zeitung, 1906, Jg. 2, Nr. 105\"],\"Creator\":null,\"Date\":[\"1906\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"998094\",\"publicationId\":\"1091764\",\"contentHighlight\":\"September. Nah Meldungen aus \\n<em>Siedlce</em> jchoß heute pormittag 8 Uhr das Militär dort mit \\n\"}],\"totalResultsCount\":4120}}}}",
+ "request": {
+  "method": "POST",
+  "url": "https://sbc.org.pl/graphql",
+  "body": {
+   "query": "query($r: RequestInput){components(requestInput:$r){searchResults{searchResults{Title: attributeValues(rdfName:\"Title\") Creator: attributeValues(rdfName:\"Creator\") Date: attributeValues(rdfName:\"Date\") Type: attributeValues(rdfName:\"Type\") Description: attributeValues(rdfName:\"Description\") elementId publicationId contentHighlight} totalResultsCount}}}",
+   "variables": {
+    "r": {
+     "page": "results",
+     "language": "pl",
+     "params": [
+      {
+       "name": "q",
+       "value": "Siedlce"
+      },
+      {
+       "name": "action",
+       "value": "SimpleSearchAction"
+      },
+      {
+       "name": "type",
+       "value": "-6"
+      },
+      {
+       "name": "p",
+       "value": "0"
+      },
+      {
+       "name": "ipp",
+       "value": "10"
+      },
+      {
+       "name": "qf1",
+       "value": "Type:czasopismo"
+      },
+      {
+       "name": "qf2",
+       "value": "Date_range:19000101~19391231"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

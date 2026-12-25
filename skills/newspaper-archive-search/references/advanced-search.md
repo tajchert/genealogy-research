@@ -80,7 +80,7 @@ stay the real proof.
 <!-- EAST -->
 | anno (Dec 2026) | ✓ | ✓ | ✓ | ✓ | – | ✓ `"a b"~N` | day ✓ | ✓ one title (part of name) | ✓ | ✓ ISO 639-2 | – | ✓ |
 | kramerius (Dec 2026) | ✓ | ✓ | ✓ | ✓ | ✓ `~1` | ✓ `"a b"~N` | day ✓ | ✓ name or `uuid:` | – | – | – | ✓ |
-| dlibra_fulltext (Dec 2026; dLibra 7 libraries) | ✓ | ✓ | ✓ | ✓ | ✓ `~1` | ✓ `"a b"~N` | pf | pf | pf | ✓ ISO 639-2 | – | pf |
+| dlibra_fulltext (Dec 2026; dLibra 7 libraries) | ✓ | ✓ | ✓ | ✓ | ✓ `~1` | ✓ `"a b"~N` | year ✓ (day pf) | pf | pf | ✓ ISO 639-2 | – | pf |
 | epaveldas (Dec 2026) | ✓ | ✓ explicit AND / OR | ✓ | – | – | pf | year ✓ (day pf) | ✓ one title | – | – | – | pf |
 | libraria (Dec 2026) | ✓ | pf | pf | pf | pf | ✓ `"a b"~N` | pf | pf | pf | pf | – | pf |
 | periodika (not probed) | pf | pf | pf | pf | pf | pf | pf | pf | pf | pf | – | pf |
@@ -145,9 +145,10 @@ stay the real proof.
   (`#searchMode=complex&text=…&dateFrom=DD.MM.YYYY`).
 - **kramerius**: Solr like ddb_zeitungsportal: `q=text_ocr:(…)` on public periodical pages, `fq=datum:[…]`,
   `fq=root_title:"…"` or `root_pid:"uuid:…"`, `sort=datum asc|desc`. Pages carry no language or place field.
-- **dlibra_fulltext**: GraphQL libraries (dLibra 7) take the Lucene text in "search everywhere" mode and
-  `qf` filters (language only). Date, title and place filters are refused or search metadata only, so they are
-  post-filtered. The older HTML libraries (DBC, MBC, Podkarpacka, WBC) were not proved: they receive plain words.
+- **dlibra_fulltext**: the Lucene text goes to every library in "search everywhere" mode, with the language as a
+  `qf` filter. Years are a server filter in the dLibra 7 libraries, DBC and WBC (plus an undated query, because the
+  filter drops undated objects) and a client filter elsewhere. Exact dates, titles and place of publication are
+  post-filtered (dLibra has a title filter; this adapter does not use it).
 - **epaveldas**: `POST /vepis-api/internal/advancedSearch`. Bare words are ORed by the old `/find` endpoint,
   so the compiled text uses explicit `AND`. Issue dates are stored at year precision: `fromDate`/`toDate` work
   for whole years only. Wildcards and near are not applied (terms are sent plain and flagged).

@@ -1,0 +1,46 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json;charset=UTF-8"
+ },
+ "body": "{\"data\":{\"components\":{\"searchResults\":{\"searchResults\":[{\"Title\":[\"Pol-Presse 1984 no 77\"],\"Creator\":null,\"Date\":[\"1984\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"35645\",\"publicationId\":\"27040\",\"contentHighlight\":\"\\n\\n-4- \\n\\n\\n- <em>Siedlce</em> \\n\\n\\nA <em>Siedlce</em> a eu lieu une nouvelle rencontre entre\"},{\"Title\":[\"Ostdeutsche Presse. J. 30, № 215 (14 września 1906)\"],\"Creator\":null,\"Date\":[\"1906\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"276863\",\"publicationId\":\"279893\",\"contentHighlight\":\"bleiben.\\nDas Blutbad in <em>Siedlce</em>.\\nWarschau, 12. September. Wie aus <em>Siedlce</em>\\ngemeldet\"},{\"Title\":[\"Ostdeutsche Presse. J. 30, № 214 (13 września 1906)\"],\"Creator\":null,\"Date\":[\"1906\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"276862\",\"publicationId\":\"279892\",\"contentHighlight\":\"Toten und Verwundeten in\\n<em>Siedlce</em> etwa 500. Das Telegraphenamt in <em>Siedlce</em>\\nhat die Annahme\"},{\"Title\":[\"Thorner Freiheit 1939.12.08, Jg. 1 nr 69 ([wariant] B.)\"],\"Creator\":null,\"Date\":[\"1939\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"265517\",\"publicationId\":\"268113\",\"contentHighlight\":\"einige Wochen vorher nach <em>Siedlce</em> ge­\\nbracht worden waren. Am 4, 9. warf ein \\ndeutscher\"},{\"Title\":[\"Thorner Freiheit 1939.12.08, Jg. 1 nr 69\"],\"Creator\":null,\"Date\":[\"1939\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"25485\",\"publicationId\":\"16320\",\"contentHighlight\":\"nilcht gewachsen \\nwar. In <em>Siedlce</em> krumen wir zunächst in \\nSammelzellen, und zwar 28\"},{\"Title\":[\"Ostdeutsche Presse. J. 30, № 217 (16 września 1906)\"],\"Creator\":null,\"Date\":[\"1906\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"276865\",\"publicationId\":\"279895\",\"contentHighlight\":\"früh vollstreckt worden.\\n<em>Siedlce</em>, 15. September. Der Gouverneur des\\nGouvernements <em>Siedlce</em> ruft in einem Aufruf die'\\nBürge-r zu gemeinsamer \"},{\"Title\":[\"Ostdeutsche Presse. J. 30, № 212 (11 września 1906)\"],\"Creator\":null,\"Date\":[\"1906\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"276860\",\"publicationId\":\"279890\",\"contentHighlight\":\"schwer.\\nEin Massacre in <em>Siedlce</em>.\\nPetersburg, 9. September. In <em>Siedlce</em> (Polen)\\nbegannen\"},{\"Title\":[\"Ostdeutsche Presse. J. 39, № 190 (15 sierpnia 1915)\"],\"Creator\":null,\"Date\":[\"1915\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"285794\",\"publicationId\":\"288847\",\"contentHighlight\":\"Bahnlinie Parczew--\\nLukow--<em>Siedlce</em>--Malkin--Czyzew bereits hinter\\nsich hat und siß mehr\"},{\"Title\":[\"Ostdeutsche Presse. J. 30, № 213 (12 września 1906)\"],\"Creator\":null,\"Date\":[\"1906\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"276861\",\"publicationId\":\"279891\",\"contentHighlight\":\"niemand werde eingelassen.\\n<em>Siedlce</em>, 10. September. Gegen mittag hörte\\ndie Beschießung\"},{\"Title\":[\"Die Presse 1917, Jg. 35, Nr. 212 Zweites Blatt\"],\"Creator\":null,\"Date\":[\"1917\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"170204\",\"publicationId\":\"167537\",\"contentHighlight\":\"auf.\\nUnd^E\\\" können. Auch <em>Siedlce</em> erhält eine Filiale,\\nd°r dE?°e» E-.sich darum Handels\"}],\"totalResultsCount\":3447}}}}",
+ "request": {
+  "method": "POST",
+  "url": "https://kpbc.umk.pl/graphql",
+  "body": {
+   "query": "query($r: RequestInput){components(requestInput:$r){searchResults{searchResults{Title: attributeValues(rdfName:\"Title\") Creator: attributeValues(rdfName:\"Creator\") Date: attributeValues(rdfName:\"Date\") Type: attributeValues(rdfName:\"Type\") Description: attributeValues(rdfName:\"Description\") elementId publicationId contentHighlight} totalResultsCount}}}",
+   "variables": {
+    "r": {
+     "page": "results",
+     "language": "pl",
+     "params": [
+      {
+       "name": "q",
+       "value": "Siedlce"
+      },
+      {
+       "name": "action",
+       "value": "SimpleSearchAction"
+      },
+      {
+       "name": "type",
+       "value": "-6"
+      },
+      {
+       "name": "p",
+       "value": "0"
+      },
+      {
+       "name": "ipp",
+       "value": "10"
+      },
+      {
+       "name": "qf1",
+       "value": "Type:czasopismo"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

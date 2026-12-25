@@ -4,18 +4,23 @@ One adapter, library list below. dLibra 7 libraries (new "Next.js" UI) expose an
 POST https://<host>/graphql, the same one their search page calls (found by logging the SPA's XHR,
 checked Dec 2026). The "search everywhere" mode (type=-6) searches metadata AND OCR: hits that matched in
 the text carry `contentHighlight` (OCR context). Older dLibra 6 libraries are read from the server-rendered
-results HTML (metadata only, no OCR context). Failing libraries are skipped as long as one library answers.
+results HTML: type=-6 searches the scanned text there too, but the page shows no OCR context. Failing
+libraries are skipped as long as one library answers.
 
-Query syntax: words are ANDed, "quoted phrases" work, matching is stemmed.
+Query syntax, both generations: words are ANDed, "quoted phrases", AND OR NOT ( ), "a b"~5, Kowalsk*,
+Kowalski~1; matching is stemmed.
 
 Advanced search (compile_query, proved live Dec 2026 on the dLibra 7 GraphQL libraries, totalResultsCount of
 periodicals, JBC): Wróbel 30 767; "Jan Wróbel" 647 < "Jan Wróbel"~5 1 552 < Jan AND Wróbel 28 136; Jan OR Wróbel
 443 535; Wróbel NOT Jan 2 716; Wróbl* 53 739; Wróbel~1 36 237 (fuzzy); (Wróbel OR Wróblewski) AND Lwów 46 076 vs
 Wróbel OR Wróblewski 54 429 and Wróbel AND Lwów 25 766; qf Language:pol 29 123, Language:ger 325 (ISO 639-2).
-Not usable: date range / title / place filters (qf and AdvancedSearchAction reject them or search metadata
-only), sort (sf=Date orders strings oddly), region. Years stay a client-side filter on the hit's date.
-The older dLibra 6 HTML libraries (DBC, MBC, Podkarpacka, WBC) were not proved: they get a plain-words query
-(phrases kept, no operators, no filters) and everything else is post-filtered.
+Years: dLibra 7, dbc and wbc filter on the server (qf Date_range:19000101~19391231; wbc calls it
+CreationPublicationDate_range). That filter drops every object without a date field (whole newspapers in
+pbc.gda.pl), so the undated query is asked too and filtered here by the year in the date or title. The other
+dLibra 6 libraries are only filtered here.
+Not used here: the title filter (it works, action=AdvancedSearchAction val1=Title:..., see
+digital-library-search/references/dlibra-api.md; titles are post-filtered), place of publication, sort
+(sf=Date orders strings oddly), region.
 """
 import html as _html
 import queue
@@ -37,15 +42,18 @@ LIBRARIES = [
     ("mbc", "Mazowiecka BC", "mbc.cyfrowemazowsze.pl", "html"),
     ("dbc", "Dolnośląska BC", "dbc.wroc.pl", "html"),
     ("pbcrz", "Podkarpacka BC", "pbc.rzeszow.pl", "html"),
-    ("wbc", "WBC (Wielkopolska DL)", "wbc.poznan.pl", "html"),      # "High Load - Verifying Browser" wall
-    ("kpbc", "KPBC (Kujawsko-Pomorska DL)", "kpbc.umk.pl", "gql"),   # frequently down
+    ("wbc", "WBC (Wielkopolska DL)", "www.wbc.poznan.pl", "html"),  # now and then "Verifying Browser" wall
+    ("kpbc", "KPBC (Kujawsko-Pomorska DL)", "kpbc.umk.pl", "gql"),
 ]
+# server-side year filter: field name per library (gql libraries: Date_range); html libraries not listed have none
+DATE_FIELDS = {"dbc": "Date_range", "wbc": "CreationPublicationDate_range"}
 
 PORTAL = {
     "id": "dlibra_fulltext", "name": "dLibra libraries (JBC, ŚBC, PBC, UMCS, DBC, MBC, WBC, KPBC)",
     "kinds": ["newspaper"], "regions": ["pl"], "needs": "api", "key_env": None,
-    "status": "checked Dec 2026: JBC/ŚBC/PBC/UMCS GraphQL open, 0.2-3 s; DBC/Mazowiecka/Podkarpacka HTML; "
-              "WBC behind a 'verifying browser' wall; KPBC down; MBC Małopolska is not dLibra-accessible (manual)",
+    "status": "checked Dec 2026: JBC/ŚBC/PBC/KPBC GraphQL open, 0.2-3 s (ŚBC slow at times); DBC/WBC/Podkarpacka "
+              "HTML; WBC and DBC show a 'verifying browser' wall now and then; UMCS certificate expired; "
+              "Mazowiecka closes robots.txt; MBC Małopolska is not dLibra-accessible (manual)",
     "manual_url": "https://jbc.bj.uj.edu.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
     "syntax": {"or": None, "wildcard": "*", "phrase": True, "max_terms": 4},
     "capabilities": {"phrase", "boolean", "group", "not", "wildcard", "fuzzy", "near", "language"},
@@ -67,29 +75,25 @@ def _t(t, fuzzy=False):
 
 
 def compile_query(q):
-    """Query -> {"q": Lucene-style text for the dLibra 7 libraries, "plain": words and phrases only (dLibra 6
-    libraries), "qf": ["Language:pol"]}. Not applied server-side: dates (client-side year filter), titles,
-    place of publication, region, sort."""
+    """Query -> {"q": Lucene-style text (both generations), "qf": ["Language:pol"]}. Years are passed to search()
+    separately (server filter where the library has one); finer dates, titles, place of publication, region and
+    sort are not applied server-side."""
     cl = [_t(t, q.fuzzy) for t in q.all] + [f'"{p}"' for p in q.phrases]
-    plain = list(cl)
     for g in (g for g in q.any if g):
         cl.append("(" + " OR ".join(_t(t, q.fuzzy) for t in g) + ")" if len(g) > 1 else _t(g[0], q.fuzzy))
-        plain.append(_t(g[0]))
     for terms, dist in q.near:
         wild = bool(re.search(r"[*?]", " ".join(terms)))
         cl.append("(" + " AND ".join(_t(t) for t in terms) + ")" if wild else
                   '"' + " ".join(terms) + '"' + f"~{int(dist)}")
-        plain.append(" ".join(terms) if wild else '"' + " ".join(terms) + '"')
     if q.place and q.place.lower() not in " ".join(cl).lower():
         cl.append(_t(q.place))
-        plain.append(_t(q.place))
     text = q.raw or (" AND ".join(cl) + "".join(f" NOT {_t(t)}" for t in q.exclude)).strip()
     qf = ["Language:" + LANG3.get(q.language.lower(), q.language.lower())] if q.language else []
     uns = query_features(q) & {"date_day", "date_year", "title", "pub_place", "region", "sort"}
     url = ("https://jbc.bj.uj.edu.pl/dlibra/results?" + urllib.parse.urlencode(
         {"q": text, "action": "SimpleSearchAction", "type": "-6", "p": "0"}) +
         "".join(f"&qf{i + 2}={urllib.parse.quote(v)}" for i, v in enumerate(qf)))
-    return {"query": text, "params": {"q": text, "plain": " ".join(plain), "qf": qf}, "unsupported": sorted(uns),
+    return {"query": text, "params": {"q": text, "qf": qf}, "unsupported": sorted(uns),
             "url": url}
 
 
@@ -118,10 +122,38 @@ def _hit(lib, query, title, date, typ, url, snippet, extra):
                snippet=snippet, holder=lib[1], extra=dict(extra, library=lib[0], type=typ))
 
 
+def _date_filter(field, years):
+    """qf value for the years, or None."""
+    if not (field and years and (years[0] or years[1])):
+        return None
+    lo, hi = years
+    return f"{field}:{f'{lo}0101' if lo else ''}~{f'{hi}1231' if hi else ''}"
+
+
+def _with_date_filter(run, field, years, qf):
+    """run(qf) -> hits. With a server date filter: its hits first, then those only the undated query finds
+    (the filter drops objects without a date field; run() keeps the ones whose year fits)."""
+    date = _date_filter(field, years)
+    if not date:
+        return run(list(qf))
+    out = run(list(qf) + [date])
+    try:
+        more = run(list(qf))
+    except (FetchError, WallError):
+        if not out:
+            raise
+        return out
+    seen = {h.url for h in out}
+    return out + [h for h in more if h.url not in seen]
+
+
 def _search_gql(http, lib, query, years, size, qf=()):
-    params = [("q", query), ("action", "SimpleSearchAction"), ("type", "-6"), ("p", "0"), ("ipp", str(size))]
-    if not lib[0] in ("kpbc",):
-        params.append(("qf1", "Type:czasopismo"))     # periodicals only (newspapers)
+    return _with_date_filter(lambda f: _ask_gql(http, lib, query, years, size, f), "Date_range", years, qf)
+
+
+def _ask_gql(http, lib, query, years, size, qf):
+    params = [("q", query), ("action", "SimpleSearchAction"), ("type", "-6"), ("p", "0"), ("ipp", str(size)),
+              ("qf1", "Type:czasopismo")]     # periodicals only (newspapers)
     params += [(f"qf{i + 2}", v) for i, v in enumerate(qf)]
     body = {"query": GQL, "variables": {"r": {"page": "results", "language": "pl",
                                               "params": [{"name": a, "value": b} for a, b in params]}}}
@@ -152,8 +184,14 @@ def _span(block, cls):
 
 
 def _search_html(http, lib, query, years, size, qf=()):
-    page = http.get_text(f"https://{lib[2]}/dlibra/results", params={
-        "q": query, "action": "SimpleSearchAction", "type": "-6", "p": "0", "ipp": str(size)})
+    return _with_date_filter(lambda f: _ask_html(http, lib, query, years, size, f), DATE_FIELDS.get(lib[0]),
+                             years, qf)
+
+
+def _ask_html(http, lib, query, years, size, qf):
+    params = {"q": query, "action": "SimpleSearchAction", "type": "-6", "p": "0", "ipp": str(size)}
+    params.update({f"qf{i + 1}": v for i, v in enumerate(qf)})
+    page = http.get_text(f"https://{lib[2]}/dlibra/results", params=params)
     if re.search(r"<title>[^<]*(High Load|Verifying Browser|Just a moment)", page[:3000], re.I):
         raise WallError(f"https://{lib[2]}/dlibra/results?q={urllib.parse.quote(query)}")
     out = []
@@ -175,21 +213,19 @@ PATIENT_GRACE = 300   # same, with --patient
 
 
 def search(http, query, *, years=None, place=None, limit=20, q=None):
-    if q is not None:       # advanced Query: dLibra 7 gets the compiled request, dLibra 6 plain words
+    if q is not None:       # advanced Query: send exactly what compile_query says
         c = compile_query(q)["params"]
-        qtext, plain, qf = c["q"], c["plain"], c["qf"]
+        qtext, qf = c["q"], c["qf"]
     else:
-        qtext = plain = f"{query} {place}" if place and place.lower() not in query.lower() else query
+        qtext = f"{query} {place}" if place and place.lower() not in query.lower() else query
         qf = []
     size = max(10, min(50, limit * 2 if years else limit))
     done = queue.Queue()
 
     def one(lib):
         try:
-            if lib[3] == "gql":
-                done.put((lib, _search_gql(http, lib, qtext, years, size, *([qf] if qf else [])), None))
-            else:
-                done.put((lib, _search_html(http, lib, plain, years, size), None))
+            find = _search_gql if lib[3] == "gql" else _search_html
+            done.put((lib, find(http, lib, qtext, years, size, *([qf] if qf else [])), None))
         except Exception as e:  # reported per library below
             done.put((lib, None, e))
 

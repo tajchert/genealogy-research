@@ -1,0 +1,50 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json;charset=UTF-8"
+ },
+ "body": "{\"data\":{\"components\":{\"searchResults\":{\"searchResults\":[{\"Title\":[\"Pamâtnaâ Knižka Sědleckoj Gubernii na 1903 Godʺ\"],\"Creator\":null,\"Date\":[\"1903\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"1023969\",\"publicationId\":\"1080748\",\"contentHighlight\":null},{\"Title\":[\"Szkolnictwo i Oświata Rolnicza : organ Zrzeszenia Nauczycielstwa Szkół Gospodarstwa Wiejskiego w Polsce. R. 12, 1932, z. 6\"],\"Creator\":null,\"Date\":[\"08.1932\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"1026877\",\"publicationId\":\"1084543\",\"contentHighlight\":\"Ośwlatowo-Spoteczna O.T.O. I K.R. w <em>Siedlcach</em>.\\nSzkolnictwo rolnicze.\\nW programie prac Komisji \"},{\"Title\":[\"Szkolnictwo i Oświata Rolnicza : organ Zrzeszenia Nauczycielstwa Szkół Gospodarstwa Wiejskiego w Polsce. R. 12, 1932, z. 8\"],\"Creator\":null,\"Date\":[\"10.1932\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"1026879\",\"publicationId\":\"1084545\",\"contentHighlight\":\" Rolnicza w Starej Wsi, <em>Siedlce</em>.\\nDoświadczenia na osuszonem torfowisku \\nSzkoły Rolniczej w <em>Siedlcach</em>.\\nDalszy ciąg.\\nDoświadczenia nawozowe ze zbożami \"},{\"Title\":[\"Szkolnictwo i Oświata Rolnicza : organ Zrzeszenia Nauczycielstwa Szkół Gospodarstwa Wiejskiego w Polsce. R. 12, 1932, z. 7\"],\"Creator\":null,\"Date\":[\"09.1932\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"1026878\",\"publicationId\":\"1084544\",\"contentHighlight\":\"Redakcja i Administracja: <em>Siedlce</em>, skrzynka poczt. 61, \\nPodlaska Szkoła Rolnicza, Al\"},{\"Title\":[\"Szkolnictwo i Oświata Rolnicza : organ Zrzeszenia Nauczycielstwa Szkół Gospodarstwa Wiejskiego w Polsce. R. 12, 1932, z. 3-5\"],\"Creator\":null,\"Date\":[\"05.1932-07.1932\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"1026876\",\"publicationId\":\"1084542\",\"contentHighlight\":\"Michał Jakowiec\\nStara Wieś, <em>Siedlce</em>.\\nDoświadczenia na osuszonem torfowisku \\nSzkoły Rolniczej w <em>Siedlcach</em>.\\nDoświadczenia zapoczątkowano w roku 1929 i prowadzi\"},{\"Title\":[\"Szkolnictwo i Oświata Rolnicza : organ Zrzeszenia Nauczycielstwa Szkół Gospodarstwa Wiejskiego w Polsce. R. 12, 1932, z. 10\"],\"Creator\":null,\"Date\":[\"11.1932-12.1932\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"1026880\",\"publicationId\":\"1084546\",\"contentHighlight\":\"Redakcja i Administracja: <em>Siedlce</em>, skrzynka poczt. 61, \\nPodlaska Szkoła Rolnicza, Al\"},{\"Title\":[\"Szkolnictwo i Oświata Rolnicza : organ Zrzeszenia Nauczycielstwa Szkół Gospodarstwa Wiejskiego w Polsce. R. 12, 1932, z. 1-2\"],\"Creator\":null,\"Date\":[\"01.1932-04.1932\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"1026863\",\"publicationId\":\"1084529\",\"contentHighlight\":\"Teodorówki, Nałęczowa, \\n<em>Siedlec</em>, Dęblin, Kijan oraz goście pp. St. Bieniak — przedstawiciel\"},{\"Title\":[\"Spis Urzędów i Agencji Pocztowych, Telegraficznych i Telefonicznych na Obszarze Rzeczypospolitej Polskiej oraz Stacji Kolejowych, Upoważnionych do Wymiany Telegramów Prywatnych. 1921 + dod.\"],\"Creator\":null,\"Date\":[\"1921.10.01\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"890268\",\"publicationId\":\"927027\",\"contentHighlight\":\"Jordanów, Sucha—Cha­\\nbówka\\n<em>Siedlce</em> 1 (miasto) N N Lb. <em>Siedlce</em> Wr. Warszawa—<em>Siedlce</em>— \\nBrześć\\n49-45 <em>Siedlce</em> 1\\n<em>Siedlce</em> 2 (dw. kolej.) — L » n » • „\\nPrzeło- \\np\"},{\"Title\":[\"Czenstochauer Kreisblatt : Amtliches Organ für den unter deutscher Verwaltung stehenden Teil des Kreises Czenstochau = Częstochowska gazeta powiatowa : urzędowy organ dla tej części powiatu częstochowskiego, która jest pod zarządem niemieckim. 1918, nr 22\"],\"Creator\":null,\"Date\":[\"1918\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"270686\",\"publicationId\":\"283289\",\"contentHighlight\":\"seine Erledigung \\ngefunden.\\n<em>Siedlce</em>, den 17. Mai 1918.\\nKais. Deutsche Gefängnisdirektian in <em>Siedlce</em>.\\nPrivatanzeigen.\\nV e rlu st eines Bankausweises.\\n\"},{\"Title\":[\"Polnische Blätter : Zeitschrift für Politik, Kultur und soziales Leben. Bd.12, 1918, Nummer 102\"],\"Creator\":null,\"Date\":[\"1918.08.15\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"953152\",\"publicationId\":\"994728\",\"contentHighlight\":\"fand ihrer im Gouvernement <em>Siedlce</em> nur \\n14%, im Gouvernement Lublin 17%. Ein der \\nPolenfreundlichkeit\"}],\"totalResultsCount\":19485}}}}",
+ "request": {
+  "method": "POST",
+  "url": "https://jbc.bj.uj.edu.pl/graphql",
+  "body": {
+   "query": "query($r: RequestInput){components(requestInput:$r){searchResults{searchResults{Title: attributeValues(rdfName:\"Title\") Creator: attributeValues(rdfName:\"Creator\") Date: attributeValues(rdfName:\"Date\") Type: attributeValues(rdfName:\"Type\") Description: attributeValues(rdfName:\"Description\") elementId publicationId contentHighlight} totalResultsCount}}}",
+   "variables": {
+    "r": {
+     "page": "results",
+     "language": "pl",
+     "params": [
+      {
+       "name": "q",
+       "value": "Siedlce"
+      },
+      {
+       "name": "action",
+       "value": "SimpleSearchAction"
+      },
+      {
+       "name": "type",
+       "value": "-6"
+      },
+      {
+       "name": "p",
+       "value": "0"
+      },
+      {
+       "name": "ipp",
+       "value": "10"
+      },
+      {
+       "name": "qf1",
+       "value": "Type:czasopismo"
+      },
+      {
+       "name": "qf2",
+       "value": "Date_range:19000101~19391231"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

@@ -25,7 +25,7 @@ the portal's title list before claiming a gap. A dead link below was unreachable
 | Zielona Góra / Szczecin DL | Lubusz and West Pomerania, incl. German-era press | https://zbc.uz.zgora.pl/ , https://zbc.ksiaznica.szczecin.pl/ |
 | Academica (200 in one check, timeout in another) | Full text readable only at partner libraries; the catalogue still tells you who holds what | https://academica.edu.pl/ |
 | RCIN | Research institutes' scholarly serials | https://rcin.org.pl/ |
-| Not reached | KPBC Toruń (`kpbc.umk.pl`) and the Łódź libraries timed out from the sandbox: try them in a browser | |
+| Not reached | The Łódź libraries timed out from the sandbox when checked in Dec 2026: try them in a browser. KPBC Toruń (`kpbc.umk.pl`) does answer | |
 
 **Official gazettes (rich in genealogy, usually overlooked):**
 - *Monitor Polski* (1918-39 state gazette: appointments, decorations, name changes) and *Dziennik Ustaw*: official

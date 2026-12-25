@@ -29,7 +29,22 @@ class EastPortalsTest(unittest.TestCase):
         self.assertGreaterEqual(len(hits), 2)
         self.assertTrue(all("/dlibra/publication/" in h.url and "/edition/" in h.url for h in hits))
         self.assertTrue(all(h.date == "" or h.date.strip("[]").startswith("19") for h in hits))
-        self.assertTrue({"ABC Podlaskie"} & {h.title.split(",")[0] for h in hits})
+        self.assertIn("Kolejowe Przysposobienie Wojskowe", {h.title.split(",")[0] for h in hits})
+
+    def test_dlibra_years_filter_on_the_server_and_keeps_undated(self):
+        mod = portal("dlibra_fulltext")
+        self.assertEqual(mod._date_filter("Date_range", (None, 1939)), "Date_range:~19391231")
+        self.assertIsNone(mod._date_filter(None, Y))
+        sent = []
+
+        def run(qf):
+            sent.append(qf)
+            urls = ["dated"] if any("Date_range" in f for f in qf) else ["dated", "undated"]
+            return [pc.Hit("dlibra_fulltext", "x", u, u) for u in urls]
+        hits = mod._with_date_filter(run, "Date_range", Y, ["Language:pol"])
+        self.assertEqual([h.url for h in hits], ["dated", "undated"])
+        self.assertEqual(sent, [["Language:pol", "Date_range:19000101~19391231"], ["Language:pol"]])
+        self.assertIn("www.wbc.poznan.pl", [lib[2] for lib in mod.LIBRARIES])
 
     def test_dlibra_wall_is_reported_not_fatal(self):
         # the wbc fixture is a "High Load - Verifying Browser" page: that library is skipped, others answer

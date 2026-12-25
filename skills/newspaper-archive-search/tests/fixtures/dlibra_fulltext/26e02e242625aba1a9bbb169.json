@@ -1,0 +1,50 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json;charset=UTF-8"
+ },
+ "body": "{\"data\":{\"components\":{\"searchResults\":{\"searchResults\":[{\"Title\":[\"Kolejowe Przysposobienie Wojskowe, 1938, nr 6 (121)\",\"Militärische Ausbildung bei der Eisenbahn\"],\"Creator\":null,\"Date\":[\"1938-05-01\"],\"Type\":[\"czasopismo\",\"Zeitschrift\"],\"Description\":null,\"elementId\":\"53582\",\"publicationId\":\"59835\",\"contentHighlight\":\" Piłsudski\\nOGNISKO KPW \\n<em>SIEDLCE</em>\\n(Od naszego wysłannika)\\n<em>Siedlce</em>, w  maju.\\nKażdy podróżny, przyjeżdżający \\ndo <em>Siedlec</em>, niewątpliwie zwraca u- \\nwagę na dużą tablicę wiszącą\"},{\"Title\":[\"Latarnia Morska : \\\"przez morze do mocarstwa\\\", 1934, nr 7\"],\"Creator\":null,\"Date\":[\"1934-03-11\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"53783\",\"publicationId\":\"60093\",\"contentHighlight\":\"Kutno, Lo­\\nwicz, Warszaw?, <em>Siedlce</em>, ?om??, Bia?ystok,\\nGrodno, nast?pnie wi?ksze miasta\"},{\"Title\":[\"Kolejowe Przysposobienie Wojskowe, 1938, nr 12 (127)\",\"Militärische Ausbildung bei der Eisenbahn\"],\"Creator\":null,\"Date\":[\"1938-09-01\"],\"Type\":[\"czasopismo\",\"Zeitschrift\"],\"Description\":null,\"elementId\":\"53589\",\"publicationId\":\"59840\",\"contentHighlight\":\"2) \\nRoguski Antoni (KPW <em>Siedlce</em>) 54,3, 3) \\nDaberko Edward (KPW W-wa Pr. \\nW-ty).\\nBieg\"},{\"Title\":[\"Kolejowe Przysposobienie Wojskowe, 1938, nr 10 (125)\",\"Militärische Ausbildung bei der Eisenbahn\"],\"Creator\":null,\"Date\":[\"1938-07-24\"],\"Type\":[\"czasopismo\",\"Zeitschrift\"],\"Description\":null,\"elementId\":\"53588\",\"publicationId\":\"59839\",\"contentHighlight\":\"Ostrów'\\nKowalska Marianna „ <em>Siedlce</em> Smułozyński Andrzej\\nRadomski\\nŻerków\\nLewiński Tomasz\"},{\"Title\":[\"Kolejowe Przysposobienie Wojskowe, 1936, nr 20 (96)\",\"Militärische Ausbildung bei der Eisenbahn\"],\"Creator\":null,\"Date\":[\"1936-12-01\"],\"Type\":[\"czasopismo\",\"Zeitschrift\"],\"Description\":null,\"elementId\":\"53595\",\"publicationId\":\"59846\",\"contentHighlight\":\" k.-o; \\n¡Ogniska jKjPW. <em>Siedlce</em> odby ła się za- \\nbawa (taneczna, urozmaicona niespo\"},{\"Title\":[\"Kolejowe Przysposobienie Wojskowe, 1934, nr 5\",\"Militärische Ausbildung bei der Eisenbahn\"],\"Creator\":null,\"Date\":[\"1934\"],\"Type\":[\"czasopismo\",\"Zeitschrift\"],\"Description\":null,\"elementId\":\"3378\",\"publicationId\":\"3604\",\"contentHighlight\":\"obchodzie i \\nw defiladzie.\\n<em>SIEDLCE</em>\\nW dniu 18 IM. w świetlicy Ogniska \\nKPW. odbyła sie\"},{\"Title\":[\"Szkwał, 1936, nr 10\"],\"Creator\":null,\"Date\":[\"1936\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"28063\",\"publicationId\":\"31383\",\"contentHighlight\":\"fachowców. (J.)\\nJ. Grochowski - <em>Siedlce</em>. Po-\\nwodzenie wyczynów wodno-tury-\\nstycznych zale\"},{\"Title\":[\"Gryf : pismo poświęcone sprawom kaszubsko-pomorskim, 1932, nr 4\"],\"Creator\":null,\"Date\":[\"1932\"],\"Type\":[\"czasopismo\"],\"Description\":null,\"elementId\":\"82414\",\"publicationId\":\"89949\",\"contentHighlight\":\" 15. Od Węgrowa. 16. Od <em>Siedlec</em>. 17. Od Maciejowic. 18. Od Łysej Góry (Bieliny, Dębur\"},{\"Title\":[\"Kolejowe Przysposobienie Wojskowe, 1934, nr 3\",\"Militärische Ausbildung bei der Eisenbahn\"],\"Creator\":null,\"Date\":[\"1934\"],\"Type\":[\"czasopismo\",\"Zeitschrift\"],\"Description\":null,\"elementId\":\"3375\",\"publicationId\":\"3593\",\"contentHighlight\":\"Ogniskom st \\nSosnowiec i <em>Siedlce</em> serdeczne podzięko­\\nwanie\\nskłada Zona z Rodziną“.\"},{\"Title\":[\"Kolejowe Przysposobienie Wojskowe, 1934, nr 1\",\"Militärische Ausbildung bei der Eisenbahn\"],\"Creator\":null,\"Date\":[\"1934\"],\"Type\":[\"czasopismo\",\"Zeitschrift\"],\"Description\":null,\"elementId\":\"3379\",\"publicationId\":\"3610\",\"contentHighlight\":\"sceniczny p. it. „Rozkaz4- \\n<em>SIEDLCE</em>.\\nKompan ja Ogniska KPW. Sedllce bra­\\nła ludział w\"}],\"totalResultsCount\":10}}}}",
+ "request": {
+  "method": "POST",
+  "url": "https://bibliotekacyfrowa.eu/graphql",
+  "body": {
+   "query": "query($r: RequestInput){components(requestInput:$r){searchResults{searchResults{Title: attributeValues(rdfName:\"Title\") Creator: attributeValues(rdfName:\"Creator\") Date: attributeValues(rdfName:\"Date\") Type: attributeValues(rdfName:\"Type\") Description: attributeValues(rdfName:\"Description\") elementId publicationId contentHighlight} totalResultsCount}}}",
+   "variables": {
+    "r": {
+     "page": "results",
+     "language": "pl",
+     "params": [
+      {
+       "name": "q",
+       "value": "Siedlce"
+      },
+      {
+       "name": "action",
+       "value": "SimpleSearchAction"
+      },
+      {
+       "name": "type",
+       "value": "-6"
+      },
+      {
+       "name": "p",
+       "value": "0"
+      },
+      {
+       "name": "ipp",
+       "value": "10"
+      },
+      {
+       "name": "qf1",
+       "value": "Type:czasopismo"
+      },
+      {
+       "name": "qf2",
+       "value": "Date_range:19000101~19391231"
+      }
+     ]
+    }
+   }
+  }
+ }
+}
