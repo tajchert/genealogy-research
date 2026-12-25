@@ -281,8 +281,8 @@ class TextTest(unittest.TestCase):
                 with self.assertRaises(pc.FetchError):
                     d._djvu_set(http, ["u1", "u2"], None)
             with mock.patch.object(d, "_run", side_effect=[(0, "a\f"), (1, "")]):
-                self.assertEqual(d._djvu_set(http, ["u1", "u2"], None), {1: "a"})
-        self.assertIn("could not be read: 2", http.take_notes(None)[0])
+                got = d._djvu_set(http, ["u1", "u2"], None)
+        self.assertEqual((got, got.failed, got.total), ({1: "a"}, [2], 2))
 
     def test_links_to_unknown_places_are_not_opened(self):
         own = "https://pbc.gda.pl"

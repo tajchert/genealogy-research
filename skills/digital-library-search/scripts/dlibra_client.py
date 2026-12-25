@@ -4,8 +4,9 @@
   search(http, lib, query, *, years=None, types=None, fulltext=True, limit=25, q=None) -> (hits, total or None)
   search_many(http, lib, queries, **same)   several queries; dLibra 7 answers up to 8 in one request
   item(http, lib, edition_id)               metadata and files of one object
-  text(http, lib, edition_id, *, find=None, pages=None) -> [{"page", "text", "url"}]
-        find: passages around the words, with their page number; pages: 3, "2-4" or [1, 5]; neither: every page
+  text(http, lib, edition_id, *, find=None, pages=None, max_pages=40, max_mb=60) -> Pages, a list of {"page", "text", "url"}
+        find: passages around the words (a string or a list; | and OR separate alternatives), with their scan number;
+        pages: scan numbers, 3, "2-4" or [1, 5]; neither: every page. Pages.gap() says what was not read.
   oai(http, lib, verb, **args)              OAI-PMH records as dicts (follows resumptionToken up to max_records)
 
 What each generation can do was proved live, checked Dec 2026; see references/dlibra-api.md.
@@ -14,7 +15,9 @@ Not run directly; `python3 dlibra_client.py --help` prints this text.
 """
 import argparse
 import base64
+import hashlib
 import html as _html
+import io
 import json
 import os
 import re
@@ -23,9 +26,11 @@ import struct
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -38,6 +43,7 @@ from portal_common import FetchError, Hit, OfflineMiss, WallError, clean_html, f
 
 BATCH = 8              # queries per GraphQL request (9 were tried and answered in 1.3 s)
 MAX_PAGE_FILES = 40    # one-file-per-page DjVu: pages read per call (one request a second)
+MAX_MB = 60            # larger files only when asked (--max-mb)
 V5_PAGES = 3           # dLibra 5 shows 15 results a page
 CONTEXT = 200          # characters kept on each side of a found word
 
@@ -281,14 +287,36 @@ def item_url(lib, edition_id, publication_id=None):
     return f"{base_url(lib)}/dlibra/publication{pub}/edition/{edition_id}"
 
 
+_PUBLICATION = re.compile(r"/publication/(\d+)/?(?:[?#].*)?$|/publication\?(?:[^#]*&)?id=(\d+)")
+
+
 def _eid(edition_id):
     s = str(edition_id).strip()
     if not s.isdigit():
+        if _PUBLICATION.search(s):
+            raise ValueError(f"{s} is a publication link: open it and use the link with /edition/")
         m = re.search(r"/edition/(\d+)|[?&]id=(\d+)|^oai:.*:(\d+)$", s)
         if not m:
             raise ValueError(f"bad edition id {edition_id!r}: use the number, the item link or the oai: identifier")
         s = next(g for g in m.groups() if g)
     return s
+
+
+def resolve(http, lib, edition_id):
+    """Edition number of a number, item link or oai: identifier; a /publication/N link is looked up on its page."""
+    m = _PUBLICATION.search(str(edition_id).strip())
+    if not m:
+        return _eid(edition_id)
+    pid = m.group(1) or m.group(2)
+    url = f"{base_url(lib)}/dlibra/publication" + (f"/{pid}" if m.group(1) else f"?id={pid}")
+    page = _get_text(http, url)
+    ids = sorted(set(re.findall(r"/publication/%s/edition/(\d+)" % pid, page)), key=int)
+    if not ids and m.group(2):
+        ids = sorted(set(re.findall(r"/docmetadata\?id=(\d+)", page)), key=int)
+    if len(ids) != 1:
+        raise FetchError(url, f"publication with {len(ids) or 'no'} editions: " +
+                         (f"use one of the ids {', '.join(ids[:4])}" if ids else "open it, copy an /edition/ link"))
+    return ids[0]
 
 
 _CHALLENGE = re.compile(r"<title>[^<]*(?:High Load|Verifying Browser|Just a moment)", re.I)
@@ -723,7 +751,7 @@ def _page_count(files):
 
 def item(http, lib, edition_id):
     """Metadata of one object. edition_id: the number, the item link, or the oai: identifier."""
-    eid = _eid(edition_id)
+    eid = resolve(http, lib, edition_id)
     return (_item7 if generation(lib) == 7 else _item_html)(http, lib, eid)
 
 
@@ -796,7 +824,7 @@ def _item_html(http, lib, eid):
     main = re.search(r'name="citation_pdf_url"\s+content="([^"]+)"', page)
     pdf = urllib.parse.urljoin(url, _html.unescape(main.group(1))) if main else ""
     pdf = re.sub(r"^https?://[^/]+", base, pdf)          # often an old address of the same library
-    files = [_file(pdf, "PDF")] if pdf.startswith(base + "/") else []
+    files = [_file(pdf, "PDF")] if pdf.startswith(base + "/") and not _CLOSED.search(pdf) else []
     for fid in sorted(set(re.findall(r"/Content/%s/download\?format_id=(\d+)" % eid, page))):
         files.append({"url": f"{base}/Content/{eid}/?format_id={fid}", "mime": "", "label": f"format {fid}"})
     if not files:
@@ -805,6 +833,10 @@ def _item_html(http, lib, eid):
 
 
 # ------------------------------------------------------------------ text
+
+# robots.txt of the libraries closes these whole-object downloads; /Content/<id>/ gives the same file openly
+_CLOSED = re.compile(r"/Content/[^/]+/(?:download|zip)", re.I)
+
 
 class ToolMissing(FetchError):
     """No program here can read this file type; .url is the file for the user to open."""
@@ -841,8 +873,6 @@ def pdf_pages(data, url=""):
             return _split_pages(out)
         raise FetchError(url, "pdftotext could not read this PDF")
     try:
-        import io
-
         import pypdf
     except ImportError:
         raise ToolMissing(url, "reading PDF text needs pdftotext (install poppler) or pypdf")
@@ -887,24 +917,81 @@ def djvu_index(data):
     return [m for m in re.findall(r"^\s+(.+?) -> ", out, re.M) if m.lower().endswith((".djvu", ".djv"))]
 
 
-def _download(http, url):
-    data, _ = http.get_bytes(url)
+def _cache_file(http, url):
+    return os.path.join(http.cache_dir, "files", hashlib.sha256(url.encode()).hexdigest()[:32]) if http.cache_dir else ""
+
+
+def _cached_file(http, url):
+    path = _cache_file(http, url)
+    try:
+        if path and time.time() - os.path.getmtime(path) < http.cache_ttl:
+            with open(path, "rb") as f:
+                return f.read()
+    except OSError:
+        pass
+    return None
+
+
+def _keep_file(http, url, data):
+    """Keep a page or volume on disk: the next word or page range must not download it again. Old files are removed."""
+    path = _cache_file(http, url)
+    if not path:
+        return
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        for e in os.scandir(os.path.dirname(path)):
+            if time.time() - e.stat().st_mtime > http.cache_ttl:
+                os.unlink(e.path)
+        with open(f"{path}.{os.getpid()}", "wb") as f:
+            f.write(data)
+        os.replace(f"{path}.{os.getpid()}", path)
+    except OSError:
+        pass
+
+
+def _download(http, url, max_mb=MAX_MB):
+    if _CLOSED.search(url):
+        raise FetchError(url, "robots.txt closes /download and /zip links")
+    data = _cached_file(http, url)
+    if data is not None and len(data) <= max_mb * 1_000_000:
+        return data
+    try:
+        data, _ = http.get_bytes(url, max_bytes=max_mb * 1_000_000)
+    except FetchError as e:
+        if "file larger than" in str(e):
+            raise FetchError(url, f"file larger than {max_mb} MB: run again with --max-mb {max(200, max_mb * 3)}")
+        raise
     if data[:300].lstrip()[:1] == b"<":
         if _CHALLENGE.search(data[:3000].decode("utf-8", "replace")):
             raise WallError(url, "'Verifying Browser' page")
-        raise FetchError(url, "a web page came back instead of a file")
+        raise FetchError(url, "a web page came back instead of the file: access may be limited to the library")
+    _keep_file(http, url, data)
     return data
 
 
-def _djvu_set(http, urls, want):
-    """{page number: text} of one-page DjVu files given in page order."""
+class _Read(dict):
+    """{scan number: text} of the pages read, and what is missing."""
+    total = None        # pages in the file
+    failed = ()         # asked for, but could not be read
+    unread = ()         # not asked for: over the limit, or after the server stopped answering
+
+
+def _djvu_set(http, urls, want, max_pages=MAX_PAGE_FILES, max_mb=MAX_MB):
+    """_Read of one-page DjVu files given in page order. What was read before a failure is kept."""
     nums = [n for n in range(1, len(urls) + 1) if want is None or n in want]
-    if len(nums) > MAX_PAGE_FILES:
-        http.note(f"only {MAX_PAGE_FILES} of {len(nums)} pages read; ask for the rest with pages=")
-        nums = nums[:MAX_PAGE_FILES]
-    out, err = {}, {}
-    for n in nums:
-        data = _download(http, urls[n - 1])
+    out, err, down, unread = _Read(), {}, 0, nums[max_pages:]
+    nums = nums[:max_pages]
+    for i, n in enumerate(nums):
+        try:
+            data = _download(http, urls[n - 1], max_mb)
+            down = 0
+        except (FetchError, WallError) as e:
+            err[n] = e
+            down += 1
+            if down == 2 or isinstance(e, WallError):       # the server has had enough
+                unread = nums[i + 1:] + unread
+                break
+            continue
         try:
             out[n] = "\n".join(djvu_pages(data, urls[n - 1]))
         except ToolMissing:
@@ -913,27 +1000,55 @@ def _djvu_set(http, urls, want):
             err[n] = e
     if err and not out:
         raise next(iter(err.values()))
-    if err:
-        http.note("pages that could not be read: " + ", ".join(map(str, err)))
+    out.total, out.failed, out.unread = len(urls), sorted(err), unread
     return out
 
 
-def _file_pages(http, url, want):
-    """{page number: text} of one file, or of a list of page files; `want` limits the pages (None = all)."""
+def _unzip(data, url="", max_mb=MAX_MB):
+    """[(name, bytes)] of the PDF files, or else the DjVu files, of a ZIP in page order; an index of page files is left out."""
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            for ext in ("pdf", "djvu"):
+                found = sorted((i for i in z.infolist() if _ext(i.filename) == ext), key=lambda i: _page_order(i.filename))
+                if sum(i.file_size for i in found) > 10 * max_mb * 1_000_000:
+                    raise FetchError(url, f"ZIP too large when unpacked: run again with --max-mb {max_mb * 3}")
+                files = [(i.filename, z.read(i)) for i in found]
+                files = [f for f in files if len(files) == 1 or djvu_index(f[1]) is None]
+                if files:
+                    return files
+    except (zipfile.BadZipFile, RuntimeError, NotImplementedError) as e:
+        raise FetchError(url, f"this ZIP could not be opened ({type(e).__name__})")
+    raise ToolMissing(url, "this ZIP holds no PDF or DjVu")
+
+
+def _file_pages(http, url, want, max_pages=MAX_PAGE_FILES, max_mb=MAX_MB):
+    """_Read of one file, or of a list of page files; `want` limits the pages (None = all)."""
     if isinstance(url, list):
-        return _djvu_set(http, url, want)
-    data = _download(http, url)
-    if data[:5] == b"%PDF-" or b"%PDF-" in data[:1024]:
-        texts = pdf_pages(data, url)
-    elif data[:4] == b"AT&T":
-        names = djvu_index(data)
-        if names is not None:
-            folder = url.rsplit("/", 1)[0]
-            return _djvu_set(http, [f"{folder}/{urllib.parse.quote(n)}" for n in names], want)
-        texts = djvu_pages(data, url)
+        return _djvu_set(http, url, want, max_pages, max_mb)
+    data = _download(http, url, max_mb)
+    if data[:4] == b"PK\x03\x04":
+        files = [f for _name, f in _unzip(data, url, max_mb)]
     else:
-        raise ToolMissing(url, "this object is images only, without a text layer")
-    return {i + 1: t for i, t in enumerate(texts) if want is None or i + 1 in want}
+        files = [data]
+    texts = []
+    for data in files:
+        if b"%PDF-" in data[:1024]:
+            texts += pdf_pages(data, url)
+        elif data[:4] == b"AT&T":
+            names = djvu_index(data)
+            if names is not None:
+                return _djvu_set(http, _page_urls(url, names), want, max_pages, max_mb)
+            texts += djvu_pages(data, url)
+        else:
+            raise ToolMissing(url, "this object is images only, without a text layer")
+    out = _Read({i + 1: t for i, t in enumerate(texts) if want is None or i + 1 in want})
+    out.total = len(texts)
+    return out
+
+
+def _page_urls(index_url, names):
+    folder = index_url.rsplit("/", 1)[0]
+    return [f"{folder}/{urllib.parse.quote(n)}" for n in names]
 
 
 def _pages_arg(pages):
@@ -950,6 +1065,17 @@ def _pages_arg(pages):
     return out
 
 
+def find_query(find):
+    """One query text from `find`: a string, or a list of alternatives; "|" means OR too."""
+    parts = []
+    for f in ([find] if isinstance(find, str) else find or []):
+        parts += [f.replace("|", " OR ")] if "(" in f else re.split(r"\|", f)
+    parts = [p.strip() for p in parts if p.strip()]
+    if len(parts) < 2:
+        return "".join(parts)
+    return " OR ".join(p if re.fullmatch(r'\S+|"[^"]*"(~\d+)?', p) else f"({p})" for p in parts)
+
+
 def _find_rx(find, spaced=False):
     """[[regex, ...], ...]: alternatives (OR), each a list of words or phrases that must be on the page.
     Endings are left open, like the libraries' own stemming: Kowalski also finds Kowalskiego.
@@ -962,7 +1088,7 @@ def _find_rx(find, spaced=False):
                        for c in f)
     gap = r"[ \xad-]?" if spaced else ""
     alts = []
-    for part in re.split(r"\s+OR\s+", re.sub(r"\s(?:AND\s+)?NOT\s+(\"[^\"]*\"|\S+)", " ", find)):
+    for part in re.split(r"\s+OR\s+", re.sub(r"\s(?:AND\s+)?NOT\s+(\"[^\"]*\"|\S+)", " ", find_query(find))):
         rx = []
         for phrase, single in re.findall(r'"([^"]+)"(?:~\d+)?|([^\s"()]+)', part):
             words = [w for w in (word(x) for x in (phrase or re.sub(r"~\d*$", "", single)).split()) if w != r"\w*"]
@@ -1006,10 +1132,17 @@ def _page_order(url):
     return [int(x) if x.isdigit() else x for x in re.split(r"([0-9]+)", url)]
 
 
-def _text_files(http, lib, eid, want):
-    """Candidate files for reading, best first."""
+def restricted(it):
+    """Does the library limit who may open the object? Open ones say AVAILABLE (dLibra 7; others don't say)."""
+    return (it.get("access") or "AVAILABLE").upper() != "AVAILABLE"
+
+
+def _text_files(http, lib, eid, want, images=False):
+    """Candidate files for reading, best first; a list = one file per page. images: page pictures will do too."""
     if generation(lib) == 7:
         it = _item7(http, lib, eid)
+        if restricted(it) and not it["files"]:
+            raise FetchError(item_url(lib, eid), f"access restricted by the library ({it['access']})")
         files = [f["url"] for f in it["files"]]
         if it.get("external_link"):
             raise ToolMissing(it["external_link"], "the file is on another site, open it by hand")
@@ -1020,6 +1153,9 @@ def _text_files(http, lib, eid, want):
             index = [u for u in djvu if re.search(r"index|directory", stems[u], re.I)
                      or all(s.startswith(stems[u]) for s in stems.values())]
             djvu = index[:1] or [sorted(djvu, key=_page_order)]
+        pictures = sorted((u for u in files if _ext(u) in ("jpg", "jpeg", "png", "tif", "tiff")), key=_page_order)
+        if images and pictures and not (pdf or djvu):
+            return [pictures]
         if not (pdf or djvu) and files:
             raise ToolMissing(files[0], "this object is images only, without a text layer")
         first = djvu + pdf if want and len(want) <= 3 and len(pdf) != 1 else pdf[:1] + djvu
@@ -1029,45 +1165,105 @@ def _text_files(http, lib, eid, want):
     return [_open(http, url, "HEAD")[0]]
 
 
-def text(http, lib, edition_id, *, find=None, pages=None):
-    """[{"page", "text", "url"}]. With `find`, only the pages with those words and the passages around them; the page
-    is "" when the library gave the passage but the file could not be read here. [] = no text layer / not found."""
-    eid, want = _eid(edition_id), _pages_arg(pages)
+def spans(nums):
+    """[1, 2, 3, 7] -> '1-3,7' (the form --pages takes)."""
+    out = []
+    for n in sorted(nums):
+        if out and n == out[-1][1] + 1:
+            out[-1][1] = n
+        else:
+            out.append([n, n])
+    return ",".join(str(a) if a == b else f"{a}-{b}" for a, b in out)
+
+
+class Pages(list):
+    """The answer of text(): a plain list, plus how much of the object was read."""
+    searched = ()       # scan numbers read
+    total = None        # scans in the object, when known
+    failed = ()         # could not be read
+    unread = ()         # left out: over the limit, or the server stopped answering
+    blank = 0           # read, but without any text
+    limit = MAX_PAGE_FILES
+    message = ""        # said instead of the usual line
+
+    def gap(self):
+        """'' when everything asked for was read, else one line on what was not. Must be shown next to any result."""
+        if self.message:
+            return self.message
+        if not (self.failed or self.unread):
+            return ""
+        out = f"Searched pages {spans(self.searched)} of {self.total or '?'} only; the rest is NOT a negative."
+        if self.failed:
+            out += f" Could not be read: {spans(self.failed)}."
+        if self.unread:
+            out += f" Next: --pages {spans(self.unread[:self.limit])}"
+            out += f" (all {len(self.unread)} left: --max-pages {len(self.unread)} --pages {spans(self.unread)})" \
+                if len(self.unread) > self.limit else ""
+        return out.rstrip()
+
+
+def find_passages(got, find):
+    """[(page, passages)] of {page: text}. Every alternative (OR) gets its own try: exact, then with gaps between the
+    letters as old OCR writes them. When none is found, any of the words will do."""
+    rx = {}
+    exact, spaced = _find_rx(find), _find_rx(find, spaced=True)
+    folded = {n: fold(t) for n, t in got.items() if t}
+
+    def look(alts, strict):
+        found = False
+        for n, f in folded.items():
+            hit = [r for a in alts if (all if strict else any)(x.search(f) for x in a) for r in a]
+            if hit:
+                rx.setdefault(n, []).extend(hit)
+                found = True
+        return found
+    for one, gaps in zip(exact, spaced):
+        look([one], True) or look([gaps], True)
+    if not rx:
+        look(exact, False)
+    return [(n, _passages(got[n], rx[n])) for n in sorted(rx)]
+
+
+def text(http, lib, edition_id, *, find=None, pages=None, max_pages=MAX_PAGE_FILES, max_mb=MAX_MB):
+    """Pages of {"page", "text", "url"}. With `find`, only the pages with those words and the passages around them; the
+    page is "" when the library gave the passage but the file could not be read here. [] = no text layer / not found,
+    unless gap() names pages that were not read."""
+    want, find = _pages_arg(pages), find_query(find)
+    eid = resolve(http, lib, edition_id)
     link = item_url(lib, eid)
     snippets = _snippets7(http, lib, eid, find) if find and generation(lib) == 7 else []
-    got, err = {}, None
+    got, err = _Read(), None
     try:
         for url in _text_files(http, lib, eid, want):
             try:
-                got = {n: _tidy(t) for n, t in _file_pages(http, url, want).items()}
+                now = _file_pages(http, url, want, max_pages, max_mb)
             except FetchError as e:
                 err = err or e
                 continue
-            if any(got.values()):
+            if any(t.strip() for t in now.values()) or not got:
+                got = now
+            if any(t.strip() for t in now.values()):
                 link = url if isinstance(url, str) else url[0]
                 break
     except (FetchError, WallError) as e:
         err = err or e
-    got = {n: t for n, t in got.items() if t}
+    texts = {n: _tidy(t) for n, t in got.items()}
+    out = Pages()
+    out.searched, out.total, out.failed, out.unread = sorted(got), got.total, got.failed, got.unread
+    out.blank, out.limit = sum(not t for t in texts.values()), max_pages
+    if out.gap():
+        http.note(out.gap())
     if not find:
         if not got and err:
             raise err
-        return [{"page": n, "text": t, "url": link} for n, t in sorted(got.items())]
-    exact, out = _find_rx(find), []
-    # all words on one page; then the same in text with gaps between letters; then any of the words
-    for alts, strict in ((exact, True), (_find_rx(find, spaced=True), True), (exact, False)):
-        for n, t in sorted(got.items()):
-            f = fold(t)
-            rx = [r for a in alts if (all if strict else any)(x.search(f) for x in a) for r in a]
-            if rx:
-                out.append({"page": n, "text": _passages(t, rx), "url": link})
-        if out:
-            return out
-    if snippets:
-        return [{"page": "", "text": s, "url": link} for s in snippets]
-    if not got and err:
+        out += [{"page": n, "text": t, "url": link} for n, t in sorted(texts.items()) if t]
+        return out
+    out += [{"page": n, "text": t, "url": link} for n, t in find_passages(texts, find)]
+    if snippets and (not out or out.gap()):         # the library's index knows the pages that were not read
+        out += [{"page": "", "text": s, "url": link} for s in snippets]
+    if not out and not got and err:
         raise err
-    return []
+    return out
 
 
 # ------------------------------------------------------------------ OAI-PMH
