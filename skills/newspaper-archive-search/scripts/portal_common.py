@@ -908,6 +908,10 @@ def _set_robots_mode(value):
     return value
 
 
+OFFLINE_HELP = ("for developers: replay saved answers, no network. Needs the test fixtures of the repo (default: the skill's "
+                "tests/fixtures), which an installed skill does not have")
+
+
 def add_common_args(ap):
     """CLI options shared by photo_search.py and newspaper_search.py."""
     ap.add_argument("--years", help="date range, e.g. 1900-1939")
@@ -918,7 +922,7 @@ def add_common_args(ap):
     ap.add_argument("--findings", metavar="findings.json", help="append one log entry per portal query")
     ap.add_argument("--list", action="store_true", help="list portals (needs, status) and exit")
     ap.add_argument("--offline", nargs="?", const="", metavar="FIXTURES",
-                    help="replay saved fixtures instead of the network (default: ../tests/fixtures)")
+                    help=OFFLINE_HELP)
     ap.add_argument("--robots", choices=ROBOTS_MODES, default="explicit", type=_set_robots_mode,
                     help="robots.txt approach the user chose: strict (honour every rule; mostly links), explicit "
                          "(default: stop where our/Claude's agents are named or the whole site is closed), "
@@ -941,6 +945,10 @@ def make_http(args):
     fixtures = None
     if args.offline is not None:
         fixtures = args.offline or os.path.join(os.path.dirname(HERE), "tests", "fixtures")
+        if not os.path.isdir(fixtures):
+            raise SystemExit(f"--offline: no test fixtures at {fixtures}. They come only with the repo "
+                             "(github.com/tajchert/genealogy-research), not with an installed skill: run without --offline, "
+                             "or give the folder, --offline FIXTURES")
     return Http(cache_dir=None if (args.no_cache or args.offline is not None or args.record) else args.cache,
                 min_interval=args.min_interval, retries=args.retries,
                 timeout=max(args.timeout, PATIENT_TIMEOUT) if args.patient else args.timeout,

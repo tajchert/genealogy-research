@@ -1,6 +1,6 @@
 # Portals: tool routing and search recipes
 
-Contents: 1. How to read the status columns · 2. Tool-routing tables · 3. Recipes with exact URLs
+Contents: 1. Reading the tables · 2. Tool-routing tables · 3. Recipes with exact URLs
 (tested vs documented) · 4. Search syntax per portal · 5. Politeness
 
 Status: checked Dec 2026 from a Bash sandbox with internet (`curl -L`, desktop Chrome user agent). The sandbox

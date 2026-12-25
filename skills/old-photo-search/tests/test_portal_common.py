@@ -1,3 +1,4 @@
+import argparse
 import http.server
 import json
 import os
@@ -148,6 +149,17 @@ class HttpTest(unittest.TestCase):
         h.get_text(self.base + "/p1")
         h.get_text(self.base + "/p2")
         self.assertGreaterEqual(time.monotonic() - t, 0.3)
+
+    def test_offline_without_fixtures(self):
+        ap = argparse.ArgumentParser()
+        pc.add_common_args(ap)
+        with tempfile.TemporaryDirectory() as tmp:
+            missing = os.path.join(tmp, "none")
+            with self.assertRaises(SystemExit) as e:
+                pc.make_http(ap.parse_args(["--offline", missing]))
+            self.assertIn(missing, str(e.exception))
+            self.assertIn("run without --offline", str(e.exception))
+            self.assertTrue(pc.make_http(ap.parse_args(["--offline", tmp])).offline)
 
     def test_cache_record_offline(self):
         with tempfile.TemporaryDirectory() as tmp:

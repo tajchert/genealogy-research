@@ -762,7 +762,7 @@ def _http_args(p, timeout, retries):
                    help="ignore: also ask libraries closed by robots.txt (your responsibility)")
     p.add_argument("--timeout", type=int, default=timeout, help=f"seconds per request (default {timeout})")
     p.add_argument("--retries", type=int, default=retries)
-    p.add_argument("--offline", nargs="?", const="", metavar="FIXTURES", help="replay saved fixtures, no network")
+    p.add_argument("--offline", nargs="?", const="", metavar="FIXTURES", help=pc.OFFLINE_HELP)
     p.add_argument("-v", "--verbose", action="store_true")
 
 

@@ -81,8 +81,8 @@ page, and cite it. The work is a loop: **choose libraries → search → read th
 
 | Portal | What | Default |
 |---|---|---|
-| `dlibra` | about 50 dLibra libraries useful for genealogy, text and descriptions (`--libraries`, `--region` to narrow) | yes |
-| `fbc_index` | descriptions of 8.7 million objects from 160 libraries, up to May 2025; also covers libraries closed to scripts | yes |
+| `dlibra` | the dLibra libraries useful for genealogy, text and descriptions (`--libraries`, `--region` to narrow) | yes |
+| `fbc_index` | descriptions of 8.7 million objects from most Polish digital libraries, up to May 2025; also covers libraries closed to scripts | yes |
 | `polona` | National Library, scanned text only: left out with `--metadata-only` (link given) | yes |
 | `ia_texts` | Internet Archive copies, also of walled or closed Polish libraries, with text; slow | `--portals` |
 | `crispa` | University of Warsaw Library, text; up to 30 s for common words | `--portals` |
@@ -109,7 +109,7 @@ without one: the scripts use only the API, the user opens the pages.
 | `search [QUERY] [--name "Given Surname"] [--place X] [--years A-B] [--region R] [--libraries ids] [--skip-libraries ids] [--portals p,q] [--metadata-only] [--fetch-text N] [--per-library N] [--md out.md] [--findings findings.json]` | Many libraries at once; one numbered list with dates and links, name matches first, then what was not searched. |
 | `item <link>` or `item <library> <id>` | Title, date, files, citation. |
 | `text <link> [--find WORD] [--pages 2-4] [--out FILE]` | The scanned text with page numbers. For a closed library, its Internet Archive copy when there is one. |
-| `libraries [ids] [--region R] [--content newspapers] [--platform P] [--by-hand] [--json]` | The registry of 212 libraries: holdings, status, address. `--by-hand`: only those no script searches. |
+| `libraries [ids] [--region R] [--content newspapers] [--platform P] [--by-hand] [--json]` | The registry of Polish digital libraries: holdings, status, address. `--by-hand`: only those no script searches. |
 | `check [ids] [--all]` | Asks each library now (under a minute) and shows where the registry is out of date. |
 
 `search`, `item` and `text` exit 0 if anything could be asked, 1 if nothing could.

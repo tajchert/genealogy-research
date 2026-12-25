@@ -263,7 +263,7 @@ class PostFilterRunnerTest(unittest.TestCase):
             out = io.StringIO()
             with tempfile.TemporaryDirectory() as texts, contextlib.redirect_stdout(out), \
                     contextlib.redirect_stderr(io.StringIO()):
-                rc = ns.main(["--near", "Jan Wróbel", "--distance", "0", "--offline", "/nonexistent", "--no-cache",
+                rc = ns.main(["--near", "Jan Wróbel", "--distance", "0", "--offline", texts, "--no-cache",
                               "--texts-dir", texts, *extra])
             return rc, out.getvalue()
         finally:

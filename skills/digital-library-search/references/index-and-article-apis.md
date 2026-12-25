@@ -5,7 +5,7 @@ All facts below were checked live in Dec 2026. Numbers are result counts from th
 
 | Adapter | What it searches | OCR text | Best for | 4 requests at once |
 |---|---|---|---|---|
-| `fbc_index` | 8.69 M objects of 160 Polish digital libraries | no, metadata only | which library has what on a place | fine, 0.1-0.2 s |
+| `fbc_index` | 8.69 M objects of Polish digital libraries | no, metadata only | which library has what on a place | fine, 0.1-0.2 s |
 | `ia_texts` | Internet Archive, incl. 1.09 M copies from Polish libraries | yes | full text, also of walled libraries | no: slow and errors |
 | `crispa` | University of Warsaw Library | yes | Warsaw press, books, prints | no: 19-30 s each |
 | `bibliotekanauki` | Polish scholarly journals and books | yes | modern articles on places, families, parishes | fine, 0.2 s |
