@@ -14,7 +14,7 @@ text, OAI-PMH, load and walls.
 | `AND OR NOT ( )`, `"phrase"`, `"a b"~5`, `Kowalsk*`, `Kowalski~1` | yes | yes | yes |
 | Type, language filter | yes | yes | no |
 | Date filter | yes, to the day | only some hosts (dbc, wbc) | no |
-| Title filter | yes | yes | no |
+| Title filter | yes | yes | no: the client checks the first 45 hits |
 | Page of the hit | no: read the file | no: read the file | no: read the file |
 
 Matching is stemmed on dLibra 7 and 6: Kowalski also finds Kowalskiego and Kowalska. **dLibra 5 does not stem** (four hosts:
@@ -63,8 +63,8 @@ curl -s https://jbc.bj.uj.edu.pl/graphql -H 'Content-Type: application/json' -d 
 Tried on pbc.biaman.pl, dbc.wroc.pl, cybra.lodz.pl, sbc.nowysacz.pl, www.wbc.poznan.pl.
 
 ```
-https://pbc.biaman.pl/dlibra/results?q=Kowalski&action=SimpleSearchAction&type=-6&p=0&ipp=50&qf1=Type:czasopismo&qf2=Language:pol
-https://pbc.biaman.pl/dlibra/results?action=AdvancedSearchAction&type=-3&cont=Kowalski&val1=Title:Gazeta&p=0
+https://dbc.wroc.pl/dlibra/results?q=Kowalski&action=SimpleSearchAction&type=-6&p=0&ipp=50&qf1=Type:czasopismo&qf2=Language:pol
+https://sbc.nowysacz.pl/dlibra/results?action=AdvancedSearchAction&type=-3&cont=Kowalski&val1=Title:Gazeta&p=0
 ```
 
 - `type` and `qf` as in dLibra 7. `Date_range` works only where the page has `data-field="Date_range_values"` (dbc; wbc
@@ -106,7 +106,7 @@ curl -s -c jar "$U&skipSearch=true" -o /dev/null; sleep 1; curl -s -b jar "$U&sk
 `<host>/dlibra/oai-pmh-repository.xml`, the same in all generations. It lists records; it doesn't search.
 
 ```
-https://pbc.biaman.pl/dlibra/oai-pmh-repository.xml?verb=ListRecords&metadataPrefix=oai_dc&from=2024-01-01
+https://sbc.nowysacz.pl/dlibra/oai-pmh-repository.xml?verb=ListRecords&metadataPrefix=oai_dc&from=2024-01-01
 https://sbc.nowysacz.pl/dlibra/oai-pmh-repository.xml?verb=ListMetadataFormats
 ```
 
@@ -121,7 +121,11 @@ https://sbc.nowysacz.pl/dlibra/oai-pmh-repository.xml?verb=ListMetadataFormats
   pbc.gda, bibliotekacyfrowa.pl, biaman and cybra, and slowly by dbc (0.2 s became 6.9 s).
 - dbc and wbc now and then, and JBC's OAI after a few requests, show "High Load - Verifying Browser". That is a wall:
   the script stops and gives the link. Try again later or open it yourself.
-- dlibra.bmino.pl answers 403 to plain `curl`; it answered the scripts' own User-Agent.
-- dlibra.mbpkk.pl is behind Cloudflare, which adds a script to normal result pages. `portal_common.detect_wall` then
-  reports a wall although the results are there; it comes and goes.
+- kpbc.umk.pl and fbc.pionier.net.pl show a browser check on their web pages, while the search API is open without one: GraphQL
+  and OAI-PMH at kpbc, Solr at fbc. The scripts ask only the API; links to the pages are for the user to open.
+- Cloudflare (dlibra.mbpkk.pl) adds a script, `challenge-platform/scripts/jsd`, to normal result pages. That is not a wall, and
+  `portal_common.detect_wall` does not take it for one.
+- An error page can come with HTTP 200; the client does not keep it in the cache.
+- Links in an answer (`externalContent`, redirects) are followed only over http(s) to the library's own host or to another
+  registry library open to scripts. Others are given as `external_link` for the user to open.
 - Many hosts disallow `/dlibra/results` in robots.txt for every robot; `--robots strict` then skips dLibra 6.

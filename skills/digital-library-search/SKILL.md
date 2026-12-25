@@ -56,6 +56,7 @@ village": here. Mentions in the press, obituaries, foreign portals, name-form li
   and old spellings: add the forms yourself (`(Radom OR Radomia OR Radomiu)`, `szematyzm`, `gimnazyum`, `Breslau`).
 - Plain words only have to occur somewhere in the same volume. `--name` wants given name and surname close together, in either
   order. "unknown" in the `match` column means the name was not seen yet: check with `text … --find`. A common surname needs a place, a trade or a title.
+- `--title` on dLibra 5 is checked on the first 45 hits only, and a title id does not work there; the run says so under "not searched".
 - With `--years`, the count may be marked "before the filters": the library can't filter and only its first hits were checked.
   Narrow with a word (place, title) and raise `--per-library`, or use the link.
 - Drop `--type` when nothing comes back: address books and calendars are often filed under "other".
@@ -67,7 +68,7 @@ village": here. Mentions in the press, obituaries, foreign portals, name-form li
 |---|---|---|
 | `dlibra` | about 50 dLibra libraries useful for genealogy, text and descriptions (`--libraries`, `--region` to narrow) | yes |
 | `fbc_index` | descriptions of 8.7 million objects from 160 libraries, up to May 2025; also covers libraries closed to scripts | yes |
-| `polona` | National Library, text and descriptions | yes |
+| `polona` | National Library, scanned text only: left out with `--metadata-only` (link given) | yes |
 | `ia_texts` | Internet Archive copies, also of walled or closed Polish libraries, with text; slow | `--portals` |
 | `crispa` | University of Warsaw Library, text; up to 30 s for common words | `--portals` |
 | `bibliotekanauki` | modern scholarly articles on places, families, parishes | `--portals` |
@@ -75,7 +76,8 @@ village": here. Mentions in the press, obituaries, foreign portals, name-form li
 
 Checked Dec 2026. A default search takes about half a minute. **Not searched**: libraries whose robots.txt closes them (for example
 Mazowiecka and Polonijna: link plus `fbc_index`), sites with a bot wall, museum and archive portals without an adapter
-(guide, sections 2 and 7), scans without machine-read text (only their descriptions), anything behind a login.
+(guide, sections 2 and 7), scans without machine-read text (only their descriptions), anything behind a login. Kujawsko-Pomorska (`kpbc`) and FBC show a browser check on their web pages, while their search API is open
+without one: the scripts use only the API, the user opens the pages.
 
 ## What needs the user
 
@@ -92,8 +94,8 @@ Mazowiecka and Polonijna: link plus `fbc_index`), sites with a bot wall, museum 
 | `search [QUERY] [--name "Given Surname"] [--place X] [--years A-B] [--region R] [--libraries ids] [--portals p,q] [--metadata-only] [--fetch-text N] [--per-library N] [--md out.md] [--findings findings.json]` | Many libraries at once; one numbered list with dates and links, name matches first, then what was not searched. |
 | `item <link>` or `item <library> <id>` | Title, date, files, citation. |
 | `text <link> [--find WORD] [--pages 2-4] [--out FILE]` | The scanned text with page numbers. For a closed library, its Internet Archive copy when there is one. |
-| `libraries [ids] [--region R] [--content newspapers] [--platform P] [--json]` | The registry of 212 libraries: holdings, status, address. |
-| `check [ids] [--all]` | Asks each library now (about half a minute) and shows where the registry is out of date. |
+| `libraries [ids] [--region R] [--content newspapers] [--platform P] [--by-hand] [--json]` | The registry of 212 libraries: holdings, status, address. `--by-hand`: only those no script searches. |
+| `check [ids] [--all]` | Asks each library now (under a minute) and shows where the registry is out of date. |
 
 `search`, `item` and `text` exit 0 if anything could be asked, 1 if nothing could.
 
@@ -106,7 +108,14 @@ Mazowiecka and Polonijna: link plus `fbc_index`), sites with a bot wall, museum 
 ## findings.json (do not invent top-level keys)
 
 `--findings` appends one `log` entry per portal with the query and what was not searched. Add yourself (schema:
-`references/findings-schema.md` of `genealogy-research`; without the file, keep the same fields in `library_log.md`):
+`references/findings-schema.md` of `genealogy-research`). Without that skill or a `findings.json`, keep a `library_log.md` with
+these fields:
+- source: id, title, repository, citation, url
+- record: id, source (its id), type, date, place, url, read_by, people (name, role), transcription, summary, quote
+- log: date, person, question, source, params, result, negative (full, partial, non_informative, retry), coverage_checked, next
+- todo: rank, question, where, site, needs, status
+
+What goes where:
 - `sources[]`: publication, year, page; `repository` = the digitising library, `citation`, `url` (the object's link).
 - `records[]`: `people[]` with roles, `transcription`, `summary`, `quote`, `read_by`.
 - `todo[]`: links for the user, volumes to page through.

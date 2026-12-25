@@ -33,6 +33,7 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 import portal_common as pc  # noqa: E402
+import registry  # noqa: E402
 from portal_common import FetchError, Hit, OfflineMiss, WallError, clean_html, fold  # noqa: E402
 
 BATCH = 8              # queries per GraphQL request (9 were tried and answered in 1.3 s)
@@ -96,7 +97,8 @@ def _date_span(s):
 
 def _date_ok(date, title, lo, hi):
     """True / False; None when neither the date nor the title has a year."""
-    spans = [_date_span(date)] if _date_span(date) else []
+    # "1916, 2012" are two years (libraries add the date of the scan), "1900-1910" is a range
+    spans = [s for s in map(_date_span, re.split(r"[,;]", date or "")) if s]
     if not spans:       # a title may hold several unrelated numbers: only "1915-1917" is a range there
         rest = re.sub(r"(?<!\d)((?:1[4-9]|20)\d\d)\s*[-–−/]\s*((?:1[4-9]|20)\d\d)(?!\d)",
                       lambda m: spans.append(tuple(sorted(m.groups()))) or " ", title or "")
@@ -212,8 +214,11 @@ def _undated(rows, spec, taken, total):
     return out
 
 
-def _typed(hits, spec):
-    """Some libraries filter by a type field they do not show: then the asked type is the hit's type."""
+def _typed(hits, spec, qf):
+    """Some libraries filter by a type field they do not show: then the asked type is the hit's type. Only when a type
+    filter was really sent (qf)."""
+    if not any(v.split(":")[0] in _TYPE_FIELDS for v in qf):
+        return hits
     for h in hits:
         if not h.extra["type"] and len(spec.types - {"newspaper"}) == 1:
             h.extra["doc_type"] = next(iter(spec.types - {"newspaper"}))
@@ -279,10 +284,10 @@ def item_url(lib, edition_id, publication_id=None):
 def _eid(edition_id):
     s = str(edition_id).strip()
     if not s.isdigit():
-        m = re.search(r"(?:/edition/|[?&]id=|:)(\d+)", s)
+        m = re.search(r"/edition/(\d+)|[?&]id=(\d+)|^oai:.*:(\d+)$", s)
         if not m:
             raise ValueError(f"bad edition id {edition_id!r}: use the number, the item link or the oai: identifier")
-        s = m.group(1)
+        s = next(g for g in m.groups() if g)
     return s
 
 
@@ -298,6 +303,32 @@ def _get_text(http, url, params=None, headers=None):
     return page
 
 
+def _trusted(url, own):
+    """May a link from a library's answer be opened? http(s) only, on the library's own host (`own`: any address there)
+    or on that of another registry library open to scripts."""
+    try:
+        u = urllib.parse.urlsplit(url)
+        host = u.hostname
+    except ValueError:
+        return False
+    if u.scheme not in ("http", "https") or not host:
+        return False
+
+    def name(h):
+        return re.sub(r"^www\.", "", (h or "").lower())
+    return name(host) == name(urllib.parse.urlsplit(own).hostname) or any(
+        name(host) == name(urllib.parse.urlsplit(r["url"]).hostname)
+        for r in registry.load() if r.get("url") and registry.is_usable(r))
+
+
+class _Redirects(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not _trusted(newurl, req.full_url):
+            fp.close()
+            raise FetchError(req.full_url, f"leads to another site, not followed ({newurl[:200]})")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def _open(http, url, method="GET"):
     """(final URL, session cookie) of a small request. Http hides redirects and Set-Cookie, and dLibra needs both:
     the redirect names the file behind /Content/<id>/, and dLibra 5 search works only inside a session."""
@@ -307,7 +338,7 @@ def _open(http, url, method="GET"):
     http._pace(url)
     req = urllib.request.Request(url, headers={"User-Agent": http.user_agent}, method=method)
     try:
-        with urllib.request.urlopen(req, timeout=min(http.timeout, 30)) as r:
+        with urllib.request.build_opener(_Redirects).open(req, timeout=min(http.timeout, 30)) as r:
             cookies = r.headers.get_all("Set-Cookie") or []
             head = r.read(3000).decode("utf-8", "replace") if "html" in r.headers.get("Content-Type", "") else ""
             final = r.url
@@ -341,7 +372,7 @@ def _hit(lib, spec, *, title, url, date="", typ="", snippet="", creator="", grou
 # ------------------------------------------------------------------ search
 
 def search(http, lib, query, *, years=None, types=None, fulltext=True, limit=25, q=None):
-    """(hits, total). `total` is the library's own count for the query as sent; None when it gave none.
+    """(hits, total). `total` is the library's own count for the query as sent; None when there are results but no count.
     years (from, to) with None for open ends; types from TYPES; fulltext=False searches the descriptions only.
     q (portal_common.Query) replaces query and years. Filters the library cannot apply are checked on the hits:
     extra["not_checked"] names what could not be decided."""
@@ -367,8 +398,15 @@ _RESULT = ("{searchResults{totalResultsCount failureMessage searchResults{"
            + " elementId publicationId contentHighlight}}}")
 
 
+def _forget_gql(http, lib, query, variables):
+    """An error can come with HTTP 200: don't replay it from the cache."""
+    http.forget(base_url(lib) + "/graphql", body={"query": query, "variables": variables}, method="POST")
+
+
 def _gql(http, lib, query, variables):
     data = http.post_json(base_url(lib) + "/graphql", {"query": query, "variables": variables})
+    if not isinstance(data, dict) or not data.get("data") or data.get("errors"):
+        _forget_gql(http, lib, query, variables)
     if not isinstance(data, dict) or not data.get("data"):
         raise FetchError(base_url(lib) + "/graphql", "GraphQL error " + str((data or {}).get("errors"))[:160])
     return data["data"]
@@ -402,8 +440,12 @@ def _ask7(http, lib, params, facets=False):
     want = _RESULT[:-1] + (" searchFilter{facetItems{fieldName values{value}} rangeFacets{fieldName}}}" if facets else "}")
     head = ",".join(f"$r{i}:RequestInput" for i in range(len(params)))
     body = " ".join(f"a{i}:components(requestInput:$r{i}){want}" for i in range(len(params)))
-    data = _gql(http, lib, f"query({head}){{{body}}}", {f"r{i}": _request("results", p) for i, p in enumerate(params)})
-    return [data.get(f"a{i}") or {} for i in range(len(params))]
+    text, variables = f"query({head}){{{body}}}", {f"r{i}": _request("results", p) for i, p in enumerate(params)}
+    data = _gql(http, lib, text, variables)
+    out = [data.get(f"a{i}") or {} for i in range(len(params))]
+    if any(map(_refused, out)):
+        _forget_gql(http, lib, text, variables)
+    return out
 
 
 def _facets7(comp):
@@ -412,9 +454,14 @@ def _facets7(comp):
             "ranges": [x["fieldName"] for x in f.get("rangeFacets") or []]}
 
 
+def _refused(comp):
+    sr = comp.get("searchResults") or {}
+    return sr.get("totalResultsCount") is None or bool(sr.get("failureMessage"))
+
+
 def _result7(lib, comp):
     sr = comp.get("searchResults") or {}
-    if sr.get("totalResultsCount") is None or sr.get("failureMessage"):
+    if _refused(comp):
         raise FetchError(base_url(lib) + "/graphql", f"search refused ({sr.get('failureMessage') or 'server error'})")
     return sr
 
@@ -445,7 +492,7 @@ def _search7(http, lib, specs):
             out.append(([], 0))
             continue
         sr, left = _result7(lib, answers[n]), plan[n][1]
-        hits, total = _typed([h for h in _rows7(lib, s, sr) if _keep(h, s, left)], s), sr["totalResultsCount"]
+        hits, total = _typed([h for h in _rows7(lib, s, sr) if _keep(h, s, left)], s, plan[n][0]), sr["totalResultsCount"]
         undated = _undated(_rows7(lib, s, all_years), s, hits, total) if s.dated and "date" not in left else []
         hits = _mix(hits, undated, s.limit)
         for h in hits if s.dated else []:
@@ -506,9 +553,11 @@ def _params6(spec, qf, ipp):
 def _page6(http, lib, spec, qf, ipp):
     """(page, total, hits) of one results page."""
     url = base_url(lib) + "/dlibra/results"
-    page = _get_text(http, url, _params6(spec, qf, ipp))
+    params = _params6(spec, qf, ipp)
+    page = _get_text(http, url, params)
     total, rows = _total6(page), _rows6(lib, spec, page)
     if total is None and not rows and "results__header" not in page:
+        http.forget(url, params=params)
         raise FetchError(url, "unexpected results page (site changed?)")
     return page, total, rows
 
@@ -519,14 +568,14 @@ def _search6(http, lib, spec):
         page, total, base = _page6(http, lib, spec, [], BASE_ROWS if spec.dated or spec.types else 1)
         facets = _facets6(page)
         if not total and not base:      # some libraries give no count
-            return [], total
+            return [], 0
     qf, left = _filters(spec, facets, {h.extra["type"] for h in base if h.extra["type"]})
     if qf is None:
         return [], 0
     _page, total, rows = _page6(http, lib, spec, qf, 200 if left else min(500, spec.limit))
-    hits = _typed([h for h in rows if _keep(h, spec, left)], spec)
+    hits = _typed([h for h in rows if _keep(h, spec, left)], spec, qf)
     undated = _undated(base, spec, hits, total) if spec.dated and "date" not in left else []
-    return _mix(hits, undated, spec.limit), total
+    return _mix(hits, undated, spec.limit), total if rows else total or 0
 
 
 # ---- dLibra 5: results page inside a session
@@ -599,10 +648,12 @@ def _declined5(text):
 
 
 def _search5(http, lib, spec):
+    if spec.title_ids:
+        raise FetchError(lib["url"], "dLibra 5 can't search inside a title id: use words of the title")
     text = _declined5(spec.text or "") or "; ".join(spec.titles)
     if not text:
         raise FetchError(lib["url"], "dLibra 5 needs search words")
-    left = [n for n, on in (("date", spec.dated), ("type", spec.types), ("title", spec.titles or spec.title_ids),
+    left = [n for n, on in (("date", spec.dated), ("type", spec.types), ("title", spec.titles),
                             ("language", spec.lang)) if on]
     hits, seen, total = [], set(), None
     for mode in (("-1", "-2") if spec.fulltext else ("-2",)):      # -1 text, -2 descriptions; -3 hides issues in groups
@@ -619,7 +670,9 @@ def _search5(http, lib, spec):
             rows, n = _rows5(lib, spec, page)
             if n is None and not rows:
                 if "resultMetadataTable" in page or "SearchResult" not in page:
+                    http.forget(url, params=p)
                     raise FetchError(url, "unexpected results page (site changed?)")
+                total = total or 0
                 break
             if not page_no:
                 total = n if total is None else max(total, n or 0)
@@ -686,9 +739,11 @@ _ITEM7 = ("query($r:RequestInput,$g:RequestInput,$e:String!){i:components(reques
 
 
 def _item7(http, lib, eid):
-    d = _gql(http, lib, _ITEM7, {"r": _request("publication", [("id", eid)]), "g": _request("graphql", []), "e": eid})
+    variables = {"r": _request("publication", [("id", eid)]), "g": _request("graphql", []), "e": eid}
+    d = _gql(http, lib, _ITEM7, variables)
     pp = (d.get("i") or {}).get("publicationPage") or {}
     if not pp.get("edition") or str(pp["edition"].get("id")) != eid:
+        _forget_gql(http, lib, _ITEM7, variables)
         raise FetchError(item_url(lib, eid), f"no object with edition id {eid} {pp.get('errorState') or ''}".strip())
     meta = {}
     for m in pp.get("metadata") or []:
@@ -700,13 +755,16 @@ def _item7(http, lib, eid):
         tree = {}
     files = _tree_files(lib, eid, tree)
     ext = pp.get("externalContent") or {}
-    if not files and ext.get("mainLink"):
-        files = [dict(_file(ext["mainLink"], "external"), mime=ext.get("mimetype") or "")]
+    main = urllib.parse.urljoin(base_url(lib) + "/", str(ext.get("mainLink") or ""))
+    if not files and ext.get("mainLink") and _trusted(main, base_url(lib)):
+        files = [dict(_file(main, "external"), mime=ext.get("mimetype") or "")]
     root = ((pp.get("rootNode") or {}).get("info") or {})
     pid = str((pp.get("publication") or {}).get("id") or "")
     group = "; ".join(meta.get("GroupTitle") or []) or (root.get("label") if str(root.get("id")) != pid else "") or ""
     out = _item(lib, eid, pid, meta, files, group, pp["edition"].get("name"))
     out["access"] = pp.get("editionAccessType") or ""
+    if not files and re.match(r"https?://", main) and ext.get("mainLink"):
+        out["external_link"] = main             # on a site we don't know: for the user to open
     return out
 
 
@@ -734,13 +792,16 @@ def _item_html(http, lib, eid):
         if n and c and _html.unescape(c.group(1)).strip():
             meta.setdefault(n.group(1).capitalize(), []).append(re.sub(r"\s+", " ", _html.unescape(c.group(1))).strip())
     if not meta.get("Title"):
+        http.forget(url)
         raise FetchError(url, f"no object with edition id {eid}")
     meta["Type"] = [t for t in meta.get("Type", []) if t != "document"]
     m = re.search(r"/publication/(\d+)/edition/%s\b" % eid, page) or \
         re.search(r'name="DC\.identifier" content="[^"]*/publication/(\d+)"', page)
     base = base_url(lib)
     main = re.search(r'name="citation_pdf_url"\s+content="([^"]+)"', page)
-    files = [_file(re.sub(r"^https?://[^/]+", base, _html.unescape(main.group(1))), "PDF")] if main else []
+    pdf = urllib.parse.urljoin(url, _html.unescape(main.group(1))) if main else ""
+    pdf = re.sub(r"^https?://[^/]+", base, pdf)          # often an old address of the same library
+    files = [_file(pdf, "PDF")] if pdf.startswith(base + "/") else []
     for fid in sorted(set(re.findall(r"/Content/%s/download\?format_id=(\d+)" % eid, page))):
         files.append({"url": f"{base}/Content/{eid}/?format_id={fid}", "mime": "", "label": f"format {fid}"})
     if not files:
@@ -815,7 +876,10 @@ def djvu_pages(data, url=""):
     """Text of every page inside one DjVu file."""
     if not shutil.which("djvutxt"):
         raise ToolMissing(url, "reading DjVu text needs djvutxt (install djvulibre)")
-    return _split_pages(_with_file(_djvu_text_only(data) or data, ".djvu", lambda p: _run(["djvutxt", p]))[1])
+    code, out = _with_file(_djvu_text_only(data) or data, ".djvu", lambda p: _run(["djvutxt", p]))
+    if code:
+        raise FetchError(url, "djvutxt could not read this DjVu")
+    return _split_pages(out)
 
 
 def djvu_index(data):
@@ -843,7 +907,20 @@ def _djvu_set(http, urls, want):
     if len(nums) > MAX_PAGE_FILES:
         http.note(f"only {MAX_PAGE_FILES} of {len(nums)} pages read; ask for the rest with pages=")
         nums = nums[:MAX_PAGE_FILES]
-    return {n: "\n".join(djvu_pages(_download(http, urls[n - 1]), urls[n - 1])) for n in nums}
+    out, err = {}, {}
+    for n in nums:
+        data = _download(http, urls[n - 1])
+        try:
+            out[n] = "\n".join(djvu_pages(data, urls[n - 1]))
+        except ToolMissing:
+            raise
+        except FetchError as e:             # one damaged page does not lose the others
+            err[n] = e
+    if err and not out:
+        raise next(iter(err.values()))
+    if err:
+        http.note("pages that could not be read: " + ", ".join(map(str, err)))
+    return out
 
 
 def _file_pages(http, url, want):
@@ -929,17 +1006,25 @@ def _snippets7(http, lib, eid, find):
     return [clean_html(str(x)) for x in got if x]
 
 
+def _page_order(url):
+    """Sort key that puts p_2 before p_10."""
+    return [int(x) if x.isdigit() else x for x in re.split(r"([0-9]+)", url)]
+
+
 def _text_files(http, lib, eid, want):
     """Candidate files for reading, best first."""
     if generation(lib) == 7:
-        files = [f["url"] for f in _item7(http, lib, eid)["files"]]
+        it = _item7(http, lib, eid)
+        files = [f["url"] for f in it["files"]]
+        if it.get("external_link"):
+            raise ToolMissing(it["external_link"], "the file is on another site, open it by hand")
         pdf = [u for u in files if _ext(u) == "pdf"]
         djvu = [u for u in files if _ext(u) == "djvu"]
         if len(djvu) > 1:          # one file per page, usually with an index file (x.djvu for x_0001.djvu, ...)
             stems = {u: os.path.basename(u).rsplit(".", 1)[0] for u in djvu}
             index = [u for u in djvu if re.search(r"index|directory", stems[u], re.I)
                      or all(s.startswith(stems[u]) for s in stems.values())]
-            djvu = index[:1] or [sorted(djvu)]
+            djvu = index[:1] or [sorted(djvu, key=_page_order)]
         if not (pdf or djvu) and files:
             raise ToolMissing(files[0], "this object is images only, without a text layer")
         first = djvu + pdf if want and len(want) <= 3 and len(pdf) != 1 else pdf[:1] + djvu
@@ -1009,6 +1094,7 @@ def _oai_page(http, lib, params):
         raise FetchError(url, "the answer is not OAI-PMH XML")
     e = root.find(_OAI + "error")
     if e is not None and e.get("code") not in ("noRecordsMatch", "noSetHierarchy"):
+        http.forget(url, params=params)
         raise FetchError(url, f"OAI-PMH {e.get('code')}: {(e.text or '').strip()}")
     return root
 

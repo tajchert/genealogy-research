@@ -19,6 +19,8 @@ EXTRA = [dict(ROW, id="walled", name="Walled", status="wall", url="https://walle
               old_url="http://old.example/dlibra"),
          dict(ROW, id="moved", name="Moved", status="moved", url="https://moved.example/dlibra", fbc_provider="Moved BC"),
          dict(ROW, id="ai", name="No AI", robots="names_ai", url="https://ai.example/dlibra"),
+         dict(ROW, id="bc_little", name="Little", status="tls_error", genealogy=1, region="opolskie",
+              url="https://little.example/dlibra"),
          dict(ROW, id="nac", name="NAC", platform="other", url="https://nac.example/",
               query_url="https://nac.example/?s={q}")]
 
@@ -159,10 +161,62 @@ class SearchTest(Base):
         self.answers = {"jbc": ([], 10495), "pbc": ([], 7),
                         "sacz": ([hit("sacz", total_unfiltered=True, not_checked=["date"])], 90)}
         _, out = self.search("--years", "1900-1939")
-        self.assertRegex(out, r"jbc +it can't filter by year or type: 10495 matches, none of the first ones fits →")
+        self.assertRegex(out, r"jbc +can't filter by year: only the first 500 of 10495 matches checked, none fits →")
         self.assertRegex(out, r"no matches: .*pbc")
         self.assertIn("90 matches before the filters, 1 listed", out)
         self.assertIn("1 hit(s) give no date or type", out)
+
+    def test_title_filter_checked_on_the_first_hits_only(self):
+        path = os.path.join(self.tmp.name, "f.json")
+        self.answers = {"bmino": ([], 900), "sacz": ([], None)}
+        _, out = self.search("--title", "Dziennik", "--findings", path)
+        self.assertRegex(out, r"bmino +can't filter by title: only the first 45 of 900 matches checked, none fits → http")
+        self.assertRegex(out, r"no matches: .*sacz")          # dLibra 6 filters by title itself
+        with open(path, encoding="utf-8") as f:
+            self.assertIn("bmino (can't filter by title", json.load(f)["log"][0]["result"])
+
+    def test_no_count_and_filter_is_not_zero(self):
+        self.answers = {"bmino": ([], None)}
+        self.assertRegex(self.search("--type", "book")[1], r"bmino +can't filter by type: only the first 45 of its matches")
+
+    def test_libraries_of_little_use_are_counted(self):
+        path = os.path.join(self.tmp.name, "f.json")
+        _, out = self.search("--findings", path)
+        self.assertRegex(out, r"2 more of little use for genealogy, not searched either \(list: .*libraries --by-hand\)")
+        self.assertNotIn("bc_little", out)
+        with open(path, encoding="utf-8") as f:
+            self.assertIn("2 more of little use", json.load(f)["log"][0]["result"])
+        self.assertIn("| bc_little |", self.run_cli("libraries", "--by-hand")[1])
+        self.assertNotIn("| jbc |", self.run_cli("libraries", "--by-hand")[1])
+
+    def test_missed_without_a_link_is_printed(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            ls.print_missed([("nolink", "no address", "")])
+        self.assertIn("nolink", out.getvalue().split("\n")[1])
+
+    def test_partly_read_text_is_marked(self):
+        self.answers = {"jbc": ([hit("jbc", elementId="7")], 1)}
+
+        def text(http, lib, eid, **kw):
+            http.note("only 40 of 90 pages read; ask for the rest with pages=")
+            return [{"page": 1, "text": "Kowalski", "url": "u"}]
+        self.patch(client, "text", text)
+        _, out = self.search("--libraries", "jbc", "--fetch-text", "1", "--texts-dir", self.tmp.name)
+        self.assertRegex(out, r"#1 .*only 40 of 90 pages read")
+
+    def test_metadata_only_leaves_polona_out(self):
+        polona = pc.load_portals(None)["polona"]
+        self.patch(polona, "search", mock.Mock(side_effect=AssertionError("asked for scanned text")))
+        _, out = self.run_cli("search", "Kowalski", "--portals", "dlibra,polona", "--metadata-only")
+        self.assertRegex(out, r"polona +searches scanned text, not descriptions → https://\S*polona\S*Kowalski")
+
+    def test_explain_shows_the_type_asked(self):
+        _, out = self.run_cli("search", "Kowalski", "--portals", "polona,dlibra,ia_texts", "--type", "book", "--explain")
+        self.assertIn("== polona (library)", out)
+        self.assertNotIn("(newspaper)", out)
+        self.assertRegex(out.split("== dlibra")[1], r"type: +book")
+        self.assertRegex(out.split("== ia_texts")[1], r"type: +filter not applied here")
 
     def test_findings_log_names_what_was_not_searched(self):
         path = os.path.join(self.tmp.name, "f.json")

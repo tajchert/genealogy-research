@@ -22,11 +22,14 @@ class Fake(pc.Http):
 
     def __init__(self, answer):
         super().__init__(min_interval=0)
-        self.answer, self.calls = answer, []
+        self.answer, self.calls, self.forgotten = answer, [], []
 
     def _call(self, kind, url, arg):
         self.calls.append((kind, url, arg))
         return self.answer(kind, url, arg)
+
+    def forget(self, url, params=None, body=None, method="GET"):
+        self.forgotten.append((method, url, body if method == "POST" else dict(params or {})))
 
     def post_json(self, url, json_body=None, params=None, headers=None):
         return self._call("post", url, json_body)
@@ -63,6 +66,8 @@ class QueryTest(unittest.TestCase):
         self.assertTrue(ok("[1900-1910]", "", "1905-01-01", "1905-12-31"))
         self.assertTrue(ok("", "Głos, 1950.02.20 nr 51", "1950-01-01", "1950-12-31"))
         self.assertIsNone(ok("", "Bez daty", "1950-01-01", ""))
+        self.assertFalse(ok("1916, 2012", "", "1950-01-01", "1960-12-31"))  # two years, not a range
+        self.assertTrue(ok("1916; 2012", "", "1916-01-01", "1916-12-31"))
 
     def test_open_range(self):
         self.assertEqual(d._Spec("x", (None, 1914), None, True, 5, None).range(), "~19141231")
@@ -77,8 +82,10 @@ class QueryTest(unittest.TestCase):
         for s in (171316, "171316", "https://jbc.bj.uj.edu.pl/dlibra/publication/180418/edition/171316",
                   "http://x.pl/dlibra/docmetadata?id=171316", "oai:jbc.bj.uj.edu.pl:171316"):
             self.assertEqual(d._eid(s), "171316")
-        with self.assertRaises(ValueError):
-            d._eid("abc")
+        self.assertEqual(d._eid("http://bc.mbpstalowawola.pl:81/dlibra/docmetadata?id=12345"), "12345")
+        for s in ("abc", "http://bc.mbpstalowawola.pl:81/dlibra/"):
+            with self.assertRaises(ValueError):
+                d._eid(s)
 
 
 class RecordedTest(unittest.TestCase):
@@ -162,6 +169,35 @@ class FilterTest(unittest.TestCase):
         self.assertEqual(d.search(http, LIB["pbc"], "Kowalski", types="map"), ([], 0))
         self.assertEqual(len(http.calls), 1)
 
+    def test_type_label_only_when_the_filter_was_sent(self):
+        hits = [pc.Hit(portal="dlibra", query="", title="A", url="u", extra={"doc_type": "other", "type": ""})]
+        spec = d._Spec("x", None, "book", True, 5, None)
+        self.assertEqual(d._typed(hits, spec, ["Language:pol"])[0].extra["doc_type"], "other")
+        self.assertEqual(d._typed(hits, spec, ["Type:książka"])[0].extra["doc_type"], "book")
+
+    def test_error_answers_do_not_stay_in_the_cache(self):
+        for answer in ({"errors": ["x"]}, {"data": {"a0": None}},
+                       {"data": {"a0": {"searchResults": {"totalResultsCount": 0, "failureMessage": "down"}}}}):
+            http = Fake(lambda k, u, body, answer=answer: answer)
+            with self.assertRaises(pc.FetchError):
+                d.search(http, LIB["pbc"], "Kowalski")
+            self.assertEqual(http.forgotten[0], ("POST", http.calls[0][1], http.calls[0][2]))
+        for call in (lambda h: d.search(h, LIB["sacz"], "Kowalski"), lambda h: d.item(h, LIB["sacz"], 5),
+                     lambda h: d.search(h, LIB["bmino"], "Kowalski")):
+            http = Fake(lambda k, u, p: "<html>Internal error</html>")
+            with mock.patch.object(d, "_open", return_value=("", "JSESSIONID=1")), self.assertRaises(pc.FetchError):
+                call(http)
+            self.assertEqual(http.forgotten[0], ("GET", *http.calls[0][1:]))
+        http = Fake(lambda k, u, body: {"data": {"a0": comp7([], 0)}})
+        d.search(http, LIB["pbc"], "Kowalski")
+        self.assertEqual(http.forgotten, [])
+
+    def test_v5_title_id_is_not_a_negative(self):
+        http = Fake(lambda k, u, p: "")
+        with self.assertRaisesRegex(pc.FetchError, "title id"):
+            d.search(http, LIB["bmino"], "", q=query(all=["Kowalski"], titles=["152129"]))
+        self.assertEqual(http.calls, [])
+
     def test_v7_batch_and_refused_query(self):
         http = Fake(lambda k, u, body: {"data": {"a0": comp7([row7(1, "A")], 1), "a1": comp7([], 0)}})
         self.assertEqual([t for _h, t in d.search_many(http, LIB["pbc"], ["Kowalski", "Nowak"])], [1, 0])
@@ -226,6 +262,45 @@ class TextTest(unittest.TestCase):
         http = Fake(lambda k, u, p: b"<html>error")
         with self.assertRaises(pc.FetchError):
             d._download(http, "https://x/a.pdf")
+
+    def test_page_files_in_number_order(self):
+        files = [{"url": f"https://x/p_{n}.djvu"} for n in (1, 10, 2)]
+        with mock.patch.object(d, "_item7", return_value={"files": files}):
+            got = d._text_files(None, LIB["pbc"], "5", None)
+        self.assertEqual([u[10:-5] for u in got[0]], ["p_1", "p_2", "p_10"])
+
+    def test_djvutxt_failure_is_an_error(self):
+        http = Fake(lambda k, u, p: b"AT&T" + u.encode())
+        with mock.patch.object(d.shutil, "which", return_value="/x"), \
+                mock.patch.object(d, "_djvu_text_only", return_value=None):
+            with mock.patch.object(d, "_run", return_value=(1, "")):
+                with self.assertRaisesRegex(pc.FetchError, "djvutxt could not read"):
+                    d.djvu_pages(b"AT&T", "u")
+                with self.assertRaises(pc.FetchError):
+                    d._djvu_set(http, ["u1", "u2"], None)
+            with mock.patch.object(d, "_run", side_effect=[(0, "a\f"), (1, "")]):
+                self.assertEqual(d._djvu_set(http, ["u1", "u2"], None), {1: "a"})
+        self.assertIn("could not be read: 2", http.take_notes(None)[0])
+
+    def test_links_to_unknown_places_are_not_opened(self):
+        own = "https://pbc.gda.pl"
+        for u in ("https://pbc.gda.pl/a.pdf", "http://www.pbc.gda.pl:81/a", "https://jbc.bj.uj.edu.pl/a"):
+            self.assertTrue(d._trusted(u, own), u)
+        for u in ("file:///etc/passwd", "ftp://pbc.gda.pl/a", "https://evil.example/a", "http://127.0.0.1/", "//x", "",
+                  "https://pbc.gda.pl@evil.example/"):
+            self.assertFalse(d._trusted(u, own), u)
+
+        def item(link):
+            page = {"edition": {"id": "5"}, "externalContent": {"mainLink": link, "mimetype": "application/pdf"}}
+            return d.item(Fake(lambda k, u, b: {"data": {"i": {"publicationPage": page}, "f": None}}), LIB["pbc"], 5)
+        self.assertEqual(item("/x/a.pdf")["files"][0]["url"], "https://pbc.gda.pl/x/a.pdf")
+        x = item("https://evil.example/a.pdf")
+        self.assertEqual((x["files"], x["external_link"]), ([], "https://evil.example/a.pdf"))
+        x = item("file:///etc/passwd")
+        self.assertEqual((x["files"], "external_link" in x), ([], False))
+        req = d.urllib.request.Request(own + "/Content/5/")
+        with self.assertRaisesRegex(pc.FetchError, "another site"):
+            d._Redirects().redirect_request(req, mock.Mock(), 302, "", {}, "https://evil.example/a.pdf")
 
     def test_djvu_text_only(self):
         def chunk(name, data):

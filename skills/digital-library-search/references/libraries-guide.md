@@ -4,7 +4,8 @@ Contents: 1 How to choose, 2 Libraries by region, 3 Document types and how to fi
 5 Moved addresses, 6 Closed or unreachable libraries, 7 Open APIs without an adapter.
 
 The tables come from `assets/libraries.json` (212 rows, checked Dec 2026). For the current state run
-`library_search.py check`, for rows of little use for genealogy `library_search.py libraries`.
+`library_search.py check`, for rows of little use for genealogy `library_search.py libraries`,
+for those no script searches `libraries --by-hand`.
 
 ## 1. How to choose
 
@@ -16,6 +17,9 @@ The tables come from `assets/libraries.json` (212 rows, checked Dec 2026). For t
 - **Access**: *script* = `library_search.py search`, `item` and `text` work there. *By hand* = open the link; the reason is
   given when there is one. Objects of closed libraries can still show up through `fbc_index` (descriptions) and `ia_texts`
   (copied scans with text).
+
+**Kujawsko-Pomorska (`kpbc`) and FBC (`fbc`)** show a browser check on their web pages, while their search API is open
+without one. The scripts search through the API; the pages behind the links are for the user to open.
 
 **Mazowiecka Biblioteka Cyfrowa** (`mazowiecka_bc`), as an example: many lists give other addresses, the real one is
 https://mbc.cyfrowemazowsze.pl. Its robots.txt closes the site to every script, so `search` prints the link and does not
