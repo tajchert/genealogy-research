@@ -1401,5 +1401,174 @@
   "recipe": "Open the page and browse the people list (200 per page: ?peoplePerPage=200&peoplePage=N); the q= name box did not filter from a script.",
   "access_note": "Page loads for a script (3 MB). cmentarznarossie.uksw.edu.pl, rossa.sztuka.edu.pl and cmentarznarossie.info did not connect or resolve (Dec 2026).",
   "checked": "2026-12"
- }
+ },
+{
+ "id": "ua-agad",
+ "name": "AGAD: registers of the eastern voivodeships (XML inventories)",
+ "url": "https://agad.gov.pl/",
+ "countries": [
+  "UA",
+  "PL"
+ ],
+ "types": [
+  "birth",
+  "marriage",
+  "death",
+  "finding-aid"
+ ],
+ "content": "finding-aid",
+ "coverage": "Catholic, Greek Catholic, Armenian and Jewish books of the Lwow, Tarnopol, Stanislawow and Wolyn voivodeships, about 1604-1945.",
+ "login": "none",
+ "automation": "http",
+ "status": "verified",
+ "checked": "2026-12",
+ "recipe": "Read the XML inventory to see which books exist for a parish (KLwo301new.xml = Roman Catholic, Lwow archdiocese, and its siblings), then look for scans on szukajwarchiwach.",
+ "query": {
+  "url": "https://agad.gov.pl/inwentarze/KLwo301new.xml"
+ },
+ "response": "One large XHTML inventory (about 3 MB): search the text for the parish name; use --out FILE.",
+ "filters": [],
+ "test": {
+  "vars": {},
+  "expect": "Adamówka",
+  "control": false
+ },
+ "poland_tip": "The main Warsaw source for East Galician baptisms and marriages."
+},
+{
+ "id": "ua-archives-gov",
+ "name": "State Archival Service of Ukraine: E-archives and Archium",
+ "url": "https://archives.gov.ua/",
+ "countries": [
+  "UA"
+ ],
+ "types": [
+  "finding-aid",
+  "birth",
+  "marriage",
+  "death",
+  "census"
+ ],
+ "content": "scans",
+ "coverage": "Entry to the regional and central archives' own scans and the Archium inter-archive search.",
+ "login": "none",
+ "automation": "browser",
+ "status": "unverified",
+ "checked": "2026-12",
+ "recipe": "Give the user the link.",
+ "access_note": "403 to a script (Dec 2026)."
+},
+{
+ "id": "ua-tsdial",
+ "name": "TsDIAL: Central State Historical Archive in Lviv",
+ "url": "https://tsdial.archives.gov.ua/",
+ "countries": [
+  "UA"
+ ],
+ "types": [
+  "finding-aid",
+  "birth",
+  "marriage",
+  "death"
+ ],
+ "content": "finding-aid",
+ "coverage": "Greek and Roman Catholic consistory copies of East Galician registers (fond 618 op. 2 RC, fond 201 Greek Catholic).",
+ "login": "none",
+ "automation": "browser",
+ "status": "unverified",
+ "checked": "2026-12",
+ "recipe": "Fetch the fond catalogue PDFs, or give the user the link.",
+ "access_note": "403 to a script (Dec 2026), although the older guide notes say the catalogue PDFs are fetchable."
+},
+{
+ "id": "ru-nashipredki",
+ "name": "NashiPredki: Moscow archive inventories",
+ "url": "https://nashipredki.com/",
+ "countries": [
+  "RU"
+ ],
+ "types": [
+  "finding-aid"
+ ],
+ "content": "finding-aid",
+ "coverage": "Mirrored inventories of Moscow archives, incl. Catholic parish files.",
+ "login": "none",
+ "automation": "browser",
+ "status": "unverified",
+ "checked": "2026-12",
+ "recipe": "Open in a browser and browse the inventories.",
+ "access_note": "The start page is a CAPTCHA form for a script (Dec 2026)."
+},
+{
+ "id": "ru-familio",
+ "name": "Familio",
+ "url": "https://familio.org/",
+ "countries": [
+  "RU",
+  "UA",
+  "BY"
+ ],
+ "types": [
+  "directory",
+  "tree"
+ ],
+ "content": "index",
+ "coverage": "Russian-language person and family-history database.",
+ "login": "partial",
+ "automation": "browser",
+ "status": "unverified",
+ "checked": "2026-12",
+ "recipe": "Web-search it by village name, or open /persons in a browser.",
+ "access_note": "The start page answers; no search was run (Dec 2026); login need not tested."
+},
+{
+ "id": "ru-forum-vgd",
+ "name": "VGD genealogy forum",
+ "url": "https://forum.vgd.ru/",
+ "countries": [
+  "RU",
+  "UA",
+  "BY"
+ ],
+ "types": [
+  "directory",
+  "finding-aid"
+ ],
+ "content": "reference",
+ "coverage": "Russian-language forum with threads by village, surname and archive.",
+ "login": "partial",
+ "automation": "browser",
+ "status": "unverified",
+ "checked": "2026-12",
+ "recipe": "Web-search it by village name.",
+ "access_note": "The start page answers; no search was run (Dec 2026); login need not tested."
+},
+{
+ "id": "ua-ridni",
+ "name": "Ridni: surname distribution in Ukraine",
+ "url": "https://ridni.org/",
+ "countries": [
+  "UA"
+ ],
+ "types": [
+  "directory"
+ ],
+ "content": "reference",
+ "coverage": "Modern surname distribution in Ukraine; the page also mentions Cossack registers and censuses.",
+ "login": "none",
+ "automation": "http",
+ "status": "verified",
+ "checked": "2026-12",
+ "recipe": "GET /karta/<surname in Ukrainian Cyrillic>.",
+ "query": {
+  "url": "https://ridni.org/karta/{surname}"
+ },
+ "test": {
+  "vars": {
+   "surname": "Коваль"
+  },
+  "expect": "<title>\\s*Коваль - карта"
+ },
+ "limits": "Surname distribution only: an origin heuristic, not a person search."
+}
 ]

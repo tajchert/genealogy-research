@@ -1,0 +1,571 @@
+[
+ {
+  "id": "pl-szukajwarchiwach",
+  "name": "Szukaj w Archiwach (Polish State Archives)",
+  "url": "https://www.szukajwarchiwach.gov.pl/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census",
+   "finding-aid"
+  ],
+  "content": "scans",
+  "coverage": "Scans and catalogue of about 30 State Archives: parish duplicates, civil (USC) books, population registers.",
+  "login": "none",
+  "automation": "browser",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Find the fonds by place name plus 'akta stanu cywilnego' or 'parafia' (site search, or a web search with site:szukajwarchiwach.gov.pl). Units and scans need the browser; recipe in search-recipes.md and scan-viewers.md.",
+  "access_note": "A script gets an Imperva/Incapsula check (seen Dec 2026). Fonds pages worked with WebFetch and units in a browser in research sessions; the check also appears there after bursts.",
+  "tricks": [
+   "Population registers (ksiega ludnosci, meldunkowe, with skorowidze) bridge missing vital records; search the fonds for 'ksiega ludnosci' or 'meldunk'."
+  ]
+ },
+ {
+  "id": "pl-geneteka",
+  "name": "Geneteka name index (Polish Genealogical Society)",
+  "url": "https://geneteka.genealodzy.pl/",
+  "countries": [
+   "PL",
+   "UA",
+   "BY",
+   "LT"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Births, marriages and deaths from volunteer transcriptions, all Polish regions plus Ukraine, Belarus, Lithuania.",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Never script it. Build numbered links with geneteka_url.py for the user, who prints the results to PDF for parse_geneteka_pdf.py; the paced browser only in ignore mode (search-recipes.md).",
+  "access_note": "Automated requests get scrambled decoy rows and throttle the connection. record_sources.py refuses to request this host in every mode.",
+  "tricks": [
+   "A zero counts only for parishes and years listed as indexed on the region page.",
+   "Transcriptions: verify each hit on the scan."
+  ]
+ },
+ {
+  "id": "pl-metryki",
+  "name": "Metryki (PTG scans of parish and civil books)",
+  "url": "https://metryki.genealodzy.pl/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "scans",
+  "coverage": "Scans of many parish and civil books, linked from Geneteka; often the parish copy where the archive has the duplicate.",
+  "login": "partial",
+  "automation": "browser",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Open the collection /id<N>, then /id<N>-sy<year>-kt<1|2|3> (births, marriages, deaths); act files are named by act range, the year index is usually last.",
+  "access_note": "Used in a browser over many sessions without a bot wall (Dec 2026), 4-6 s between full images; images did not load through WebFetch. Some books need a login. Not queried by this tool."
+ },
+ {
+  "id": "pl-genbaza",
+  "name": "Metryki.GenBaza",
+  "url": "https://metryki.genbaza.pl/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "scans",
+  "coverage": "Scans, strong for former German territories and parts of the Russian partition; much Kielce material.",
+  "login": "free",
+  "automation": "browser",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "The user signs in; browse archive, fonds, year.",
+  "access_note": "A script gets a bot check (Dec 2026)."
+ },
+ {
+  "id": "pl-familysearch-church-books",
+  "name": "FamilySearch: Poland church books and microfilm catalogue",
+  "url": "https://www.familysearch.org/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index+scans",
+  "coverage": "'Poland, Church Books, 1568-1990' images, some indexes, and catalogue films of books otherwise offline.",
+  "login": "free",
+  "automation": "browser",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "The user signs in; search the catalogue by place ('Poland, <voivodeship>, <town>'), note film/DGS numbers and padlocks, check one image before planning work.",
+  "limits": "Padlocked films open only at a FamilySearch centre or affiliate library; an image count in the catalogue does not mean the images are open."
+ },
+ {
+  "id": "pl-basia",
+  "name": "BaSIA: Database of Archival Indexing System",
+  "url": "https://www.basia.famula.pl/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index+scans",
+  "coverage": "4M+ entries linked to scans, mainly Wielkopolska; crowdsourced by WTG Gniazdo.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "POST q to the start page: 'surname' or 'given surname'; the site's hint also allows ', 1880-1900' for years and ', Poznan 20km' for a place (not tested).",
+  "query": {
+   "url": "https://www.basia.famula.pl/",
+   "method": "POST",
+   "body": "q=[[{given}%20]]{surname}"
+  },
+  "response": "HTML: surname chips with similarity and hit counts, then entries.",
+  "wildcards": "Fuzzy by similarity; spelling variants appear as separate chips.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "class='chip'[^>]*>Kowalsk"
+  }
+ },
+ {
+  "id": "pl-poznan-project",
+  "name": "Poznan Project: Greater Poland marriages",
+  "url": "https://poznan-project.psnc.pl/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "marriage"
+  ],
+  "content": "index",
+  "coverage": "Marriages 1800-1899 in historical Greater Poland (Catholic, Lutheran, civil); over 1 million records.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "POST surname to getresults.php (the page's own search). Too many matches give only counts: narrow in the browser with the extended form (both surnames, given names, parish, years).",
+  "query": {
+   "url": "https://poznan-project.psnc.pl/getresults.php",
+   "method": "POST",
+   "body": "lastname={surname}&action=simple&threshold=80"
+  },
+  "response": "HTML fragment: 'Wyniki zgodne: N' (exact matches), rows when the set is small enough.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "Wyniki zgodne: [1-9]"
+  },
+  "poland_tip": "The quickest way to find an emigrant's Greater Poland parish from a couple's names."
+ },
+ {
+  "id": "pl-ptg-pomgenbaza",
+  "name": "PomGenBaza (Pomeranian Genealogical Society)",
+  "url": "https://www.ptg.gda.pl/language/pl/pomgenbaza/przeszukiwanie-rejestrow-metrykalnych/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "cemetery"
+  ],
+  "content": "index",
+  "coverage": "Indexes of Catholic and some civil registers of Pomerania (Gdansk Pomerania, Kashubia), plus cemetery indexes.",
+  "login": "partial",
+  "automation": "browser",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Open the search page in a browser and use its form; some functions ask for a member login.",
+  "access_note": "The page answers scripts but its search runs in JavaScript (seen Dec 2026); the search was not run."
+ },
+ {
+  "id": "pl-lubgens",
+  "name": "Lubgens: Lublin region indexes",
+  "url": "https://lubgens.eu/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Vital record indexes for the Lublin region.",
+  "login": "none",
+  "automation": "browser",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Give the user the link or open it in a browser.",
+  "access_note": "403 to a script (Dec 2026)."
+ },
+ {
+  "id": "pl-geneo-jzi",
+  "name": "Geneo / Jamino Indexing Team (JZI)",
+  "url": "https://jzi.org.pl/wyszukiwarka/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "cemetery"
+  ],
+  "content": "index",
+  "coverage": "Indexes for the Suwalki and Lomza regions.",
+  "login": "partial",
+  "automation": "browser",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Open the search page in a browser.",
+  "access_note": "The page answers scripts but no search request was worked out or run (Dec 2026); login need not checked beyond the page."
+ },
+ {
+  "id": "pl-galicia-genealogy",
+  "name": "Galicia Genealogy (Tarnow area)",
+  "url": "http://www.galicia-gen.com/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Indexes of Galician records, mainly the Tarnow area.",
+  "login": "none",
+  "automation": "browser",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Give the user the link or open it in a browser.",
+  "access_note": "A script gets a bot check (Dec 2026)."
+ },
+ {
+  "id": "pl-czestochowa",
+  "name": "Czestochowa Genealogical Society indexes",
+  "url": "https://genealodzy.czestochowa.pl/indeksy-metrykalne/wyszukiwarka",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Indexes of registers of the Czestochowa region.",
+  "login": "partial",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET the index search with at least three letters of the surname or given name; 'dokladne=1' is the exact-match box (not tested).",
+  "query": {
+   "url": "https://genealodzy.czestochowa.pl/component/indeksy/?view=search&option=com_indeksy&Itemid=159&szukaj={surname}[[&imie={given}]]"
+  },
+  "response": "HTML table: year, parish, act number, persons.",
+  "filters": [
+   {
+    "param": "parafia, dokladne",
+    "does": "from the form, not tested"
+   }
+  ],
+  "access_note": "The search answered without login in Dec 2026; contacting an indexer needs an account.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "<mark>Kowalsk"
+  }
+ },
+ {
+  "id": "pl-lublin-lutheran",
+  "name": "Lublin Lutheran parish: 1810-1867 baptism index",
+  "url": "https://lublin.luteranie.pl/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "birth"
+  ],
+  "content": "index",
+  "coverage": "Lutheran baptisms 1810-1867 of the Lublin parish, which covered the whole Lublin province.",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Open the parish site and look for the baptism index.",
+  "access_note": "The site answers; the index page was not located in one look (Dec 2026)."
+ },
+ {
+  "id": "pl-bialska-biblioteka",
+  "name": "Bialska Biblioteka Cyfrowa: Biala Podlaska parish books",
+  "url": "https://bbc.mbp.org.pl/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "scans",
+  "coverage": "Parish originals of Biala Podlaska (not in Geneteka).",
+  "login": "none",
+  "automation": "browser",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Browse in a browser; search and page text by script through the digital-library-search skill.",
+  "access_note": "Single PDFs opened through WebFetch in research sessions, the site search did not (Dec 2026). Not queried by this tool."
+ },
+ {
+  "id": "pl-slownik-geograficzny",
+  "name": "Slownik geograficzny Krolestwa Polskiego (ICM scans)",
+  "url": "https://dir.icm.edu.pl/Slownik_geograficzny/",
+  "countries": [
+   "PL",
+   "UA",
+   "BY",
+   "LT"
+  ],
+  "types": [
+   "gazetteer"
+  ],
+  "content": "scans",
+  "coverage": "19th-century gazetteer: the parish and gmina of each village.",
+  "login": "none",
+  "automation": "browser",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Open in a browser and page to the place name.",
+  "access_note": "A script gets a bot check (Dec 2026)."
+ },
+ {
+  "id": "pl-nazwiska-polskie",
+  "name": "nazwiska-polskie.pl: surname distribution",
+  "url": "https://nazwiska-polskie.pl/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "directory"
+  ],
+  "content": "reference",
+  "coverage": "Where a surname is found in Poland today, with counts.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET /<Surname>.",
+  "query": {
+   "url": "https://nazwiska-polskie.pl/{surname}"
+  },
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "o nazwisku Kowalski"
+  },
+  "limits": "Present-day distribution: a weak origin heuristic only."
+ },
+ {
+  "id": "pl-grobonet",
+  "name": "Grobonet: cemetery search",
+  "url": "https://grobonet.com/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "death",
+   "burial",
+   "cemetery"
+  ],
+  "content": "index",
+  "coverage": "Graves in cemeteries run on Grobonet software, with dates; not every cemetery.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET the search with a surname and a town (or choose a province on the site): it lists cemeteries with counts; open a cemetery link for the graves. Local subdomains (<town>.grobonet.com) search one town.",
+  "query": {
+   "url": "https://grobonet.com/wyszukiwanie?nazw={surname}[[&imie={given}]]&miasto={place}"
+  },
+  "response": "HTML cards per cemetery: town, name, number of people.",
+  "filters": [
+   {
+    "param": "wojewodztwo, cmentarz, rok_ur, rok_zg",
+    "does": "from the form, not tested"
+   }
+  ],
+  "limits": "CAPTCHA after bursts: stop and hand over to the user.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski",
+    "place": "Siedlce"
+   },
+   "expect": "cmentarz=[^\"]*&amp;idcmproj=\\d+"
+  },
+  "tricks": [
+   "Family graves list in-laws and siblings. Stone dates are derivative: rate as Probable."
+  ]
+ },
+ {
+  "id": "pl-straty",
+  "name": "straty.pl: victims of the German occupation (IPN)",
+  "url": "https://straty.pl/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "persecution",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "About 3.5M biographies of Polish citizens repressed or killed under German occupation, 1939-1945.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "POST the form on szukaj-osoby.php. A common surname alone answers 'too many results': add the given name or a birthplace. Details are opened by posting id<N>=1.",
+  "query": {
+   "url": "https://straty.pl/szukaj-osoby.php",
+   "method": "POST",
+   "body": "nazwisko={surname}&imie=[[{given}]]&ur_miejsce=[[{place}]]&zam_miejsce=&szukaj=Szukaj",
+   "steps": [
+    {
+     "url": "https://straty.pl/szukaj-osoby.php"
+    }
+   ]
+  },
+  "response": "HTML: one form button per field (surname, given name, dates, birthplace, parents).",
+  "test": {
+   "vars": {
+    "surname": "Kowalski",
+    "given": "Zygmunt"
+   },
+   "expect": "tekst_szukaj_wynik_lista\"[^>]*value=\"Kowalsk"
+  }
+ },
+ {
+  "id": "pl-indeks-represjonowanych",
+  "name": "Indeks Represjonowanych: Soviet repression (IPN)",
+  "url": "https://indeksrepresjonowanych.pl/wyszukiwanie",
+  "countries": [
+   "PL",
+   "RU",
+   "KZ",
+   "UA",
+   "BY"
+  ],
+  "types": [
+   "persecution",
+   "military"
+  ],
+  "content": "index",
+  "coverage": "Polish citizens repressed by Soviet authorities 1939-1956, incl. deportees to Siberia and Kazakhstan.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET /wyniki with search[last_name]; rows link to a detail page with archive codes to decode for the user (sources-east.md).",
+  "query": {
+   "url": "https://indeksrepresjonowanych.pl/wyniki?search%5Blast_name%5D={surname}[[&search%5Bname%5D={given}]]"
+  },
+  "response": "HTML table: surname, given name, father, birth year, fate; links /szczegoly/<id>.",
+  "wildcards": "The form documents _ and % for substring search (not tested).",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "/szczegoly/[0-9a-f-]+\"[^>]*>\\s*Kowalsk"
+  }
+ },
+ {
+  "id": "pl-zbrodnia-wolynska",
+  "name": "zbrodniawolynska.pl: Volhynia massacres (IPN)",
+  "url": "https://zbrodniawolynska.pl/",
+  "countries": [
+   "PL",
+   "UA"
+  ],
+  "types": [
+   "persecution",
+   "death"
+  ],
+  "content": "reference",
+  "coverage": "Victims and history of the 1943-45 Volhynia massacres.",
+  "login": "none",
+  "automation": "browser",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Use the site search in a browser.",
+  "access_note": "The start page answers; its search covers articles and files and was not run (Dec 2026)."
+ },
+ {
+  "id": "pl-ipn-inventory",
+  "name": "IPN archival inventory",
+  "url": "https://inwentarz.ipn.gov.pl/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "finding-aid",
+   "persecution",
+   "military"
+  ],
+  "content": "finding-aid",
+  "coverage": "Catalogue of files of the Institute of National Remembrance.",
+  "login": "none",
+  "automation": "browser",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Find records with a web search limited to site:inwentarz.ipn.gov.pl, then /print/pdf/node/<id>. A request for a relative's files needs a handwritten signature by post.",
+  "limits": "A surname match alone is not kinship."
+ },
+ {
+  "id": "pl-usc-records",
+  "name": "Civil registry offices (USC): recent acts",
+  "url": "https://www.gov.pl/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "reference",
+  "coverage": "Births under 100 years, marriages and deaths under 80 years; pre-war books of the lost east at the Warsaw registry.",
+  "login": "free",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Run record_access.py first. The user applies on gov.pl ('Uzyskaj odpis aktu stanu cywilnego') or at any USC; pre-war eastern books at Archiwum Akt Zabuzanskich (Warsaw). Draft the request, never submit it.",
+  "limits": "Full copies only to the person, spouse, ascendants, descendants, siblings or someone with a legal interest."
+ }
+]

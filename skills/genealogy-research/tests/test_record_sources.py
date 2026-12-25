@@ -1,4 +1,7 @@
 """Offline tests for record_sources.py and the source catalogue."""
+import argparse
+import contextlib
+import io
 import os
 import re
 import sys
@@ -99,6 +102,92 @@ class Check(unittest.TestCase):
         self.assertEqual(self.run_check([("wall", "u")]), "wall")
 
 
+def args(**kw):
+    return argparse.Namespace(**{"country": None, "type": None, "auto": False, "no_login": False, **kw})
+
+
+def entry(sid, countries, status="unverified", name="", coverage="", automation="manual"):
+    return {"id": sid, "name": name, "coverage": coverage, "countries": countries, "types": ["birth"],
+            "status": status, "automation": automation, "login": "none"}
+
+
+class Geneteka(unittest.TestCase):
+    URL = "https://geneteka.genealodzy.pl/index.php?search_lastname={surname}"
+    S = {"id": "x", "automation": "http", "status": "verified", "url": URL, "query": {"url": URL},
+         "test": {"vars": {"surname": "Nowak"}, "expect": "<td>"}}
+
+    def assert_no_request(self, fn):
+        with mock.patch.object(r.urllib.request.OpenerDirector, "open") as open_, \
+                mock.patch.object(r.urllib.request, "urlopen") as urlopen, mock.patch.object(r.time, "sleep"):
+            out = fn()
+        open_.assert_not_called()
+        urlopen.assert_not_called()
+        return out
+
+    def test_hosts(self):
+        for url in (self.URL, "http://GENETEKA.genealodzy.pl./", "https://u@geneteka.genealodzy.pl:443/api",
+                    "https://www.geneteka.genealodzy.pl/", "https://geneteka%2Egenealodzy%2Epl/"):
+            self.assertTrue(r.never(url), url)
+        self.assertFalse(r.never("https://metryki.genealodzy.pl/?next=geneteka.genealodzy.pl"))
+
+    def test_fetch_check_and_robots_send_nothing_in_any_mode(self):
+        for mode in ("strict", "explicit", "ignore"):
+            self.assertEqual(self.assert_no_request(lambda: r.fetch(self.S, {"surname": "Nowak"}, mode))[0], "manual")
+            self.assertEqual(self.assert_no_request(lambda: r.check(self.S, mode))[0], "skip")
+            self.assertFalse(self.assert_no_request(lambda: r.robots_ok(self.URL, mode)))
+
+    def test_step_and_redirect(self):
+        s = {"query": {"url": "https://e.org/", "steps": [{"url": "https://geneteka.genealodzy.pl/"}]}}
+        self.assertEqual(self.assert_no_request(lambda: r.fetch(s, {}, "ignore"))[0], "manual")
+        with self.assertRaises(r.urllib.error.URLError):
+            r.NoForbiddenRedirect().redirect_request(None, None, 302, "", {}, "https://geneteka.genealodzy.pl/")
+
+    def test_catalogue_entries_and_command_line(self):
+        ids = [s["id"] for s in r.load() if r.forbidden(s)]
+        self.assertEqual(ids, ["pl-geneteka"])
+        for argv in (["--check"], ["--check", "pl-geneteka"], ["--check", "--region", "poland"]):
+            with mock.patch.object(sys, "argv", ["x", *argv]), mock.patch.object(r, "fetch") as fetch, \
+                    mock.patch.object(r, "check", wraps=lambda s, m: r.forbidden(s) and ("skip", "") or ("ok", "")), \
+                    contextlib.redirect_stdout(io.StringIO()) as out:
+                r.main()
+            fetch.assert_not_called()
+            if "pl-geneteka" in argv:
+                self.assertIn("skip", out.getvalue())
+        for s in (s for s in r.load() if r.forbidden(s)):
+            self.assert_no_request(lambda: r.check(s, "ignore"))
+
+
+class FindAndOrder(unittest.TestCase):
+    S = [entry("pl-a", ["PL"], name="Cmentarze", coverage="Łódź graves"),
+         entry("de-b", ["DE", "PL"], "verified", name="Gräber", coverage="Posen"),
+         entry("int-c", ["*"], "verified", coverage="lodz camps")]
+
+    def ids(self, sources):
+        return [s["id"] for s in sources]
+
+    def test_find_ignores_accents_and_case(self):
+        self.assertEqual(self.ids(r.find(self.S, "lodz")), ["pl-a", "int-c"])
+        self.assertEqual(self.ids(r.find(self.S, "ŁÓDŹ Grav")), ["pl-a"])
+        self.assertEqual(self.ids(r.find(self.S, "graber")), ["de-b"])
+        self.assertEqual(self.ids(r.find(self.S, "PL-A")), ["pl-a"])
+        self.assertEqual(r.find(self.S, " "), [])
+
+    def test_find_command(self):
+        with mock.patch.object(sys, "argv", ["x", "--find", "SZUKAJ w archiwach"]), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(r.main(), 0)
+        self.assertIn("pl-szukajwarchiwach", out.getvalue())
+
+    def test_home_country_comes_first(self):
+        self.assertEqual(self.ids(r.select(self.S, args(country="PL"))), ["pl-a", "de-b", "int-c"])
+        self.assertEqual(self.ids(r.select(self.S, args())), ["de-b", "pl-a", "int-c"])
+
+    def test_real_catalogue_lists_polish_sources_first(self):
+        rows = r.select(r.load(), args(country="PL"))
+        home = [s["countries"][0] == "PL" for s in rows]
+        self.assertEqual(home, sorted(home, reverse=True))
+
+
 class Catalogue(unittest.TestCase):
     def test_schema(self):
         self.assertEqual(r.validate(r.load()), [])
@@ -107,7 +196,7 @@ class Catalogue(unittest.TestCase):
         ids = {s["id"] for s in r.load()}
         prefixes = {i.split("-")[0] for i in ids}
         refs = os.path.join(ROOT, "references")
-        guide = r"sources-(habsburg|germany-swiss|east-automation|benelux-france|nordics|uk-ireland|north-america|" \
+        guide = r"sources-(habsburg|germany|germany-swiss|east|east-automation|france|poland|benelux-france|nordics|uk-ireland|north-america|" \
                 r"latin-south|oceania-africa-asia|worldwide|catalogue)\.md"
         for fn in filter(re.compile(guide).fullmatch, sorted(os.listdir(refs))):
             with open(os.path.join(refs, fn), encoding="utf-8") as f:
