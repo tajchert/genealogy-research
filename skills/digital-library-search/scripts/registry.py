@@ -13,8 +13,10 @@ Naming a library by id returns its row even when it is not usable, so the caller
 Not run directly; `python3 registry.py --help` prints this text.
 """
 import argparse
+import difflib
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -67,10 +69,25 @@ def _follow(row, by_id):
     return row
 
 
+def _unknown(ids, rows):
+    """'plock (did you mean plocka_bc?)' for every id the registry does not have."""
+    def close(want):
+        words = [w[:5] for w in re.split(r"[\W_]+", fold(want)) if len(w) > 3]
+
+        def score(r):
+            text = fold(f"{r['id']} {r.get('name') or ''}")
+            alike = difflib.SequenceMatcher(None, fold(want), fold(r["id"])).ratio()
+            return max(alike, sum(w in text for w in words) / len(words) if words else 0), alike, r["id"]
+        best = sorted((score(r) for r in rows if r.get("status") not in ("dead", "merged")), reverse=True)[:3]
+        good = [i for s, _, i in best if s >= 0.7]
+        return f"{want} (did you mean {' or '.join(good)}?)" if good else want
+    return ", ".join(map(close, ids))
+
+
 def get(lib_id):
     by_id = {r["id"]: r for r in load()}
     if lib_id not in by_id:
-        raise ValueError(f"unknown library id: {lib_id}")
+        raise ValueError(f"unknown library id: {_unknown([lib_id], by_id.values())}")
     return _follow(by_id[lib_id], by_id)
 
 
@@ -89,7 +106,7 @@ def select(spec=None, *, platform=None, region=None, content=None, min_genealogy
         by_id = {r["id"]: r for r in rows}
         missing = [i for i in ids if i not in by_id]
         if missing:
-            raise ValueError(f"unknown library id(s): {', '.join(missing)}")
+            raise ValueError(f"unknown library id(s): {_unknown(missing, rows)}")
         rows = list({r["id"]: r for r in (_follow(by_id[i], by_id) for i in ids)}.values())
         usable, min_genealogy = False, 0
     plats, regs, cont = _as_list(platform), {fold(x) for x in _as_list(region)}, set(_as_list(content))

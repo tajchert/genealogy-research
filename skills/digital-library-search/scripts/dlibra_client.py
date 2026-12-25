@@ -356,10 +356,9 @@ def _open(http, url, method="GET"):
         raise OfflineMiss(url, "redirects and sessions have no fixtures")
     pc._check_scheme(url)
     http._robots_check(url)
-    http._pace(url)
     req = urllib.request.Request(url, headers={"User-Agent": http.user_agent}, method=method)
     try:
-        with http._opener.open(req, timeout=min(http.timeout, 30)) as r:       # checks each redirect
+        with http._turn(url), http._opener.open(req, timeout=min(http.timeout, 30)) as r:       # checks each redirect
             if not _trusted(r.url, url):
                 raise FetchError(url, f"leads to another site, not used ({r.url[:200]})")
             cookies = r.headers.get_all("Set-Cookie") or []

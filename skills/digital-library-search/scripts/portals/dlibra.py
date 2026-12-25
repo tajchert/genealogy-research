@@ -186,4 +186,4 @@ def fetch_text(http, hit):
         parts = client.text(http, row, hit.extra["elementId"], find=hit.query) if hit.extra.get("elementId") else []
     except (FetchError, WallError, ValueError, OSError):
         return fallback
-    return "\n\n".join((f"[page {p['page']}] " if p["page"] != "" else "") + p["text"] for p in parts) or fallback
+    return "\n\n".join((f"[scan {p['page']}] " if p["page"] != "" else "") + p["text"] for p in parts) or fallback

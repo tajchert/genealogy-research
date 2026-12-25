@@ -45,6 +45,13 @@ class RegistryTest(unittest.TestCase):
 class ShippedRegistryTest(unittest.TestCase):
     """assets/libraries.json itself, and the guide written from it."""
 
+    def test_unknown_id_suggests_the_right_one(self):
+        for wrong, right in (("plock", "plocka_bc"), ("wbp_lodz", "bc_wbp_lodz"), ("mbc_mazowsze", "mazowiecka_bc")):
+            with self.assertRaisesRegex(ValueError, f"unknown library .*{wrong} \\(did you mean {right}"):
+                registry.select([wrong])
+        with self.assertRaisesRegex(ValueError, "zzz$"):
+            registry.get("zzz")
+
     def test_rows(self):
         rows = registry.load()
         by_id = {r["id"]: r for r in rows}

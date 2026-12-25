@@ -363,7 +363,156 @@ class ObjectTest(Base):
         self.assertEqual(self.run_cli("item", "mbc", "77")[0], 1)
 
 
+class UnseenTest(Base):
+    """Hits that don't show the name: counted, read with --verify, left out of --brief."""
+
+    def setUp(self):
+        super().setUp()
+        self.answers = {"jbc": ([hit("jbc", "Jan Kowalski, kupiec", elementId="1"), hit("jbc", "Kalendarz", elementId="2"),
+                                 hit("jbc", "Rocznik", elementId="3")], 3)}
+        self.read = []
+
+        def text(http, lib, eid, find=None, **kw):
+            self.read.append((eid, find))
+            return [{"page": 12, "text": "kupcy: Kowalski Jan, Radom", "url": "u"}] if eid == "2" else []
+        self.patch(client, "text", text)
+
+    def search(self, *argv):
+        return self.run_cli("search", "--name", "Jan Kowalski", "--portals", "dlibra", "--libraries", "jbc", *argv)[1]
+
+    def test_unopened_hits_are_always_counted(self):
+        path = os.path.join(self.tmp.name, "findings.json")
+        out = self.search("--findings", path)
+        self.assertIn("2 hit(s) without the name in title or snippet were not opened", out)
+        self.assertEqual(self.read, [])
+        with open(path, encoding="utf-8") as f:
+            self.assertIn("2 hits without the name in title or snippet not opened", json.load(f)["log"][0]["result"])
+        self.assertNotIn("not opened", self.search("--metadata-only"))
+
+    def test_verify_reads_only_those_and_says_what_is_there(self):
+        out = self.search("--verify", "5")
+        self.assertEqual([e for e, _ in self.read], ["2", "3"])
+        self.assertIn("Kowalski", self.read[0][1])
+        self.assertRegex(out, r"name, p\. 12 \(read\) \| Kalendarz")
+        self.assertRegex(out, r"not found in its text \| Rocznik")
+        self.assertNotIn("not opened", out)
+        self.assertIn("1 hit(s) without the name", self.search("--verify", "1"))
+
+    def test_verify_that_fails_stays_unopened(self):
+        self.patch(client, "text", mock.Mock(side_effect=pc.FetchError("https://jbc", "timeout", slow=True)))
+        out = self.search("--verify", "5")
+        self.assertIn("not read (no answer in time)", out)
+        self.assertIn("2 hit(s) without the name", out)
+
+    def test_brief(self):
+        md = os.path.join(self.tmp.name, "all.md")
+        out = self.search("--brief", "--verify", "1", "--md", md)
+        self.assertIn("3 hits, 2 show the name", out)
+        self.assertIn("#2 ", out)
+        self.assertNotIn("Rocznik", out)
+        self.assertIn("1 hit(s) without the name", out)
+        with open(md, encoding="utf-8") as f:
+            self.assertIn("Rocznik", f.read())
+        _, out = self.run_cli("search", "Kowalski", "--portals", "dlibra", "--brief")
+        self.assertRegex(out, r"not searched: \d+;.*no script for this site: .*nac")
+
+    def test_words_without_a_name(self):
+        _, out = self.run_cli("search", "Kowalski", "--portals", "dlibra", "--libraries", "jbc")
+        self.assertIn("2 hit(s) without the words", out)
+
+    def test_busy_and_certificates_have_their_own_reason(self):
+        bad = pc.FetchError("https://x", "certificate error: CERTIFICATE_VERIFY_FAILED")
+        self.answers = {"jbc": bad, "pbc": bad, "walled": pc.BusyError("https://walled")}
+        _, out = self.run_cli("search", "Kowalski", "--portals", "dlibra")
+        self.assertRegex(out, r"jbc +certificate error")
+        self.assertRegex(out, r"walled +busy: another run")
+        self.assertEqual(out.count(pc.CERT_HINT), 1)
+
+
+class BatchTest(Base):
+    def batch(self, *lines, extra=()):
+        self.tsv, self.out = os.path.join(self.tmp.name, "q.tsv"), os.path.join(self.tmp.name, "out")
+        with open(self.tsv, "w", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+        return self.run_cli("batch", self.tsv, self.out, *extra)
+
+    def summary(self):
+        with open(os.path.join(self.out, "summary.tsv"), encoding="utf-8") as f:
+            head, *rows = [x.split("\t") for x in f.read().splitlines()]
+        return {r[0]: dict(zip(head[1:], r[1:])) for r in rows}
+
+    def test_table_keeps_the_nothing_cases_apart_and_resumes(self):
+        self.answers = {"jbc": ([hit("jbc")], 7), "pbc": pc.FetchError("https://pbc", "timeout", slow=True)}
+        lines = ["# comment", "a\tKowalski --portals dlibra", 'b\t--name "Anna Nowak" --portals dlibra --libraries jbc']
+        code, out = self.batch(*lines)
+        self.assertEqual(code, 0)
+        s = self.summary()
+        self.assertEqual((s["a"]["jbc"], s["a"]["pbc"], s["a"]["sacz"]), ("7", "no answer", "none"))
+        self.assertEqual((s["b"]["jbc"], s["b"]["pbc"]), ("7", "not asked"))
+        self.assertIn("mbc", out.split("never asked")[1])
+        self.assertIn("--retry-failed", out)
+        for name in ("a.md", "a.jsonl", "b.md"):
+            self.assertTrue(os.path.exists(os.path.join(self.out, name)), name)
+        self.asked.clear()
+        self.assertIn("2 done before", self.batch(*lines)[1])
+        self.assertEqual(self.asked, [])
+        self.batch(lines[1], lines[2] + " --years 1900-1910")        # changed line: only that one again
+        self.assertEqual(self.ids(), {"jbc"})
+        self.asked.clear()
+        self.answers["pbc"] = ([], 0)
+        self.batch(*lines[:2], extra=["--retry-failed"])
+        self.assertIn("pbc", self.ids())
+        self.assertEqual(self.summary()["a"]["pbc"], "none")
+
+    def test_library_is_dropped_after_three_failures_and_a_wall_at_once(self):
+        self.answers = {"jbc": pc.FetchError("https://jbc", "timeout", slow=True), "pbc": pc.WallError("https://pbc")}
+        _, out = self.batch(*(f"q{n}\tKowalski{n} --portals dlibra" for n in range(5)))
+        count = [i for i, _ in self.asked].count
+        self.assertEqual((count("jbc"), count("pbc"), count("sacz")), (3, 1, 5))
+        self.assertIn("jbc is left alone from here on: 3 failures in a row", out)
+        s = self.summary()
+        self.assertEqual([s[f"q{n}"]["jbc"] for n in range(5)], ["no answer"] * 3 + ["not asked"] * 2)
+        with open(os.path.join(self.out, "q4.md"), encoding="utf-8") as f:
+            self.assertRegex(f.read(), r"jbc +left alone in this batch")
+
+    def test_an_answer_in_between_resets_the_count(self):
+        slow, n = pc.FetchError("https://jbc", "timeout", slow=True), []
+
+        def search(http, lib, query, **kw):
+            n.append(1)
+            if len(n) in (1, 2, 4, 5):
+                raise slow
+            return [], 0
+        self.patch(client, "search", search)
+        self.batch(*(f"q{i}\tx{i} --portals dlibra --libraries jbc" for i in range(6)))
+        self.assertEqual(len(n), 6)
+
+    def test_bad_lines_stop_it_before_anything_is_asked(self):
+        for line, why in (("b", "name<TAB>search"), ("b\t--nope x", "unrecognized"), ("b\tx (a OR b)", "in quotes"), ("a\tx", "used twice"),
+                          ("../b\tx", "file name"), ("b\tx --libraries nope", "unknown library"),
+                          ('b\t"x', "quotation"), ("b\tx --explain", "--explain")):
+            with self.subTest(line):
+                path = os.path.join(self.tmp.name, "bad.tsv")
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write("a\tKowalski\n" + line + "\n")
+                err = self.fails("batch", path, os.path.join(self.tmp.name, "out"))
+                self.assertIn("line 2", err)
+                self.assertIn(why, err)
+        self.assertEqual(self.asked, [])
+
+    def test_a_query_polona_cannot_take_is_not_a_failure(self):
+        self.patch(ls, "polona_plan", lambda mod, types: [{"mode": "newspaper"}])
+        self.batch(*(f"q{n}\t'(a{n} OR b OR c) (d OR e OR f)' --portals polona" for n in range(4)))
+        self.assertEqual({r.get("polona", "not asked") for r in self.summary().values()}, {"not asked"})
+
+
 class CheckTest(Base):
+    def test_several_ids(self):
+        _, out = self.run_cli("check", "jbc,pbc", "walled")
+        self.assertEqual(self.ids(), {"jbc", "pbc", "walled"})
+        self.assertIn("3 checked", out)
+        self.assertEqual(self.run_cli("libraries", "jbc", "pbc")[1].count("\n| "), 2 + 1 - 1)
+
     def test_differences_and_closed(self):
         self.answers = {"jbc": pc.FetchError("https://jbc", "HTTP 500", status=500), "walled": ([], 3)}
         self.patch(client, "_get_text", lambda http, url, *a, **k: "page")

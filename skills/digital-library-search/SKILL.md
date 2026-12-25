@@ -40,8 +40,8 @@ page, and cite it. The work is a loop: **choose libraries → search → read th
 4. **Automation approach:** read `meta.automation` in `findings.json`; if missing, ask the user once and save it there:
    `strict` (honour every robots.txt rule: mostly links), `explicit` (default: skip sites that close themselves or name AI
    agents) or `ignore` (automate anyway, the user's responsibility). Pass it as `--robots <mode>`.
-5. **One run at a time.** The script asks libraries in parallel but each host about once a second. Two runs at once
-   don't know of each other, and some libraries (Śląska above all) stop answering.
+5. **Many queries: use `batch`, not parallel runs.** Libraries are asked in parallel, each host about once a second. Two runs
+   at once only wait for each other.
 6. **Two identifiers before a hit is your person** (place, occupation, spouse, age). A surname in an address book is a lead.
 7. **A compilation is not a record.** Armorials, local histories and calendars copy others: note what they cite and look for that.
 
@@ -73,7 +73,9 @@ page, and cite it. The work is a loop: **choose libraries → search → read th
   Zamość, Stalowa Wola, Płock…) don't: write `(Kowalski OR Kowalskiego)`, or use `--name`, which adds the genitive. Place names
   and old spellings: add the forms yourself (`(Radom OR Radomia OR Radomiu)`, `szematyzm`, `gimnazyum`, `Breslau`).
 - Plain words only have to occur somewhere in the same volume. `--name` wants given name and surname close together, in either
-  order. "unknown" in the `match` column means the name was not seen yet: check with `text … --find`. A common surname needs a place, a trade or a title.
+  order. "unknown" in the `match` column means the name was not seen yet: `--verify 10` reads the first ten such hits. A common surname needs a place, a trade or a title.
+- Polona has no OR next to other words: the script sends one request per combination, at most 6. "Not sent" means more: split
+  the query.
 - `--title` on dLibra 5 is checked on the first 45 hits only, and a title id does not work there; the run says so under "not searched".
 - With `--years`, the count may be marked "before the filters": the library can't filter and only its first hits were checked.
   Narrow with a word (place, title) and raise `--per-library`, or use the link.
@@ -109,7 +111,8 @@ without one: the scripts use only the API, the user opens the pages.
 
 | Command | Does |
 |---|---|
-| `search [QUERY] [--name "Given Surname"] [--place X] [--years A-B] [--region R] [--libraries ids] [--skip-libraries ids] [--portals p,q] [--metadata-only] [--fetch-text N] [--per-library N] [--md out.md] [--findings findings.json]` | Many libraries at once; one numbered list with dates and links, name matches first, then what was not searched. |
+| `search [QUERY] [--name "Given Surname"] [--place X] [--years A-B] [--region R] [--libraries ids] [--skip-libraries ids] [--portals p,q] [--metadata-only] [--fetch-text N] [--verify N] [--brief] [--per-library N] [--md out.md] [--findings findings.json]` | Many libraries at once; one numbered list with dates and links, name matches first, then what was not searched. |
+| `batch QUERIES.tsv OUTDIR [--retry-failed]` | Lines of `name<TAB>search arguments`: a file per query, `summary.tsv` (query x library). Same command continues a stopped run. |
 | `item <link> [<link> …]` or `item <library> <id>` | Title, date, files, citation. |
 | `text <link> [--find 'A\|B'] [--pages 2-4] [--max-pages N] [--max-mb N] [--out FILE]` | The scanned text with scan numbers. For a closed library, its Internet Archive copy when there is one. |
 | `page <link> N [--out FILE\|DIR]` | Page picture into `scans/`; warns when too small to read. |
@@ -149,7 +152,7 @@ only have the scan's number, write "scan N". Check the item's rights before a sc
 ## Report
 
 Found (page read) → leads (snippet or description only) → searched without result (portal, words, years) → not searched, with
-numbered links → next steps. Keep the three "nothing" cases apart: no hits, did not answer, not asked.
+numbered links → next steps. Keep the four "nothing" cases apart: no hits, hits not opened, did not answer, not asked.
 
 ## Privacy
 

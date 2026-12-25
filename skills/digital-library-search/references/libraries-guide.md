@@ -234,8 +234,8 @@ The last column is what such publications usually contain, not a promise about a
 
 ## 4. Limits and walls
 
-- The scripts keep one request a second to a host and ask different libraries in parallel. Don't start several
-  `library_search.py` runs at once: they would not know of each other.
+- The scripts keep one request a second to a host and ask different libraries in parallel. Runs on one
+  computer take turns at each host, so a second run gains nothing: put many queries in one `batch`.
 - `sbc` (Śląska) stopped answering for about an hour after 4 parallel requests: one run at a time. It was also silent in
   several runs on the day this was written, so check the "not searched" list for it. `rybnik` is marked serial too.
 - **Bot walls** ("Verifying Browser", Cloudflare, Incapsula) come and go: `wielkopolska_bc` and `zielonogorska_bc`

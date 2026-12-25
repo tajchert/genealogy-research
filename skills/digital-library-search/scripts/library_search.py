@@ -4,6 +4,7 @@
 Subcommands (each has --help):
   libraries   which libraries exist, what they hold, how they can be searched
   search      one query in many libraries at once: descriptions and scanned text
+  batch       a file of searches, one after the other; can be stopped and continued
   item        title, date and files of one or more objects
   text        the text of one object with scan numbers, or only the passages with a word
   page        a full-size picture of a page
@@ -18,7 +19,8 @@ Examples:
   library_search.py item jagiellonska 171316
   library_search.py text jagiellonska 171316 --find 'Kowalski|Kowalska'
   library_search.py page jagiellonska 171316 2
-  library_search.py check sbc,kpbc
+  library_search.py check sbc kpbc
+  library_search.py batch queries.tsv results        each line: name<TAB>--name "Jan Kowalski" --place Radom
 
 QUERY takes words (all must occur), "phrases", (a OR b), -word, Kowalsk* and "a b"~5 (words close together).
 Libraries closed by robots.txt, a bot wall, a login or a broken certificate are never forced: you get the link.
@@ -27,11 +29,14 @@ Exit code 0 if anything ran, 1 if nothing could. Standard library only.
 """
 import argparse
 import collections
+import contextlib
 import datetime
+import io
 import json
 import os
 import queue
 import re
+import shlex
 import sys
 import threading
 import time
@@ -55,6 +60,7 @@ UNSTEMMED = ("ia_texts",)        # needs the declined forms spelled out
 PRESS = {"newspaper", "periodical"}
 CHECKED = {"dlibra5": 45, "dlibra6": 200, "dlibra7": 500}    # hits the client reads when it must apply a filter itself
 CHECK_WORKERS, CHECK_DEADLINE = 40, 55
+DROP_AFTER = 3                   # batch: failures in a row after which a library is left alone
 
 
 # ------------------------------------------------------------------ query
@@ -276,11 +282,16 @@ def wrap(mod, a, types, dl, providers, report):
 
 # ------------------------------------------------------------------ search
 
+BUSY = "busy: another run on this computer is asking it"
+
+
 def _reason(e):
     if isinstance(e, pc.WallError):
         return "robots.txt" if "robots.txt" in str(e) else "bot wall"
     if "CERTIFICATE_VERIFY" in str(e):
         return "certificate error"
+    if isinstance(e, pc.BusyError):
+        return BUSY
     if getattr(e, "slow", False):
         return "no answer in time"
     return re.sub(r":? https?://\S+", "", str(e))[:80] or type(e).__name__
@@ -331,7 +342,9 @@ def outcome(report, statuses, by_hand, words, hits=(), filters=()):
         missed += [(i, f"can't filter by {' or '.join(own[i])}: only the first {CHECKED.get(rows[i]['platform'], 45)} "
                     f"of {totals[i] or 'its'} matches checked, none fits", link(rows[i], words)) for i in first]
         missed += [(i, _reason(e), link(rows[i], words)) for i, e in report["errors"].items()]
-        missed += [(i, "no answer in time", link(rows[i], words)) for i in report["slow"]]
+        busy = report.get("busy", ())
+        missed += [(i, BUSY if urllib.parse.urlsplit(client.base_url(rows[i])).netloc.lower() in busy else "no answer in time",
+                    link(rows[i], words)) for i in report["slow"]]
         missed += [(r["id"], registry.why_unusable(r), link(r, words)) for r in report["closed"]]
     for pid, st in statuses.items():
         if pid == "dlibra" and report and report["rows"]:
@@ -345,7 +358,43 @@ def outcome(report, statuses, by_hand, words, hits=(), filters=()):
     return lines, missed
 
 
-def print_missed(missed, more=""):
+def cells(report, statuses, missed, limit):
+    """({library or portal id: hits as text | none | part | no answer | not asked}, ids where asking again is useless)."""
+    out, stop = {}, set()
+    if report:
+        for i, n in report["totals"].items():
+            hits = report["hits"][i]
+            loose = n is None or any(h.extra.get("total_unfiltered") for h in hits)
+            out[i] = (f"{len(hits)}+" if loose else str(n)) if hits else "none"
+        out.update({r["id"]: "no answer" for r in report["rows"] if r["id"] not in out})
+        stop = {i for i, e in report["errors"].items()
+                if isinstance(e, pc.WallError) or _reason(e) == "certificate error"}
+    for pid, st in statuses.items():
+        if pid == "dlibra" and report and report["rows"]:
+            continue
+        if st["state"] in ("ok", "none"):
+            out[pid] = f"{st['n']}{'+' if st['n'] >= limit else ''}" if st["n"] else "part" if st["partial"] else "none"
+        elif st["state"] == "skipped" or any(c.get("refused") for c in st["sent"].values()):
+            out[pid] = "not asked"
+        else:
+            out[pid] = "no answer"
+            if st["state"] == "wall" or st.get("cert"):
+                stop.add(pid)
+    for i, why, _ in missed:
+        if why.startswith("can't filter"):
+            out[i] = "part"
+        out.setdefault(i, "not asked")
+    return out, stop
+
+
+def print_missed(missed, more="", brief=False):
+    if brief:
+        why = {}
+        for i, w, _ in missed:
+            why.setdefault(w, []).append(i)
+        print(f"not searched: {len(missed) or 'see below' if more else len(missed) or 'none of the chosen ones'}"
+              + "".join(f"; {w}: {', '.join(ids)}" for w, ids in why.items()) + (f"; and {more}" if more else ""))
+        return
     print(f"not searched: {f'{len(missed)} (open these yourself)' if missed else 'see below' if more else 'none of the chosen ones'}")
     for i, why, url in missed:
         print(f"  {i:22} {why}" + (f" → {url}" if url else ""))
@@ -358,7 +407,7 @@ def print_skipped(a):
         print(f"left out on request: {', '.join(skipped_ids(a))}")
 
 
-def log_entries(a, statuses, report, missed, words, more=""):
+def log_entries(a, statuses, report, missed, words, more="", unopened=0):
     params = "; ".join(f"{k} {v}" for k, v in (
         ("years", a.years), ("place", a.place), ("type", a.type), ("libraries", a.libraries),
         ("without libraries", a.skip_libraries), ("region", a.region),
@@ -376,6 +425,8 @@ def log_entries(a, statuses, report, missed, words, more=""):
                                                     sorted(report["totals"].items()))
         if main["result"].startswith("partial"):
             main["result"] = f"partial: {n} hits"
+    if unopened:
+        main["result"] += f"; {unopened} hits without the name in title or snippet not opened"
     if gone:
         main["result"] += "; " + gone
         main["next"] = "open by hand: " + " ".join(u for _, _, u in missed[:12] if u)
@@ -393,6 +444,66 @@ def excerpts(text, forms, width=220, most=3):
         if len(out) == most:
             break
     return out
+
+
+def _level(h, a, find, text):
+    """name | surname only | place only | unknown for a --name search; else in text | unknown."""
+    if a.name:
+        return pc.match_spans(text, [client.name_forms(a.name)], [a.place, a.place[:-1] + "*"] if a.place else [])[0]
+    f = pc.fold(text)
+    return "in text" if any(all(x.search(f) for x in alt) for alt in client._find_rx(find)) else "unknown"
+
+
+def unseen(a, find, hits):
+    """Hits that show neither the name nor a searched word in title and snippet: nobody knows yet why they matched."""
+    if a.metadata_only or not find:
+        return []
+    return [h for h in hits if (h.extra.get("match") if a.name else _level(h, a, find, f"{h.title} {h.snippet}"))
+            in ("unknown", "place only")]
+
+
+def verify(http, a, portals, todo, find):
+    """Read the text of up to --verify hits -> [hits that were read]; extra["match"] = the level found there,
+    extra["seen"] = the words for the table."""
+    read, tried = [], 0
+    for h in todo:
+        if tried == a.verify:
+            break
+        eid, fn = h.extra.get("elementId"), getattr(portals.get(h.portal), "fetch_text", None)
+        if not (eid if h.portal == "dlibra" else fn):
+            continue
+        tried += 1
+        http.set_portal(h.portal)
+        http.take_notes(h.portal)
+        try:
+            if h.portal == "dlibra":
+                parts = client.text(http, registry.get(h.extra["library"]), eid, find=find)
+            else:
+                parts = [{"page": "", "text": fn(http, h) or ""}]
+        except (pc.WallError, pc.FetchError, ValueError, OSError) as e:
+            h.extra["seen"] = f"not read ({_reason(e)})"
+            continue
+        part = http.take_notes(h.portal)
+        ranked = sorted(((_level(h, a, find, p["text"]), p["page"]) for p in parts if p["text"]),
+                        key=lambda x: pc.MATCH_RANK.get(x[0], 0))
+        if not ranked and h.portal != "dlibra":
+            h.extra["seen"] = "no text to read"
+            continue
+        read.append(h)
+        level, page = ranked[0] if ranked else ("unknown", "")
+        if level in ("unknown", "place only"):
+            h.extra["seen"] = "not on the pages read" if part else "not found in its text"
+        else:
+            h.extra["match"], h.extra["seen"] = level, level + (f", p. {page}" if page != "" else "") + " (read)"
+    return read
+
+
+def print_brief(hits, rows):
+    for n, h in enumerate(hits, 1):
+        if h in rows:
+            print(f"#{n} {h.date} | {h.extra.get('match') or 'word in snippet'} | {pc._cell(h.title, 90)}"
+                  f"{f' p. {h.page}' if h.page else ''} | {h.extra.get('library') or h.portal} | {h.url}\n"
+                  f"   {pc._cell(h.snippet, 160)}")
 
 
 def fetch_texts(http, a, portals, hits, forms):
@@ -424,22 +535,36 @@ def fetch_texts(http, a, portals, hits, forms):
             print(f"   … {s} …")
 
 
-def cmd_search(a, ap):
-    try:
-        types, q0 = _types(a), build_query(a)
-        dl, providers, want, by_hand = choose(a, a.robots)
-    except ValueError as e:
-        ap.error(str(e))
+def prepare(a):
+    """(types, Query, *choose()) of a search. ValueError when the arguments make no search."""
+    types, q0 = _types(a), build_query(a)
+    chosen = choose(a, a.robots)
     if not (q0.all or q0.any or q0.phrases or q0.near or q0.place or q0.titles):
-        ap.error('give QUERY, --name "Given Surname" or search terms (--all, --any, --phrase, --near)')
-    if any(t.isdigit() for t in q0.titles) and len(dl) != 1:
-        ap.error("a numeric --title id belongs to one library: add --libraries ID, or use the title's words")
+        raise ValueError('give QUERY, --name "Given Surname" or search terms (--all, --any, --phrase, --near)')
+    if any(t.isdigit() for t in q0.titles) and len(chosen[0]) != 1:
+        raise ValueError("a numeric --title id belongs to one library: add --libraries ID, or use the title's words")
+    return (types, q0, *chosen)
+
+
+def cmd_search(a, ap):
+    return run_search(a)[0]
+
+
+def run_search(a, dropped=()):
+    """One search, printed -> (exit code, *cells()). dropped: ids a batch gave up on, not asked here."""
+    types, q0, dl, providers, want, by_hand = prepare(a)
     mods, report, words, near = pc.load_portals(None), {}, plain_words(a), plain_words(a, near=True)
     by_hand, more = split_minor(by_hand, a)
     skipped = [(p, "missing adapter", "") for p in want if p not in mods]
     if a.metadata_only:
         skipped += [(p, TEXT_ONLY[p], pc.manual_url(mods[p], words) if p in mods else "") for p in want if p in TEXT_ONLY]
         want = [p for p in want if p not in TEXT_ONLY]
+    if dropped:
+        gone = f"left alone in this batch: it failed {DROP_AFTER} times in a row or is closed"
+        skipped += [(r["id"], gone, link(r, near)) for r in dl if r["id"] in dropped]
+        skipped += [(p, gone, pc.manual_url(mods[p], words) if p in mods else "") for p in want if p in dropped]
+        dl = [r for r in dl if r["id"] not in dropped]
+        want = [p for p in want if p not in dropped and (p != "dlibra" or dl)]
     portals = {p: wrap(mods[p], a, types, dl, providers, report) for p in want if p in mods}
 
     def queries_for(mod):
@@ -449,10 +574,11 @@ def cmd_search(a, ap):
             explain(pid, mod, queries_for(mod)[0], types, dl, providers)
         print_missed(skipped + [(r["id"], why, link(r, near)) for r, why in by_hand], more)
         print_skipped(a)
-        return 0 if portals else 1
+        return 0 if portals else 1, {}, set()
 
     surs, givens = client.name_forms(a.name) if a.name else ([], [])
     forms = surs or [t for t in q0.all + q0.phrases + [x for g in q0.any for x in g] + [x for t, _ in q0.near for x in t]]
+    find = " OR ".join(f'"{x}"' if " " in x else x for x in forms)
     with pc.make_http(a) as http:
         hits, statuses = pc.run_portals(http, portals, queries_for, limit=a.limit, mode="newspaper", strict=a.strict,
                                         log=lambda m: None)
@@ -461,13 +587,34 @@ def cmd_search(a, ap):
             for h in hits:
                 h.extra["match"] = pc.match_spans(f"{h.title} {h.snippet}", [(surs, givens)], places)[0]
             hits = pc.sort_by_match(hits)
+        doubt = unseen(a, find, hits)
+        read = verify(http, a, portals, doubt, find) if a.verify else []
+        unopened = len(doubt) - len(read)
+        if a.name:
+            hits = pc.sort_by_match(hits)
         hits = pc.sort_by_post_filter(hits)
+        good = [h for h in hits if h not in doubt or h.extra.get("match") not in (None, "unknown", "place only")]
+        for h in hits:
+            h.extra["match"] = h.extra.pop("seen", None) or h.extra.get("match")
+            if not h.extra["match"]:
+                del h.extra["match"]
+        if report:
+            report["busy"] = set(http.busy)
         filters = [n for n, on in (("title", q0.titles), ("year", q0.date_from or q0.date_to), ("type", types),
                                     ("language", q0.language)) if on]
         lines, missed = outcome(report, statuses, by_hand, near, hits, filters)
         missed = skipped + missed
-        print("\n".join(lines) + "\n")
-        print(pc.write_outputs(hits, a.json, a.md) if hits else "No hits in the libraries that answered.")
+        table = pc.write_outputs(hits, a.json, a.md) if hits else ""
+        if a.brief and hits:
+            print("\n".join(x for x in lines if not x.startswith("  ")))
+            print(f"{len(hits)} hits, {len(good)} show the name or word" + (f"; all of them: {a.md}" if a.md else ""))
+            print_brief(hits, good)
+        else:
+            print("\n".join(lines) + "\n")
+            print(table or "No hits in the libraries that answered.")
+        if unopened:
+            print(f"{unopened} hit(s) without the {'name' if a.name else 'words'} in title or snippet were not opened: "
+                  "--verify N reads the first N, or `text <link> --find`. Not opened is not a negative.")
         unsure = sum(bool(h.extra.get("not_checked")) for h in hits)
         if unsure:
             print(f"{unsure} hit(s) give no date or type to check against your filters: look before you use them.")
@@ -475,7 +622,10 @@ def cmd_search(a, ap):
         if not hits and (missed or more):
             print("This is not proof of absence: the libraries listed below were not "
                   "searched, and scanned text is full of reading errors.")
-        print_missed(missed, more)
+        print_missed(missed, more, a.brief)
+        certs = sum("certificate error" in why and not why.startswith("TLS") for _, why, _ in missed)
+        if certs > 1 or (certs and not ran):
+            print(pc.CERT_HINT)
         print_skipped(a)
         limit = datetime.date.today().year - 100
         recent = sum(int(m.group(1)) > limit for m in (re.search(r"\b(1[5-9]\d\d|20\d\d)\b", h.date or "") for h in hits) if m)
@@ -485,16 +635,142 @@ def cmd_search(a, ap):
         if a.fetch_text and hits:
             fetch_texts(http, a, portals, hits, forms)
         if a.findings:
-            entries = log_entries(a, statuses, report, missed, words, more)
+            entries = log_entries(a, statuses, report, missed, words, more, unopened)
             pc.append_findings(a.findings, entries)
             print(f"Logged {len(entries)} queries to {a.findings}")
-    return 0 if ran else 1
+    return (0 if ran else 1, *cells(report, statuses, missed, a.limit))
+
+
+# ------------------------------------------------------------------ batch
+
+def read_batch(path, common, outdir):
+    """[(name, text of its arguments, parsed arguments)]. ValueError names the line, before anything is asked."""
+    out, seen = [], set()
+    with open(path, encoding="utf-8-sig") as f:
+        for n, line in enumerate(f, 1):
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            name, _, args = (x.strip() for x in line.partition("\t"))
+            err = io.StringIO()
+            try:
+                if not args:
+                    raise ValueError("need name<TAB>search arguments")
+                if not re.fullmatch(r"\w[\w.-]*", name) or name.lower() in ("summary", "batch"):
+                    raise ValueError(f"{name!r} can't be a file name: use letters, digits, . _ -")
+                if name.lower() in seen:
+                    raise ValueError(f"the name {name} is used twice")
+                with contextlib.redirect_stderr(err):
+                    a = parser().parse_args(["search", *common, *shlex.split(args)])
+                if a.explain or a.list:
+                    raise ValueError("--explain and --list don't search")
+                prepare(a)
+            except SystemExit:
+                why = err.getvalue().strip().splitlines()[-1].split("error: ")[-1]
+                raise ValueError(f"{path} line {n}: {why}" + (" (a query of several words goes in quotes, as in the shell)"
+                                                              if why.startswith("unrecognized") else "")) from None
+            except ValueError as e:
+                raise ValueError(f"{path} line {n}: {e}") from None
+            seen.add(name.lower())
+            a.json = a.json or os.path.join(outdir, name + ".jsonl")
+            if a.texts_dir == "texts":
+                a.texts_dir = os.path.join(outdir, "texts", name)
+            out.append((name, args, a))
+    if not out:
+        raise ValueError(f"{path}: no queries")
+    return out
+
+
+def _save(path, text):
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
+        f.write(text)
+    os.replace(path + ".tmp", path)
+
+
+def _by_cell(res):
+    out = {}
+    for i, c in res.items():
+        out.setdefault(c if c in ("none", "part", "no answer", "not asked", "dropped") else "hits", []).append(i)
+    return out
+
+
+def cmd_batch(a, ap):
+    common = ["--robots", a.robots, "--timeout", str(a.timeout), "--retries", str(a.retries), "--cache", a.cache]
+    common += ["--no-cache"] * a.no_cache + (["--findings", a.findings] if a.findings else [])
+    common += ["--offline", *filter(None, [a.offline])] if a.offline is not None else []
+    if a.offline == "":
+        common.append("--limit=40")         # keeps a bare --offline from taking the query as its folder
+    try:
+        todo = read_batch(a.queries, common, a.outdir)
+    except OSError as e:
+        ap.error(str(e))
+    os.makedirs(a.outdir, exist_ok=True)
+    state_path = os.path.join(a.outdir, "batch.json")
+    done = {}
+    if os.path.exists(state_path):
+        with open(state_path, encoding="utf-8") as f:
+            done = json.load(f)
+    fails, dropped, asked, kept = collections.Counter(), set(), 0, 0
+    for n, (name, args, q) in enumerate(todo, 1):
+        old = done.get(name)
+        if old and old["args"] == args and not (a.retry_failed and {"no answer", "dropped"} & set(old["cells"].values())):
+            kept += 1
+            continue
+        if os.path.exists(q.json):
+            os.remove(q.json)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            _, res, stop = run_search(q, dropped)
+        res = {i: "dropped" if i in dropped and c == "not asked" else c for i, c in res.items()}
+        path = os.path.join(a.outdir, name + ".md")
+        _save(path, f"# {name}: {args}\n\n{out.getvalue()}")
+        done[name] = {"args": args, "cells": res}
+        _save(state_path, json.dumps(done, ensure_ascii=False, indent=1))
+        asked += 1
+        by = _by_cell(res)
+        print(f"[{n}/{len(todo)}] {name}: hits: " + (", ".join(f"{i} {res[i]}" for i in by.get("hits", [])) or "-")
+              + f"; none: {len(by.get('none', []))}"
+              + "".join(f"; {k}: {', '.join(by[k])}" for k in ("part", "no answer") if k in by)
+              + f"; not asked: {len(by.get('not asked', []) + by.get('dropped', []))} → {path}", flush=True)
+        for i, c in res.items():
+            if c == "no answer":
+                fails[i] += 1
+                if fails[i] >= DROP_AFTER or i in stop:
+                    dropped.add(i)
+                    print(f"  {i} is left alone from here on: "
+                          + ("closed to scripts (bot wall, robots.txt or certificate)" if i in stop else
+                             f"{fails[i]} failures in a row"), flush=True)
+            elif c not in ("not asked", "dropped"):
+                fails[i] = 0
+    if kept:
+        print(f"{kept} done before, not asked again (their answers are in {a.outdir})")
+    return batch_summary(a.outdir, [(name, done[name]["cells"]) for name, _, _ in todo])
+
+
+def batch_summary(outdir, rows):
+    """summary.tsv: a line per query, a column per library that was asked at least once."""
+    libs = sorted({i for _, res in rows for i in res})
+    used = [i for i in libs if any(res.get(i, "not asked") not in ("not asked",) for _, res in rows)]
+    text = "\t".join(["query", *used]) + "\n"
+    for name, res in rows:
+        text += "\t".join([name, *(res.get(i, "not asked").replace("dropped", "not asked") for i in used)]) + "\n"
+    path = os.path.join(outdir, "summary.tsv")
+    _save(path, text)
+    print(f"\nquery x library → {path} (hits; none; part = only partly searched; no answer; not asked)")
+    bad = [n for n, res in rows if {"no answer", "dropped"} & set(res.values())]
+    if bad:
+        print(f"No answer from some libraries in {len(bad)} queries: that is not \"none\". Ask those again: same command "
+              "with --retry-failed.")
+    never = [i for i in libs if i not in used]
+    if never:
+        print(f"never asked ({len(never)}, links in each result file): {', '.join(never)}")
+    return 0 if any(c not in ("no answer", "not asked", "dropped") for _, res in rows for c in res.values()) else 1
 
 
 # ------------------------------------------------------------------ libraries
 
 def cmd_libraries(a, ap):
-    rows = registry.select(a.ids, region=a.region, content=a.content, platform=a.platform,
+    rows = registry.select(_csv(a.ids), region=a.region, content=a.content, platform=a.platform,
                            min_genealogy=a.min_genealogy, usable=False)
     if a.by_hand:
         rows = [r for r in rows if (r.get("genealogy") or 0) >= 1 and r.get("status") not in ("dead", "merged")
@@ -860,11 +1136,9 @@ SAME = {"ok": ("ok",), "slow": ("ok", "unreachable"), "moved": ("ok",), "wall": 
 
 
 def cmd_check(a, ap):
-    try:
-        rows = registry.select(a.ids, usable=False) if a.ids else registry.select(
-            usable=False, min_genealogy=0 if a.all else 2)
-    except ValueError as e:
-        ap.error(str(e))
+    a.ids = _csv(a.ids)
+    rows = registry.select(a.ids, usable=False) if a.ids else registry.select(
+        usable=False, min_genealogy=0 if a.all else 2)
     closed = [r for r in rows if r.get("robots") in ("closed", "names_ai") and not (a.ids and a.robots == "ignore")]
     skip = {r["id"] for r in closed}
     todo = [r for r in rows if r["id"] not in skip and r.get("url") and r.get("status") != "merged"]
@@ -894,7 +1168,7 @@ def cmd_check(a, ap):
             results[i] = res
         except queue.Empty:
             pass
-    differ = 0
+    differ, by_id = 0, {r["id"]: r for r in todo}
     for r in todo:
         state, detail = results.get(r["id"], ("unreachable", f"no answer within {CHECK_DEADLINE} s"))
         same = state in SAME.get(r["status"], ())
@@ -903,6 +1177,8 @@ def cmd_check(a, ap):
         differ += not same
         if a.ids or a.verbose or not same:
             print(f"{'same   ' if same else 'DIFFERS'} {r['id']:22} registry: {r['status']}; now: {state} ({detail}) → {r['url']}")
+    if sum(s == "tls_error" and by_id[i]["status"] == "ok" for i, (s, _) in results.items()) > 1:
+        print(pc.CERT_HINT)
     if closed:
         print("not asked (robots.txt): " + ", ".join(r["id"] for r in closed))
     ok = sum(s == "ok" for s, _ in results.values())
@@ -934,12 +1210,6 @@ def _http_args(p, timeout, retries):
     p.add_argument("-v", "--verbose", action="store_true")
 
 
-def _cache_args(p):
-    """--cache / --no-cache for a subcommand that is not a portal search."""
-    p.add_argument("--cache", default=".portal_cache", help="folder for answers and files (default .portal_cache)")
-    p.add_argument("--no-cache", action="store_true", help="ask again, keep nothing")
-
-
 def parser():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -950,7 +1220,7 @@ def parser():
         return p
 
     p = add("libraries", cmd_libraries, "List the libraries of the registry.")
-    p.add_argument("ids", nargs="?", help="comma list of ids (default: all)")
+    p.add_argument("ids", nargs="*", metavar="ID", help="ids, with commas or spaces (default: all)")
     p.add_argument("--region", help="voivodeship(s), e.g. śląskie or slaskie; pl = nationwide")
     p.add_argument("--content", help="newspapers, periodicals, books, archives, manuscripts, photos, maps, ...")
     p.add_argument("--platform", help="dlibra7, dlibra6, dlibra5, dspace, other, ...")
@@ -972,6 +1242,10 @@ def parser():
     p.add_argument("--metadata-only", action="store_true", help="search titles and descriptions, not the scanned text")
     p.add_argument("--fetch-text", type=int, default=0, metavar="N", help="save and print the text around the first N hits")
     p.add_argument("--texts-dir", default="texts")
+    p.add_argument("--verify", type=int, default=0, metavar="N",
+                   help="read the text of the first N hits that don't show the name or words, and say what is there")
+    p.add_argument("--brief", action="store_true",
+                   help="print only the hits that show the name or words; --md and --json still get all")
     g = p.add_argument_group("advanced query")
     g.add_argument("--all", action="append", metavar="T1,T2", help="terms that must all occur")
     g.add_argument("--any", action="append", metavar="T1,T2", help="at least one of these (repeatable: one group per flag)")
@@ -994,6 +1268,16 @@ def parser():
         act.help = {"portals": f"comma list or all; default {','.join(DEFAULT_PORTALS)}; also {', '.join(PORTALS[3:])}",
                     "limit": "max hits per portal (default 40)", "timeout": "seconds per request (default 30)",
                     "retries": "retries on timeout/5xx/429 (default 1)"}.get(act.dest, act.help)
+
+    p = add("batch", cmd_batch, "Run a file of searches one after the other. Each finished one is kept: run the same "
+                                "command again to go on where it stopped.")
+    p.add_argument("queries", metavar="QUERIES.tsv", help='a line per search: name<TAB>search arguments, e.g. '
+                   'kowalski<TAB>--name "Jan Kowalski" --place Radom; # starts a comment')
+    p.add_argument("outdir", metavar="OUTDIR", help="gets NAME.md and NAME.jsonl per search, and summary.tsv")
+    p.add_argument("--retry-failed", action="store_true", help="also repeat finished searches where a library did not answer")
+    p.add_argument("--findings", metavar="findings.json", help="log every search there")
+    _http_args(p, 30, 1)
+    _cache_args(p)
 
     p = add("item", cmd_item, "Show title, date, files and citation of objects of a dLibra library or Polona.")
     p.add_argument("object", metavar="LINK | LIBRARY ID", nargs="+", help="one or more links (quote those with a ?), or a "
@@ -1027,7 +1311,7 @@ def parser():
 
     p = add("check", cmd_check, "Ask each library now (at most a few small requests, under a minute in all) and show "
                                 "where the registry is out of date. Default: libraries useful for genealogy.")
-    p.add_argument("ids", nargs="?", help="comma list of ids")
+    p.add_argument("ids", nargs="*", metavar="ID", help="ids, with commas or spaces")
     p.add_argument("--all", action="store_true", help="every library with an address, except those closed by robots.txt")
     _http_args(p, 15, 0)
     return ap

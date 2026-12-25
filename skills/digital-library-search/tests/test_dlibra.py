@@ -122,7 +122,7 @@ class PortalTest(unittest.TestCase):
         h = pc.Hit(portal="dlibra", query="Kowalski", title="t", url="u", snippet="short",
                    extra={"library": "jbc", "elementId": "1"})
         with mock.patch.object(dlibra_client, "text", return_value=[{"page": 2, "text": "Jan Kowalski", "url": "u"}]):
-            self.assertEqual(self.mod.fetch_text(self.http, h), "[page 2] Jan Kowalski")
+            self.assertEqual(self.mod.fetch_text(self.http, h), "[scan 2] Jan Kowalski")
         with mock.patch.object(dlibra_client, "text", side_effect=pc.FetchError("u", "x")):
             self.assertEqual(self.mod.fetch_text(self.http, h), "short")
 
