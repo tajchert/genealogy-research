@@ -282,16 +282,11 @@ def wrap(mod, a, types, dl, providers, report):
 
 # ------------------------------------------------------------------ search
 
-BUSY = "busy: another run on this computer is asking it"
-
-
 def _reason(e):
     if isinstance(e, pc.WallError):
         return "robots.txt" if "robots.txt" in str(e) else "bot wall"
     if "CERTIFICATE_VERIFY" in str(e):
         return "certificate error"
-    if isinstance(e, pc.BusyError):
-        return BUSY
     if getattr(e, "slow", False):
         return "no answer in time"
     return re.sub(r":? https?://\S+", "", str(e))[:80] or type(e).__name__
@@ -342,9 +337,7 @@ def outcome(report, statuses, by_hand, words, hits=(), filters=()):
         missed += [(i, f"can't filter by {' or '.join(own[i])}: only the first {CHECKED.get(rows[i]['platform'], 45)} "
                     f"of {totals[i] or 'its'} matches checked, none fits", link(rows[i], words)) for i in first]
         missed += [(i, _reason(e), link(rows[i], words)) for i, e in report["errors"].items()]
-        busy = report.get("busy", ())
-        missed += [(i, BUSY if urllib.parse.urlsplit(client.base_url(rows[i])).netloc.lower() in busy else "no answer in time",
-                    link(rows[i], words)) for i in report["slow"]]
+        missed += [(i, "no answer in time", link(rows[i], words)) for i in report["slow"]]
         missed += [(r["id"], registry.why_unusable(r), link(r, words)) for r in report["closed"]]
     for pid, st in statuses.items():
         if pid == "dlibra" and report and report["rows"]:
@@ -358,8 +351,12 @@ def outcome(report, statuses, by_hand, words, hits=(), filters=()):
     return lines, missed
 
 
+REST = "; rest no answer"        # end of a cell: some of the requests of this query got no answer
+
+
 def cells(report, statuses, missed, limit):
-    """({library or portal id: hits as text | none | part | no answer | not asked}, ids where asking again is useless)."""
+    """({library or portal id: hits as text | none | part | no answer | not asked}, ids where asking again is useless).
+    Hits and part can end in REST."""
     out, stop = {}, set()
     if report:
         for i, n in report["totals"].items():
@@ -374,6 +371,8 @@ def cells(report, statuses, missed, limit):
             continue
         if st["state"] in ("ok", "none"):
             out[pid] = f"{st['n']}{'+' if st['n'] >= limit else ''}" if st["n"] else "part" if st["partial"] else "none"
+            if any(p.startswith("not asked successfully") for p in st["partial"]):
+                out[pid] += REST
         elif st["state"] == "skipped" or any(c.get("refused") for c in st["sent"].values()):
             out[pid] = "not asked"
         else:
@@ -598,8 +597,6 @@ def run_search(a, dropped=()):
             h.extra["match"] = h.extra.pop("seen", None) or h.extra.get("match")
             if not h.extra["match"]:
                 del h.extra["match"]
-        if report:
-            report["busy"] = set(http.busy)
         filters = [n for n, on in (("title", q0.titles), ("year", q0.date_from or q0.date_to), ("type", types),
                                     ("language", q0.language)) if on]
         lines, missed = outcome(report, statuses, by_hand, near, hits, filters)
@@ -660,19 +657,20 @@ def read_batch(path, common, outdir):
                     raise ValueError(f"{name!r} can't be a file name: use letters, digits, . _ -")
                 if name.lower() in seen:
                     raise ValueError(f"the name {name} is used twice")
-                with contextlib.redirect_stderr(err):
+                with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
                     a = parser().parse_args(["search", *common, *shlex.split(args)])
                 if a.explain or a.list:
                     raise ValueError("--explain and --list don't search")
                 prepare(a)
             except SystemExit:
-                why = err.getvalue().strip().splitlines()[-1].split("error: ")[-1]
+                why = (err.getvalue().strip().splitlines() or ["--help doesn't search"])[-1].split("error: ")[-1]
                 raise ValueError(f"{path} line {n}: {why}" + (" (a query of several words goes in quotes, as in the shell)"
                                                               if why.startswith("unrecognized") else "")) from None
             except ValueError as e:
                 raise ValueError(f"{path} line {n}: {e}") from None
             seen.add(name.lower())
-            a.json = a.json or os.path.join(outdir, name + ".jsonl")
+            a.stale = None if a.json else os.path.join(outdir, name + ".jsonl")      # ours to replace
+            a.json = a.json or a.stale
             if a.texts_dir == "texts":
                 a.texts_dir = os.path.join(outdir, "texts", name)
             out.append((name, args, a))
@@ -690,12 +688,26 @@ def _save(path, text):
 def _by_cell(res):
     out = {}
     for i, c in res.items():
-        out.setdefault(c if c in ("none", "part", "no answer", "not asked", "dropped") else "hits", []).append(i)
+        kind = c.removesuffix(REST)
+        out.setdefault(kind if kind in ("none", "part", "no answer", "not asked", "dropped") else "hits", []).append(i)
+        if c.endswith(REST):
+            out.setdefault("partly no answer", []).append(i)
     return out
 
 
+def _failed(res):
+    """Did a library leave this query, or a part of it, without an answer?"""
+    return any(c in ("no answer", "dropped") or c.endswith(REST) for c in res.values())
+
+
+def _answered(res):
+    return any(c not in ("no answer", "not asked", "dropped") for c in res.values())
+
+
 def cmd_batch(a, ap):
-    common = ["--robots", a.robots, "--timeout", str(a.timeout), "--retries", str(a.retries), "--cache", a.cache]
+    common = ["--robots", a.robots, "--timeout", str(a.timeout), "--retries", str(a.retries), "--cache", a.cache,
+              "--min-interval", str(a.min_interval)]
+    common += ["--patient"] * a.patient + (["--record", a.record] if a.record else [])
     common += ["--no-cache"] * a.no_cache + (["--findings", a.findings] if a.findings else [])
     common += ["--offline", *filter(None, [a.offline])] if a.offline is not None else []
     if a.offline == "":
@@ -713,11 +725,11 @@ def cmd_batch(a, ap):
     fails, dropped, asked, kept = collections.Counter(), set(), 0, 0
     for n, (name, args, q) in enumerate(todo, 1):
         old = done.get(name)
-        if old and old["args"] == args and not (a.retry_failed and {"no answer", "dropped"} & set(old["cells"].values())):
+        if old and old["args"] == args and not (_failed(old["cells"]) and (a.retry_failed or not _answered(old["cells"]))):
             kept += 1
             continue
-        if os.path.exists(q.json):
-            os.remove(q.json)
+        if q.stale and os.path.exists(q.stale):
+            os.remove(q.stale)
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             _, res, stop = run_search(q, dropped)
@@ -730,7 +742,7 @@ def cmd_batch(a, ap):
         by = _by_cell(res)
         print(f"[{n}/{len(todo)}] {name}: hits: " + (", ".join(f"{i} {res[i]}" for i in by.get("hits", [])) or "-")
               + f"; none: {len(by.get('none', []))}"
-              + "".join(f"; {k}: {', '.join(by[k])}" for k in ("part", "no answer") if k in by)
+              + "".join(f"; {k}: {', '.join(by[k])}" for k in ("part", "no answer", "partly no answer") if k in by)
               + f"; not asked: {len(by.get('not asked', []) + by.get('dropped', []))} → {path}", flush=True)
         for i, c in res.items():
             if c == "no answer":
@@ -757,14 +769,14 @@ def batch_summary(outdir, rows):
     path = os.path.join(outdir, "summary.tsv")
     _save(path, text)
     print(f"\nquery x library → {path} (hits; none; part = only partly searched; no answer; not asked)")
-    bad = [n for n, res in rows if {"no answer", "dropped"} & set(res.values())]
+    bad = [n for n, res in rows if _failed(res)]
     if bad:
         print(f"No answer from some libraries in {len(bad)} queries: that is not \"none\". Ask those again: same command "
               "with --retry-failed.")
     never = [i for i in libs if i not in used]
     if never:
         print(f"never asked ({len(never)}, links in each result file): {', '.join(never)}")
-    return 0 if any(c not in ("no answer", "not asked", "dropped") for _, res in rows for c in res.values()) else 1
+    return 0 if any(_answered(res) for _, res in rows) else 1
 
 
 # ------------------------------------------------------------------ libraries
@@ -1278,14 +1290,17 @@ def parser():
                     "limit": "max hits per portal (default 40)", "timeout": "seconds per request (default 30)",
                     "retries": "retries on timeout/5xx/429 (default 1)"}.get(act.dest, act.help)
 
-    p = add("batch", cmd_batch, "Run a file of searches one after the other. Each finished one is kept: run the same "
+    p = add("batch", cmd_batch, "Run a file of searches one after the other. Each answered one is kept: run the same "
                                 "command again to go on where it stopped.")
     p.add_argument("queries", metavar="QUERIES.tsv", help='a line per search: name<TAB>search arguments, e.g. '
                    'kowalski<TAB>--name "Jan Kowalski" --place Radom; # starts a comment')
     p.add_argument("outdir", metavar="OUTDIR", help="gets NAME.md and NAME.jsonl per search, and summary.tsv")
-    p.add_argument("--retry-failed", action="store_true", help="also repeat finished searches where a library did not answer")
+    p.add_argument("--retry-failed", action="store_true", help="also repeat searches that only some libraries answered")
     p.add_argument("--findings", metavar="findings.json", help="log every search there")
     _http_args(p, 30, 1)
+    p.add_argument("--min-interval", type=float, default=1.0, help="seconds between requests per host")
+    p.add_argument("--patient", action="store_true", help="wait longer for slow libraries, as in search")
+    p.add_argument("--record", metavar="DIR", help="for developers: save live responses as test fixtures")
     _cache_args(p)
 
     p = add("item", cmd_item, "Show title, date, files and citation of objects of a dLibra library or Polona.")

@@ -420,12 +420,11 @@ class UnseenTest(Base):
         _, out = self.run_cli("search", "Kowalski", "--portals", "dlibra", "--libraries", "jbc")
         self.assertIn("2 hit(s) without the words", out)
 
-    def test_busy_and_certificates_have_their_own_reason(self):
+    def test_certificates_have_their_own_reason(self):
         bad = pc.FetchError("https://x", "certificate error: CERTIFICATE_VERIFY_FAILED")
-        self.answers = {"jbc": bad, "pbc": bad, "walled": pc.BusyError("https://walled")}
+        self.answers = {"jbc": bad, "pbc": bad}
         _, out = self.run_cli("search", "Kowalski", "--portals", "dlibra")
         self.assertRegex(out, r"jbc +certificate error")
-        self.assertRegex(out, r"walled +busy: another run")
         self.assertEqual(out.count(pc.CERT_HINT), 1)
 
 
@@ -475,6 +474,51 @@ class BatchTest(Base):
         with open(os.path.join(self.out, "q4.md"), encoding="utf-8") as f:
             self.assertRegex(f.read(), r"jbc +left alone in this batch")
 
+    def test_a_query_nobody_answered_is_not_finished(self):
+        self.answers = {"jbc": pc.FetchError("https://jbc", "timeout", slow=True)}
+        lines = [f"q{n}\tx{n} --portals dlibra --libraries jbc" for n in range(4)]
+        self.assertEqual(self.batch(*lines)[0], 1)
+        self.answers = {}
+        self.asked.clear()
+        code, out = self.batch(*lines)
+        self.assertEqual((code, len(self.asked)), (0, 4))
+        self.assertNotIn("done before", out)
+
+    def test_an_unanswered_name_form_is_shown_and_asked_again(self):
+        down, sent = [True], []
+
+        def post(http, url, body=None, params=None, headers=None):
+            sent.append(params["query"])
+            if "Nowak" in params["query"] and down[0]:
+                raise pc.FetchError(url, "timeout", slow=True)
+            return {"totalElements": 1, "hits": [{"objectId": "7", "contentId": "c", "pageNumber": 0}] * hits[0]}
+        self.patch(pc.Http, "post_json", post)
+        line = "a\t'(Kowalski OR Nowak) Radom' --portals polona --type newspaper"
+        for hits, cell in (([1], "1; rest no answer"), ([0], "part; rest no answer")):
+            down[0] = True
+            _, out = self.batch(line, extra=["--retry-failed"])
+            self.assertEqual(self.summary()["a"]["polona"], cell)
+            self.assertIn("partly no answer: polona", out)
+            self.assertIn("--retry-failed.", out)
+        sent.clear()
+        self.batch(line)
+        self.assertEqual(sent, [])
+        down[0] = False
+        self.assertNotIn("--retry-failed.", self.batch(line, extra=["--retry-failed"])[1])
+        self.assertEqual((len(sent), self.summary()["a"]["polona"]), (2, "none"))
+
+    def test_own_json_file_is_left_alone_and_connection_options_reach_every_line(self):
+        mine = os.path.join(self.tmp.name, "mine.jsonl")
+        with open(mine, "w") as f:
+            f.write("keep")
+        seen, real = [], pc.make_http
+        self.patch(pc, "make_http", lambda a: seen.append((a.min_interval, a.patient, a.record)) or real(a))
+        self.batch(f"a\tNikt --portals dlibra --libraries jbc --json {mine}",
+                   extra=["--min-interval", "2.5", "--patient", "--record", self.tmp.name])
+        with open(mine) as f:
+            self.assertEqual(f.read(), "keep")
+        self.assertEqual(seen, [(2.5, True, self.tmp.name)])
+
     def test_an_answer_in_between_resets_the_count(self):
         slow, n = pc.FetchError("https://jbc", "timeout", slow=True), []
 
@@ -490,7 +534,7 @@ class BatchTest(Base):
     def test_bad_lines_stop_it_before_anything_is_asked(self):
         for line, why in (("b", "name<TAB>search"), ("b\t--nope x", "unrecognized"), ("b\tx (a OR b)", "in quotes"), ("a\tx", "used twice"),
                           ("../b\tx", "file name"), ("b\tx --libraries nope", "unknown library"),
-                          ('b\t"x', "quotation"), ("b\tx --explain", "--explain")):
+                          ('b\t"x', "quotation"), ("b\tx --explain", "--explain"), ("b\t--help", "--help doesn't search")):
             with self.subTest(line):
                 path = os.path.join(self.tmp.name, "bad.tsv")
                 with open(path, "w", encoding="utf-8") as f:

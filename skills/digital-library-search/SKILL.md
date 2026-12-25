@@ -41,7 +41,7 @@ page, and cite it. The work is a loop: **choose libraries → search → read th
    `strict` (honour every robots.txt rule: mostly links), `explicit` (default: skip sites that close themselves or name AI
    agents) or `ignore` (automate anyway, the user's responsibility). Pass it as `--robots <mode>`.
 5. **Many queries: use `batch`, not parallel runs.** Libraries are asked in parallel, each host about once a second. Two runs
-   at once only wait for each other.
+   at once share that pace and gain nothing.
 6. **Two identifiers before a hit is your person** (place, occupation, spouse, age). A surname in an address book is a lead.
 7. **A compilation is not a record.** Armorials, local histories and calendars copy others: note what they cite and look for that.
 
@@ -74,8 +74,8 @@ page, and cite it. The work is a loop: **choose libraries → search → read th
   and old spellings: add the forms yourself (`(Radom OR Radomia OR Radomiu)`, `szematyzm`, `gimnazyum`, `Breslau`).
 - Plain words only have to occur somewhere in the same volume. `--name` wants given name and surname close together, in either
   order. "unknown" in the `match` column means the name was not seen yet: `--verify 10` reads the first ten such hits. A common surname needs a place, a trade or a title.
-- Polona has no OR next to other words: the script sends one request per combination, at most 6. "Not sent" means more: split
-  the query.
+- Polona has no OR next to other words: the script sends one request per combination, at most 6 for the press and 6
+  for the rest. "Not sent" means more: split the query.
 - `--title` on dLibra 5 is checked on the first 45 hits only, and a title id does not work there; the run says so under "not searched".
 - With `--years`, the count may be marked "before the filters": the library can't filter and only its first hits were checked.
   Narrow with a word (place, title) and raise `--per-library`, or use the link.

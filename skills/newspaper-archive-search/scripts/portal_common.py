@@ -9,7 +9,6 @@ Contract (do not change without updating every adapter):
   WallError(url)          bot wall / CAPTCHA detected: stop that portal, hand the URL to the user
   BrowserUnavailable      Playwright missing; portals with needs="browser" are skipped
   FetchError(url)         gave up after retries (attribute .slow=True when it was timeouts/5xx/429)
-  BusyError(url)          a FetchError: another run on this computer kept asking the same site
   Http(...)               one per run: per-host pacing, retries/backoff, on-disk cache, wall detection,
                           offline fixture replay (tests) and fixture recording
   detect_wall(body, headers) -> bool
@@ -72,7 +71,7 @@ from typing import Any
 
 try:
     import fcntl
-except ImportError:         # Windows: runs on the same computer don't take turns
+except ImportError:         # Windows: runs on the same computer don't share the pause
     fcntl = None
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -88,7 +87,7 @@ USER_AGENT = "Mozilla/5.0 (compatible; genealogy-research-skill/1.0; polite rese
 CACHE_ROOT = os.environ.get("GENEALOGY_CACHE_DIR") or os.path.join(os.path.expanduser("~"), ".cache", "genealogy-research")
 CACHE_DIR = os.path.join(CACHE_ROOT, "portals")
 PATIENT_TIMEOUT = 300   # --patient: seconds per request / grace for slow sub-portals
-LOCK_WAIT, LOCK_SAY = 180, 10     # seconds to wait for another run's request to the same site; say so after
+SLOTS_AHEAD = 60        # seconds: a request slot further ahead than this is not believed
 CERT_HINT = ("Several sites failed on certificates: this Python probably has no list of trusted authorities. Run the script "
              "with another python3, or set SSL_CERT_FILE=/path/to/cacert.pem. Never switch the check off.")
 PLAYWRIGHT_HINT = "pip install playwright && python -m playwright install chromium"
@@ -145,13 +144,6 @@ class FetchError(Exception):
         super().__init__(f"{msg}: {url}")
         self.url, self.slow, self.status, self.tries = url, slow, status, tries
         self.body = ""          # start of the error reply, when there was one
-
-
-class BusyError(FetchError):
-    """Another run on this computer held this site for longer than LOCK_WAIT."""
-
-    def __init__(self, url):
-        super().__init__(url, "busy: another run on this computer is asking this site, try again when it is done", slow=True)
 
 
 def _is_cert_error(e):
@@ -263,11 +255,22 @@ class _Redirects(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
+class _Pace:
+    """When this process may ask a host again (time.monotonic): next free slot, last start, own last start."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.next = self.start = self.own = float("-inf")
+
+
+_PACE, _PACE_GUARD = {}, threading.Lock()       # host -> _Pace, for every Http of this process
+
+
 class Http:
     """One per run. Thread-safe; pacing is per host.
 
-    lock_dir     folder of per-host lock files: runs on this computer then ask a host one after the other, with the
-                 pause between them (None, or no fcntl = this run only). The system frees the lock of a run that dies
+    lock_dir     folder of per-host slot files: runs on this computer share the pause between requests to a host
+                 (None, or no fcntl = this process only)
     cache_dir    on-disk response cache (None = no cache); entries expire after cache_ttl seconds
     offline      replay fixtures only (no network): files <fixtures_dir>/*/<key>.json
     record_dir   also save every live response as a fixture: <record_dir>/<portal>/<key>.json
@@ -281,11 +284,7 @@ class Http:
         self.offline, self.fixtures_dir, self.record_dir = offline, fixtures_dir, record_dir
         self.backoff, self.cache_ttl, self.user_agent, self.verbose = tuple(backoff), cache_ttl, user_agent, verbose
         self._host_lock = threading.Lock()
-        self._host_locks = {}
         self.lock_dir = lock_dir if fcntl else None
-        self._lock_fds = {}             # host -> open lock file, while this run holds it
-        self.busy = set()               # hosts another run is asking while we wait
-        self._last = {}
         self._local = threading.local()
         self.patient = patient          # --patient: adapters may wait longer for slow portals
         self.notes = {}                 # portal id -> [partial-run notes] (see note())
@@ -438,82 +437,78 @@ class Http:
 
     # -- internals
     @contextlib.contextmanager
-    def _hold(self, url):
-        """Keep the host for this thread and, with lock_dir, for this run. Yields the open lock file or None."""
-        host = urllib.parse.urlsplit(url).netloc.lower()
-        with self._host_lock:
-            lock = self._host_locks.setdefault(host, threading.RLock())
-        end = time.monotonic() + LOCK_WAIT
-        if not lock.acquire(timeout=LOCK_WAIT if self.lock_dir else -1):
-            raise BusyError(url)
-        try:
-            if not self.lock_dir or host in self._lock_fds:
-                yield self._lock_fds.get(host)
+    def _slots(self, host):
+        """The host's [next free slot, last request start, now], kept for a moment and written back. Shared through
+        the lock file by the runs on this computer; in memory (this process) when that can't be used."""
+        with _PACE_GUARD:
+            pace = _PACE.setdefault(host, _Pace())
+        with pace.lock:
+            fd = self._open_slots(host) if self.lock_dir else None
+            if fd is None:
+                now = time.monotonic()
+                s = [pace.next, pace.start, now]
+                yield s
+                pace.next, pace.start = s[:2]
                 return
-            fd = self._lock_host(host, url, end)
-            self._lock_fds[host] = fd
             try:
-                yield fd
+                try:
+                    free, start = map(float, os.pread(fd, 80, 0).split())
+                except (OSError, ValueError):       # new or damaged file
+                    free = start = 0.0
+                s = [free, start, time.time()]
+                yield s
+                with contextlib.suppress(OSError):  # disk full: this process still keeps its own pause
+                    os.pwrite(fd, b"%020.6f %020.6f\n" % tuple(s[:2]), 0)
             finally:
-                del self._lock_fds[host]
-                if fd is not None:
-                    os.close(fd)            # frees the lock
-        finally:
-            lock.release()
+                os.close(fd)                        # frees the lock, as the end of a killed run does
 
-    def _lock_host(self, host, url, end):
-        """The locked file of the host; None when the folder can't be used (then only this run is paced)."""
+    def _open_slots(self, host):
+        """The locked slot file, or None. Runs hold it for microseconds; one stopped in just that moment is not awaited."""
         fd = None
         try:
             os.makedirs(self.lock_dir, exist_ok=True)
             fd = os.open(os.path.join(self.lock_dir, re.sub(r"[^a-z0-9.-]", "_", host)), os.O_RDWR | os.O_CREAT, 0o600)
-            say = time.monotonic() + LOCK_SAY
+            end = time.monotonic() + 2
             while True:
                 try:
                     fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
                     return fd
                 except BlockingIOError:
-                    self.busy.add(host)
-                if time.monotonic() >= end:
-                    raise BusyError(url)
-                if time.monotonic() >= say:
-                    say = end + 1
-                    print(f"  {host}: waiting for another run on this computer that is asking this site "
-                          f"(at most {LOCK_WAIT} s)", file=sys.stderr)
-                time.sleep(0.1)
-        except (OSError, BusyError) as e:
-            if fd is not None:
-                os.close(fd)
-            if isinstance(e, BusyError):
-                raise
-            return None
-        finally:
-            if time.monotonic() < end:
-                self.busy.discard(host)
+                    if time.monotonic() > end:
+                        break
+                time.sleep(0.002)
+        except OSError:
+            pass
+        if fd is not None:
+            os.close(fd)
+        return None
 
     def _pace(self, url):
-        host = urllib.parse.urlsplit(url).netloc
-        with self._hold(url) as fd:
-            gap = max(self.min_interval, self._crawl_delay.get(host, 0))
-            wait = self._last.get(host, 0) + gap - time.monotonic()
-            if fd is not None:              # the file says when any run last asked (by the clock, which can jump)
-                try:
-                    wait = max(wait, min(gap, float(os.pread(fd, 40, 0) or 0) + gap - time.time()))
-                except ValueError:
-                    pass
+        """Wait until this request may start: slots go out in the order asked, so every run gets its turn, and nothing
+        is held while waiting or during the request."""
+        netloc = urllib.parse.urlsplit(url).netloc
+        host, gap = netloc.lower(), max(self.min_interval, self._crawl_delay.get(netloc, 0))
+        with self._slots(host) as s:
+            now = s[2]
+            slot = max(s[0], now) if s[0] <= now + SLOTS_AHEAD else now     # further off: the clock was set back
+            s[0], wait = slot + gap, slot - now
+        while True:
             if wait > 0:
                 time.sleep(wait)
-            self._last[host] = time.monotonic()
-            if fd is not None:
-                os.pwrite(fd, b"%017.6f" % time.time(), 0)
+            with self._slots(host) as s:        # the request before may have started late: count from its real start
+                now, mono = s[2], time.monotonic()
+                wait = max(s[1] + gap - now if s[1] <= now else 0, _PACE[host].own + gap - mono)
+                if wait <= 0:
+                    s[0], s[1] = max(s[0], now + gap), now
+                    _PACE[host].own = mono
+                    return
 
     @contextlib.contextmanager
     def _turn(self, url):
-        """Pause, then one request. With lock_dir the host stays ours until the answer is read."""
-        with self._hold(url) if self.lock_dir else contextlib.nullcontext():
-            self._pace(url)
-            self.stats["requests"] += 1
-            yield
+        """Pause, then one request."""
+        self._pace(url)
+        self.stats["requests"] += 1
+        yield
 
     # -- robots.txt (mode "explicit"): the site disallows the path for our agent or Claude's agents by
     #    name, or disallows the whole site for every agent ("User-agent: *" + "Disallow: /"). Such a site is
@@ -935,7 +930,7 @@ def run_portals(http, portals, queries_for, *, years=None, place=None, limit=20,
                 st.update(state="skipped", msg=f"skipped (needs browser: {e})")
                 break
             except FetchError as e:
-                tail = f"error after {e.tries} tries (slow)" if e.slow and not isinstance(e, BusyError) else f"error ({e})"
+                tail = f"error after {e.tries} tries (slow)" if e.slow else f"error ({e})"
                 st["cert"] = "certificate error" in str(e)
                 st.update(state="error", url=e.url, msg=f"{tail} → {link() or e.url}")
                 st["queries"].append((q, "error"))

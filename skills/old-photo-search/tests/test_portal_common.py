@@ -511,76 +511,143 @@ class CacheAndCrawlDelayTest(unittest.TestCase):
             self.assertEqual(h._crawl_delay["example.org"], want)
 
 
-
-HOLDER = """import sys, time
+RUN = """import sys, time
 sys.path.insert(0, sys.argv[1])
 import portal_common as pc
-h = pc.Http(lock_dir=sys.argv[2], min_interval=0)
-with h._turn(sys.argv[3]):
-    print("held", flush=True)
-    time.sleep(60)
+h = pc.Http(lock_dir=sys.argv[2], min_interval=float(sys.argv[3]), robots="ignore", retries=0)
+for url in sys.argv[4:]:
+    h.get_text(url)
+    print(time.time(), flush=True)
 """
 
 
+class SlotHandler(http.server.BaseHTTPRequestHandler):
+    """/x answers, /slow after 1.2 s, /to?URL redirects; server.starts = when each request arrived."""
+
+    def log_message(self, *a):
+        pass
+
+    def do_GET(self):
+        self.server.starts.append(time.monotonic())
+        if self.path.startswith("/slow"):
+            time.sleep(1.2)
+        to = self.path.startswith("/to?")
+        self.send_response(302 if to else 200)
+        if to:
+            self.send_header("Location", urllib.parse.unquote(self.path[4:]))
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+
 @unittest.skipUnless(pc.fcntl, "needs fcntl")
-class HostLockTest(unittest.TestCase):
-    """Two runs on one computer take turns at a site."""
-    URL = "https://biblioteka.example/x"
+class SharedPauseTest(unittest.TestCase):
+    """Runs on one computer share the pause at a site: real processes, a local server."""
+    GAP = 0.15
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.dir = tmp.name
 
-    def other_run(self):
-        p = subprocess.Popen([sys.executable, "-c", HOLDER, pc.HERE, self.dir, self.URL], stdout=subprocess.PIPE, text=True)
+    def server(self):
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), SlotHandler)
+        srv.starts = []
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        return srv, f"http://127.0.0.1:{srv.server_address[1]}"
+
+    def run_(self, *urls, gap=GAP):
+        p = subprocess.Popen([sys.executable, "-c", RUN, pc.HERE, self.dir, str(gap), *urls], stdout=subprocess.PIPE, text=True)
         self.addCleanup(p.stdout.close)
         self.addCleanup(p.wait)
         self.addCleanup(p.kill)
-        self.assertEqual(p.stdout.readline(), "held\n")
         return p
 
-    def test_waits_says_so_and_goes_on_when_the_other_run_dies(self):
-        other, h = self.other_run(), pc.Http(lock_dir=self.dir, min_interval=0)
-        err = io.StringIO()
-        with mock.patch.object(pc, "LOCK_SAY", 0.1), mock.patch("sys.stderr", err):
-            threading.Timer(0.5, other.kill).start()          # a crash, no clean-up
+    def http(self, **kw):
+        return pc.Http(**{"lock_dir": self.dir, "min_interval": self.GAP, "robots": "ignore", "retries": 0, **kw})
+
+    def assert_gap(self, srv, gap=GAP):
+        t = sorted(srv.starts)
+        # arrival, not start, is seen here: a few ms of connection time come on top
+        self.assertGreater(min(b - a for a, b in zip(t, t[1:])), gap - 0.05)
+
+    def test_a_second_run_gets_its_turn(self):
+        srv, base = self.server()
+        long = self.run_(*[base + "/x"] * 15)
+        long.stdout.readline()
+        t0 = time.monotonic()
+        self.http().get_text(base + "/x")
+        self.assertLess(time.monotonic() - t0, 4 * self.GAP)
+        self.assertIsNone(long.poll())
+        long.stdout.readline()              # and the first run goes on
+        self.assert_gap(srv)
+
+    def test_pause_kept_by_many_runs_and_threads(self):
+        srv, base = self.server()
+        runs = [self.run_(*[base + "/x"] * 3) for _ in range(3)]
+        h = self.http()
+        threads = [threading.Thread(target=h.get_text, args=(base + "/x",)) for _ in range(4)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertEqual([p.wait(timeout=20) for p in runs], [0, 0, 0])
+        self.assertEqual(len(srv.starts), 13)
+        self.assert_gap(srv)
+
+    def test_nothing_is_held_during_a_slow_request(self):
+        srv, base = self.server()
+        slow = self.run_(base + "/slow")
+        while not srv.starts:
+            time.sleep(0.01)
+        t0 = time.monotonic()
+        self.http().get_text(base + "/x")
+        self.assertLess(time.monotonic() - t0, 0.9)
+        self.assertEqual(slow.wait(timeout=20), 0)
+
+    def test_redirects_in_both_directions(self):
+        (a, one), (b, two) = self.server(), self.server()
+        t0 = time.monotonic()
+        runs = [self.run_(*[f"{x}/to?{urllib.parse.quote(y + '/x', safe='')}"] * 3) for x, y in ((one, two), (two, one))]
+        self.assertEqual([p.wait(timeout=20) for p in runs], [0, 0])
+        self.assertLess(time.monotonic() - t0, 10)
+        self.assertEqual((len(a.starts), len(b.starts)), (6, 6))
+        self.assert_gap(a)
+        self.assert_gap(b)
+
+    def test_a_killed_run_leaves_nothing_behind(self):
+        srv, base = self.server()
+        p = self.run_(*[base + "/x"] * 50)
+        p.stdout.readline()
+        p.kill()                # kill -9
+        p.wait()
+        t0 = time.monotonic()
+        self.http().get_text(base + "/x")
+        self.assertLess(time.monotonic() - t0, 4 * self.GAP)
+
+    def test_a_slot_far_ahead_or_a_damaged_file_is_not_believed(self):
+        srv, base = self.server()
+        path, h = os.path.join(self.dir, base[7:].replace(":", "_")), self.http()
+        far = time.time() + 9999            # the clock was set back
+        for text in (f"{far:020.6f} {far:020.6f}\n", "nan nan", "x", "", f"{far}"):
+            with open(path, "w") as f:
+                f.write(text)
             t0 = time.monotonic()
-            with h._turn(self.URL):
-                pass
-        self.assertGreater(time.monotonic() - t0, 0.4)
-        self.assertIn("waiting for another run", err.getvalue())
-        self.assertEqual(h.busy, set())
+            h.get_text(base + "/x")
+            self.assertLess(time.monotonic() - t0, 3 * self.GAP, text)
+        self.assert_gap(srv)
 
-    def test_gives_up_with_its_own_reason_and_other_sites_go_on(self):
-        self.other_run()
-        h = pc.Http(lock_dir=self.dir, min_interval=0, robots="ignore")
-        with mock.patch.object(pc, "LOCK_WAIT", 0.3):
-            with self.assertRaisesRegex(pc.BusyError, "another run"):
-                h.get_text(self.URL)
-            with h._turn("https://inna.example/"):
-                pass
-
-    def test_pause_counts_the_other_runs_requests(self):
-        a, b = (pc.Http(lock_dir=self.dir, min_interval=0.4) for _ in range(2))
-        with a._turn(self.URL):
-            pass
-        t0 = time.monotonic()
-        with b._turn(self.URL):
-            with b._turn(self.URL):         # the same thread may nest (redirects)
-                pass
-        self.assertGreater(time.monotonic() - t0, 0.7)
-        with open(os.path.join(self.dir, "biblioteka.example"), "w") as f:
-            f.write(str(time.time() + 9999))       # the clock was set back
-        t0 = time.monotonic()
-        with b._turn(self.URL):
-            pass
-        self.assertLess(time.monotonic() - t0, 1)
+    def test_without_the_folder_the_process_keeps_its_own_pause(self):
+        srv, base = self.server()
+        for _ in range(3):                  # one Http per query, as in batch
+            self.http(lock_dir=None).get_text(base + "/x")
+        self.assert_gap(srv)
 
     def test_a_folder_that_cannot_be_used_does_not_stop_the_search(self):
         bad = os.path.join(self.dir, "file")
         open(bad, "w").close()
-        with pc.Http(lock_dir=bad, min_interval=0)._turn(self.URL):
+        with pc.Http(lock_dir=bad, min_interval=0)._turn("https://biblioteka.example/x"):
             pass
 
     def test_command_line_runs_use_the_lock(self):

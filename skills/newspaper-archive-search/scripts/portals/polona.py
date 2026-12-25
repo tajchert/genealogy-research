@@ -41,7 +41,7 @@ PORTAL = {
     "capabilities": {"phrase", "not", "wildcard", "date_day", "date_year", "title", "pub_place", "language",
                      "sort"},
 }
-MAX_REQUESTS = 6         # requests one search may be split into
+MAX_REQUESTS = 6         # requests one search (press, or everything else) may be split into
 PHOTO_CATEGORIES = ["Pocztówki", "Fotografia", "Grafika i Rysunek"]
 NEWS_CATEGORIES = ["Czasopisma", "Prasa"]
 LIBRARY_CATEGORIES = ["Książki", "Czasopisma", "Prasa", "Druki ulotne", "Artykuły", "Rękopisy"]
