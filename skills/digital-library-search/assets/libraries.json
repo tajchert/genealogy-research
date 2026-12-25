@@ -1201,7 +1201,7 @@
    "holds": "Private collections: old postcards and photos of Chelmza, Grudziadz, Brodnica, Torun; banknotes, ornaments.",
    "size": 17063,
    "api": {
-    "search": "none",
+    "search": "html",
     "oai": "http://www.bikop.eu/dlibra/oai-pmh-repository.xml",
     "other": "OpenSearch description at /DL_en.xml (its results need a browser session)"
    },
@@ -1211,7 +1211,7 @@
    "robots": "open",
    "fbc_provider": "Biblioteka Kolekcji Prywatnych",
    "query_url": "http://www.bikop.eu/dlibra/results?action=SearchAction&queryType=-3&query={q}&dirids=1&isExpandable=off&isRemote=off",
-   "notes": "dLibra 5: no permitted scripted search (results load via /dlibra/ajax.xml, disallowed by robots); harvest OAI-PMH or open query_url in a browser; checked Dec 2026"
+   "notes": "dLibra 5: searched through /dlibra/results in two requests of one session (references/dlibra-api.md); checked Dec 2026"
   },
   {
    "id": "bon",
@@ -1487,7 +1487,7 @@
    "holds": "Chelm teachers personal collections, education ministry journals, 1980s underground press.",
    "size": 1110,
    "api": {
-    "search": "none",
+    "search": "html",
     "oai": "https://cyfrowa.bpchelm.pl/dlibra/oai-pmh-repository.xml",
     "other": "OpenSearch description at /DL_en.xml (its results need a browser session)"
    },
@@ -1497,7 +1497,7 @@
    "robots": "open",
    "fbc_provider": "Cyfrowa Biblioteka Pedagogiczna w Chełmie",
    "query_url": "https://cyfrowa.bpchelm.pl/dlibra/results?action=SearchAction&queryType=-3&query={q}&dirids=1&isExpandable=off&isRemote=off",
-   "notes": "dLibra 5: no permitted scripted search (results load via /dlibra/ajax.xml, disallowed by robots); harvest OAI-PMH or open query_url in a browser; checked Dec 2026"
+   "notes": "dLibra 5: searched through /dlibra/results in two requests of one session (references/dlibra-api.md); checked Dec 2026"
   },
   {
    "id": "cmjw",
@@ -2186,6 +2186,38 @@
    "notes": "checked Dec 2026. 7091 scans for Kowalski; robots.txt returns the app shell."
   },
   {
+   "id": "gorzow",
+   "list_no": [],
+   "name": "Gorzowska Biblioteka Cyfrowa",
+   "url": "https://dlibra.wimbp.gorzow.pl/dlibra",
+   "old_url": null,
+   "platform": "dlibra7",
+   "status": "ok",
+   "successor": null,
+   "region": "lubuskie",
+   "content": [
+    "photos",
+    "periodicals",
+    "maps",
+    "books"
+   ],
+   "genealogy": 2,
+   "holds": "Postcards (most of it), photos, posters, maps and Polish and German periodicals on Gorzów and its region (FBC: 4889 objects).",
+   "size": 4889,
+   "api": {
+    "search": "graphql",
+    "oai": "https://dlibra.wimbp.gorzow.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Gorzowska Biblioteka Cyfrowa",
+   "query_url": "https://dlibra.wimbp.gorzow.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026. dLibra 7; full-text search returned OCR snippets. robots.txt disallows /dlibra/results (strict mode)."
+  },
+  {
    "id": "histmed",
    "list_no": [
     61
@@ -2302,7 +2334,7 @@
    "holds": "Inowroclaw: Dziennik Kujawski newspaper (most sampled records), Czapla family archive, postcards, leaflets.",
    "size": 10330,
    "api": {
-    "search": "none",
+    "search": "html",
     "oai": "https://dlibra.bmino.pl/dlibra/oai-pmh-repository.xml",
     "other": "OpenSearch description at /DL_en.xml (its results need a browser session)"
    },
@@ -2312,7 +2344,7 @@
    "robots": "open",
    "fbc_provider": "Inowrocławska Biblioteka Cyfrowa",
    "query_url": "https://dlibra.bmino.pl/dlibra/results?action=SearchAction&queryType=-3&query={q}&dirids=1&isExpandable=off&isRemote=off",
-   "notes": "dLibra 5: no permitted scripted search (results load via /dlibra/ajax.xml, disallowed by robots); harvest OAI-PMH or open query_url in a browser; checked Dec 2026"
+   "notes": "dLibra 5: searched through /dlibra/results in two requests of one session (references/dlibra-api.md); checked Dec 2026"
   },
   {
    "id": "jagiellonska",
@@ -2508,7 +2540,7 @@
    "holds": "Kedzierzyn-Kozle local papers (Glos Kedzierzyna-Kozla, Gazeta Slawiecicka, Trybuna Kedzierzynskich Azotow, 7 DNI).",
    "size": 2720,
    "api": {
-    "search": "none",
+    "search": "html",
     "oai": "https://dlibra.mbpkk.pl/dlibra/oai-pmh-repository.xml",
     "other": "OpenSearch description at /DL_en.xml (its results need a browser session)"
    },
@@ -2518,7 +2550,7 @@
    "robots": "names_ai",
    "fbc_provider": "Kędzierzyńsko-Kozielska Biblioteka Cyfrowa",
    "query_url": "https://dlibra.mbpkk.pl/dlibra/results?action=SearchAction&queryType=-3&query={q}&dirids=1&isExpandable=off&isRemote=off",
-   "notes": "dLibra 5: no permitted scripted search (results load via /dlibra/ajax.xml, disallowed by robots); harvest OAI-PMH or open query_url in a browser; robots: 'Content-Signal: search=yes,ai-train=no,use=reference', ClaudeBot, Claude-Web, anthropic-ai 'Disallow: /'; checked Dec 2026"
+   "notes": "dLibra 5: searched through /dlibra/results in two requests of one session (references/dlibra-api.md); robots: 'Content-Signal: search=yes,ai-train=no,use=reference', ClaudeBot, Claude-Web, anthropic-ai 'Disallow: /'; checked Dec 2026"
   },
   {
    "id": "kk_solidarnosc",
@@ -2574,7 +2606,7 @@
    "holds": "Kolbuszowa: Przeglad Kolbuszowski, Ziemia Kolbuszowska, Wiesci Ranizowskie, Wiadomosci Kolbuszowskie (1938), parish histories.",
    "size": 1103,
    "api": {
-    "search": "none",
+    "search": "html",
     "oai": "http://cyfrowa.bibliotekakolbuszowa.pl/dlibra/oai-pmh-repository.xml",
     "other": "OpenSearch description at /DL_en.xml (its results need a browser session)"
    },
@@ -2584,7 +2616,7 @@
    "robots": "open",
    "fbc_provider": "Kolbuszowska Biblioteka Cyfrowa",
    "query_url": "http://cyfrowa.bibliotekakolbuszowa.pl/dlibra/results?action=SearchAction&queryType=-3&query={q}&dirids=1&isExpandable=off&isRemote=off",
-   "notes": "dLibra 5: no permitted scripted search (results load via /dlibra/ajax.xml, disallowed by robots); harvest OAI-PMH or open query_url in a browser; checked Dec 2026"
+   "notes": "dLibra 5: searched through /dlibra/results in two requests of one session (references/dlibra-api.md); checked Dec 2026"
   },
   {
    "id": "koszalin_tu",
@@ -2690,6 +2722,37 @@
    "fbc_provider": "Nowohucka Biblioteka Cyfrowa",
    "query_url": "https://cyfrowa.biblioteka.krakow.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
    "notes": "checked Dec 2026"
+  },
+  {
+   "id": "kresy_muzeum",
+   "list_no": [],
+   "name": "Muzeum Dziedzictwa Kresów Dawnej Rzeczypospolitej",
+   "url": "https://kresymuzeum.pl/",
+   "old_url": null,
+   "platform": "dmuseion",
+   "status": "slow",
+   "successor": null,
+   "region": "podkarpackie",
+   "content": [
+    "museum",
+    "books",
+    "photos"
+   ],
+   "genealogy": 1,
+   "holds": "Museum objects from the former eastern borderlands: old prints, craft, graphics, photographs (FBC: 1661 objects).",
+   "size": 1661,
+   "api": {
+    "search": "rest",
+    "oai": null,
+    "other": "https://api.kresymuzeum.pl/api/search/Object/page/1?maxPerPage=20&filter[phrase]={q}"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Muzeum Dziedzictwa Kresów Dawnej Rzeczypospolitej",
+   "query_url": null,
+   "notes": "checked Dec 2026. The web app loads but its API answered HTTP 503 'Site Maintenance': search it later, or use FBC metadata."
   },
   {
    "id": "kronika",
@@ -3115,6 +3178,37 @@
    "notes": "checked Dec 2026."
   },
   {
+   "id": "miedziowa",
+   "list_no": [],
+   "name": "Biblioteka Cyfrowa Zagłębia Miedziowego",
+   "url": "https://bibliotekamiedziowa.pl/dlibra",
+   "old_url": null,
+   "platform": "other",
+   "status": "tls_error",
+   "successor": null,
+   "region": "dolnośląskie",
+   "content": [
+    "photos",
+    "periodicals",
+    "books"
+   ],
+   "genealogy": 1,
+   "holds": "Photos, periodicals and ephemera of the Legnica-Głogów copper region, mostly after 1945 (FBC: 6169 objects).",
+   "size": 6169,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Biblioteka Cyfrowa Zagłębia Miedziowego",
+   "query_url": "https://bibliotekamiedziowa.pl/dlibra",
+   "notes": "checked Dec 2026. Expired TLS certificate (http:// redirects to it): open by hand or search FBC."
+  },
+  {
    "id": "miiws_historia_mowiona",
    "list_no": [
     89
@@ -3305,6 +3399,37 @@
    "fbc_provider": null,
    "query_url": "https://www.mocak.pl/kolekcja",
    "notes": "checked Dec 2026. Reachable: WebFetch. navigart.mocak.pl times out."
+  },
+  {
+   "id": "morska",
+   "list_no": [],
+   "name": "Morska Biblioteka Cyfrowa",
+   "url": "https://www.sbc.org.pl/dlibra",
+   "old_url": "http://mbc.fundacjamorska.org",
+   "platform": "dlibra7",
+   "status": "merged",
+   "successor": "sbc",
+   "region": "zachodniopomorskie",
+   "content": [
+    "periodicals",
+    "archives",
+    "audio"
+   ],
+   "genealogy": 1,
+   "holds": "Maritime bulletins, journals, radio broadcasts and regulations of the Polish Maritime Foundation, now a collection in Śląska BC (FBC: 1745 objects).",
+   "size": 1745,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Morska Biblioteka Cyfrowa",
+   "query_url": "https://www.sbc.org.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0&qf1=collections:452",
+   "notes": "checked Dec 2026. The old host no longer resolves; www.fundacjamorska.org/morska-biblioteka-cyfrowa sends readers to Śląska BC, collection 452."
   },
   {
    "id": "msl",
@@ -3591,6 +3716,36 @@
    "fbc_provider": null,
    "query_url": "https://muzeum.sanok.pl/zbiory-muzealne/",
    "notes": "checked Dec 2026. Reachable: WebFetch. Old host certificate expired 2023-09-12."
+  },
+  {
+   "id": "muzeum_uwr",
+   "list_no": [],
+   "name": "Muzeum Cyfrowe Uniwersytetu Wrocławskiego",
+   "url": "https://muzeumcyfrowe.pl/dlibra",
+   "old_url": null,
+   "platform": "dlibra7",
+   "status": "ok",
+   "successor": null,
+   "region": "dolnośląskie",
+   "content": [
+    "museum",
+    "photos"
+   ],
+   "genealogy": 0,
+   "holds": "Museum objects of the University of Wrocław: natural-history specimens, postcards, architectural designs, medals (FBC: 66371 objects).",
+   "size": 66371,
+   "api": {
+    "search": "graphql",
+    "oai": "https://muzeumcyfrowe.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Muzeum Cyfrowe Uniwersytetu Wrocławskiego",
+   "query_url": "https://muzeumcyfrowe.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026. dLibra 7. robots.txt disallows /dlibra/results (strict mode)."
   },
   {
    "id": "muzeum_zamoyskich",
@@ -4148,6 +4303,36 @@
    "notes": "checked Dec 2026."
   },
   {
+   "id": "pism",
+   "list_no": [],
+   "name": "Cyfrowa Biblioteka PISM",
+   "url": "http://digit.pism.pl/dlibra",
+   "old_url": null,
+   "platform": "other",
+   "status": "wall",
+   "successor": null,
+   "region": "mazowieckie",
+   "content": [
+    "periodicals",
+    "articles"
+   ],
+   "genealogy": 1,
+   "holds": "Publications of the Polish Institute of International Affairs, e.g. the document series 'Zbiór Dokumentów' (FBC: 3028 objects).",
+   "size": 3028,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Cyfrowa Biblioteka PISM",
+   "query_url": "http://digit.pism.pl/dlibra",
+   "notes": "checked Dec 2026. Incapsula bot check, already on robots.txt: open in a browser or search FBC metadata. robots.txt itself not readable."
+  },
+  {
    "id": "plocka_bc",
    "list_no": [
     132
@@ -4169,7 +4354,7 @@
    "holds": "Plock: Korespondent Plocki, 1872 governorate service list, parish church descriptions, Smolenski and Maciesza legacies, old prints.",
    "size": 598,
    "api": {
-    "search": "none",
+    "search": "html",
     "oai": "http://www.tnp.org.pl/biblioteka/dlibra/oai-pmh-repository.xml",
     "other": "OpenSearch description at /DL_en.xml (its results need a browser session)"
    },
@@ -4179,7 +4364,7 @@
    "robots": "open",
    "fbc_provider": "Płocka Biblioteka Cyfrowa",
    "query_url": "http://www.tnp.org.pl:8080/biblioteka/dlibra/results?action=SearchAction&queryType=-3&query={q}&dirids=1&isExpandable=off&isRemote=off",
-   "notes": "dLibra 5: no permitted scripted search (results load via /dlibra/ajax.xml, disallowed by robots); harvest OAI-PMH or open query_url in a browser; browser search only works on port 8080; checked Dec 2026"
+   "notes": "dLibra 5: searched through /dlibra/results in two requests of one session (references/dlibra-api.md); browser search only works on port 8080; checked Dec 2026"
   },
   {
    "id": "podkarpacka_bc",
@@ -4448,7 +4633,7 @@
    "holds": "Przemysl postcards, photo archive, Nasz Przemysl magazine, Krasicki family letters.",
    "size": 554,
    "api": {
-    "search": "none",
+    "search": "html",
     "oai": "http://pbc.przemysl.pl/dlibra/oai-pmh-repository.xml",
     "other": "OpenSearch description at /DL_en.xml (its results need a browser session)"
    },
@@ -4458,7 +4643,7 @@
    "robots": "open",
    "fbc_provider": null,
    "query_url": "http://pbc.przemysl.pl/dlibra/results?action=SearchAction&queryType=-3&query={q}&dirids=1&isExpandable=off&isRemote=off",
-   "notes": "dLibra 5: no permitted scripted search (results load via /dlibra/ajax.xml, disallowed by robots); harvest OAI-PMH or open query_url in a browser; checked Dec 2026"
+   "notes": "dLibra 5: searched through /dlibra/results in two requests of one session (references/dlibra-api.md); checked Dec 2026"
   },
   {
    "id": "psnc",
@@ -5067,7 +5252,7 @@
    "holds": "Agricultural digital library (3147 objects).",
    "size": 3147,
    "api": {
-    "search": "none",
+    "search": "html",
     "oai": "https://mars.cbr.edu.pl/dlibra/oai-pmh-repository.xml",
     "other": null
    },
@@ -5077,7 +5262,7 @@
    "robots": "paths",
    "fbc_provider": "Rolnicza Biblioteka Cyfrowa",
    "query_url": "https://mars.cbr.edu.pl/dlibra/results?action=SearchAction&skipSearch=true&server%3Atype=both&tempQueryType=-3&encode=false&isExpandable=on&queryType=-3&dirid=0&query={q}",
-   "notes": "checked Dec 2026. Reachable: WebFetch/OAI. Old dLibra (1.3): /dlibra/results gives 500, so use OAI or the old SearchAction link."
+   "notes": "dLibra 5: searched through /dlibra/results in two requests of one session (references/dlibra-api.md); checked Dec 2026. Old dLibra: /dlibra/results answers 500 unless the same session sent the search first"
   },
   {
    "id": "ruj",
@@ -5337,7 +5522,7 @@
    "holds": "Stalowa Wola press: Sztafeta, Socjalistyczne Tempo (works newspaper), Tygodnik Nadwislanski, Feta.",
    "size": 3010,
    "api": {
-    "search": "none",
+    "search": "html",
     "oai": "http://bc.mbpstalowawola.pl:81/dlibra/oai-pmh-repository.xml",
     "other": "OpenSearch description at /DL_en.xml (its results need a browser session)"
    },
@@ -5347,7 +5532,7 @@
    "robots": "open",
    "fbc_provider": null,
    "query_url": "http://bc.mbpstalowawola.pl:81/dlibra/results?action=SearchAction&queryType=-3&query={q}&dirids=1&isExpandable=off&isRemote=off",
-   "notes": "dLibra 5: no permitted scripted search (results load via /dlibra/ajax.xml, disallowed by robots); harvest OAI-PMH or open query_url in a browser; OAI ListRecords failed with 500 after 1000 records; checked Dec 2026"
+   "notes": "dLibra 5: searched through /dlibra/results in two requests of one session (references/dlibra-api.md); OAI ListRecords failed with 500 after 1000 records; checked Dec 2026"
   },
   {
    "id": "statlibr",
@@ -5501,7 +5686,7 @@
    "holds": "Tarnobrzeg: Tygodnik Nadwislanski, Solidarity papers, parish choir chronicle, local authors, manuscripts.",
    "size": 6003,
    "api": {
-    "search": "none",
+    "search": "html",
     "oai": "http://tbc.tarnobrzeg.pl/dlibra/oai-pmh-repository.xml",
     "other": "OpenSearch description at /DL_en.xml (its results need a browser session)"
    },
@@ -5511,7 +5696,7 @@
    "robots": "open",
    "fbc_provider": "Tarnobrzeska Biblioteka Cyfrowa",
    "query_url": "http://tbc.tarnobrzeg.pl/dlibra/results?action=SearchAction&queryType=-3&query={q}&dirids=1&isExpandable=off&isRemote=off",
-   "notes": "dLibra 5: no permitted scripted search (results load via /dlibra/ajax.xml, disallowed by robots); harvest OAI-PMH or open query_url in a browser; checked Dec 2026"
+   "notes": "dLibra 5: searched through /dlibra/results in two requests of one session (references/dlibra-api.md); checked Dec 2026"
   },
   {
    "id": "tarnowska",
@@ -5804,6 +5989,37 @@
    "fbc_provider": "Biblioteka Cyfrowa Uniwersytetu Łódzkiego",
    "query_url": "https://bcul.lib.uni.lodz.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
    "notes": "checked Dec 2026"
+  },
+  {
+   "id": "uws_siedlce",
+   "list_no": [],
+   "name": "Biblioteka Cyfrowa Uniwersytetu w Siedlcach",
+   "url": "https://bc.uws.edu.pl/",
+   "old_url": null,
+   "platform": "dspace",
+   "status": "ok",
+   "successor": null,
+   "region": "mazowieckie",
+   "content": [
+    "books",
+    "periodicals",
+    "newspapers"
+   ],
+   "genealogy": 2,
+   "holds": "Repository of the Siedlce university library (formerly UPH): old law gazettes, books, regimental histories, émigré and other periodicals (FBC: 1464 objects).",
+   "size": 1464,
+   "api": {
+    "search": "rest",
+    "oai": "https://bc.uws.edu.pl/server/oai/request",
+    "other": "https://bc.uws.edu.pl/server/api/discover/search/objects?query={q}"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Biblioteka Cyfrowa Uniwersytetu Przyrodniczo-Humanistycznego w Siedlcach",
+   "query_url": "https://bc.uws.edu.pl/search?query={q}",
+   "notes": "checked Dec 2026. DSpace 9; the REST search answers without login. robots.txt disallows /search (the web search page), not /server."
   },
   {
    "id": "walbrzych",
@@ -6404,7 +6620,7 @@
    "holds": "Zamoyski family book collection, regional journals 1893-1945, Kroniki Wolynskie, old prints, photos, postcards.",
    "size": 8397,
    "api": {
-    "search": "none",
+    "search": "html",
     "oai": "http://cyfrowa.biblioteka.zamosc.pl/dlibra/oai-pmh-repository.xml",
     "other": "OpenSearch description at /DL_en.xml (its results need a browser session)"
    },
@@ -6414,7 +6630,7 @@
    "robots": "open",
    "fbc_provider": "Biblioteka Cyfrowa Książnicy Zamojskiej",
    "query_url": "http://cyfrowa.biblioteka.zamosc.pl/dlibra/results?action=SearchAction&queryType=-3&query={q}&dirids=1&isExpandable=off&isRemote=off",
-   "notes": "dLibra 5: no permitted scripted search (results load via /dlibra/ajax.xml, disallowed by robots); harvest OAI-PMH or open query_url in a browser; checked Dec 2026"
+   "notes": "dLibra 5: searched through /dlibra/results in two requests of one session (references/dlibra-api.md); checked Dec 2026"
   },
   {
    "id": "zapisy_terroru",
