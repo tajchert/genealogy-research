@@ -702,12 +702,52 @@
   "content": "fulltext",
   "coverage": "Finnish newspapers and journals (Finnish, Swedish, German); recent material restricted. 'Kowalski' newspaper search gave 841 volumes.",
   "login": "partial",
-  "automation": "browser",
+  "automation": "api",
   "status": "verified",
   "checked": "2026-12",
-  "recipe": "Open /search?query=<words>&formats=NEWSPAPER in a browser; set the date range and tick require-all / fuzzy as needed.",
-  "access_note": "The page's own POST API ignored simple query bodies in testing, so use the browser.",
-  "robots": "open for Claude; '*' disallows *search* (checked 2026-12)"
+  "recipe": "POST the page's own search to /rest/binding-search/search/binding (this query, or the fi_digi adapter in newspaper-archive-search for dates, languages and page text); in a browser open /search?query=<words>&formats=NEWSPAPER.",
+  "robots": "open for Claude; '*' disallows *search* (checked 2026-12)",
+  "query": {
+   "method": "POST",
+   "url": "https://digi.kansalliskirjasto.fi/rest/binding-search/search/binding?offset=0&count=20",
+   "body": {
+    "archiveCollections": [],
+    "authors": [],
+    "collections": [],
+    "districts": [],
+    "endDate": null,
+    "exactCollectionMaterialType": false,
+    "formats": [
+     "NEWSPAPER"
+    ],
+    "fuzzy": false,
+    "hasIllustrations": false,
+    "importStartDate": null,
+    "importTime": "ANY",
+    "includeUnauthorizedResults": false,
+    "languages": [],
+    "orderBy": "RELEVANCE",
+    "pages": "",
+    "publicationPlaces": [],
+    "publications": [],
+    "publishers": [],
+    "query": "{surname}[[ AND {given}]]",
+    "queryTargetsMetadata": false,
+    "queryTargetsOcrText": true,
+    "requireAllKeywords": true,
+    "searchForBindings": false,
+    "showLastPage": false,
+    "startDate": null,
+    "tags": []
+   }
+  },
+  "response": "JSON: totalResults and one row per matching page.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"totalResults\"\\s*:\\s*[1-9]"
+  }
  },
  {
   "id": "se-tidningar-kb",
@@ -1083,14 +1123,15 @@
   "content": "fulltext",
   "coverage": "35.5 million newspaper pages (site counter); recent decades restricted.",
   "login": "partial",
-  "automation": "browser",
+  "automation": "manual",
   "status": "verified",
-  "recipe": "Open /mediestream/avis/search/<words>; read the hit count, then narrow by period, title or place of publication.",
+  "recipe": "The user opens /mediestream/avis/search/<words> in a browser, reads the hit count, then narrows by period, title or place of publication.",
   "access_note": "Anonymous search shows hit counts and title/place facets (Kowalski 7,436); reading restricted pages needs library access.",
   "tricks": [
    "Title list includes German-minority Der Nordschleswiger."
   ],
-  "checked": "2026-12"
+  "checked": "2026-12",
+  "robots": "robots.txt disallows / for every agent: the user opens it (checked 2026-12)"
  },
  {
   "id": "se-ddss",

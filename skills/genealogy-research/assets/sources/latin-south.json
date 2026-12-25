@@ -494,14 +494,14 @@
   "content": "fulltext",
   "coverage": "Brazilian newspapers and periodicals, one bib code per title and decade",
   "login": "none",
-  "automation": "browser",
+  "automation": "manual",
   "status": "verified",
   "query": {
    "url": "https://memoria.bn.gov.br/DocReader/DocReader.aspx?bib=089842_01&pesq={surname}&pagfis=1"
   },
-  "recipe": "Open the URL in a browser with the bib code of the title (089842_01 is Correio da Manha 1901-1909) and pesq=surname; read the 'Ocorrencias n/N' counter ('Sem ocorrencias' means none) and step through the hits.",
+  "recipe": "The user opens the URL with the bib code of the title (089842_01 is Correio da Manha 1901-1909) and pesq=surname, reads the 'Ocorrencias n/N' counter ('Sem ocorrencias' means none) and steps through the hits.",
   "tricks": [
-   "Tested: pesq=Kosciuszko in 089842_01 showed Ocorrencias 0/1, Kowalski showed Sem ocorrencias. The page loads a hidden captcha frame; if a captcha appears, stop. Other bib codes and phrase quoting were not tested."
+   "Tested in a browser: pesq=Kosciuszko in 089842_01 showed Ocorrencias 0/1, Kowalski showed Sem ocorrencias. The page loads a CAPTCHA add-on, so it is not automated. Other bib codes and phrase quoting were not tested."
   ],
   "robots": "no robots.txt",
   "checked": "2026-12"
