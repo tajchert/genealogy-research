@@ -111,31 +111,44 @@ FAMILY_EVENTS = ("ENGA", "MARB", "MARC", "MARL", "MARS", "MARR", "DIV")
 
 
 def _day(part):
-    """(first day, last day) of '13 MAR 1871', 'MAR 1871' or '1871' (dual '1699/00' too); None if unreadable."""
-    m = re.fullmatch(r"(?:(?:(\d{1,2}) )?([A-Z]{3}) )?(\d{3,4})(?:/\d\d)?", part.strip())
+    """(first day, last day) of '13 MAR 1871', 'MAR 1871' or '1871'; a dual '1699/00' covers both years.
+    None if unreadable."""
+    m = re.fullmatch(r"(?:(?:(\d{1,2}) )?([A-Z]{3}) )?(\d{3,4})(/\d\d)?", part.strip())
     if not m or (m.group(2) and m.group(2) not in MONTHS):
         return None
     y = int(m.group(3))
     first = MONTHS.index(m.group(2)) + 1 if m.group(2) else 1
     last = first if m.group(2) else 12
-    try:
-        if m.group(1):
-            d = datetime.date(y, first, int(m.group(1))).toordinal()
-            return d, d
-        return (datetime.date(y, first, 1).toordinal(),
-                datetime.date(y, last, calendar.monthrange(y, last)[1]).toordinal())
-    except ValueError:
-        return None
+    days = []
+    for year in (y, y + 1) if m.group(4) else (y,):
+        try:
+            if m.group(1):
+                days.append(datetime.date(year, first, int(m.group(1))).toordinal())
+            else:
+                days += [datetime.date(year, first, 1).toordinal(),
+                         datetime.date(year, last, calendar.monthrange(year, last)[1]).toordinal()]
+        except ValueError:
+            pass
+    return (min(days), max(days)) if days else None
 
 
 def date_span(text):
-    """(earliest, latest) day a GEDCOM DATE value can mean; None for phrases, B.C. and other calendars."""
+    """(earliest, latest) day a GEDCOM DATE value can mean; None for phrases, B.C. and other calendars.
+    A Julian date also reaches as far as its Gregorian equivalent (10-13 days later, by century)."""
+    span = _span(text)
+    if span and "@#DJULIAN@" in str(text).upper() and span[1] != inf:
+        y = datetime.date.fromordinal(span[1]).year
+        return span[0], span[1] + max(0, y // 100 - y // 400 - 2)
+    return span
+
+
+def _span(text):
     t = re.sub(r"@#D(JULIAN|GREGORIAN)@", " ", str(text or "").upper())
     t = re.sub(r"\s+", " ", re.sub(r"\(.*?\)", " ", t)).strip()
     m = re.fullmatch(r"(?:BET (.+) AND (.+))|(?:FROM (.+) TO (.+))", t)
     if m:
         a, b = (_day(x) for x in m.groups() if x)
-        return (a[0], b[1]) if a and b else None
+        return (min(a[0], b[0]), max(a[1], b[1])) if a and b else None      # bounds may be written reversed
     word, _, rest = t.partition(" ")
     if word not in ("ABT", "EST", "CAL", "BEF", "AFT", "FROM", "TO", "INT"):
         word, rest = "", t
@@ -612,15 +625,31 @@ class Ged:
             died = died and (-inf, died[1])
         return born, btext, died, dtext, ev
 
+    def _sublines(self, xref, head):
+        """The lines under the first line of a record that reads head (trailing spaces ignored)."""
+        r = self.idx.get(xref, [])
+        i = next((k for k, l in enumerate(r) if l.rstrip() == head), None)
+        return r[i + 1:self._end(r, i)] if i is not None else []
+
     def _not_birth_child(self, child, fam, role):
         """Adopted, foster or step: the parent age checks do not apply."""
-        for rec, head, tags in ((child, f"1 FAMC {fam}", ("PEDI",)),
-                                (fam, f"1 CHIL {child}", ("_FREL",) if role == "HUSB" else ("_MREL",))):
-            r = self.idx.get(rec, [])
-            if head in r:
-                i = r.index(head)
-                if any(tag(l) in tags and val(l).lower() not in ("birth", "natural")
-                       for l in r[i + 1:self._end(r, i)]):
+        rel = "_FREL" if role == "HUSB" else "_MREL"
+        pedi = ""
+        for l in self._sublines(child, f"1 FAMC {fam}") + self._sublines(fam, f"1 CHIL {child}"):
+            value = val(l).strip().lower()
+            if tag(l) == "PEDI":
+                pedi = value
+            if tag(l) in ("PEDI", rel) and value not in ("birth", "natural"):
+                return True
+        if pedi:
+            return False
+        r = self.idx.get(child, [])
+        for i, l in enumerate(r):          # an ADOP event: of the family it names, or of any if it names none
+            if lvl(l) == 1 and tag(l) == "ADOP":
+                sub = r[i + 1:self._end(r, i)]
+                named = [val(x).strip() for x in sub if tag(x) == "FAMC"]
+                by = [val(x).strip() for x in sub if lvl(x) == 3 and tag(x) == "ADOP"]
+                if not named or (fam in named and (not by or by[0] in (role, "BOTH"))):
                     return True
         return False
 
@@ -639,8 +668,8 @@ class Ged:
                 if tg in ("BURI", "CREM"):
                     if deat and hi < deat[0]:
                         out.append(f"{who}: {tg} {text} is before death ({dtext})")
-                elif died and tg not in ("BIRT", "DEAT", "EVEN") and lo > died[1]:
-                    # EVEN is free-form: memorials, exhumations and estate notices do come after a death
+                elif died and tg not in ("BIRT", "DEAT", "EVEN", "PROP") and lo > died[1]:
+                    # EVEN is free-form and PROP is an estate: memorials, exhumations and notices do come after a death
                     out.append(f"{who}: {tg} {text} is after death ({dtext})")
             if born and died and _age(died, born)[0] > 105:
                 out.append(f"{who}: more than 105 years old at death ({btext} – {dtext})")
@@ -648,7 +677,8 @@ class Ged:
         for fx, r in self.idx.items():
             if not r[0].endswith(" FAM"):
                 continue
-            spouses = [(tag(l), val(l)) for l in r if lvl(l) == 1 and tag(l) in ("HUSB", "WIFE") and val(l) in life]
+            spouses = list(dict.fromkeys((tag(l), val(l).strip()) for l in r
+                                         if lvl(l) == 1 and tag(l) in ("HUSB", "WIFE") and val(l).strip() in life))
             events = list(_events(r, FAMILY_EVENTS))
             for _, x in spouses:
                 born, btext, died, dtext, _ev = life[x]
@@ -660,7 +690,7 @@ class Ged:
                         out.append(f"{who}: married under 14 (born {btext}, MARR {text}, {fx})")
                     if died and span[0] > died[1]:
                         out.append(f"{who}: {tg} {text} ({fx}) is after death ({dtext})")
-            for child in [val(l) for l in r if lvl(l) == 1 and tag(l) == "CHIL"]:
+            for child in dict.fromkeys(val(l).strip() for l in r if lvl(l) == 1 and tag(l) == "CHIL"):
                 born, btext = life.get(child, nobody)[:2]
                 if not born:
                     continue
@@ -668,7 +698,8 @@ class Ged:
                     pborn, pbtext, pdied, pdtext, _ev = life[x]
                     if self._not_birth_child(child, fx, role):
                         continue
-                    mother = role == "WIFE"
+                    sex = next((val(l).strip() for l in self.idx[x] if lvl(l) == 1 and tag(l) == "SEX"), "")
+                    mother = sex == "F" if sex in ("M", "F") else role == "WIFE"
                     word = "mother" if mother else "father"
                     who = f"{child} {self.name(child)}"
                     parent = f"{word} {x} {self.name(x)}"
@@ -799,10 +830,18 @@ def apply_findings(g, data, include_disproven=False):
     return pid
 
 
+def print_warnings(warnings, show_all=False):
+    for x in warnings if show_all else warnings[:50]:
+        print("   warning:", x)
+    if len(warnings) > 50 and not show_all:
+        print(f"   ... and {len(warnings) - 50} more (--all-warnings shows them)")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("gedcom")
     ap.add_argument("--validate", action="store_true")
+    ap.add_argument("--all-warnings", action="store_true", help="print every warning, not only the first 50")
     ap.add_argument("--find", nargs="+", metavar="FRAGMENT", help="name fragments, all must match")
     ap.add_argument("--apply", metavar="FINDINGS_JSON", help="apply findings.json to the tree in place")
     ap.add_argument("-o", "--output", help="output GEDCOM for --apply (default <tree>_b.ged)")
@@ -826,10 +865,7 @@ def main(argv=None):
         w = g.warnings()
         for x in e[:30]:
             print("  ", x)
-        for x in w[:50]:
-            print("   warning:", x)
-        if len(w) > 50:
-            print(f"   … {len(w) - 50} more warnings: --validate")
+        print_warnings(w, a.all_warnings)
         return 1 if e else 0
     if a.find:
         for x, n, b, d in g.find(*a.find):
@@ -844,8 +880,7 @@ def main(argv=None):
         print(f"{kinds} — {len(e)} problems, {len(w)} warnings")
         for x in e[:50]:
             print("  ", x)
-        for x in w:
-            print("   warning:", x)
+        print_warnings(w, a.all_warnings)
         return 1 if e else 0
     return 0
 

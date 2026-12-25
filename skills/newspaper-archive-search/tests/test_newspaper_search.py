@@ -115,16 +115,16 @@ class InterruptedRunTest(unittest.TestCase):
         return types.SimpleNamespace(PORTAL={"id": pid, "needs": "api", "manual_url": "https://m/?q={q}"},
                                      search=search)
 
-    def run_main(self, d, slow_search):
+    def run_main(self, d, slow_search, md=None):
         def quick(http, query, *, years=None, place=None, limit=20, mode=None):
-            return [pc.Hit("quick", query, "Jan Kowalski", "https://f/1", snippet="Jan Kowalski")]
+            return [pc.Hit("quick", query, "Jan Kowalski", "https://f/1", snippet="Jan Kowalski", date="1950")]
         portals = {"quick": self.fake("quick", quick), "slow": self.fake("slow", slow_search)}
         orig = ns.pc.select_portals
         ns.pc.select_portals = lambda kind, spec: portals
         out, err = io.StringIO(), io.StringIO()
         try:
             with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-                rc = ns.main(["--query", "Kowalski", "--md", d + "/o.md", "--json", d + "/o.jsonl",
+                rc = ns.main(["--query", "Kowalski", "--md", md or d + "/o.md", "--json", d + "/o.jsonl",
                               "--findings", d + "/f.json", "--no-cache"])
         finally:
             ns.pc.select_portals = orig
@@ -183,6 +183,87 @@ class InterruptedRunTest(unittest.TestCase):
             self.assertEqual([(e["source"], e["result"]) for e in log],
                              [("quick", "1 hits"), ("slow", "not finished: run interrupted")])
         self.assertEqual(signal.getsignal(signal.SIGTERM), before)
+
+
+    def signal_inside(self, owner, name, when):
+        """Run main while SIGTERM arrives once, just before or after owner.name() does its work."""
+        real, sent = getattr(owner, name), []
+
+        def wrapped(*args, **kw):
+            if when == "after":
+                real(*args, **kw)
+            if not sent:
+                sent.append(True)
+                os.kill(os.getpid(), signal.SIGTERM)
+            if when == "before":
+                return real(*args, **kw)
+
+        setattr(owner, name, wrapped)
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                release = threading.Event()
+
+                def slow(http, query, **kw):
+                    release.wait(10)
+                    return []
+                try:
+                    rc, out, _ = self.run_main(d, slow)
+                finally:
+                    release.set()
+                log = json.loads(self.read(d + "/f.json"))["log"]
+        finally:
+            setattr(owner, name, real)
+        self.assertEqual(rc, 130)
+        self.assertEqual([e["source"] for e in log], ["quick", "slow"])
+        return out
+
+    @unittest.skipUnless(hasattr(signal, "SIGKILL"), "POSIX signals")
+    def test_sigterm_while_saving_loses_no_log_entry(self):
+        out = self.signal_inside(ns, "write_results", "before")
+        self.assertIn("Privacy: 1 hit(s)", out)
+
+    @unittest.skipUnless(hasattr(signal, "SIGKILL"), "POSIX signals")
+    def test_sigterm_after_saving_duplicates_no_log_entry(self):
+        self.signal_inside(pc, "append_findings", "after")
+
+    @unittest.skipUnless(os.path.exists("/dev/null"), "needs a device file")
+    def test_a_stream_is_written_once_at_the_end(self):
+        real, calls = ns.write_results, []
+
+        def spy(hits, json_path=None, md_path=None, pending="", end=True):
+            calls.append((end, pending))
+            return real(hits, json_path, md_path, pending, end)
+        with tempfile.TemporaryDirectory() as d:
+            fifo, got = d + "/pipe", []
+            os.mkfifo(fifo)
+
+            def read():
+                while True:
+                    with open(fifo, encoding="utf-8") as f:
+                        got.append(f.read())
+                    if "https://f/1" in got[-1]:
+                        return
+            reader = threading.Thread(target=read, daemon=True)
+            reader.start()
+            ns.write_results = spy
+            try:
+                rc, _, _ = self.run_main(d, lambda http, query, **kw: [], md=fifo)
+            finally:
+                ns.write_results = real
+            reader.join(10)
+            self.assertEqual(rc, 0)
+            self.assertEqual(len(got), 1)
+            self.assertNotIn("INCOMPLETE", got[0])
+
+    def test_a_bad_output_path_stops_before_the_search(self):
+        searched = []
+        with tempfile.TemporaryDirectory() as d:
+            for bad in (d + "/nowhere/o.md", d):
+                with self.assertRaises(SystemExit) as e:
+                    self.run_main(d, lambda http, query, **kw: searched.append(1) or [], md=bad)
+                self.assertEqual(e.exception.code, 2)
+        self.assertEqual(searched, [])
+        self.assertIn("cannot write --md", ns.check_output("--md", "/no/such/o.md"))
 
 
 class AdaptersListTest(unittest.TestCase):

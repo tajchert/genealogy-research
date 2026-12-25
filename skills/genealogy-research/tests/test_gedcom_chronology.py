@@ -103,6 +103,56 @@ class ChronologyTest(unittest.TestCase):
         self.assert_one(family(husb=[("DEAT", "1899")], marr="1900"), "MARR 1900", "after death")
         self.assertEqual(chronology(family(wife=[("BIRT", "1886")], marr="1900")), [])
 
+    def test_dual_and_julian_dates(self):
+        for died, event in (("11 FEB 1731/32", "1 MAR 1731"), ("1699/00", "1700"), ("@#DJULIAN@ 20 DEC 1900",
+                            "1 JAN 1901"), ("@#DJULIAN@ 1 MAR 1750", "11 MAR 1750")):
+            self.assertEqual(chronology(self.person(("DEAT", died), ("RESI", event))), [], died)
+        self.assert_one(self.person(("DEAT", "@#DJULIAN@ 1 MAR 1750"), ("RESI", "20 MAR 1750")), "after death")
+
+    def test_property_after_death(self):
+        self.assertEqual(chronology(self.person(("DEAT", "1900"), ("PROP", "1910"))), [])
+
+    def test_reversed_bounds(self):
+        self.assertEqual(chronology(self.person(("DEAT", "BET 1910 AND 1900"), ("RESI", "1905"))), [])
+
+    def test_other_ways_of_marking_a_non_birth_child(self):
+        parent, born = [("BIRT", "1895")], [("BIRT", "1900")]
+        for link in (["2 _MREL step"], ["1 ADOP"], ["1 ADOP", "2 FAMC @F@", "3 ADOP BOTH"]):
+            self.assertEqual(chronology(family(wife=parent, child=born, link=link)), [], link)
+        path = family(wife=parent, child=born, link=["2 PEDI adopted"])
+        with open(path, encoding="utf-8") as f:
+            text = f.read().replace("1 FAMC @F@\n", "1 FAMC @F@ \n")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+        self.assertEqual(chronology(path), [])
+        self.assert_one(family(wife=parent, child=born, link=["1 ADOP", "2 FAMC @OTHER@"]), "under 14")
+        self.assert_one(family(wife=parent, child=born, link=["2 PEDI birth", "1 ADOP"]), "under 14")
+
+    def test_child_listed_twice_warns_once(self):
+        path = tree(indi("W", [("BIRT", "1895")], ["1 FAMS @F@"]),
+                    ["0 @F@ FAM", "1 WIFE @W@", "1 CHIL @C@", "1 CHIL @C@"],
+                    indi("C", [("BIRT", "1900")], ["1 FAMC @F@"]))
+        self.assert_one(path, "under 14")
+
+    def test_sex_beats_the_family_slot(self):
+        born = [("BIRT", "1900")]
+        old = [("BIRT", "1840")]                  # 60: too old for a mother, not for a father
+        self.assertEqual(chronology(tree(indi("W", old, ["1 SEX M", "1 FAMS @F@"]),
+                                         ["0 @F@ FAM", "1 WIFE @W@", "1 CHIL @C@"],
+                                         indi("C", born, ["1 FAMC @F@"]))), [])
+        self.assert_one(tree(indi("H", old, ["1 SEX F", "1 FAMS @F@"]),
+                             ["0 @F@ FAM", "1 HUSB @H@", "1 CHIL @C@"],
+                             indi("C", born, ["1 FAMC @F@"])), "mother", "over 50")
+
+    def test_validate_prints_fifty_warnings_unless_asked(self):
+        path = self.person(("DEAT", "1900"), *[("RESI", "1910")] * 53)
+        for argv, shown in (([], 50), (["--all-warnings"], 53)):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                gp.main([path, "--validate", *argv])
+            self.assertEqual(out.getvalue().count("warning: "), shown)
+            self.assertEqual("... and 3 more (--all-warnings shows them)" in out.getvalue(), shown == 50)
+
     def test_warnings_do_not_block_or_change_the_tree(self):
         path = self.person(("BIRT", "1850"), ("DEAT", "1900"), ("OCCU", "1910"))
         findings = path + ".json"

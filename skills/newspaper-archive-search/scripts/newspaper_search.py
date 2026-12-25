@@ -291,28 +291,47 @@ def merge_hits(lists):
     return merged
 
 
-def write_results(hits, json_path=None, md_path=None, pending=""):
+def _is_stream(path):
+    """A pipe, device or /dev/stdout: it cannot be replaced or rewritten."""
+    return os.path.abspath(path).startswith(("/dev/", "/proc/")) or (
+        os.path.exists(path) and not os.path.isfile(path))
+
+
+def check_output(flag, path):
+    """Why path cannot be written, or None. Asked before searching, so a typo does not cost the whole run."""
+    if os.path.isdir(path):
+        why = "it is a directory"
+    elif _is_stream(path):
+        why = None if os.path.exists(path) and os.access(path, os.W_OK) else "not writable"
+    else:
+        folder = os.path.dirname(os.path.realpath(path))
+        why = (f"no such directory: {folder}" if not os.path.isdir(folder) else
+               None if os.access(folder, os.W_OK | os.X_OK) else f"directory not writable: {folder}")
+    return f"cannot write {flag} {path}: {why}" if why else None
+
+
+def write_results(hits, json_path=None, md_path=None, pending="", end=True):
     """pc.write_outputs through temp files, so an interrupted run never leaves half a file. pending says what is
     not done yet: the markdown file starts with it and OUT.jsonl.incomplete holds it until a complete write.
-    Returns the table without that note."""
-    final = [os.path.realpath(p) if p else None for p in (json_path, md_path)]
-    # a pipe or /dev/stdout cannot be replaced: written directly
-    tmp = [f"{p}.tmp" if p and (os.path.isfile(p) or not os.path.exists(p)) else p for p in final]
-    md = pc.write_outputs(hits, *tmp)
+    Streams are written only with end=True, once. Returns the table without that note."""
+    paths = [p if p and (end or not _is_stream(p)) else None for p in (json_path, md_path)]
+    final = [p if not p or _is_stream(p) else os.path.realpath(p) for p in paths]
+    tmp = [p if not p or _is_stream(p) else f"{p}.tmp" for p in final]
+    sys.stdout.flush()                 # so a table sent to /dev/stdout follows the lines already printed
+    md = pc.write_outputs(hits, tmp[0])
     note = f"INCOMPLETE: {pending}. Rows and numbers can still change; missing results are not \"no hits\"."
-    if pending and md_path:
+    if tmp[1]:
         with open(tmp[1], "w", encoding="utf-8") as f:
-            f.write(f"**{note}**\n\n{md}")
-    if json_path:                      # before the replace: never a partial file without its marker
-        marker = json_path + ".incomplete"
-        if pending and tmp[0] != final[0]:
-            with open(marker, "w", encoding="utf-8") as f:
-                f.write(note + "\n")
+            f.write(f"**{note}**\n\n{md}" if pending else md)
+    marker = json_path + ".incomplete" if json_path and not _is_stream(json_path) else None
+    if marker and pending:             # before the replace: never a partial file without its marker
+        with open(marker, "w", encoding="utf-8") as f:
+            f.write(note + "\n")
     for t, p in zip(tmp, final):
         if t != p:
             os.replace(t, p)
-    if json_path and not pending and os.path.exists(json_path + ".incomplete"):
-        os.remove(json_path + ".incomplete")
+    if marker and not pending and os.path.exists(marker):
+        os.remove(marker)
     return md
 
 
@@ -342,8 +361,32 @@ def search_portals(http, portals, queries_for, on_done, **kw):
         on_done(pid, hits, st)
 
 
-def _interrupt(signum, frame):
-    raise KeyboardInterrupt
+class Interrupt:
+    """SIGTERM / Ctrl-C handler raising KeyboardInterrupt. Inside `with` the signal waits for the block to end,
+    so results and their findings entry are saved together."""
+
+    def __init__(self):
+        self.held = self.got = False
+
+    def __call__(self, signum, frame):
+        if not self.held:
+            raise KeyboardInterrupt
+        self.got = True
+
+    def __enter__(self):
+        self.held = True
+
+    def __exit__(self, exc_type, *exc):
+        self.held = False
+        if self.got and not exc_type:
+            self.got = False
+            raise KeyboardInterrupt
+
+
+def privacy_note(recent):
+    if recent:
+        print(f"Privacy: {recent} hit(s) are from the last 100 years and may name living people. "
+              "Use only what concerns people known to be dead.")
 
 
 def explain(portals, queries_for):
@@ -454,6 +497,10 @@ def main(argv=None):
         explain(portals, queries_for)
         return 0
 
+    for flag, path in (("--md", a.md), ("--json", a.json), ("--findings", a.findings)):
+        why = path and check_output(flag, path)
+        if why:
+            ap.error(why)
     matcher = make_matcher(a.name, a.maiden, a.place, forms) if a.name else None
     shown = []          # (hit, path, level, snippets) of the texts fetched
     found, statuses, unsaved = {}, {}, []      # per portal, as they finish; findings entries not yet written
@@ -465,26 +512,32 @@ def main(argv=None):
         hits = merge_hits([found[pid] for pid in portals if pid in found])
         if matcher:
             hits = pc.sort_by_match(annotate(hits, matcher))     # name matches first; unmatched are kept
+        flag_recent(hits)
         return pc.sort_by_post_filter(hits)                      # then pass > unchecked > fail (stable)
 
-    def on_done(pid, portal_hits, st):
-        found[pid], statuses[pid] = portal_hits, st
-        print(f"{pid}: {st['msg']}", flush=True)
-        left = [p for p in portals if p not in found]
-        if a.json or a.md:
-            write_results(arranged(), a.json, a.md, pending=f"not finished: {', '.join(left)}" if left
-                          else "the run has not ended")
-        if a.findings:
-            unsaved.extend(pc.findings_log_entries({pid: st}, params, "newspaper_search.py", question=question))
-            try:
-                pc.append_findings(a.findings, unsaved)
-                unsaved.clear()
-            except (OSError, ValueError) as e:      # keep searching; the last write below reports it
-                print(f"warning: {a.findings} not written yet ({e})", file=sys.stderr)
+    stop = Interrupt()
 
-    old_term = None
+    def on_done(pid, portal_hits, st):
+        with stop:
+            found[pid], statuses[pid] = portal_hits, st
+            print(f"{pid}: {st['msg']}", flush=True)
+            left = [p for p in portals if p not in found]
+            if a.json or a.md:
+                write_results(arranged(), a.json, a.md, end=False,
+                              pending=f"not finished: {', '.join(left)}" if left else "the run has not ended")
+            if a.findings:
+                unsaved.extend(pc.findings_log_entries({pid: st}, params, "newspaper_search.py", question=question))
+                try:
+                    pc.append_findings(a.findings, unsaved)
+                    unsaved.clear()
+                except (OSError, ValueError) as e:      # keep searching; the last write below reports it
+                    print(f"warning: {a.findings} not written yet ({e})", file=sys.stderr)
+
+    old_handlers = {}
     if threading.current_thread() is threading.main_thread():
-        old_term = signal.signal(signal.SIGTERM, _interrupt)     # `timeout` and task stops send SIGTERM
+        for sig in (signal.SIGTERM, signal.SIGINT):       # `timeout` and task stops send SIGTERM
+            if signal.getsignal(sig) != signal.SIG_IGN:
+                old_handlers[sig] = signal.signal(sig, stop)
     try:
         with pc.make_http(a) as http:
             search_portals(http, portals, queries_for, on_done, years=years, place=a.place,
@@ -538,9 +591,7 @@ def main(argv=None):
             md = write_results(hits, a.json, a.md)
             print()
             print(md if hits else "No hits.")
-            if recent:
-                print(f"Privacy: {recent} hit(s) are from the last 100 years and may name living people. "
-                      "Use only what concerns people known to be dead.")
+            privacy_note(recent)
             for h, path, level, snips in shown:
                 n = hits.index(h) + 1
                 if path is None:
@@ -553,21 +604,26 @@ def main(argv=None):
                 for sn in snips:
                     print(f"   … {sn} …")
     except KeyboardInterrupt:
+        stop.held = True               # a second signal must not cut the saving short
         left = [p for p in portals if p not in found]
+        pending = f"not finished: {', '.join(left)}" if left else "the run has not ended"
         if a.findings:
             unsaved.extend(pc.log_entry(p, a.query or a.name or "", params, "not finished: run interrupted",
                                         "newspaper_search.py", question=question,
                                         next_step=f"rerun with --portals {p}") for p in left)
             pc.append_findings(a.findings, unsaved)
+        hits = arranged()
+        if hits:
+            print(pc.write_outputs(hits), flush=True)
+        privacy_note(flag_recent(hits))
+        if found and (a.json or a.md):
+            write_results(hits, a.json, a.md, pending=pending)
         kept = ", ".join(x for x in (a.md, a.json, a.findings) if x) or "the table above"
-        if arranged():
-            print(pc.write_outputs(arranged()), flush=True)
-        print(f"INTERRUPTED: {'not finished: ' + ', '.join(left) if left else 'all portals answered, run not ended'}"
-              f" (not \"no hits\"). Kept: {kept}", file=sys.stderr)
+        print(f"INTERRUPTED: {pending} (not \"no hits\"). Kept: {kept}", file=sys.stderr)
         return 130
     finally:
-        if old_term is not None:
-            signal.signal(signal.SIGTERM, old_term)
+        for sig, old in old_handlers.items():
+            signal.signal(sig, old)
     ran = [s for s in statuses.values() if s["state"] in ("ok", "none")]
     if a.findings:
         pc.append_findings(a.findings, unsaved)
