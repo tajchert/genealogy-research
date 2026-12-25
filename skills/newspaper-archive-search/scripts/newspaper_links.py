@@ -43,7 +43,7 @@ PORTALS = [
      DLIBRA.replace("{host}", "https://pbc.gda.pl")),
     ("lbc", "Lublin Digital Library", "pl,east", "ok (JS app)",
      DLIBRA.replace("{host}", "https://bc.wbp.lublin.pl")),
-    ("rcin", "RCIN (Polish research institutes)", "pl", "bot (Verifying Browser; browser)",
+    ("rcin", "RCIN (Polish research institutes)", "pl", "bot at times (Verifying Browser; browser)",
      DLIBRA.replace("{host}", "https://rcin.org.pl")),
     ("europeana", "Europeana newspapers", "pl,east,de,at,cz,fr,be,nl,balt", "ok (UI + open API)",
      "https://www.europeana.eu/en/search?query={q}&qf=collection%3Anewspaper"),

@@ -18,9 +18,9 @@ Checked Dec 2026. `text`: `--fetch-text` works.
 | `internet_archive` | api | its newspapers collection (Polish-American papers, Odsiecz, Chicago Tribune …), page level; open JSON full-text search, ~1-3 s; djvu.txt per volume | yes |
 | `belgicapress` | api | Belgian press 1800-1989; open POST endpoint, per-title hit counts only (no snippets/OCR) | - |
 | `trove` | key `TROVE_API_KEY` | Australian articles 1803-1995; v3 API needs a free key (401 without); parser untested live | yes |
-| `chronam` | api, walled | US press 1770-1963; Cloudflare challenge on loc.gov for scripts/headless browser -> WallError + manual URL | yes |
+| `chronam` | api, walled | US press 1770-1963; Cloudflare challenge on loc.gov for scripts/headless browser -> WallError + manual URL; parser untested live | yes |
 | `gallica` | api, walled | French press, issue level; Cloudflare block for scripts -> WallError + manual URL; SRU parser untested live | yes |
-| `delpher` | manual unless `--robots ignore` | Dutch press; open SRU (jsru.kb.nl), article-level OCR hits, ~1 s per call | yes |
+| `delpher` | manual unless `--robots ignore` | Dutch press; robots.txt closes the site to scripts; if ignored: open SRU (jsru.kb.nl), article-level OCR hits, ~1 s per call | yes |
 | `paperspast` | manual | New Zealand press 1839-1950; Incapsula challenge for scripts and headless browser -> manual link only | - |
 <!-- /table -->
 

@@ -40,15 +40,18 @@ PORTAL_TABLES = {
 # libraries with an open API and no adapter
 OPEN_APIS = "kronika mnk_zbiory mnw mzuk_slaskie wmm repo_amu repo_umk repo_ur repo_ukw pauart cbdu".split()
 CLOSED = re.compile(r"^robots\.txt closes the site \(checked \w+ \d{4}\): manual unless --robots ignore\. ")
+SHUT = "robots.txt closes the site to scripts; if ignored: "
 # "manual" in the needs column already says it
 BY_HAND = re.compile(r"[;,]? (?:open (?:it )?(?:yourself|in your own browser)|user opens it by hand|user only)(?=$|;)")
 CHECKED = re.compile(r"\bchecked ([A-Z][a-z]{2} \d{4}): ")
 
 
 def adapters(skill, kind):
-    """{id: PORTAL plus "text"}. A child process per skill: both skills name their module portal_common."""
+    """{id: PORTAL plus "text" and "file" (None for an entry of a shared table such as links.py)}; kind "" = all.
+    A child process per skill: every skill names its module portal_common."""
     code = ("import json, sys; sys.path.insert(0, sys.argv[1]); import portal_common as pc\n"
-            "print(json.dumps({i: {**m.PORTAL, 'text': hasattr(m, 'fetch_text')} for i, m in "
+            "print(json.dumps({i: {**m.PORTAL, 'text': hasattr(m, 'fetch_text'), "
+            "'file': getattr(m, '__file__', None)} for i, m in "
             "pc.load_portals(sys.argv[2]).items()}, default=sorted))")
     out = subprocess.run([sys.executable, "-c", code, f"{ROOT}/skills/{skill}/scripts", kind],
                          capture_output=True, text=True, check=True)
@@ -73,7 +76,8 @@ def access(p):
     return f"key `{p['key_env']}`" if p["needs"] == "key" else p["needs"]
 
 
-def portal_table(ps, with_url):
+def portal_table(ps, photo):
+    """photo: the manual URL as last column; photo_search.py has no --fetch-text."""
     dates = {p["id"]: m.group(1) for p in ps if (m := CHECKED.search(p["status"]))}
     missing = [p["id"] for p in ps if p["id"] not in dates]
     if missing:
@@ -81,15 +85,15 @@ def portal_table(ps, with_url):
     usual = collections.Counter(dates.values()).most_common(1)[0][0]
     rows = []
     for p in ps:
-        what = "; ".join(x for x in (p.get("about"), CHECKED.sub("", CLOSED.sub("", p["status"]))) if x)
-        if dates[p["id"]] != usual:
-            what += f" (checked {dates[p['id']]})"
+        what = "; ".join(x for x in (p.get("about"), CHECKED.sub("", CLOSED.sub(SHUT, p["status"]))) if x)
         if p["needs"] == "manual":
             what = BY_HAND.sub("", what)
-        link = [f"`{p['manual_url']}`"] if with_url else []
-        rows.append(row(f"`{p['id']}`", access(p), what, "yes" if p["text"] else "-", *link))
-    return (f"Checked {usual}. `text`: `--fetch-text` works.\n\n"
-            + table(("id", "needs", "what works", "text", *(["manual URL"] if with_url else [])), rows))
+        if dates[p["id"]] != usual:
+            what += f" (checked {dates[p['id']]})"
+        last = f"`{p['manual_url']}`" if photo else "yes" if p["text"] else "-"
+        rows.append(row(f"`{p['id']}`", access(p), what, last))
+    return (f"Checked {usual}." + ("" if photo else " `text`: `--fetch-text` works.") + "\n\n"
+            + table(("id", "needs", "what works", "manual URL" if photo else "text"), rows))
 
 
 def country_table(portals):
@@ -177,7 +181,7 @@ def build():
                              + ", ".join(wrong))
         for path, ids in PORTAL_TABLES.items():
             if path.startswith(skill):
-                put(path, "portals", portal_table([portals[i] for i in ids.split()], with_url=skill == PHOTO))
+                put(path, "portals", portal_table([portals[i] for i in ids.split()], photo=skill == PHOTO))
         if skill == NEWS:
             put(f"{NEWS}/references/portals-routing.md", "countries", country_table(portals))
     for name, body in library_tables().items():

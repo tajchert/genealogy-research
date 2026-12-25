@@ -14,7 +14,7 @@ part smoke smoke
 part tables python3 scripts/gen-tables.py --check
 part stores python3 scripts/check-stores.py
 part catalogue python3 skills/genealogy-research/scripts/record_sources.py --validate
-for d in skills/*/tests; do part "tests-$(basename "$(dirname "$d")")" python3 -m unittest discover -s "$d"; done
+for d in skills/*/tests scripts/tests; do part "tests-$(basename "$(dirname "$d")")" python3 -m unittest discover -s "$d"; done
 
 rc=0
 for i in "${!pids[@]}"; do

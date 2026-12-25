@@ -1,5 +1,7 @@
 import io
 import contextlib
+import importlib.util
+import os
 import unittest
 
 from harness import FIXTURES
@@ -98,6 +100,20 @@ class NewspaperSearchTest(unittest.TestCase):
                           "--limit", "3", "--portals", "polona", "--offline", FIXTURES, "--no-cache"])
         self.assertEqual(rc, 0)
         self.assertIn("polona", out.getvalue())
+
+
+class AdaptersListTest(unittest.TestCase):
+    def test_a_file_with_adapters_gives_one_portal_per_entry(self):
+        """links.py holds many portals in ADAPTERS; each is loaded under its own id and answers with its own link."""
+        portals = pc.load_portals("newspaper")
+        spec = importlib.util.spec_from_file_location("links", os.path.join(pc.HERE, "portals", "links.py"))
+        links = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(links)
+        for a in links.ADAPTERS:
+            self.assertEqual(portals[a.PORTAL["id"]].PORTAL, a.PORTAL)
+        with self.assertRaises(pc.WallError) as e:
+            portals["lehmann"].search(None, "Kowalski")
+        self.assertEqual(e.exception.url, "https://digital.wienbibliothek.at/search/quick?query=Kowalski")
 
 
 class RecentHitsTest(unittest.TestCase):

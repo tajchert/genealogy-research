@@ -118,8 +118,9 @@ periodicals and press 62,910, "Druki ulotne" 989, "Rękopisy" 122 (POST to
 Early printed books, maps and "dokumenty życia społecznego" gave 0 in full text: search those by metadata.
 
 ## Not automated
-- **RCIN** (rcin.org.pl): institutes of the Polish Academy of Sciences. Home page and OAI show a wall, robots.txt disallows
-  results. Use `fbc_index` with provider "Repozytorium Cyfrowe Instytutów Naukowych" (249,717, to March 2024), `ia_texts`, or a browser.
+- **RCIN** (rcin.org.pl): institutes of the Polish Academy of Sciences. No adapter of its own: `dlibra` asks it and
+  stops at the bot wall, which comes at times (home page and OAI, Dec 2026); robots.txt disallows results for `*`. Then use
+  `fbc_index` with provider "Repozytorium Cyfrowe Instytutów Naukowych" (249,717, to March 2024), `ia_texts`, or a browser.
 - **Czasopisma PAN** (journals.pan.pl): wall or timeout. FBC has 33,977 records (to December 2021); else a browser.
 - **BazHum** (bazhum.muzhp.pl): contents and PDFs of humanities journals. No API found, robots.txt disallows search results.
   User opens it and browses by journal; many of the same articles are in Biblioteka Nauki.

@@ -1,5 +1,6 @@
 """robots.txt policy in portal_common: explicit blocks only (our agent / Claude's user agents, or whole site)."""
 import os, sys, unittest, urllib.robotparser
+from unittest import mock
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 import portal_common as pc
 
@@ -51,6 +52,19 @@ class RobotsPolicy(unittest.TestCase):
                 self.assertEqual(bool(pc.skip_reason(Mod)), skipped, mode)
         finally:
             pc.ROBOTS_MODE = old
+
+    def test_dlibra_fulltext_skips_the_library_robots_closes(self):
+        """mbc.cyfrowemazowsze.pl is in its list; by default the request stops before it is sent."""
+        mod = pc.load_portals("newspaper")["dlibra_fulltext"]
+        lib = next(x for x in mod.LIBRARIES if x[2] == "mbc.cyfrowemazowsze.pl")
+        h = pc.Http(robots="explicit")
+        rp = urllib.robotparser.RobotFileParser()
+        rp.parse(["User-agent: *", "Disallow: /"])
+        h._robots[f"https://{lib[2]}"] = rp
+        with mock.patch.object(h._opener, "open", side_effect=AssertionError("request sent")) as sent:
+            with self.assertRaisesRegex(pc.WallError, "robots.txt"):
+                mod._ask_html(h, lib, "Kowalski", None, 10, [])
+        sent.assert_not_called()
 
     def test_cli_flag(self):
         import argparse

@@ -77,7 +77,8 @@ Portals without an adapter:
 | Portal | Route | Notes |
 |---|---|---|
 | FBC `fbc.pionier.net.pl` | Browser/User; index by script in `digital-library-search` | One search over the Polish digital libraries; browser check at times. |
-| Other dLibra libraries (RCIN, Zielona Góra, Szczecin, Academica …) | Script in `digital-library-search` | Same URL scheme everywhere (§3). |
+| RCIN `rcin.org.pl` | Script in `digital-library-search`, else Browser | Bot wall at times (seen Dec 2026): the script stops there; its other routes are `fbc_index` and `ia_texts`. |
+| Other dLibra libraries (Zielona Góra, Szczecin, Academica …) | Script in `digital-library-search` | Same URL scheme everywhere (§3). |
 | ZEFYS `zefys.staatsbibliothek-berlin.de` | Browser | Folded into the DDB newspaper portal: start there. |
 | Compact Memory (Frankfurt) | Browser/User | German-Jewish periodicals. |
 | RetroNews `retronews.fr` | Browser/User | Mostly paid; free search shows snippets. |
@@ -90,7 +91,8 @@ Portals without an adapter:
 - `nlr` tells which Russian titles and years exist, `nekrasovka` has the OCR text.
 - Papers Past itself is walled; `nz_digitalnz` has the same articles to 1945.
 - Old `web.nli.org.il/.../JPress` links are gone (410): use `jpress`.
-- MBC Małopolska `mbc.malopolska.pl`: use its own search box in a browser, scripts cannot reach it.
+- MBC Małopolska `mbc.malopolska.pl`: certificate expired 2026-12-22, so scripts cannot connect (checked Dec 2026). Use its own
+  search box in a browser, after the certificate warning.
 
 ## 3. Recipes (exact URLs)
 

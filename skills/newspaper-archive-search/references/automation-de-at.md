@@ -15,9 +15,9 @@ Checked Dec 2026. `text`: `--fetch-text` works.
 | id | needs | what works | text |
 |---|---|---|---|
 | `compgen_verlustlisten` | api | German army casualty lists 1914-19: name, place of origin, unit, status, page scan; plain GET HTML table, no wall, 0.1-0.2 s; German spellings only, no diacritics | yes |
-| `adressbuecher` | manual unless `--robots ignore` | transcribed city directories (Danzig, Breslau, Posen, Stettin, Königsberg, Berlin …): occupation, street, year, book page; plain GET HTML table, no wall, 0.2-0.3 s; ASCII names, German place names | yes |
+| `adressbuecher` | manual unless `--robots ignore` | transcribed city directories (Danzig, Breslau, Posen, Stettin, Königsberg, Berlin …): occupation, street, year, book page; robots.txt closes the site to scripts; if ignored: plain GET HTML table, no wall, 0.2-0.3 s; ASCII names, German place names | yes |
 | `digipress` | api | Bavarian and other German-language press 1500-1950, issue level; server-rendered HTML search + OCR snippets, ~0.9 s, no wall; no title filter | yes |
-| `lehmann` | manual | Vienna address books 1859-1942; proof-of-work 'Verifying your browser' page for scripts | - |
+| `lehmann` | manual | Vienna address books 1859-1942; proof-of-work 'Verifying your browser' page for scripts; manual URL untested | - |
 | `hungaricana` | manual | Hungarian press, yearbooks, address books; HTTP 403 for scripts, even the start page | - |
 <!-- /table -->
 

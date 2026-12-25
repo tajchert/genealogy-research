@@ -24,7 +24,8 @@ PORTAL = {
     "needs": "api", "key_env": None,
     "about": "US press 1770-1963",
     "walled": True,
-    "status": "checked Dec 2026: Cloudflare challenge on loc.gov for scripts/headless browser -> WallError + manual URL",
+    "status": "checked Dec 2026: Cloudflare challenge on loc.gov for scripts/headless browser -> WallError + manual URL; "
+              "parser untested live",
     "manual_url": "https://www.loc.gov/collections/chronicling-america/?q={q}",
     "syntax": {"or": "OR", "wildcard": None, "phrase": True, "max_terms": 4},
     # declared from the documentation only (walled, not proven live)

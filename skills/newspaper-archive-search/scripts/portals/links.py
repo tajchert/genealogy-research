@@ -173,7 +173,7 @@ DocReader("br_hemeroteca", "Hemeroteca Digital Brasileira (BN Brasil)", "br dias
 
 # The search URL was not seen working.
 Link("ch_enewspaperarchives", "e-newspaperarchives.ch (Switzerland)", "ch",
-     "checked Dec 2026: Cloudflare check for scripts and the automated browser; open it yourself",
+     "checked Dec 2026: Cloudflare check for scripts and the automated browser; open it yourself; manual URL not seen working",
      "https://www.e-newspaperarchives.ch/?a=q&txq={q}", "manual portal (Cloudflare security check)",
      safe="", quote_forms=True, place_text=True,
      about="Swiss press")
@@ -201,7 +201,8 @@ Link("gb_bna", "British Newspaper Archive (paid)", "gb ie",
 
 # Papers to about 1919. The search URL was not seen working.
 Link("gb_welsh", "Welsh Newspapers (National Library of Wales)", "gb",
-     "checked Dec 2026: Cloudflare check for scripts and the automated browser; free in your own browser",
+     "checked Dec 2026: Cloudflare check for scripts and the automated browser; free in your own browser; "
+     "manual URL not seen working",
      "https://newspapers.library.wales/search?query={q}", "manual portal (Cloudflare security check)",
      safe="", quote_forms=True, place_text=True,
      about="Welsh papers to about 1919")
@@ -229,7 +230,8 @@ Link("hungaricana", "Hungaricana Library (Hungary)", "hu sk ro rs ua at",
 
 # The search URL was not seen working.
 Link("is_timarit", "Timarit.is (Iceland, Faroes, Greenland)", "is",
-     "checked Dec 2026: Cloudflare security check for scripts and the automated browser; open it yourself",
+     "checked Dec 2026: Cloudflare security check for scripts and the automated browser; open it yourself; "
+     "manual URL not seen working",
      "https://timarit.is/?q={q}", "manual portal (Cloudflare security check)",
      safe="", quote_forms=True, place_text=True,
      about="Icelandic, Faroese and Greenlandic press")
@@ -243,7 +245,8 @@ Link("jpress", "JPress (National Library of Israel)", "il pl ua by lt",
 # The URL is the Visual Library's usual quick search, not testable behind the wall: if it opens the start page, type
 # the name into the box and pick "Lehmann" under the periodicals. One line per person: name, occupation, address.
 Lehmann("lehmann", "Lehmann Vienna address books (Wienbibliothek Digital)", "at cz hu pl",
-        "checked Dec 2026: proof-of-work 'Verifying your browser' page for scripts; open in your own browser",
+        "checked Dec 2026: proof-of-work 'Verifying your browser' page for scripts; open in your own browser; "
+        "manual URL untested",
         "https://digital.wienbibliothek.at/search/quick?query={q}", "manual portal (proof-of-work challenge)",
         param="query",
      about="Vienna address books 1859-1942")
@@ -276,7 +279,8 @@ Link("rusneb", "NEB / rusneb.ru (National Electronic Library)", "ru by ua pl",
 
 # Bunny Shield check (403). The search page address comes from a web search and was not opened.
 Link("tessmann", "Tessmann digital (South Tyrol newspapers)", "it at",
-     "checked Dec 2026: robots.txt bars Claude-SearchBot and scripts get a bot check; user opens it by hand",
+     "checked Dec 2026: robots.txt bars Claude-SearchBot and scripts get a bot check; user opens it by hand; "
+     "address not opened",
      "https://digital.tessmann.it/tessmannDigital/Zeitungsarchiv/Suche",
      "manual portal (bot check); type the query on the page",
      about="South Tyrol press")

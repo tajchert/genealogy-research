@@ -8,14 +8,14 @@ requests with Playwright, then replayed with `urllib`. `herder` is **manual unle
 to automated clients.
 
 <!-- table:portals -->
-Checked Dec 2026. `text`: `--fetch-text` works.
+Checked Dec 2026.
 
-| id | needs | what works | text | manual URL |
-|---|---|---|---|---|
-| `pastvu` | api | old views on a map; no text search; open JSON API ~1 s/call; geo search around a point, year filter, 30 per call | yes | `https://pastvu.com/?q={q}` |
-| `herder` | manual unless `--robots ignore` | Danzig, Prussia, Silesia, Pomerania, Posen, Baltic, Bohemia; plain HTML GET, ~0.3 s, 40 per page; fuzzy full text; no date filter | yes | `https://bildkatalog.herder-institut.de/bildkatalog/index/index?searchfield_parameter={q}` |
-| `ostpreussen` | api | East Prussia only; German historical names; two plain-HTTP AJAX calls (id search + record details), ~1 s each; year filter | yes | `https://www.bildarchiv-ostpreussen.de/suche/index.html.de?qp=searchtext%3D{q}` |
-| `wienmuseum` | api | Vienna and Austria-Hungary, CC0 flag; Meilisearch behind the site's public search key (read from its JS); ~0.2 s | yes | `https://sammlung.wienmuseum.at/suche/?fullText={q}&layout=NORMAL` |
+| id | needs | what works | manual URL |
+|---|---|---|---|
+| `pastvu` | api | old views on a map; no text search; open JSON API ~1 s/call; geo search around a point, year filter, 30 per call | `https://pastvu.com/?q={q}` |
+| `herder` | manual unless `--robots ignore` | Danzig, Prussia, Silesia, Pomerania, Posen, Baltic, Bohemia; robots.txt closes the site to scripts; if ignored: plain HTML GET, ~0.3 s, 40 per page; fuzzy full text; no date filter | `https://bildkatalog.herder-institut.de/bildkatalog/index/index?searchfield_parameter={q}` |
+| `ostpreussen` | api | East Prussia only; German historical names; two plain-HTTP AJAX calls (id search + record details), ~1 s each; year filter | `https://www.bildarchiv-ostpreussen.de/suche/index.html.de?qp=searchtext%3D{q}` |
+| `wienmuseum` | api | Vienna and Austria-Hungary, CC0 flag; Meilisearch behind the site's public search key (read from its JS); ~0.2 s | `https://sammlung.wienmuseum.at/suche/?fullText={q}&layout=NORMAL` |
 <!-- /table -->
 
 No CAPTCHA or login was met on the other three. Images belong to their sources: link and credit,

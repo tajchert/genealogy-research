@@ -27,14 +27,14 @@ Checked Dec 2026. `text`: `--fetch-text` works.
 | `se_kb` | api | Swedish dailies, link to the page image; open JSON search, public-domain papers before 1920 only | - |
 | `lu_bnl` | api | Luxembourg press, articles; open JSON search, server sometimes fails for minutes | - |
 | `dk_mediestream` | manual | Danish press, Der Nordschleswiger included; robots.txt closes the site to scripts; the URL works in a browser without login | - |
-| `is_timarit` | manual | Icelandic, Faroese and Greenlandic press; Cloudflare security check for scripts and the automated browser | - |
-| `ch_enewspaperarchives` | manual | Swiss press; Cloudflare check for scripts and the automated browser | - |
-| `gb_welsh` | manual | Welsh papers to about 1919; Cloudflare check for scripts and the automated browser; free in your own browser | - |
+| `is_timarit` | manual | Icelandic, Faroese and Greenlandic press; Cloudflare security check for scripts and the automated browser; manual URL not seen working | - |
+| `ch_enewspaperarchives` | manual | Swiss press; Cloudflare check for scripts and the automated browser; manual URL not seen working | - |
+| `gb_welsh` | manual | Welsh papers to about 1919; Cloudflare check for scripts and the automated browser; free in your own browser; manual URL not seen working | - |
 | `gb_bna` | manual | British and Irish press; security check for scripts; reading pages needs a paid account | - |
 | `lastampa` | api | La Stampa 1867-2006; scriptable GET, full-text OCR, free, no login | yes |
 | `digibis` | api | 5 Spanish regional libraries; scriptable GET, full-text OCR, free, no login | - |
 | `hephaestus` | api | Cypriot press, digitised collections only; public DSpace REST API; full-text indexing not verified | - |
-| `tessmann` | manual | South Tyrol press; robots.txt bars Claude-SearchBot and scripts get a bot check | - |
+| `tessmann` | manual | South Tyrol press; robots.txt bars Claude-SearchBot and scripts get a bot check; address not opened | - |
 | `hemeroteca_lisboa` | manual | Portuguese press; Cloudflare check for scripts; browse titles and years by hand | - |
 | `efimeris_nlg` | api | 7 Greek dailies 1883-1983; scriptable form POST, Greek words only, any-word match, no text in results | - |
 | `pretraziva` | api | Serbian press; open HTML search, full-text snippets and page text, 0.2-1 s | yes |
