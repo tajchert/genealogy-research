@@ -48,6 +48,6 @@ python3 scripts/photo_search.py --place Siedlce --offline tests/fixtures   # rep
 - One file in `scripts/portals/<id>.py` with a `PORTAL` dict and `search(http, query, *, years, place, limit)`.
 - Record a fixture: `photo_search.py --place X --portals <id> --record tests/fixtures`, then write
   `tests/test_<id>.py` against it with the same arguments.
-- Adapters shared with `newspaper-archive-search` (europeana, commons, fbc_dlibra, polona) must stay
-  byte-identical in both skills; run `scripts/check-shared.sh` after editing one.
+- `polona.py` is shared with the other two side skills and must stay byte-identical; the repo's
+  `scripts/check-shared.sh` checks it.
 - Update this table and the "checked" date whenever a portal is re-tested.
