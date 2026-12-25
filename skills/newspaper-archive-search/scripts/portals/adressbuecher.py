@@ -23,6 +23,7 @@ BASE = "https://adressbuecher.genealogy.net"
 PORTAL = {
     "id": "adressbuecher", "name": "CompGen Adressbücher (German city directories)", "kinds": ["newspaper"],
     "regions": ["de", "pl", "ru", "lt", "cz"], "needs": "api", "robots": "closed", "key_env": None,
+    "about": "transcribed city directories (Danzig, Breslau, Posen, Stettin, Königsberg, Berlin …): occupation, street, year, book page",
     "status": "robots.txt closes the site (checked Dec 2026): manual unless --robots ignore. checked Dec 2026: plain GET HTML table, no wall, 0.2-0.3 s; ASCII names, German place names",
     "manual_url": BASE + "/search?name={q}&givenName=&occupation=&placeName=&placeId=&address=&companyName=",
     "syntax": {"or": None, "wildcard": "*", "phrase": False, "max_terms": 2},

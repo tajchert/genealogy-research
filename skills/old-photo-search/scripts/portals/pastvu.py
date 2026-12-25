@@ -29,6 +29,7 @@ DETAIL_TOP = 8
 PORTAL = {
     "id": "pastvu", "name": "PastVu (geotagged historical photos, by coordinates)", "kinds": ["photo"],
     "regions": ["pl", "ru", "ua", "by", "lt", "lv", "ee", "world"], "needs": "api", "key_env": None,
+    "about": "old views on a map; no text search",
     "status": "checked Dec 2026: open JSON API ~1 s/call; geo search around a point, year filter, 30 per call",
     "manual_url": "https://pastvu.com/?q={q}",
     "syntax": {"or": None, "wildcard": None, "phrase": False, "max_terms": 1},

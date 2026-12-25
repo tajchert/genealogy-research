@@ -13,6 +13,7 @@ API = "https://api.europeana.eu/record/v2/search.json"
 PORTAL = {
     "id": "europeana", "name": "Europeana", "kinds": ["photo"],
     "regions": ["eu", "pl", "de", "at", "cz"], "needs": "api", "key_env": None,
+    "about": "images of European collections with rights label",
     "status": "checked Dec 2026: open JSON API, demo key api2demo works (EUROPEANA_API_KEY optional), ~1 s",
     "manual_url": "https://www.europeana.eu/en/search?query={q}&qf=TYPE%3AIMAGE",
     "syntax": {"or": "OR", "wildcard": "*", "phrase": True, "max_terms": 6},

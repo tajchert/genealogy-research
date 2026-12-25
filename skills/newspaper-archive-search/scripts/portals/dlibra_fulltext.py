@@ -51,6 +51,7 @@ DATE_FIELDS = {"dbc": "Date_range", "wbc": "CreationPublicationDate_range"}
 PORTAL = {
     "id": "dlibra_fulltext", "name": "dLibra libraries (JBC, ŚBC, PBC, UMCS, DBC, MBC, WBC, KPBC)",
     "kinds": ["newspaper"], "regions": ["pl"], "needs": "api", "key_env": None,
+    "about": "periodicals of 10 Polish libraries",
     "status": "checked Dec 2026: JBC/ŚBC/PBC/KPBC GraphQL open, 0.2-3 s (ŚBC slow at times); DBC/WBC/Podkarpacka "
               "HTML; WBC and DBC show a 'verifying browser' wall now and then; UMCS certificate expired; "
               "Mazowiecka closes robots.txt; MBC Małopolska is not dLibra-accessible (manual)",

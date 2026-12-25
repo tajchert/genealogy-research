@@ -82,6 +82,7 @@ API = "https://archive.org/services/search/beta/page_production/"
 PORTAL = {
     "id": "internet_archive", "name": "Internet Archive (full-text newspapers)", "kinds": ["newspaper"],
     "regions": ["us", "ca", "diaspora", "world"], "needs": "api", "key_env": None,
+    "about": "its newspapers collection (Polish-American papers, Odsiecz, Chicago Tribune …), page level",
     "status": "checked Dec 2026: open JSON full-text search, ~1-3 s; djvu.txt per volume",
     "manual_url": "https://archive.org/search?query={q}&sin=TXT&and%5B%5D=collection%3A%22newspapers%22",
     "syntax": {"or": None, "wildcard": "*", "phrase": True, "max_terms": 4},

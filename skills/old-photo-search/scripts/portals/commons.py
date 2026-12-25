@@ -17,6 +17,7 @@ WD = "https://www.wikidata.org/w/api.php"
 PORTAL = {
     "id": "commons", "name": "Wikimedia Commons (+ Wikidata place category)", "kinds": ["photo"],
     "regions": ["world"], "needs": "api", "key_env": None,
+    "about": "place category, then text search; many Bundesarchiv files",
     "status": "checked Dec 2026: open MediaWiki API, ~1 s per call, no key",
     "manual_url": "https://commons.wikimedia.org/w/index.php?search={q}&ns6=1",
     "syntax": {"or": "OR", "wildcard": "*", "phrase": True, "max_terms": 6},

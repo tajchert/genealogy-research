@@ -17,6 +17,7 @@ BASE = "https://bild.bundesarchiv.de"
 PORTAL = {
     "id": "bundesarchiv_bild", "name": "Bundesarchiv Bilddatenbank", "kinds": ["photo"],
     "regions": ["de", "pl", "eu"], "needs": "api", "key_env": None,
+    "about": "Weimar and 1939-45 Wehrmacht material",
     "status": "checked Dec 2026: plain HTML with embedded JSON, no wall, ~2 s; German-language queries work best",
     "manual_url": "https://bild.bundesarchiv.de/dba/de/search/?query={q}",
     "syntax": {"or": None, "wildcard": "*", "phrase": True, "max_terms": 4},

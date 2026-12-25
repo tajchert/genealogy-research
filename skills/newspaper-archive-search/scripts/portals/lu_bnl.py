@@ -20,6 +20,7 @@ API = BASE + "/api/viewer2/search"
 PORTAL = {
     "id": "lu_bnl", "name": "eluxemburgensia (Luxembourg)", "kinds": ["newspaper"],
     "regions": ["lu"], "needs": "api", "key_env": None,
+    "about": "Luxembourg press, articles",
     "status": "checked Dec 2026: open JSON search, server sometimes fails for minutes",
     "manual_url": "https://eluxemburgensia.lu/search?query={q}",
     "syntax": {"or": None, "wildcard": None, "phrase": True, "max_terms": 3},

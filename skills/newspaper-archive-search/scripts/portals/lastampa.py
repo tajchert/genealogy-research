@@ -26,6 +26,7 @@ PORTAL = {
     "regions": ["it"],
     "needs": "api",
     "key_env": None,
+    "about": "La Stampa 1867-2006",
     "status": "checked Dec 2026: scriptable GET, full-text OCR, free, no login",
     "manual_url": BASE + "?option=com_lastampa&task=search&mod=libera&Itemid=3&q_l=all&keywords={q}",
     "syntax": {"or": " OR ", "wildcard": "", "phrase": '"{}"', "max_terms": 12},

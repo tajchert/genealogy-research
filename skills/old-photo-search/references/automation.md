@@ -3,20 +3,29 @@
 Contents: table, how to run, walls, adding a portal.
 
 `scripts/photo_search.py` runs every adapter in `scripts/portals/` that allows automation. Everything else is
-a one-click link for the user. All statuses below: **checked Dec 2026**.
+a one-click link for the user.
 
-| id | needs | what works | observed speed | quirks | manual URL | checked |
-|---|---|---|---|---|---|---|
-| polona | api | JSON search, metadata, OCR text | ~1 s | huge; first hits are often prints | https://polona.pl/search/?query={q} | Dec 2026 |
-| europeana | api (demo key) | record API, `TYPE:IMAGE`, year filter, rights label | ~1 s | `api2demo` key is shared and rate-limited; set `EUROPEANA_API_KEY` for heavy use | https://www.europeana.eu/en/search?query={q}&qf=TYPE:IMAGE | Dec 2026 |
-| commons | api | Wikidata place to Commons category, then category and text search | ~1 s per call, 3-4 calls | years filtered client-side from file names and descriptions; many Bundesarchiv files | https://commons.wikimedia.org/w/index.php?search={q} | Dec 2026 |
-| fbc_dlibra | api | open Solr (`/index/select`): regional digital libraries, photos and postcards | <1 s | the FBC web UI sits behind a proof-of-work page (a wall); Polona records excluded as duplicates | https://fbc.pionier.net.pl/search#/results?q={q} | Dec 2026 |
-| nac | browser | szukajwarchiwach (NAC) scans search, Playwright headless | ~3 s page, ~10-20 s per query | curl gets an Incapsula page, a real browser passes without tricks; slow, retried 3 times; years filtered client-side | https://www.szukajwarchiwach.gov.pl/ | Dec 2026 |
-| fotopolska | api | POST `nowa/search.php`: places, streets, buildings with thumbnails | ~1 s | no date filter; hits are pages of a place, not single photos; Polish names | https://fotopolska.eu/nowa/search.php | Dec 2026 |
-| deutsche_fotothek | manual unless `--robots ignore` | nothing (robots.txt closes the site to automated clients) | n/a | free-text gallery page 25 per page; no date filter; German terms | https://www.deutschefotothek.de/gallery/freitext/{q} | Dec 2026 |
-| bundesarchiv_bild | api | HTML search with JSON in `data-image-info`, `yearfrom`/`yearto` | ~2 s | 24 per page; 1939-45 Wehrmacht and Weimar material; German queries; result link is a signature search | https://bild.bundesarchiv.de/dba/de/search/?query={q} | Dec 2026 |
-| ushmm | manual unless `--robots ignore` | nothing (robots.txt closes the search pages; only /search/catalog/ records are open) | n/a | facet URLs get HTTP 418; rights often restricted | https://collections.ushmm.org/search/?q={q} | Dec 2026 |
-| onb | manual | nothing | n/a | PictureMaxx JS session app, no stable URL, no API | https://onb.wg.picturemaxx.com/ | Dec 2026 |
+<!-- table:portals -->
+Checked Dec 2026. `text`: `--fetch-text` works.
+
+| id | needs | what works | text | manual URL |
+|---|---|---|---|---|
+| `polona` | api | open JSON API (metadata + full-text OCR search, page text), ~1 s per call | yes | `https://polona.pl/objects?searchLike={q}&copyright=false` |
+| `europeana` | api | images of European collections with rights label; open JSON API, demo key api2demo works (EUROPEANA_API_KEY optional), ~1 s | - | `https://www.europeana.eu/en/search?query={q}&qf=TYPE%3AIMAGE` |
+| `commons` | api | place category, then text search; many Bundesarchiv files; open MediaWiki API, ~1 s per call, no key | - | `https://commons.wikimedia.org/w/index.php?search={q}&ns6=1` |
+| `fbc_dlibra` | api | photos and postcards of regional digital libraries; open Solr JSON at /index/select, <1 s; the FBC UI itself shows a PoW wall | - | `https://fbc.pionier.net.pl/search#/results?q={q}` |
+| `nac` | browser | NAC photos in Szukaj w Archiwach; needs headless browser (curl gets an Incapsula page); no challenge on a normal load | - | `https://www.szukajwarchiwach.gov.pl/wyszukiwarka?_Result_keywords={q}&_Result_images=true` |
+| `fotopolska` | api | places, streets, buildings; a hit is the page of a place, not one photo; POST /nowa/search.php returns HTML, no wall, ~1 s; no date filter | - | `https://fotopolska.eu/Wyszukiwarka?slowo={q}&co=all` |
+| `deutsche_fotothek` | manual unless `--robots ignore` | Saxon photo library; server-rendered HTML, no wall, ~2 s; German terms | - | `https://www.deutschefotothek.de/gallery/freitext/{q}` |
+| `bundesarchiv_bild` | api | Weimar and 1939-45 Wehrmacht material; plain HTML with embedded JSON, no wall, ~2 s; German-language queries work best | - | `https://bild.bundesarchiv.de/dba/de/search/?query={q}` |
+| `ushmm` | manual unless `--robots ignore` | Holocaust museum photos, rights often restricted; plain HTML search works ~1-2 s; facet URLs get HTTP 418 (not used) | - | `https://collections.ushmm.org/search/?q={q}` |
+| `onb` | manual | Austrian National Library pictures; JS/session app, no stable URL or API | - | `https://onb.wg.picturemaxx.com/` |
+<!-- /table -->
+
+- Years are filtered on our side for `commons` (file names, descriptions) and `nac`; `fotopolska` and
+  `deutsche_fotothek` have no date filter. `nac` takes 10-20 s per query.
+- `api2demo` is shared and rate-limited; set `EUROPEANA_API_KEY` for heavy use.
+- `fbc_dlibra` leaves out Polona records (duplicates). `bundesarchiv_bild` links to a signature search.
 
 Not automated here (hand the user the link, see `sources-by-region.md`): WBC and the FBC UI (proof-of-work
 page), Ukrainian and Belarusian archives (login or CAPTCHA), Yad Vashem and Geni-style sites (terms),
@@ -50,4 +59,5 @@ python3 scripts/photo_search.py --place Siedlce --offline tests/fixtures   # rep
   `tests/test_<id>.py` against it with the same arguments.
 - `polona.py` is shared with the other two side skills and must stay byte-identical; the repo's
   `scripts/check-shared.sh` checks it.
-- Update this table and the "checked" date whenever a portal is re-tested.
+- After a re-test change `status` (with its "checked" date) in the `PORTAL` dict; in the repo, `scripts/gen-tables.py`
+  rewrites the table above from it.

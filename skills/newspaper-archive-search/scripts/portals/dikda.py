@@ -24,6 +24,7 @@ API = BASE + "/search/api/client/v7.0"
 PORTAL = {
     "id": "dikda", "name": "DIKDA (Slovak National Library)", "kinds": ["newspaper"],
     "regions": ["sk", "hu", "cz", "rs"], "needs": "api", "key_env": None,
+    "about": "Slovak press",
     "status": "checked Dec 2026: open Kramerius API, public-domain pages only, OCR highlights and page text, <1 s",
     "manual_url": BASE + "/search?q={q}&accessibility=public",
     "syntax": {"or": "OR", "wildcard": "*", "phrase": True, "max_terms": 4},

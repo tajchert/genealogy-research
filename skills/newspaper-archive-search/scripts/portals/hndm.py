@@ -26,6 +26,7 @@ SEARCH = BASE + "/busqueda/avanzada/"
 PORTAL = {
     "id": "hndm", "name": "Hemeroteca Nacional Digital de México", "kinds": ["newspaper"],
     "regions": ["mx"], "needs": "api", "key_env": None,
+    "about": "Mexican press",
     "status": "checked Dec 2026: open advanced-search GET, OCR full text, page hits without snippets, 2-10 s",
     "manual_url": SEARCH + "?buscarEn=ocr&palabrasBuscar=1&palabrasTexto={q}&filtros=titulo%3A*&buscarPor=4"
                            "&offset=0&max=20",

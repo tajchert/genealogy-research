@@ -21,6 +21,7 @@ API = "https://api.lib.utah.edu/udn/v1/docs/"
 PORTAL = {
     "id": "udn", "name": "Utah Digital Newspapers", "kinds": ["newspaper"], "regions": ["us-ut"],
     "needs": "api", "key_env": None,
+    "about": "Utah press, pages and articles",
     "status": "checked Dec 2026: open JSON API with OCR text; dates by bisection; manual URL not seen working",
     "manual_url": "https://newspapers.lib.utah.edu/search?q={q}",
     "syntax": {"or": "OR", "wildcard": "*", "phrase": True, "max_terms": 8},

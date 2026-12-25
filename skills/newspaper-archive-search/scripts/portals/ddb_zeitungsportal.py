@@ -25,6 +25,7 @@ SOLR = "https://api.deutsche-digitale-bibliothek.de/search/index/newspaper-issue
 PORTAL = {
     "id": "ddb_zeitungsportal", "name": "Deutsches Zeitungsportal (DDB)", "kinds": ["newspaper"],
     "regions": ["de", "at", "pl-west", "cz"], "needs": "api", "key_env": "DDB_API_KEY",
+    "about": "German-language press, page level with highlights",
     "status": "checked Dec 2026: Solr index open without key (site itself is behind Anubis, not used)",
     "manual_url": "https://www.deutsche-digitale-bibliothek.de/search/newspaper?query={q}",
     "syntax": {"or": "OR", "wildcard": "*", "phrase": True, "max_terms": 6},

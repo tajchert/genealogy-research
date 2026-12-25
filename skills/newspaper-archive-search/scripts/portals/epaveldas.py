@@ -28,6 +28,7 @@ ADV_API = "https://www.epaveldas.lt/vepis-api/internal/advancedSearch"
 PORTAL = {
     "id": "epaveldas", "name": "ePaveldas (Lithuania)", "kinds": ["newspaper"],
     "regions": ["lt", "pl", "by"], "needs": "api", "key_env": None,
+    "about": "Lithuanian issues, books, archive files",
     "status": "checked Dec 2026: open JSON API (full-text flag), 0.1-15 s, no OCR snippet; ekultura.lt successor blocks scripts",
     "manual_url": "https://www.epaveldas.lt/search?query={q}",
     "syntax": {"or": "OR", "wildcard": None, "phrase": True, "max_terms": 3},

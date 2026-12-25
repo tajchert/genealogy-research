@@ -1,6 +1,6 @@
-"""Europeana Newspapers — full-text (OCR) search across ~25 national libraries' newspaper collections.
+"""Europeana Newspapers — full-text (OCR) search across national libraries' newspaper collections.
 
-Not the same as the generic `europeana` metadata adapter. Full text lives on a separate host
+The photo skill's `europeana` adapter searches metadata only. Full text lives on a separate host
 (newspapers.eanadev.org, same API shape as api.europeana.eu, profile=hits returns OCR selectors with
 prefix / exact / suffix context). Demo key `api2demo` works (rate-limited); set EUROPEANA_API_KEY to use
 your own free key. One hit = one issue (or page) with the matched OCR context; the hit's `url` is the
@@ -29,6 +29,7 @@ PORTAL = {
     "id": "europeana_news", "name": "Europeana Newspapers (full text)", "kinds": ["newspaper"],
     "regions": ["eu", "at", "de", "lv", "ee", "fi", "pl", "cz", "nl", "fr"], "needs": "api",
     "key_env": "EUROPEANA_API_KEY",
+    "about": "national libraries of Europe (Austria, Netherlands, Latvia, Estonia, Finland …), issue level",
     "status": "checked Dec 2026: open API with demo key api2demo; OCR hit contexts via profile=hits",
     "manual_url": "https://www.europeana.eu/en/search?query={q}&qf=collection%3Anewspaper&api=fulltext",
     "syntax": {"or": "OR", "wildcard": "*", "phrase": True, "max_terms": 4},

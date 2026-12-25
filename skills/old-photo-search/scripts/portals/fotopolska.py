@@ -16,6 +16,7 @@ BASE = "https://fotopolska.eu"
 PORTAL = {
     "id": "fotopolska", "name": "Fotopolska.eu (places, streets, buildings with photo galleries)",
     "kinds": ["photo"], "regions": ["pl"], "needs": "api", "key_env": None,
+    "about": "places, streets, buildings; a hit is the page of a place, not one photo",
     "status": "checked Dec 2026: POST /nowa/search.php returns HTML, no wall, ~1 s; no date filter",
     "manual_url": "https://fotopolska.eu/Wyszukiwarka?slowo={q}&co=all",
     "syntax": {"or": None, "wildcard": None, "phrase": False, "max_terms": 3},

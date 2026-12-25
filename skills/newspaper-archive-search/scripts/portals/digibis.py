@@ -37,6 +37,7 @@ PORTAL = {
     "regions": ["es"],
     "needs": "api",
     "key_env": None,
+    "about": "5 Spanish regional libraries",
     "status": "checked Dec 2026: scriptable GET, full-text OCR, free, no login",
     "manual_url": HOSTS["galiciana"][0] + "/consulta/resultados_ocr.do?general_ocr=on&busq_general={q}",
     "syntax": {"or": "", "wildcard": "*", "phrase": '"{}"', "max_terms": 8},

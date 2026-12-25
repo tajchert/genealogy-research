@@ -3,23 +3,26 @@
 All checked Dec 2026 from one machine (Poland, plain Python `urllib`, polite 1 s pacing). Run with
 `scripts/newspaper_search.py --name "Jan Kowalski" --years 1900-1939 --portals <id,id> --fetch-text 3`.
 `--fetch-text N` saves the OCR of the top N hits to `texts/<portal>_<n>.txt` and prints the context.
-Portal ids: `chronam europeana_news ddb_zeitungsportal gallica delpher (manual) trove paperspast belgicapress internet_archive`.
 
 Contents: status table, per-portal notes, walls, what to do when a portal is walled.
 
 ## Status table
 
-| id | needs | what works | observed speed | fetch_text | manual URL |
-|---|---|---|---|---|---|
-| delpher | manual unless `--robots ignore` | nothing: robots.txt closes `jsru.kb.nl` and `resolver.kb.nl` to automated clients (checked Dec 2026); Dutch press still reachable via `europeana_news` | n/a | no | delpher.nl/nl/kranten/results?query=… |
-| ddb_zeitungsportal | api (key optional) | German-language press, page-level OCR hits with highlights | ~0.2 s | yes, full page OCR | deutsche-digitale-bibliothek.de/search/newspaper?query=… |
-| europeana_news | api (demo key) | OCR hits across ~25 national libraries (ANNO, Delpher, Latvia, Estonia, Finland …), issue level | ~1-2 s | contexts only | europeana.eu/en/search?query=…&qf=collection:newspaper&api=fulltext |
-| internet_archive | api | OCR page hits in the `newspapers` collection (Polish-American, Odsiecz, Chicago Tribune …) | ~1-3 s | yes, text around the match | archive.org/search?query=…&sin=TXT |
-| belgicapress | api | Belgian press 1800-1989; counts per newspaper title only | ~0.5 s | no | belgicapress.be/pressshow.php?adv=0&all_q=… |
-| trove | key `TROVE_API_KEY` | AU newspaper articles 1803-1995 (parser untested live) | n/a | yes (articletext) | trove.nla.gov.au/search/category/newspapers?keyword=… |
-| chronam | api, but WALLED | US press 1770-1963 (loc.gov JSON; parser untested live) | n/a | yes (ocr.txt) | loc.gov/collections/chronicling-america/?q=… |
-| gallica | api, but WALLED | FR press, SRU issue search + `texteBrut` OCR (parser untested live) | n/a | yes (texteBrut) | gallica.bnf.fr/services/engine/search/sru?… |
-| paperspast | manual | NZ press 1839-1950 — Incapsula challenge | n/a | no | paperspast.natlib.govt.nz/newspapers?query=… |
+<!-- table:portals -->
+Checked Dec 2026. `text`: `--fetch-text` works.
+
+| id | needs | what works | text |
+|---|---|---|---|
+| `ddb_zeitungsportal` | api | German-language press, page level with highlights; Solr index open without key (site itself is behind Anubis, not used) | yes |
+| `europeana_news` | api | national libraries of Europe (Austria, Netherlands, Latvia, Estonia, Finland …), issue level; open API with demo key api2demo; OCR hit contexts via profile=hits | yes |
+| `internet_archive` | api | its newspapers collection (Polish-American papers, Odsiecz, Chicago Tribune …), page level; open JSON full-text search, ~1-3 s; djvu.txt per volume | yes |
+| `belgicapress` | api | Belgian press 1800-1989; open POST endpoint, per-title hit counts only (no snippets/OCR) | - |
+| `trove` | key `TROVE_API_KEY` | Australian articles 1803-1995; v3 API needs a free key (401 without); parser untested live | yes |
+| `chronam` | api, walled | US press 1770-1963; Cloudflare challenge on loc.gov for scripts/headless browser -> WallError + manual URL | yes |
+| `gallica` | api, walled | French press, issue level; Cloudflare block for scripts -> WallError + manual URL; SRU parser untested live | yes |
+| `delpher` | manual unless `--robots ignore` | Dutch press; open SRU (jsru.kb.nl), article-level OCR hits, ~1 s per call | yes |
+| `paperspast` | manual | New Zealand press 1839-1950; Incapsula challenge for scripts and headless browser -> manual link only | - |
+<!-- /table -->
 
 ## Per-portal notes
 
@@ -35,7 +38,7 @@ The Solr index (`api.deutsche-digitale-bibliothek.de/search/index/newspaper-issu
 Solr syntax works (`OR`, `"phrases"`, `Kowalsk*`). Fraktur OCR is noisy: try `Kowalsky`, `Kowalskl`, `Kowalsfi`.
 Item link `…/newspaper/item/<issueId>?issuepage=<n>`.
 
-**europeana_news** — NOT the generic `europeana` metadata adapter. Full text is served by
+**europeana_news** — full text of the national libraries' papers (the photo skill's `europeana` searches metadata only), served by
 `newspapers.eanadev.org/api/v2/search.json` with `profile=hits` (selectors prefix/exact/suffix). Demo key
 `api2demo` works; `EUROPEANA_API_KEY` overrides it. The host has no usable date field (`qf=YEAR:` matches
 nothing), so with `--years` the adapter over-fetches 100 and filters on the date in the title.
@@ -64,7 +67,7 @@ Dziennik Związkowy; for those, `internet_archive` is the working fallback today
 **gallica** — see Walls. SRU query is `(gallica all "Jan Kowalski") and dc.type all "fascicule"`; hits are issues,
 the OCR comes from `<ark>.texteBrut`.
 
-**paperspast** — manual only; DigitalNZ API (free key) indexes Papers Past and could replace it later.
+**paperspast** — manual only; `nz_digitalnz` searches its articles to 1945 by script (`automation-world.md`).
 
 ## Walls met (Dec 2026)
 

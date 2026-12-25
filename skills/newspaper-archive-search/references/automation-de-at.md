@@ -2,7 +2,6 @@
 
 All checked Dec 2026 from one machine (Poland, plain Python `urllib`, 1 s pacing). Run with
 `scripts/newspaper_search.py --name "Adolf Wróbel" --place Kattowitz --portals <id> --fetch-text 2`.
-Portal ids: `compgen_verlustlisten adressbuecher (manual) digipress lehmann hungaricana` (+ `anno --title Verlustliste`).
 Hits from the two CompGen name indexes have `kind: list-entry` with the fields in `extra`
 (name, place, regiment, list, status, year, page, gov_id).
 
@@ -10,14 +9,17 @@ Contents: status table, per-portal notes, German place names (`--place-forms`), 
 
 ## Status table
 
-| id | needs | what works | speed | fetch_text | manual URL |
-|---|---|---|---|---|---|
-| compgen_verlustlisten | api | German army casualty lists 1914-19 (Prussian and other state lists): name, place of origin, unit, status, page + scan | ~0.15 s | yes (entry page + scan link) | des.genealogy.net/eingabe-verlustlisten/search/index?lastname=… |
-| adressbuecher | manual unless `--robots ignore` | nothing: robots.txt (`Disallow: /` for `*`, checked Dec 2026) closes the site to automated clients. Content: transcribed city directories (Danzig, Breslau, Posen, Stettin, Königsberg, Berlin …) with occupation, street, year, book page | n/a | no | adressbuecher.genealogy.net/search?name=… |
-| digipress | api | BSB full-text press 1500-1950, OCR snippets with highlights, issue level | ~0.9 s | snippets only | digipress.digitale-sammlungen.de/search/extended?content=… |
-| lehmann | manual | Vienna address books 1859-1942 (Wienbibliothek Digital): proof-of-work wall | n/a | no | digital.wienbibliothek.at/search/quick?query=… (untested) |
-| hungaricana | manual | Hungarian press, yearbooks, address books: HTTP 403 for scripts | n/a | no | library.hungaricana.hu/hu/search/results/?query=… (untested) |
-| anno `--title Verlustliste` | api | Austro-Hungarian loss lists 1914-19 (Galicia, Bukovina, Hungary: all of the Habsburg army) | ~0.3 s | yes (snippets) | anno.onb.ac.at/anno-suche |
+<!-- table:portals -->
+Checked Dec 2026. `text`: `--fetch-text` works.
+
+| id | needs | what works | text |
+|---|---|---|---|
+| `compgen_verlustlisten` | api | German army casualty lists 1914-19: name, place of origin, unit, status, page scan; plain GET HTML table, no wall, 0.1-0.2 s; German spellings only, no diacritics | yes |
+| `adressbuecher` | manual unless `--robots ignore` | transcribed city directories (Danzig, Breslau, Posen, Stettin, Königsberg, Berlin …): occupation, street, year, book page; plain GET HTML table, no wall, 0.2-0.3 s; ASCII names, German place names | yes |
+| `digipress` | api | Bavarian and other German-language press 1500-1950, issue level; server-rendered HTML search + OCR snippets, ~0.9 s, no wall; no title filter | yes |
+| `lehmann` | manual | Vienna address books 1859-1942; proof-of-work 'Verifying your browser' page for scripts | - |
+| `hungaricana` | manual | Hungarian press, yearbooks, address books; HTTP 403 for scripts, even the start page | - |
+<!-- /table -->
 
 ## Which source for which question
 
@@ -50,7 +52,7 @@ facts from the earlier live check: names fold to ASCII (`Wrobel`, not `Wróbel`)
 exact printed word, no date field (the year is on every row), 50 rows per page; an entry page gives book, page and
 scan. The entry page has an error-report form with a captcha: tell the user not to touch it.
 
-**digipress** — the same Anubis note applies. `/search/extended?content=…` takes Lucene text: `"phrase"`, `AND`, `OR`,
+**digipress** — `/search/extended?content=…` takes Lucene text: `"phrase"`, `AND`, `OR`,
 `NOT`, `( )`, `Siedl*`, `"a b"~5`, plus `place` (place of publication), a full from/until date and
 `sort=chroasc|chrodesc`. Always send both ends of a date range (a from alone is read as that single year). Proved with
 "Siedlce": 1 560 hits; phrase "Siedlce Lublin" 6; AND 530; NOT Lublin 1 030; ~5 106; 1914-18 19; 20-30 Nov 1864 7.

@@ -21,6 +21,7 @@ BASE = "https://www.bildarchiv-ostpreussen.de"
 PORTAL = {
     "id": "ostpreussen", "name": "Bildarchiv Ostpreußen (East Prussia, ~100k images)", "kinds": ["photo"],
     "regions": ["de", "ru", "pl", "lt"], "needs": "api", "key_env": None,
+    "about": "East Prussia only; German historical names",
     "status": "checked Dec 2026: two plain-HTTP AJAX calls (id search + record details), ~1 s each; year filter",
     "manual_url": "https://www.bildarchiv-ostpreussen.de/suche/index.html.de?qp=searchtext%3D{q}",
     "syntax": {"or": None, "wildcard": None, "phrase": False, "max_terms": 3},

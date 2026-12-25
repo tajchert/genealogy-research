@@ -20,6 +20,7 @@ BASE = "http://www.moldavica.bnrm.md/biblielmo"
 PORTAL = {
     "id": "moldavica", "name": "Moldavica periodicals (National Library of Moldova)", "kinds": ["newspaper"],
     "regions": ["md", "ro"], "needs": "api", "key_env": None,
+    "about": "Moldovan and Bessarabian titles",
     "status": "checked Dec 2026: open full-text search over old periodicals, issue-level hits without snippets",
     "manual_url": BASE + "?site=localhost&a=q&c=periodice&q={q}&t=0&l=en&w=utf-8",
     "syntax": {"or": "OR", "wildcard": None, "phrase": False, "max_terms": 4},

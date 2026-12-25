@@ -24,6 +24,7 @@ PORTAL = {
     "regions": ["cy"],
     "needs": "api",
     "key_env": None,
+    "about": "Cypriot press, digitised collections only",
     "status": "checked Dec 2026: public DSpace REST API; full-text indexing not verified",
     "manual_url": BASE + "/search?query={q}",
     "syntax": {"or": "", "wildcard": "", "phrase": '"{}"', "max_terms": 8},

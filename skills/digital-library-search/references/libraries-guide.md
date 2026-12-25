@@ -3,7 +3,7 @@
 Contents: 1 How to choose, 2 Libraries by region, 3 Document types and how to find them, 4 Limits and walls,
 5 Moved addresses, 6 Closed or unreachable libraries, 7 Open APIs without an adapter.
 
-The tables come from `assets/libraries.json` (212 rows, checked Dec 2026). For the current state run
+The tables come from `assets/libraries.json` (checked Dec 2026). For the current state run
 `library_search.py check`, for rows of little use for genealogy `library_search.py libraries`,
 for those no script searches `libraries --by-hand`.
 
@@ -28,11 +28,12 @@ ask. What scripts can do is read its descriptions in the union index:
 
 ## 2. Libraries by region
 
+<!-- table:libraries -->
 ### Nationwide
 
 | Library (id) | Use | Access | Holds | Address |
 |---|---|---|---|---|
-| Archiwum Główne Akt Dawnych w Warszawie (`agad`) | 3 | by hand | Crown Metrica scans and scanned parish and civil registers from the former eastern lands (Greek Catholic, Evangelical, Jewish, Roman Catholic Lwow archdiocese, Orthodox, roughly 1604-1945), plus place indexes, nobility and Jewish community lists. | http://agad.gov.pl/?page_id=2216 |
+| Archiwum Główne Akt Dawnych w Warszawie (`agad`) | 3 | by hand | Crown Metrica scans and scanned parish and civil registers from the former eastern lands (Greek Catholic, Evangelical, Jewish, Roman Catholic Lwow archdiocese, Orthodox, roughly 1604-1945), plus place indexes, nobility and Jewish community lists. | http://agad.gov.pl/?page_id=2216 |
 | Biblioteka Cyfrowa Polskiego Towarzystwa Heraldycznego (`bc_pther`) | 3 | by hand | Heraldic society's digital library: a static page with about 154 PDF/DjVu links to publications, made with PTH and TMH. | http://pther.org/PDF/biblioteka.html |
 | Cyfrowe Archiwum Tradycji Lokalnej (`catl`) | 3 | script | Local tradition digital archives collected through the KARTA Centre programme (1362 objects, including parish indexes). | https://dlibra.karta.org.pl/catl/dlibra |
 | e-biblioteka Uniwersytetu Warszawskiego (`crispa`) | 3 | script (`crispa`) | University of Warsaw digital library with OCR text of its digitised collection. | https://crispa.uw.edu.pl/ |
@@ -93,8 +94,8 @@ ask. What scripts can do is read its descriptions in the union index:
 
 | Library (id) | Use | Access | Holds | Address |
 |---|---|---|---|---|
-| Zielonogórska Biblioteka Cyfrowa (`zielonogorska_bc`) | 2 | script; bot wall at times | Zielona Gora library; latest additions include many 17th-century German prints. | https://zbc.uz.zgora.pl |
 | Gorzowska Biblioteka Cyfrowa (`gorzow`) | 2 | script | Postcards (most of it), photos, posters, maps and Polish and German periodicals on Gorzów and its region (FBC: 4889 objects). | https://dlibra.wimbp.gorzow.pl/dlibra |
+| Zielonogórska Biblioteka Cyfrowa (`zielonogorska_bc`) | 2 | script; bot wall at times | Zielona Gora library; latest additions include many 17th-century German prints. | https://zbc.uz.zgora.pl |
 
 ### małopolskie
 
@@ -116,8 +117,8 @@ ask. What scripts can do is read its descriptions in the union index:
 | Radomska Biblioteka Cyfrowa (`radomska_bc`) | 3 | script | Radom press (Dziennik Radomski 1944-45), gazettes, telephone books, school chronicles, Radom State Archive collection. | https://bc.radom.pl |
 | Płocka Biblioteka Cyfrowa (`plocka_bc`) | 2 | script | Plock: Korespondent Plocki, 1872 governorate service list, parish church descriptions, Smolenski and Maciesza legacies, old prints. | http://www.tnp.org.pl/biblioteka |
 | Biblioteka Cyfrowa Politechniki Warszawskiej (`pw`) | 2 | script | Warsaw address guides of the 1860s-70s, address book of Polytechnic alumni, technical journals, strike bulletins. | https://bcpw.bg.pw.edu.pl |
+| Biblioteka Cyfrowa Uniwersytetu w Siedlcach (`uws_siedlce`) | 2 | by hand | Repository of the Siedlce university library (formerly UPH): old law gazettes, books, regimental histories, émigré and other periodicals (FBC: 1464 objects). | https://bc.uws.edu.pl/ |
 | Cyfrowe Archiwum Woli (`wolskie_regionalia`) | 2 | script | Social digital archive of Warsaw's Wola district, run by the Wola public library. | https://wolskieregionalia.bpwola.waw.pl/dlibra |
-| Biblioteka Cyfrowa Uniwersytetu w Siedlcach (`uws_siedlce`) | 2 | by hand | Siedlce university library (formerly UPH): old law gazettes, books, regimental histories, émigré and other periodicals. | https://bc.uws.edu.pl/ |
 
 ### opolskie
 
@@ -194,6 +195,7 @@ ask. What scripts can do is read its descriptions in the union index:
 |---|---|---|---|---|
 | Zachodniopomorska Biblioteka Cyfrowa Pomerania (`pomerania_szczecin`) | 3 | script | Pomeranian periodicals to 1945, German parish-register duplicates (1820s-1840s), Kurier Szczecinski, local legislation. | https://zbc.ksiaznica.szczecin.pl |
 | Archiwum Państwowe w Szczecinie (`ap_szczecin`) | 2 | by hand | Page of the State Archive in Szczecin that only points to its digitised materials on szukajwarchiwach.gov.pl. | https://www.szczecin.ap.gov.pl/pl/materialy-zdigitalizowane |
+<!-- /table -->
 
 ## 3. Document types and how to find them
 
@@ -239,6 +241,7 @@ The last column is what such publications usually contain, not a promise about a
 
 ## 5. Moved addresses
 
+<!-- table:moved -->
 | Id | Old address | Now |
 |---|---|---|
 | `arsenal_zamosc` | https://muzeumarsenal.pl/katalog/index.html | https://muzeumarsenal.pl/zbiory/ |
@@ -260,11 +263,13 @@ The last column is what such publications usually contain, not a promise about a
 | `tarnowska` | https://www.omnia.ie/ | https://dlibra.biblioteka.tarnow.pl/dlibra |
 | `wolskie_regionalia` | http://www.przewodnik.wola.waw.pl/page/1524,cyfrowe-archiwum-woli.html | https://wolskieregionalia.bpwola.waw.pl/dlibra |
 | `zbiory_spoleczne` | https://osa.archiwa.org/ | https://zbioryspoleczne.pl/ |
+<!-- /table -->
 
 ## 6. Closed or unreachable libraries
 
 Their descriptions may still be in FBC (`--portals fbc_index`), with links that may no longer open.
 
+<!-- table:gone -->
 | Id | Library | Old address | What happened |
 |---|---|---|---|
 | `chbc` | Chełmska Biblioteka Cyfrowa | http://cyfrowa.chbp.chelm.pl/dlibra | not reachable. cyfrowa.chbp.chelm.pl, chbp.chelm.pl and chbp.pl do not resolve (also via 8.8.8.8). cyfrowa.bpchelm.pl is a different (pedagogical) library. Try FBC records. |
@@ -284,13 +289,15 @@ Their descriptions may still be in FBC (`--portals fbc_index`), with links that 
 | `ap_olsztyn_baza` | Archiwum Państwowe w Olsztynie | http://olsztyn.ap.gov.pl/baza/szukaj.php | now in `szukajwarchiwach` (https://www.szukajwarchiwach.gov.pl/) |
 | `ap_przemysl_skany` | Archiwum Państwowe w Przemyślu | http://www.przemysl.ap.gov.pl/skany/ | now in `szukajwarchiwach` (https://www.szukajwarchiwach.gov.pl/) |
 | `archiwum_osieckiej` | Publiczne Archiwum Cyfrowe Agnieszki Osieckiej | http://archiwumagnieszkiosieckiej.pl/ | now in `polona` (https://polona.pl/) |
-| `zcdn` | Biblioteka Cyfrowa Zachodniopomorskiego Centrum Doskonalenia Nauczycieli | http://bc.zcdn.edu.pl:8080/dlibra | now in `pomerania_szczecin` (https://zbc.ksiaznica.szczecin.pl) |
+| `morska` | Morska Biblioteka Cyfrowa | http://mbc.fundacjamorska.org | now in `sbc` (https://sbc.org.pl/dlibra) |
+<!-- /table -->
 
 ## 7. Open APIs without an adapter
 
 They answered scripts in Dec 2026. One request a second; `Kowalski` stands for the query. KRONIK@ needs the header
 `Accept: application/json`; `cbdu` is OAI-PMH, which lists records and does not search.
 
+<!-- table:apis -->
 | Service | Request |
 |---|---|
 | KRONIK@ (`kronika`, other) | `https://kronika.gov.pl/search/?search=Kowalski&page_size=20 (Accept: application/json); https://kronika.gov.pl/objects/{id}/` |
@@ -304,5 +311,6 @@ They answered scripts in Dec 2026. One request a second; `Kowalski` stands for t
 | Repozytorium Uniwersytetu Kazimierza Wielkiego (`repo_ukw`, dspace) | `https://repozytorium-api.ukw.edu.pl/server/api/discover/search/objects?query=Kowalski` |
 | PAUart – Katalog Zbiorów Artystycznych i Naukowych Polskiej Akademii Umiejętności (`pauart`, other) | `POST http://pauart.pl/api/search {"query":"Kowalski","docType":"artwork","pageRequest":{"pageNumber":0,"pageSize":20}}` |
 | Cyfrowa Biblioteka Druków Ulotnych Polskich i Polski Dotyczących z XVI, XVII i XVIII wieku (`cbdu`, eprints) | `https://cbdu.ijppan.pl/cgi/oai2` |
+<!-- /table -->
 
 More hosts of the same kinds: `library_search.py libraries --platform dmuseion,dspace --json` (field `api`).

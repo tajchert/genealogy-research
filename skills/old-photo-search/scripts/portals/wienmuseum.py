@@ -22,6 +22,7 @@ INDEX = f"{BASE}/indexes/public-objects-de/search"
 PORTAL = {
     "id": "wienmuseum", "name": "Wien Museum Online Sammlung (Vienna, Austria-Hungary; CC0 images)",
     "kinds": ["photo"], "regions": ["at", "pl", "ua", "cz", "hu"], "needs": "api", "key_env": None,
+    "about": "Vienna and Austria-Hungary, CC0 flag",
     "status": "checked Dec 2026: Meilisearch behind the site's public search key (read from its JS); ~0.2 s",
     "manual_url": "https://sammlung.wienmuseum.at/suche/?fullText={q}&layout=NORMAL",
     "syntax": {"or": None, "wildcard": None, "phrase": True, "max_terms": 3},

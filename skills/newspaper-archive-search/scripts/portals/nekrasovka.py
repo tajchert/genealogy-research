@@ -30,6 +30,7 @@ API = "https://api.electro.nekrasovka.ru/api"
 PORTAL = {
     "id": "nekrasovka", "name": "Elektronekrasovka (Nekrasov Library, Moscow)", "kinds": ["newspaper"],
     "regions": ["ru", "ua", "by", "pl", "lt"], "needs": "api", "key_env": None,
+    "about": "Moscow library: Russian and Soviet papers, journals, books 1564-2017",
     "status": "checked Dec 2026: open JSON API, 0.3-1.5 s, OCR full text per page (no snippet); fetch_text works",
     "manual_url": "https://electro.nekrasovka.ru/books?query={q}&order=book_create,desc&page=1",
     "syntax": {"or": None, "wildcard": "*", "phrase": False, "max_terms": 3},

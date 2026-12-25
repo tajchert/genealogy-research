@@ -9,18 +9,21 @@ Politeness: 1 s between requests per host, retries 10/30/60 s, responses cached 
 
 ## Table
 
-| id | needs | what works | speed | manual URL (the user opens it) |
-|---|---|---|---|---|
-| `dlibra_fulltext` | api | full-text search over periodicals in 10 dLibra libraries at once; OCR context from dLibra 7 | 1-5 s per library, dead ones wait out the 75 s grace | `https://jbc.bj.uj.edu.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0` |
-| `anno` | api | ÖNB ANNO full text 1700-1950 (Galicia in Austrian papers), snippets with page number; `fetch_text` = snippets of top 5 hits | 1-3 s | `https://anno.onb.ac.at/anno-suche#searchMode=simple&query={q}` |
-| `kramerius` | api | Czech Digital Library, public periodical pages, OCR highlights; `fetch_text` = full page OCR | 0.5-3 s | `https://ndk.cz/search?q={q}&availability=public` |
-| `epaveldas` | api | Lithuanian ePaveldas full-text flag; issues, books and archive files; no OCR context | 0.1-15 s (first call slow) | `https://www.epaveldas.lt/search?query={q}` |
-| `periodika` | browser | periodika.lv (Latvia) article hits with OCR line; needs Playwright | 5-10 s | `https://periodika.lv/#searchResults:%23{q}` |
-| `libraria` | api | libraria.ua Lviv Polish/Yiddish/Ukrainian papers, article hits with OCR context | 1-3 s | `https://libraria.ua/search/?Search={q}` |
-| `digar` | manual | none (Cloudflare challenge) | - | `https://dea.digar.ee/?q={q}` |
-| `jpress` | manual | none (Cloudflare block) | - | `https://www.nli.org.il/en/newspapers/jpress?query={q}` |
+<!-- table:portals -->
+Checked Dec 2026. `text`: `--fetch-text` works.
 
-Polona (national library, Poland) is in `portals/polona.py`, written in the foundation wave.
+| id | needs | what works | text |
+|---|---|---|---|
+| `polona` | api | open JSON API (metadata + full-text OCR search, page text), ~1 s per call | yes |
+| `dlibra_fulltext` | api | periodicals of 10 Polish libraries; JBC/ŚBC/PBC/KPBC GraphQL open, 0.2-3 s (ŚBC slow at times); DBC/WBC/Podkarpacka HTML; WBC and DBC show a 'verifying browser' wall now and then; UMCS certificate expired; Mazowiecka closes robots.txt; MBC Małopolska is not dLibra-accessible (manual) | yes |
+| `anno` | api | Austrian and Galician press 1700-1950, loss lists; open REST/JSON search + OCR snippets, 0.1-1 s; reader pages behind Turnstile | yes |
+| `kramerius` | api | Czech periodicals, public pages; open Solr JSON API, OCR highlights, 0.5-3 s; page OCR via streams/TEXT_OCR | yes |
+| `epaveldas` | api | Lithuanian issues, books, archive files; open JSON API (full-text flag), 0.1-15 s, no OCR snippet; ekultura.lt successor blocks scripts | - |
+| `periodika` | browser | press of Latvia, articles; GWT-RPC backend, so rendered with Playwright; 5-10 s per search, no wall seen | yes |
+| `libraria` | api | Polish, Yiddish, Ukrainian papers; server-rendered HTML search, ~1-3 s, OCR context per article | - |
+| `digar` | manual | press of Estonia from 1675; Cloudflare challenge for scripts and headless browsers | - |
+| `jpress` | manual | Jewish press in Polish, Yiddish, Hebrew, German; Cloudflare block for scripts | - |
+<!-- /table -->
 
 ## dlibra_fulltext
 

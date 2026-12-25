@@ -25,6 +25,7 @@ API = BASE + "/search/api/v5.0"
 PORTAL = {
     "id": "kramerius", "name": "Kramerius (Czech Digital Library, NKP)", "kinds": ["newspaper"],
     "regions": ["cz", "pl", "at", "sk"], "needs": "api", "key_env": None,
+    "about": "Czech periodicals, public pages",
     "status": "checked Dec 2026: open Solr JSON API, OCR highlights, 0.5-3 s; page OCR via streams/TEXT_OCR",
     "manual_url": "https://ndk.cz/search?q={q}&availability=public",
     "syntax": {"or": "OR", "wildcard": "*", "phrase": True, "max_terms": 4},

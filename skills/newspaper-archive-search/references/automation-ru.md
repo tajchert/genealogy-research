@@ -11,13 +11,17 @@ challenge solving. The adapter raises a wall error with the one-click URL and th
 
 ## Table
 
-| id | needs | what works | speed | manual URL (the user opens it) |
-|---|---|---|---|---|
-| `nekrasovka` | api | Elektronekrasovka (Moscow): OCR full text of Russian/Soviet newspapers, journals and books 1564-2017, one hit per page; `fetch_text` = page OCR | 0.3-1.5 s | `https://electro.nekrasovka.ru/books?query={q}&order=book_create,desc&page=1` |
-| `nlr` | api | NLR catalogue (Primo, St Petersburg): which titles and years exist and their call numbers; records only, no OCR | 0.3-1 s | `https://primo.nlr.ru/primo-explore/search?query=any,contains,{q}&tab=default_tab&search_scope=default_scope&vid=07NLR_VU1&lang=ru_RU` |
-| `prlib` | manual | none (JavaScript security check before every search) | - | `https://www.prlib.ru/search?key={q}` |
-| `rusneb` | manual | none (403 "turn off the VPN" geoblock) | - | `https://rusneb.ru/search/?q={q}` |
-| `gwar` | manual | none (TLS handshake stalls outside Russia) | - | `https://gwar.mil.ru/heroes/?last_name={q}` |
+<!-- table:portals -->
+Checked Dec 2026. `text`: `--fetch-text` works.
+
+| id | needs | what works | text |
+|---|---|---|---|
+| `nekrasovka` | api | Moscow library: Russian and Soviet papers, journals, books 1564-2017; open JSON API, 0.3-1.5 s, OCR full text per page (no snippet); fetch_text works | yes |
+| `nlr` | api | St Petersburg catalogue: which titles and years exist, call numbers; open JSON API with anonymous guest token, 0.3-1 s; catalogue records only (no OCR) | - |
+| `prlib` | manual | Russian official and regional prints; search sits behind a JS 'security check' page (challenge-ru.html) | - |
+| `rusneb` | manual | Russian national digital library; 403 'turn off your VPN' geoblock page for scripts | - |
+| `gwar` | manual | Russian army award, loss and personnel records; TLS handshake stalls from outside Russia (geoblock) | - |
+<!-- /table -->
 
 The prlib and gwar URL patterns could not be verified from here (the sites are walled); rusneb's is the
 documented search path. If one lands on a blank form, tell the user to type the name into the site's own box.

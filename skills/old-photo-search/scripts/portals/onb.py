@@ -7,6 +7,7 @@ shows the one-click link instead. Useful for Habsburg-era photographs (Galicia, 
 PORTAL = {
     "id": "onb", "name": "ÖNB Bildarchiv Austria (PictureMaxx)", "kinds": ["photo"],
     "regions": ["at", "pl", "cz", "ua"], "needs": "manual", "key_env": None,
+    "about": "Austrian National Library pictures",
     "status": "checked Dec 2026: JS/session app, no stable URL or API; user only",
     "manual_url": "https://onb.wg.picturemaxx.com/",
     "syntax": {"or": None, "wildcard": "*", "phrase": True, "max_terms": 3},

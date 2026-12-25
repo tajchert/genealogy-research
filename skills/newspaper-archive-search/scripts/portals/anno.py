@@ -26,6 +26,7 @@ API = "https://anno.onb.ac.at/anno-suche/rest/search"
 PORTAL = {
     "id": "anno", "name": "ANNO (ÖNB historic newspapers)", "kinds": ["newspaper"],
     "regions": ["at", "pl", "cz", "ua", "hu"], "needs": "api", "key_env": None,
+    "about": "Austrian and Galician press 1700-1950, loss lists",
     "status": "checked Dec 2026: open REST/JSON search + OCR snippets, 0.1-1 s; reader pages behind Turnstile",
     "manual_url": "https://anno.onb.ac.at/anno-suche#searchMode=simple&query={q}",
     "syntax": {"or": "OR", "wildcard": "*", "phrase": True, "max_terms": 4},

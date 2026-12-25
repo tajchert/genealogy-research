@@ -61,7 +61,6 @@ class ShippedRegistryTest(unittest.TestCase):
                   encoding="utf-8") as f:
             guide = f.read()
         rows = registry.load()
-        self.assertIn(f"({len(rows)} rows", guide)
         self.assertEqual([r["id"] for r in rows if (r["genealogy"] or 0) >= 2 and f"`{r['id']}`" not in guide], [])
 
 

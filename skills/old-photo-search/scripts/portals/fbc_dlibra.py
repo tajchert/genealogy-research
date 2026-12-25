@@ -17,6 +17,7 @@ SOLR = "https://fbc.pionier.net.pl/index/select"
 PORTAL = {
     "id": "fbc_dlibra", "name": "FBC (federated Polish dLibra libraries)", "kinds": ["photo"],
     "regions": ["pl"], "needs": "api", "key_env": None,
+    "about": "photos and postcards of regional digital libraries",
     "status": "checked Dec 2026: open Solr JSON at /index/select, <1 s; the FBC UI itself shows a PoW wall",
     "manual_url": "https://fbc.pionier.net.pl/search#/results?q={q}",
     "syntax": {"or": "OR", "wildcard": "*", "phrase": True, "max_terms": 6},

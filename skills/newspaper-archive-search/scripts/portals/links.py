@@ -151,14 +151,16 @@ class PapersPast(Link):
 # The search URL has not been seen working from here.
 Link("banq", "BAnQ numerique (Quebec)", "ca",
      "checked Dec 2026: Radware bot page for scripts; open in your own browser; manual URL not seen working",
-     "https://numerique.banq.qc.ca/patrimoine/recherche?q={q}", "manual portal (Radware bot page)", quote_forms=True)
+     "https://numerique.banq.qc.ca/patrimoine/recherche?q={q}", "manual portal (Radware bot page)", quote_forms=True,
+     about="Quebec press")
 
 # robots.txt also closes /simple-search for `*`. Seen working in a browser: Kowalski, 51 results with issue date and
 # title, sortable by issue date, up to 100 per page. Phrase and boolean syntax were not tested.
 Link("bcucluj", "BCU Cluj digital library (Romania, Transylvania)", "ro",
      "checked Dec 2026: full-text search works in a browser only (scripts get HTTP 403)",
      "https://dspace.bcucluj.ro/simple-search?query={q}", "manual portal (scripts are refused)",
-     param="query", safe=None, phrases=False)
+     param="query", safe=None, phrases=False,
+     about="Romanian and Transylvanian press")
 
 # The page fills its occurrence counter with JavaScript and ships a CAPTCHA add-on. Seen in a browser: pesq=Kosciuszko
 # on bib 089842_01 showed the "Ocorrencias" counter (0/1).
@@ -166,98 +168,115 @@ DocReader("br_hemeroteca", "Hemeroteca Digital Brasileira (BN Brasil)", "br dias
           "checked Dec 2026: browser only (counter filled by JavaScript, CAPTCHA add-on); one title per search",
           "https://memoria.bn.gov.br/DocReader/DocReader.aspx?bib=089842_01&pesq={q}&pagfis=1",
           "manual portal (browser only). The link searches Correio da Manhã for one decade; pick other titles "
-          "(Jornal do Commercio, Gazeta de Notícias, state papers) on the site")
+          "(Jornal do Commercio, Gazeta de Notícias, state papers) on the site",
+     about="Brazilian press")
 
 # The search URL was not seen working.
 Link("ch_enewspaperarchives", "e-newspaperarchives.ch (Switzerland)", "ch",
      "checked Dec 2026: Cloudflare check for scripts and the automated browser; open it yourself",
      "https://www.e-newspaperarchives.ch/?a=q&txq={q}", "manual portal (Cloudflare security check)",
-     safe="", quote_forms=True, place_text=True)
+     safe="", quote_forms=True, place_text=True,
+     about="Swiss press")
 
 # Estonian, Baltic German and Russian periodicals from 1675. The advanced URL parameters could not be checked.
 Link("digar", "DIGAR / dea.digar.ee (Estonia)", "ee lv ru",
      "checked Dec 2026: Cloudflare challenge for scripts and headless browsers; open in your own browser",
-     "https://dea.digar.ee/?q={q}", "manual portal (Cloudflare challenge)")
+     "https://dea.digar.ee/?q={q}", "manual portal (Cloudflare challenge)",
+     about="press of Estonia from 1675")
 
 # robots.txt disallows / for every agent. In a browser the URL works without login (Kowalski: 7436 hits, filters by
 # paper and place); newer pages need a library. Includes Der Nordschleswiger (German minority).
 Link("dk_mediestream", "Mediestream newspapers (Denmark)", "dk de",
      "checked Dec 2026: robots.txt closes the site to scripts; the URL works in a browser without login",
      "https://www2.statsbiblioteket.dk/mediestream/avis/search/{q}", "manual portal (robots.txt disallows everything)",
-     safe="", quote_forms=True, place_text=True)
+     safe="", quote_forms=True, place_text=True,
+     about="Danish press, Der Nordschleswiger included")
 
 # Also inside Findmypast. The search URL was not seen working.
 Link("gb_bna", "British Newspaper Archive (paid)", "gb ie",
      "checked Dec 2026: security check for scripts; reading pages needs a paid account",
      "https://www.britishnewspaperarchive.co.uk/search/results?basicsearch={q}",
-     "manual portal (paid site with a security check)", safe="", quote_forms=True, place_text=True)
+     "manual portal (paid site with a security check)", safe="", quote_forms=True, place_text=True,
+     about="British and Irish press")
 
 # Papers to about 1919. The search URL was not seen working.
 Link("gb_welsh", "Welsh Newspapers (National Library of Wales)", "gb",
      "checked Dec 2026: Cloudflare check for scripts and the automated browser; free in your own browser",
      "https://newspapers.library.wales/search?query={q}", "manual portal (Cloudflare security check)",
-     safe="", quote_forms=True, place_text=True)
+     safe="", quote_forms=True, place_text=True,
+     about="Welsh papers to about 1919")
 
 # Award, loss and personnel records of 20th-century wars; contents not verified from here. The last_name= pattern is
 # from the site's public form and could not be verified (the host does not answer).
 Link("gwar", "GWAR / gwar.mil.ru (Ministry of Defence archive database)", "ru pl by ua",
      "checked Dec 2026: TLS handshake stalls from outside Russia (geoblock); open in your own browser",
-     "https://gwar.mil.ru/heroes/?last_name={q}", "manual portal (geoblock: no TLS handshake)", param="last_name")
+     "https://gwar.mil.ru/heroes/?last_name={q}", "manual portal (geoblock: no TLS handshake)", param="last_name",
+     about="Russian army award, loss and personnel records")
 
 # Not verified in a browser; no full-text search is known.
 Link("hemeroteca_lisboa", "Hemeroteca Digital de Lisboa (Portugal)", "pt",
      "checked Dec 2026: Cloudflare check for scripts; browse titles and years by hand",
-     "https://hemerotecadigital.cm-lisboa.pt/", "manual portal (Cloudflare check); browse by title and year")
+     "https://hemerotecadigital.cm-lisboa.pt/", "manual portal (Cloudflare check); browse by title and year",
+     about="Portuguese press")
 
 # The URL form follows the site's search page and could not be tested; if it fails, use the search box on the start
 # page. Austro-Hungarian loss lists 1914-1919 are also in ANNO (--portals anno --title Verlustliste).
 Link("hungaricana", "Hungaricana Library (Hungary)", "hu sk ro rs ua at",
      "checked Dec 2026: HTTP 403 for scripts, even the start page; open in your own browser",
      "https://library.hungaricana.hu/hu/search/results/?query={q}", "manual portal (HTTP 403 for scripts)",
-     param="query")
+     param="query",
+     about="Hungarian press, yearbooks, address books")
 
 # The search URL was not seen working.
 Link("is_timarit", "Timarit.is (Iceland, Faroes, Greenland)", "is",
      "checked Dec 2026: Cloudflare security check for scripts and the automated browser; open it yourself",
      "https://timarit.is/?q={q}", "manual portal (Cloudflare security check)",
-     safe="", quote_forms=True, place_text=True)
+     safe="", quote_forms=True, place_text=True,
+     about="Icelandic, Faroese and Greenlandic press")
 
 # Polish, Yiddish, Hebrew and German titles. The search-form parameters are undocumented and were not verified.
 Link("jpress", "JPress (National Library of Israel)", "il pl ua by lt",
      "checked Dec 2026: Cloudflare block for scripts; open in your own browser",
-     "https://www.nli.org.il/en/newspapers/jpress?query={q}", "manual portal (Cloudflare block)", param="query")
+     "https://www.nli.org.il/en/newspapers/jpress?query={q}", "manual portal (Cloudflare block)", param="query",
+     about="Jewish press in Polish, Yiddish, Hebrew, German")
 
 # The URL is the Visual Library's usual quick search, not testable behind the wall: if it opens the start page, type
 # the name into the box and pick "Lehmann" under the periodicals. One line per person: name, occupation, address.
 Lehmann("lehmann", "Lehmann Vienna address books (Wienbibliothek Digital)", "at cz hu pl",
         "checked Dec 2026: proof-of-work 'Verifying your browser' page for scripts; open in your own browser",
         "https://digital.wienbibliothek.at/search/quick?query={q}", "manual portal (proof-of-work challenge)",
-        param="query")
+        param="query",
+     about="Vienna address books 1859-1942")
 
 # The older "Stare hrvatske novine" (dnc.nsk.hr) did not connect at all. The address of a search was NOT seen.
 # Scripted substitutes with Croatian material: pretraziva (Serbia) and dlib_si (Slovenia).
 Link("nsk_hr", "NSK Zagreb digital library (Croatia)", "hr ba",
      "checked Dec 2026: Cloudflare bot check; open in your own browser and type the search",
      "https://digitalna.nsk.hr/", "manual portal (Cloudflare bot check); type the words in the site's search box",
-     param=None, phrases=False)
+     param=None, phrases=False,
+     about="Croatian press")
 
 # Scripted substitute: nz_digitalnz has the same articles to 1945.
 PapersPast("paperspast", "Papers Past (NLNZ)", "nz world",
            "checked Dec 2026: Incapsula challenge for scripts and headless browser -> manual link only",
-           "https://paperspast.natlib.govt.nz/newspapers?query={q}", "bot wall (Incapsula); open manually")
+           "https://paperspast.natlib.govt.nz/newspapers?query={q}", "bot wall (Incapsula); open manually",
+     about="New Zealand press 1839-1950")
 
 # Every /search is redirected to /challenge-ru.html; the home page loads. The key= pattern is from the site's form.
 Link("prlib", "Presidential Library (prlib.ru)", "ru by ua pl",
      "checked Dec 2026: search sits behind a JS 'security check' page (challenge-ru.html); open in your own browser",
-     "https://www.prlib.ru/search?key={q}", "manual portal (browser security check)", param="key")
+     "https://www.prlib.ru/search?key={q}", "manual portal (browser security check)", param="key",
+     about="Russian official and regional prints")
 
 # /search/?q= is the site's documented search URL; its filters could not be checked behind the geoblock.
 Link("rusneb", "NEB / rusneb.ru (National Electronic Library)", "ru by ua pl",
      "checked Dec 2026: 403 'turn off your VPN' geoblock page for scripts; open in your own browser",
-     "https://rusneb.ru/search/?q={q}", "manual portal (geoblock: 403 VPN page)")
+     "https://rusneb.ru/search/?q={q}", "manual portal (geoblock: 403 VPN page)",
+     about="Russian national digital library")
 
 # Bunny Shield check (403). The search page address comes from a web search and was not opened.
 Link("tessmann", "Tessmann digital (South Tyrol newspapers)", "it at",
      "checked Dec 2026: robots.txt bars Claude-SearchBot and scripts get a bot check; user opens it by hand",
      "https://digital.tessmann.it/tessmannDigital/Zeitungsarchiv/Suche",
-     "manual portal (bot check); type the query on the page")
+     "manual portal (bot check); type the query on the page",
+     about="South Tyrol press")

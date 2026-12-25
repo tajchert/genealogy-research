@@ -15,6 +15,7 @@ BASE = "https://www.deutschefotothek.de"
 PORTAL = {
     "id": "deutsche_fotothek", "name": "Deutsche Fotothek (SLUB Dresden)", "kinds": ["photo"],
     "regions": ["de", "cz", "pl"], "needs": "api", "robots": "closed", "key_env": None,
+    "about": "Saxon photo library",
     "status": "robots.txt closes the site (checked Dec 2026): manual unless --robots ignore. checked Dec 2026: server-rendered HTML, no wall, ~2 s; German terms",
     "manual_url": "https://www.deutschefotothek.de/gallery/freitext/{q}",
     "syntax": {"or": None, "wildcard": "*", "phrase": False, "max_terms": 3},

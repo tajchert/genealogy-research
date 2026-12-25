@@ -23,6 +23,7 @@ MAX_REQUESTS = 3
 PORTAL = {
     "id": "unt_newspapers", "name": "Texas and Oklahoma Digital Newspaper Programs", "kinds": ["newspaper"],
     "regions": ["us-tx", "us-ok"], "needs": "api", "key_env": None,
+    "about": "Texas and Oklahoma press",
     "status": "checked Dec 2026: open OpenSearch feed, issue hits without excerpts; manual URL not seen working",
     "manual_url": "https://texashistory.unt.edu/explore/collections/TDNP/browse/?q={q}&t=fulltext",
     "syntax": {"or": None, "wildcard": "*", "phrase": True, "max_terms": 6},

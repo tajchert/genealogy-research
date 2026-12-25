@@ -21,6 +21,7 @@ API = "https://api.digitalnz.org/records.json"
 PORTAL = {
     "id": "nz_digitalnz", "name": "Papers Past via DigitalNZ (New Zealand)", "kinds": ["newspaper"],
     "regions": ["nz"], "needs": "api", "key_env": None,
+    "about": "Papers Past articles",
     "status": "checked Dec 2026: open API with full article text, newest hits 1945",
     "manual_url": "https://paperspast.natlib.govt.nz/newspapers?query={q}",
     "syntax": {"or": "OR", "wildcard": "*", "phrase": True, "max_terms": 8},

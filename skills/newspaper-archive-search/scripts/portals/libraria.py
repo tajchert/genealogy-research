@@ -22,6 +22,7 @@ BASE = "https://libraria.ua"
 PORTAL = {
     "id": "libraria", "name": "Libraria.ua (Ukrainian periodicals archive)", "kinds": ["newspaper"],
     "regions": ["ua", "pl", "at"], "needs": "api", "key_env": None,
+    "about": "Polish, Yiddish, Ukrainian papers",
     "status": "checked Dec 2026: server-rendered HTML search, ~1-3 s, OCR context per article",
     "manual_url": "https://libraria.ua/search/?Search={q}",
     "syntax": {"or": None, "wildcard": None, "phrase": True, "max_terms": 3},

@@ -22,6 +22,7 @@ PAGE = 10
 PORTAL = {
     "id": "canadiana", "name": "Canadiana (early Canadian print)", "kinds": ["newspaper"], "regions": ["ca"],
     "needs": "api", "key_env": None,
+    "about": "early Canadian print, few newspapers",
     "status": "checked Dec 2026: HTML search, document-level hits; robots bans Claude training/crawler agents",
     "manual_url": BASE + "/search/browsable?q0.0={q}",
     "syntax": {"or": None, "wildcard": "*", "phrase": True, "max_terms": 6},

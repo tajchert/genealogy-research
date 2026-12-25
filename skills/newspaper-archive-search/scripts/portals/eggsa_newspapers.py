@@ -28,6 +28,7 @@ ENDPOINT = BASE + "/index.php/elasticsearch"
 PORTAL = {
     "id": "eggsa_newspapers", "name": "eGGSA South African newspaper extracts", "kinds": ["newspaper"],
     "regions": ["za", "diaspora"], "needs": "api", "key_env": None,
+    "about": "South African notices",
     "status": "checked Dec 2026: open Elasticsearch behind the site's search box, transcribed notices, 1-2 s",
     "manual_url": BASE + "/#ges:searchword%3D{q}%26page%3D1",
     "syntax": {"or": "OR", "wildcard": "*", "phrase": True, "max_terms": 6},

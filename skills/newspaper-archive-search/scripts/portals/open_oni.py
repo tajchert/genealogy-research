@@ -32,6 +32,7 @@ ROWS = 20
 PORTAL = {
     "id": "open_oni", "name": "Open ONI state newspapers (NE, NC, GA, SC)", "kinds": ["newspaper"],
     "regions": [r for r, _ in HOSTS.values()], "needs": "api", "key_env": None,
+    "about": "Nebraska, North Carolina, Georgia, South Carolina",
     "status": "checked Dec 2026: open JSON search with full page OCR on four state sites",
     "manual_url": "https://nebnewspapers.unl.edu/search/pages/results/?andtext={q}",
     "syntax": {"or": "OR", "wildcard": None, "phrase": True, "max_terms": 8},

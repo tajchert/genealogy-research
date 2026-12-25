@@ -27,6 +27,7 @@ BASE = "https://www.dlib.si"
 PORTAL = {
     "id": "dlib_si", "name": "dLib.si (Digital Library of Slovenia)", "kinds": ["newspaper"],
     "regions": ["si", "at", "hr", "it", "us", "diaspora"], "needs": "api", "key_env": None,
+    "about": "Slovenian press",
     "status": "checked Dec 2026: open HTML search, issue hits with some OCR snippets, 1-10 s",
     "manual_url": BASE + "/results/?query=%27fts%3D{q}%27&pageSize=25",
     "syntax": {"or": "OR", "wildcard": "*", "phrase": True, "max_terms": 4},

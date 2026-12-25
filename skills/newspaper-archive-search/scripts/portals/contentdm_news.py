@@ -22,6 +22,7 @@ HOSTS = {"ohiomemory.org": "us-oh"}
 PORTAL = {
     "id": "contentdm_news", "name": "Ohio Memory newspapers (CONTENTdm)", "kinds": ["newspaper"],
     "regions": ["us-oh"], "needs": "api", "key_env": None,
+    "about": "Ohio newspapers",
     "status": "checked Dec 2026: open CONTENTdm search API, issue hits, page OCR on request",
     "manual_url": "https://ohiomemory.org/digital/search/searchterm/{q}",
     "syntax": {"or": "OR", "wildcard": "*", "phrase": True, "max_terms": 8},

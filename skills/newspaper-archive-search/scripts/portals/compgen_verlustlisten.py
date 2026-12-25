@@ -36,6 +36,7 @@ SCAN = "https://files.genealogy.net/verlustlisten/{page}.jpeg"
 PORTAL = {
     "id": "compgen_verlustlisten", "name": "CompGen Verlustlisten 1914-1919 (German army casualty lists)",
     "kinds": ["newspaper"], "regions": ["de", "pl", "fr"], "needs": "api", "key_env": None,
+    "about": "German army casualty lists 1914-19: name, place of origin, unit, status, page scan",
     "status": "checked Dec 2026: plain GET HTML table, no wall, 0.1-0.2 s; German spellings only, no diacritics",
     "manual_url": BASE + "?lastname={q}&firstname=&value01=&value02=&value03=&value04=&value05=&value06="
                          "&value08=&value09=&pageValue01=&pageValue02=&pageName=&search=Search",

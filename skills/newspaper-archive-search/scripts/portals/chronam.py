@@ -22,6 +22,8 @@ API = "https://www.loc.gov/collections/chronicling-america/"
 PORTAL = {
     "id": "chronam", "name": "Chronicling America (LoC)", "kinds": ["newspaper"], "regions": ["us"],
     "needs": "api", "key_env": None,
+    "about": "US press 1770-1963",
+    "walled": True,
     "status": "checked Dec 2026: Cloudflare challenge on loc.gov for scripts/headless browser -> WallError + manual URL",
     "manual_url": "https://www.loc.gov/collections/chronicling-america/?q={q}",
     "syntax": {"or": "OR", "wildcard": None, "phrase": True, "max_terms": 4},

@@ -5,8 +5,8 @@ You give search strings (surname forms from name_forms.py, a place, years, phras
 regions you care about; it prints one numbered row per portal x query with a ready link and
 how the portal can be reached (checked Dec 2026). Hand the table to the user: most portals
 are JavaScript apps or sit behind bot walls, so the links are for a human browser.
-`--fetch` additionally queries the one open API that worked from scripts, Europeana's
-newspaper collection (public demo key `api2demo`, or your own with --wskey), and prints hits.
+`--fetch` additionally queries the metadata of Europeana's newspaper collection
+(public demo key `api2demo`, or your own with --wskey) and prints hits.
 
 Examples:
   newspaper_links.py -q '"Kowalskiego" Siedlce' -q 'Kowalsk* nekrolog' --years 1900-1939 --regions pl,at
@@ -33,7 +33,7 @@ PORTALS = [
      "https://fbc.pionier.net.pl/search#/results?q={q}"),
     ("jbc", "Jagiellonian Digital Library (Galician press, IKC)", "pl,east", "ok (JS app)",
      DLIBRA.replace("{host}", "https://jbc.bj.uj.edu.pl")),
-    ("mbc-maz", "Mazowiecka Digital Library", "pl", "ok (JS app)",
+    ("mbc-maz", "Mazowiecka Digital Library", "pl", "robots.txt closed (browser)",
      DLIBRA.replace("{host}", "https://mbc.cyfrowemazowsze.pl")),
     ("sbc", "Silesian Digital Library", "pl,de", "ok (JS app)",
      DLIBRA.replace("{host}", "https://sbc.org.pl")),
@@ -43,7 +43,7 @@ PORTALS = [
      DLIBRA.replace("{host}", "https://pbc.gda.pl")),
     ("lbc", "Lublin Digital Library", "pl,east", "ok (JS app)",
      DLIBRA.replace("{host}", "https://bc.wbp.lublin.pl")),
-    ("rcin", "RCIN (Polish research institutes)", "pl", "ok (JS app)",
+    ("rcin", "RCIN (Polish research institutes)", "pl", "bot (Verifying Browser; browser)",
      DLIBRA.replace("{host}", "https://rcin.org.pl")),
     ("europeana", "Europeana newspapers", "pl,east,de,at,cz,fr,be,nl,balt", "ok (UI + open API)",
      "https://www.europeana.eu/en/search?query={q}&qf=collection%3Anewspaper"),
@@ -80,12 +80,12 @@ PORTALS = [
      "https://paperspast.natlib.govt.nz/newspapers?query={q}&start_date=01-01-{y1}&end_date=31-12-{y2}"),
     ("bna", "British Newspaper Archive (search free, pages paid)", "uk", "bot (403 to curl; browser)",
      "https://www.britishnewspaperarchive.co.uk/search/results/{y1}-{y2}?basicsearch={q}"),
-    ("delpher", "Delpher (NL)", "nl,be", "bot (403 to curl; browser)",
+    ("delpher", "Delpher (NL)", "nl,be", "robots.txt closed (browser)",
      "https://www.delpher.nl/nl/kranten/results?query={q}&coll=ddd"),
     ("jpress", "Historical Jewish Press (National Library of Israel)", "jewish,pl,east", "bot (403 to curl; browser)",
      "https://www.nli.org.il/en/newspapers/"),
     ("hemeroteca", "Hemeroteca Digital Brasileira", "br,ar", "bot (403 to curl; browser)",
-     "https://bndigital.bn.gov.br/hemeroteca-digital/"),
+     "https://memoria.bn.gov.br/DocReader/DocReader.aspx"),
     ("newspapers-com", "Newspapers.com (paid; search result counts free)", "us,ca,uk", "paid; ok page",
      "https://www.newspapers.com/search/?query={q}&dr_year={y1}-{y2}"),
     # --- other countries (checked Dec 2026; portals with an adapter are in newspaper_search.py)

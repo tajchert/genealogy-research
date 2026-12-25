@@ -22,6 +22,7 @@ API = "https://data.kb.se/search"
 PORTAL = {
     "id": "se_kb", "name": "Svenska dagstidningar, open (data.kb.se, Sweden)", "kinds": ["newspaper"],
     "regions": ["se"], "needs": "api", "key_env": None,
+    "about": "Swedish dailies, link to the page image",
     "status": "checked Dec 2026: open JSON search, public-domain papers before 1920 only",
     "manual_url": "https://tidningar.kb.se/search?q={q}",
     "syntax": {"or": "OR", "wildcard": "*", "phrase": True, "max_terms": 8},

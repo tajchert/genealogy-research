@@ -25,6 +25,7 @@ BASE = "https://www.belgicapress.be"
 PORTAL = {
     "id": "belgicapress", "name": "BelgicaPress (KBR)", "kinds": ["newspaper"],
     "regions": ["be", "nl", "fr"], "needs": "api", "key_env": None,
+    "about": "Belgian press 1800-1989",
     "status": "checked Dec 2026: open POST endpoint, per-title hit counts only (no snippets/OCR)",
     "manual_url": BASE + "/pressshow.php?adv=0&all_q={q}&any_q=&exact_q=&none_q=&from_d=&to_d=&per_lang=&per=&lang=en&per_type=0&per_sel=0",
     "syntax": {"or": None, "wildcard": None, "phrase": False, "max_terms": 3},

@@ -25,6 +25,7 @@ PORTAL = {
     "regions": ["gr"],
     "needs": "api",
     "key_env": None,
+    "about": "7 Greek dailies 1883-1983",
     "status": "checked Dec 2026: scriptable form POST, Greek words only, any-word match, no text in results",
     "manual_url": "http://efimeris.nlg.gr/ns/main.html",
     "syntax": {"or": " ", "wildcard": "", "phrase": "{}", "max_terms": 8},

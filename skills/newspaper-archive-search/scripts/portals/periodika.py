@@ -16,6 +16,7 @@ from portal_common import FEATURES, Hit, clean_html, query_features
 PORTAL = {
     "id": "periodika", "name": "periodika.lv (Latvia)", "kinds": ["newspaper"],
     "regions": ["lv", "ee", "ru", "pl"], "needs": "browser", "key_env": None,
+    "about": "press of Latvia, articles",
     "status": "checked Dec 2026: GWT-RPC backend, so rendered with Playwright; 5-10 s per search, no wall seen",
     "manual_url": "https://periodika.lv/#searchResults:%23{q}",
     "syntax": {"or": None, "wildcard": None, "phrase": True, "max_terms": 3},

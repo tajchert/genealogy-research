@@ -9,42 +9,46 @@ Contents: 1. Status table · 2. Notes per portal (United States and Canada · No
 
 ## 1. Status table
 
-| id | needs | what works | observed speed | fetch_text | manual URL |
-|---|---|---|---|---|---|
-| open_oni | api | page hits with OCR snippet, 4 states | 1-8 s per state | yes (OCR) | https://nebnewspapers.unl.edu/search/pages/results/?andtext={q} |
-| unt_newspapers | api | issue hits, TX and OK, no snippet | a few s per request, Crawl-delay 3 | no (bot check) | https://texashistory.unt.edu/explore/collections/TDNP/browse/?q={q}&t=fulltext |
-| udn | api | page and article hits with OCR | 0.6-1.6 s per request, years up to about 12 requests | yes | https://newspapers.lib.utah.edu/search?q={q} |
-| contentdm_news | api | Ohio issue hits, no snippet | 1-5 s | yes (page OCR, 2 requests) | https://ohiomemory.org/digital/search/searchterm/{q} |
-| canadiana | api | document hits (no page) | a few s, Crawl-delay 10 | no | https://www.canadiana.ca/search/browsable?q0.0={q} |
-| banq | manual | one-click link only, not seen working | not timed | no | https://numerique.banq.qc.ca/patrimoine/recherche?q={q} |
-| no_nb | api | issues, page + snippet for first 2 hits | 1-3 s | ALTO page, open issues | www.nb.no/search?q=…&mediatype=aviser |
-| nz_digitalnz | api | Papers Past articles with full text, to 1945 | ~1 s | yes, stored | paperspast.natlib.govt.nz/newspapers?query=… |
-| gb_gazette | api | official notices, PDF page link | 1-3 s | no | thegazette.co.uk/all-notices/notice?text=… |
-| fi_digi | api | pages with snippets | ~1 s | page .txt, open ones | digi.kansalliskirjasto.fi/search?query=… |
-| se_kb | api | open papers before 1920, page image link | 1-3 s | no | tidningar.kb.se/search?q=… |
-| lu_bnl | api | articles, hit words only as snippet; fails at times | 1-5 s | no | eluxemburgensia.lu/search?query=… |
-| dk_mediestream | manual | robots closes it; works in a browser | n/a | no | www2.statsbiblioteket.dk/mediestream/avis/search/… |
-| is_timarit | manual | Cloudflare check | n/a | no | timarit.is/?q=… (not seen working) |
-| ch_enewspaperarchives | manual | Cloudflare check | n/a | no | e-newspaperarchives.ch/?a=q&txq=… (not seen working) |
-| gb_welsh | manual | Cloudflare check | n/a | no | newspapers.library.wales/search?query=… (not seen working) |
-| gb_bna | manual | security check, paid | n/a | no | britishnewspaperarchive.co.uk/search/results?basicsearch=… |
-| lastampa | api | full-text GET, 1867-2006 | a few s per page of 10 | yes (OCR) | archiviolastampa.it search GET |
-| digibis | api | full-text GET on 5 Spanish libraries | 1 request per library | no | biblioteca.galiciana.gal |
-| hephaestus | api | DSpace REST, digitised collections only | fast | no | hephaestus.nup.ac.cy/search?query={q} |
-| tessmann | manual | nothing for scripts (bot check, robots) | - | no | digital.tessmann.it (address not opened) |
-| hemeroteca_lisboa | manual | nothing for scripts (Cloudflare) | - | no | hemerotecadigital.cm-lisboa.pt (not verified) |
-| efimeris_nlg | api | form POST, 7 Greek dailies 1883-1983, any word | 1-2 requests | no | efimeris.nlg.gr/ns/main.html |
-| pretraziva | api | full text, snippets, dates, NOT, phrase | 0.2-1 s | yes, page | https://pretraziva.rs/pretraga?search={q} |
-| dlib_si | api | full text, issue hits, few snippets | 1-10 s | no (needs browser session) | https://www.dlib.si/results/?query=%27fts%3D{q}%27 |
-| dikda | api | public-domain pages, highlights | under 1 s | yes, page | https://dikda.snk.sk/search?q={q}&accessibility=public |
-| moldavica | api | issue hits, no snippets | 0.3 s | no | http://www.moldavica.bnrm.md/biblielmo |
-| plovdiv | api | issue hits, no snippets | 2 s | no (robots) | https://digital.libplovdiv.com/bg/v/periodicals |
-| nsk_hr | manual | Cloudflare bot check | - | no | https://digitalna.nsk.hr/ (search URL not seen) |
-| bcucluj | manual | browser only, 403 to scripts | - | no | https://dspace.bcucluj.ro/simple-search?query={q} |
-| eggsa_newspapers | api | full text of transcribed extracts | about 1 s | yes | https://newspapers.eggsa.org/ |
-| hndm | api | page hits, no snippet | 2-10 s | no (image PDF) | https://hndm.iib.unam.mx/consulta/busqueda/avanzada/ |
-| dloc | api | OCR phrase hits with snippets | about 1 s | no | https://dloc.com/results?fulltext={q} |
-| br_hemeroteca | manual | browser only | not timed | no | https://memoria.bn.gov.br/DocReader/DocReader.aspx |
+<!-- table:portals -->
+Checked Dec 2026. `text`: `--fetch-text` works.
+
+| id | needs | what works | text |
+|---|---|---|---|
+| `open_oni` | api | Nebraska, North Carolina, Georgia, South Carolina; open JSON search with full page OCR on four state sites | yes |
+| `unt_newspapers` | api | Texas and Oklahoma press; open OpenSearch feed, issue hits without excerpts; manual URL not seen working | - |
+| `udn` | api | Utah press, pages and articles; open JSON API with OCR text; dates by bisection; manual URL not seen working | yes |
+| `contentdm_news` | api | Ohio newspapers; open CONTENTdm search API, issue hits, page OCR on request | yes |
+| `canadiana` | api | early Canadian print, few newspapers; HTML search, document-level hits; robots bans Claude training/crawler agents | - |
+| `banq` | manual | Quebec press; Radware bot page for scripts; manual URL not seen working | - |
+| `no_nb` | api | Norwegian press; open JSON API; about half the issues readable outside Norwegian libraries | yes |
+| `nz_digitalnz` | api | Papers Past articles; open API with full article text, newest hits 1945 | yes |
+| `gb_gazette` | api | UK official notices, link to the PDF page; open JSON search over London, Edinburgh and Belfast Gazettes | - |
+| `fi_digi` | api | Finnish press, pages with snippets; open JSON search and page text; recent decades locked | yes |
+| `se_kb` | api | Swedish dailies, link to the page image; open JSON search, public-domain papers before 1920 only | - |
+| `lu_bnl` | api | Luxembourg press, articles; open JSON search, server sometimes fails for minutes | - |
+| `dk_mediestream` | manual | Danish press, Der Nordschleswiger included; robots.txt closes the site to scripts; the URL works in a browser without login | - |
+| `is_timarit` | manual | Icelandic, Faroese and Greenlandic press; Cloudflare security check for scripts and the automated browser | - |
+| `ch_enewspaperarchives` | manual | Swiss press; Cloudflare check for scripts and the automated browser | - |
+| `gb_welsh` | manual | Welsh papers to about 1919; Cloudflare check for scripts and the automated browser; free in your own browser | - |
+| `gb_bna` | manual | British and Irish press; security check for scripts; reading pages needs a paid account | - |
+| `lastampa` | api | La Stampa 1867-2006; scriptable GET, full-text OCR, free, no login | yes |
+| `digibis` | api | 5 Spanish regional libraries; scriptable GET, full-text OCR, free, no login | - |
+| `hephaestus` | api | Cypriot press, digitised collections only; public DSpace REST API; full-text indexing not verified | - |
+| `tessmann` | manual | South Tyrol press; robots.txt bars Claude-SearchBot and scripts get a bot check | - |
+| `hemeroteca_lisboa` | manual | Portuguese press; Cloudflare check for scripts; browse titles and years by hand | - |
+| `efimeris_nlg` | api | 7 Greek dailies 1883-1983; scriptable form POST, Greek words only, any-word match, no text in results | - |
+| `pretraziva` | api | Serbian press; open HTML search, full-text snippets and page text, 0.2-1 s | yes |
+| `dlib_si` | api | Slovenian press; open HTML search, issue hits with some OCR snippets, 1-10 s | - |
+| `dikda` | api | Slovak press; open Kramerius API, public-domain pages only, OCR highlights and page text, <1 s | yes |
+| `moldavica` | api | Moldovan and Bessarabian titles; open full-text search over old periodicals, issue-level hits without snippets | - |
+| `plovdiv` | api | Bulgarian periodicals; open JSON search over OCR text, issue-level hits without snippets, 2 s; Cyrillic | - |
+| `nsk_hr` | manual | Croatian press; Cloudflare bot check; open in your own browser and type the search | - |
+| `bcucluj` | manual | Romanian and Transylvanian press; full-text search works in a browser only (scripts get HTTP 403) | - |
+| `eggsa_newspapers` | api | South African notices; open Elasticsearch behind the site's search box, transcribed notices, 1-2 s | yes |
+| `hndm` | api | Mexican press; open advanced-search GET, OCR full text, page hits without snippets, 2-10 s | - |
+| `dloc` | api | Caribbean press; full-text phrase search works from scripts, date, title and language filters ok | - |
+| `br_hemeroteca` | manual | Brazilian press; browser only (counter filled by JavaScript, CAPTCHA add-on); one title per search | - |
+<!-- /table -->
 
 ## 2. Notes per portal
 
@@ -57,7 +61,7 @@ Contents: 1. Status table · 2. Notes per portal (United States and Canada · No
   GA rejects rows=2 with 429. SC robots disallows /search/ and *.txt for "*" (not for Claude agents by name).
 - unt_newspapers: OpenSearch feed, ?q=&format=json. The word OR is an AND; sort and date parameters are ignored;
   only date:YYYY inside q filters. Without --years of 3 or fewer, only the first 300 hits are filtered by year.
-  OCR and HTML search sit behind an Altcha challenge. robots bans ClaudeBot. region us-ok gives the Oklahoma link.
+  OCR and HTML search sit behind an Altcha challenge. robots bans ClaudeBot, Crawl-delay 3. region us-ok gives the Oklahoma link.
 - udn: api.lib.utah.edu/udn/v1/docs/search/{query URL-encoded twice}. Default operator is OR, so always write AND.
   Strip diacritics. No date filter or field syntax (500). Docs typed birth, death, wedding, obituary: check the type.
   -word becomes AND NOT; a search of excluded words alone is refused. --fuzzy adds ~1 to single words.
@@ -66,7 +70,7 @@ Contents: 1. Status table · 2. Notes per portal (United States and Canada · No
   Page text comes from /digital/bl/dmwebservices/ (not disallowed by robots). Holds few newspapers outside Ohio.
 - canadiana: only the first word of a box counts. Put each word in its own box (q0.0, q1.0); columns (q0.1) are OR.
   The adapter splits raw text into boxes, reads (A OR B), and adds spellings without Polish letters.
-  robots bans ClaudeBot, Claude-Web and anthropic-ai and disallows /search for "*"; Claude-User is not named.
+  Crawl-delay 10. robots bans ClaudeBot, Claude-Web and anthropic-ai and disallows /search for "*"; Claude-User is not named.
   Mostly books and periodicals to about 1920. The site announces a new beta platform, so this may change.
 - banq: search and detail pages answer scripts with a Radware bot page.
 - Polish queries: search surname alone too; OCR splits words at line ends and Polish forms decline.

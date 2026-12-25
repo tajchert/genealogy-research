@@ -21,6 +21,7 @@ BASE = "https://digi.kansalliskirjasto.fi"
 PORTAL = {
     "id": "fi_digi", "name": "Digi (National Library of Finland)", "kinds": ["newspaper"],
     "regions": ["fi"], "needs": "api", "key_env": None,
+    "about": "Finnish press, pages with snippets",
     "status": "checked Dec 2026: open JSON search and page text; recent decades locked",
     "manual_url": BASE + "/search?query={q}&formats=NEWSPAPER",
     "syntax": {"or": "OR", "wildcard": "*", "phrase": True, "max_terms": 8},

@@ -23,6 +23,7 @@ API = "https://api.trove.nla.gov.au/v3"
 PORTAL = {
     "id": "trove", "name": "Trove (NLA, Australia)", "kinds": ["newspaper"], "regions": ["au", "world"],
     "needs": "key", "key_env": "TROVE_API_KEY",
+    "about": "Australian articles 1803-1995",
     "status": "checked Dec 2026: v3 API needs a free key (401 without); parser untested live",
     "manual_url": "https://trove.nla.gov.au/search/category/newspapers?keyword={q}",
     "syntax": {"or": "OR", "wildcard": "*", "phrase": True, "max_terms": 4},

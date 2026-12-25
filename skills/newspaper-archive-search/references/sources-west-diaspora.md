@@ -83,7 +83,7 @@ the portals' own descriptions and was not verified title by title.
 ## 6. Netherlands, Brazil, Argentina
 
 - **Delpher** (https://www.delpher.nl/): Dutch/Belgian-Limburg papers 1618-1995 free; Dutch OCR is decent.
-- **Hemeroteca Digital Brasileira** (https://bndigital.bn.gov.br/hemeroteca-digital/): Brazilian press; Polish
+- **Hemeroteca Digital Brasileira** (https://memoria.bn.gov.br/DocReader/DocReader.aspx): Brazilian press; Polish
   colonies in Paraná (Curitiba) have local Polish papers mainly in libraries and Polish digital libraries;
   search by title in Polona/FBC. The old search page moved: `br_hemeroteca` prints the working link per title and decade.
   Argentina: no full-text portal found (Dec 2026); ask the user for the paper's name and search

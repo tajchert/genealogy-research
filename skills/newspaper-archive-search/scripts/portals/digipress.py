@@ -32,6 +32,7 @@ BASE = "https://digipress.digitale-sammlungen.de"
 PORTAL = {
     "id": "digipress", "name": "Digipress (BSB, historic German-language press)", "kinds": ["newspaper"],
     "regions": ["de", "at", "pl", "cz", "ch"], "needs": "api", "key_env": None,
+    "about": "Bavarian and other German-language press 1500-1950, issue level",
     "status": "checked Dec 2026: server-rendered HTML search + OCR snippets, ~0.9 s, no wall; no title filter",
     "manual_url": BASE + "/search/simple?q={q}",
     "syntax": {"or": "OR", "wildcard": "*", "phrase": True, "max_terms": 4},

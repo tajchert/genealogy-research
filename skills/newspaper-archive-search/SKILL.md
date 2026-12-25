@@ -61,12 +61,10 @@ cite → record (including negatives) → next variant or portal.**
    stem (`Kowalsk*`), the genitive and the oblique forms for notices, and one OCR variant per portal.
 4. **Run `newspaper_search.py` first** (§Scripts): `--name "Jan Kowalski" [--maiden …] --place Siedlce --years 1900-1939
    --country pl --fetch-text 3`. **Always give `--country`** (every country the person lived in or whose press may name
-   them, e.g. `pl,at,ua`): without it all 60-odd portals are planned. It searches each name form in every portal's own syntax and marks each hit's `match`
+   them, e.g. `pl,at,ua`): without it every portal is planned. It searches each name form in every portal's own syntax and marks each hit's `match`
    (name / surname only / place only). Name matches are listed first, and the OCR text of the top pages is
    saved to `texts/` with the passage around the name printed. Read those passages before you cite them: a
-   `place only` hit is not about the person. Walled and robots-closed portals (chronam, gallica, paperspast, digar, jpress, prlib, rusneb, gwar, lehmann,
-   hungaricana; delpher and adressbuecher unless `--robots ignore`; more `manual` rows in `automation-world.md`) print a
-   one-click link for the user; trove needs `TROVE_API_KEY`. For the rest, use `newspaper_links.py` for the link table;
+   `place only` hit is not about the person. Walled and robots-closed portals print a one-click link for the user (listed per country in `portals-routing.md`); trove needs `TROVE_API_KEY`. For the rest, use `newspaper_links.py` for the link table;
    a screenshot or page citation per link number, and no screenshot means zero hits (log it).
    **Narrow on the server, not in the results.** When a name is common, add `--near "Stanisław Wróbel" --distance 3`, place forms as `--any "Siedlce,Siedlec,Siedlcach"`,
    `--date-from/--date-to` (day precision), `--title`, `--pub-place`, `--lang`, `--not Wróblewski` or `--sort date_asc`.

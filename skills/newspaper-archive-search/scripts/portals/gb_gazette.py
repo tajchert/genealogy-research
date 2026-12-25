@@ -21,6 +21,7 @@ BASE = "https://www.thegazette.co.uk"
 PORTAL = {
     "id": "gb_gazette", "name": "The Gazette (UK official notices)", "kinds": ["newspaper"],
     "regions": ["gb"], "needs": "api", "key_env": None,
+    "about": "UK official notices, link to the PDF page",
     "status": "checked Dec 2026: open JSON search over London, Edinburgh and Belfast Gazettes",
     "manual_url": BASE + "/all-notices/notice?text={q}",
     "syntax": {"or": "OR", "wildcard": None, "phrase": True, "max_terms": 8},

@@ -24,6 +24,8 @@ SRU = "https://gallica.bnf.fr/SRU"
 PORTAL = {
     "id": "gallica", "name": "Gallica (BnF)", "kinds": ["newspaper"], "regions": ["fr", "be", "world"],
     "needs": "api", "key_env": None,
+    "about": "French press, issue level",
+    "walled": True,
     "status": "checked Dec 2026: Cloudflare block for scripts -> WallError + manual URL; SRU parser untested live",
     "manual_url": "https://gallica.bnf.fr/services/engine/search/sru?operation=searchRetrieve&query=(gallica%20all%20{q})%20and%20dc.type%20all%20%22fascicule%22",
     "syntax": {"or": "or", "wildcard": None, "phrase": True, "max_terms": 4},

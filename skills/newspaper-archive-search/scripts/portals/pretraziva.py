@@ -23,6 +23,7 @@ BASE = "https://pretraziva.rs"
 PORTAL = {
     "id": "pretraziva", "name": "Pretraživa digitalna biblioteka (Serbia)", "kinds": ["newspaper"],
     "regions": ["rs", "ba", "me", "hr", "mk"], "needs": "api", "key_env": None,
+    "about": "Serbian press",
     "status": "checked Dec 2026: open HTML search, full-text snippets and page text, 0.2-1 s",
     "manual_url": BASE + "/pretraga?search={q}&results=100&sort=score&path=%2A&dateFrom=&dateTo=",
     "syntax": {"or": "OR", "wildcard": None, "phrase": True, "max_terms": 6},

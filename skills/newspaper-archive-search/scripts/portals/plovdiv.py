@@ -28,6 +28,7 @@ CAP = 1000
 PORTAL = {
     "id": "plovdiv", "name": "Ivan Vazov Library Plovdiv, periodicals (Bulgaria)", "kinds": ["newspaper"],
     "regions": ["bg"], "needs": "api", "key_env": None,
+    "about": "Bulgarian periodicals",
     "status": "checked Dec 2026: open JSON search over OCR text, issue-level hits without snippets, 2 s; Cyrillic",
     "manual_url": BASE + "/bg/v/periodicals?q:content={q}&q:fts=content,mapped,meta#result",
     "syntax": {"or": "|", "wildcard": "*", "phrase": True, "max_terms": 4},

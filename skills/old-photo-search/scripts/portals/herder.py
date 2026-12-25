@@ -25,6 +25,7 @@ TOOL_UA = "genealogy-research-skill/1.0 (polite research tool; no browser)"
 PORTAL = {
     "id": "herder", "name": "Herder-Institut Bildkatalog (East Central Europe, photos/postcards/plans)",
     "kinds": ["photo"], "regions": ["pl", "de", "cz", "lt", "lv", "ee", "ru"], "needs": "api", "robots": "closed", "key_env": None,
+    "about": "Danzig, Prussia, Silesia, Pomerania, Posen, Baltic, Bohemia",
     "status": "robots.txt closes the site (checked Dec 2026): manual unless --robots ignore. checked Dec 2026: plain HTML GET, ~0.3 s, 40 per page; fuzzy full text; no date filter",
     "manual_url": "https://bildkatalog.herder-institut.de/bildkatalog/index/index?searchfield_parameter={q}",
     "syntax": {"or": None, "wildcard": "*", "phrase": True, "max_terms": 3},

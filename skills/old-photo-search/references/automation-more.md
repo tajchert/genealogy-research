@@ -5,14 +5,18 @@ Contents: table · PastVu · Herder-Institut (manual) · Bildarchiv Ostpreußen 
 Three are plain-HTTP adapters (stdlib only, no key, no browser) in `scripts/portals/`; run them with
 `photo_search.py --portals pastvu,ostpreussen,wienmuseum`. Each was found by logging the site's own
 requests with Playwright, then replayed with `urllib`. `herder` is **manual unless `--robots ignore`**: its robots.txt closes the whole site
-to automated clients. All rows: **checked Dec 2026**.
+to automated clients.
 
-| id | needs | what works | speed | quirks | manual URL |
-|---|---|---|---|---|---|
-| `pastvu` | api | geo search around a point, `years` filter server-side, author/source/description per photo | ~1 s per call, 30 photos per call | no text search: `--place` is geocoded (Wikidata, then Nominatim) or given as `lat,lon[,radius_m]`; 5 km default radius | `https://pastvu.com/?q={q}` |
-| `herder` | manual unless `--robots ignore` | nothing: robots.txt (`Disallow: /` for `*`, Claude agents named) closes the site to automated clients; the runner prints the link | n/a | fuzzy matching; no date filter | `https://bildkatalog.herder-institut.de/bildkatalog/index/index?searchfield_parameter={q}` |
-| `ostpreussen` | api | text + `years` filter server-side, all matching ids at once, details for the first `limit` | ~1 s per call, 2 calls | East Prussia only (Memelland, Danzig, Warmia on the edge); German historical names work best | `https://www.bildarchiv-ostpreussen.de/suche/index.html.de?qp=searchtext%3D{q}` |
-| `wienmuseum` | api | typo-tolerant full text, `years` filter server-side, CC0 flag, museum's citation | ~0.2 s | needs the site's public search key, read from its own JS at run time | `https://sammlung.wienmuseum.at/suche/?fullText={q}&layout=NORMAL` |
+<!-- table:portals -->
+Checked Dec 2026. `text`: `--fetch-text` works.
+
+| id | needs | what works | text | manual URL |
+|---|---|---|---|---|
+| `pastvu` | api | old views on a map; no text search; open JSON API ~1 s/call; geo search around a point, year filter, 30 per call | yes | `https://pastvu.com/?q={q}` |
+| `herder` | manual unless `--robots ignore` | Danzig, Prussia, Silesia, Pomerania, Posen, Baltic, Bohemia; plain HTML GET, ~0.3 s, 40 per page; fuzzy full text; no date filter | yes | `https://bildkatalog.herder-institut.de/bildkatalog/index/index?searchfield_parameter={q}` |
+| `ostpreussen` | api | East Prussia only; German historical names; two plain-HTTP AJAX calls (id search + record details), ~1 s each; year filter | yes | `https://www.bildarchiv-ostpreussen.de/suche/index.html.de?qp=searchtext%3D{q}` |
+| `wienmuseum` | api | Vienna and Austria-Hungary, CC0 flag; Meilisearch behind the site's public search key (read from its JS); ~0.2 s | yes | `https://sammlung.wienmuseum.at/suche/?fullText={q}&layout=NORMAL` |
+<!-- /table -->
 
 No CAPTCHA or login was met on the other three. Images belong to their sources: link and credit,
 do not copy (details per portal below).

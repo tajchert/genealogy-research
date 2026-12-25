@@ -1,64 +1,100 @@
 # Portals: tool routing and search recipes
 
-Contents: 1. How to read the status columns · 2. Tool-routing table · 3. Recipes with exact URLs
+Contents: 1. How to read the status columns · 2. Tool-routing tables · 3. Recipes with exact URLs
 (tested vs documented) · 4. Search syntax per portal · 5. Politeness
 
 Status: checked Dec 2026 from a Bash sandbox with internet (`curl -L`, desktop Chrome user agent). The sandbox
 sees what a plain HTTP client sees: a 200 on a JavaScript app proves the site is up, not that results
 render. Sites change; if a recipe fails twice, stop, note it, and give the user the link.
 
-## 1. Reading the table
+## 1. Reading the tables
 
-- **curl**: HTTP status a plain client got. `200` = answers; `403/challenge` = bot wall (Cloudflare etc.);
-  `dead` = no connection in 12 s (could be the sandbox, not the site: say "unverified" in reports);
-  `401` = needs an API key.
-- **Route**: WebFetch (page text readable by the web tool), Browser (JS, built-in browser), User (the person
-  runs it: login, CAPTCHA, bot wall, payment). Search pages of nearly all portals are JS apps: WebFetch sees an
-  empty shell, so without an adapter the route is Browser or User.
-  **Script** = `newspaper_search.py` searches it (adapter id in brackets).
+- **Script searches**: `newspaper_search.py` queries these adapters itself (`--portals <id>`, or all of a country with
+  `--country <code>`). What each does, its limits and its quirks: `automation-east.md`, `-de-at`, `-ru`, `-west`, `-world`.
+- **Link for the user**: a bot wall, login, geoblock or robots.txt keeps scripts out, so the runner prints a one-click
+  link. The user opens it and sends back a screenshot or the page citation. `delpher` and `adressbuecher` run with
+  `--robots ignore`; `trove` needs a free key.
+- For portals without an adapter: WebFetch reads page text, but nearly all search pages are JS apps and look empty to
+  it, so the route is the browser or the user.
 
-## 2. Tool-routing table
+## 2. Tool-routing tables
 
-| Portal | curl | Route | Notes |
-|---|---|---|---|
-| Polona `polona.pl` | 200 (JS app) | **Script** (`polona`) | Open JSON API: metadata, full-text search and page text. |
-| FBC `fbc.pionier.net.pl` | browser check at times | Browser/User; index by script in `digital-library-search` | One search over ~hundreds of Polish dLibra libraries; results link to the host library. |
-| dLibra hosts (JBC `jbc.bj.uj.edu.pl`, MBC Mazowsze `mbc.cyfrowemazowsze.pl`, ŚBC `sbc.org.pl`, WBC `www.wbc.poznan.pl`, Pomorska `pbc.gda.pl`, Lublin `bc.wbp.lublin.pl`, RCIN `rcin.org.pl`, Podkarpacka `pbc.rzeszow.pl`, Zielona Góra `zbc.uz.zgora.pl`, Szczecin `zbc.ksiaznica.szczecin.pl`, Academica `academica.edu.pl`, UW `pbc.uw.edu.pl`) | 200 | **Script** (`dlibra_fulltext`: ten of them; the others in `digital-library-search`) | Same URL scheme everywhere (§3). Kujawsko-Pomorska `kpbc.umk.pl` answers (checked Dec 2026). Not reachable when checked in Dec 2026: `lbc.lodz.pl`, `wbc.lodz.pl` (timeouts: unverified, try in a browser). MBC Małopolska `mbc.malopolska.pl` answers 200 but the dLibra search path 404s: use its own search box. |
-| ANNO `anno.onb.ac.at` | 200 | **Script** (`anno`); reader pages in the browser | Austrian + Galician + Bukovinian press 1700s-1950; free. |
-| Deutsches Zeitungsportal (DDB) | bot check on the site | **Script** (`ddb_zeitungsportal`) | The Solr index is open without a key. |
-| ZEFYS `zefys.staatsbibliothek-berlin.de` | 200 root, subpages 404 | Browser | Folded into the DDB newspaper portal: start at DDB. |
-| Compact Memory (Frankfurt) | 200 | Browser/User | German-Jewish periodicals. |
-| Czech `digitalniknihovna.cz`, `ndk.cz`, Kramerius hosts | 200 (JS) | **Script** (`kramerius`) | Open Solr API, see §3. Much post-1900 material is "reading room only" (DNNT labels). |
-| Lithuania `epaveldas.lt` | 200 (JS) | **Script** (`epaveldas`) | |
-| Latvia `periodika.lv` | 200 (JS) | **Script** (`periodika`, needs Playwright) | |
-| Estonia `dea.digar.ee` | 403 | User/Browser | Veridian system; works in a normal browser. |
-| Ukraine `libraria.ua` | 200 | **Script** (`libraria`) | Periodicals browsable by title; weak full-text. |
-| Russia: NLR catalogue `primo.nlr.ru`, Nekrasovka `electro.nekrasovka.ru` | 200 (Dec 2026) | **Script** (`nlr`, `nekrasovka`) | See `automation-ru.md`. NLR gives catalogue records (which titles/years exist), Nekrasovka gives OCR. |
-| Russia: `prlib.ru`, `rusneb.ru`, `gwar.mil.ru`, `pamyat-naroda.ru` | JS check / 403 VPN page / TLS stall / 403 (Dec 2026) | User | Geoblocked or challenged; one-click links only, never via proxy. |
-| CompGen Verlustlisten `des.genealogy.net` | 200 (Dec 2026) | **Script** (`compgen_verlustlisten`) | Prussian WWI loss lists. See `automation-de-at.md`. |
-| CompGen Adressbücher `adressbuecher.genealogy.net` | 200, but robots.txt `Disallow: /` (Dec 2026) | User (`adressbuecher` prints the link; runs with `--robots ignore`) | German city address books; robots.txt closes the whole site to automated clients. |
-| DigiPress (BSB) `digipress.digitale-sammlungen.de` | 200 (Dec 2026) | **Script** (`digipress`) | Bavarian and other German papers, full text. |
-| Lehmann (Wienbibliothek), Hungaricana | proof-of-work page / 403 (Dec 2026) | User | Vienna address books 1859–1942; Hungarian archives and libraries. |
-| Gallica `gallica.bnf.fr` | 403 Cloudflare (SRU too) | User/Browser | The SRU API is fine in a browser; scripts get the challenge page. |
-| RetroNews `retronews.fr` | 200 (JS) | Browser/User | Mostly paid subscription; free search results show snippets. |
-| Chronicling America | `chroniclingamerica.loc.gov` redirects to `loc.gov`; `loc.gov` 403 Cloudflare to curl | User/Browser | The JSON API (`?fo=json`) is also challenged. |
-| Illinois Digital Newspaper Collections `idnc.library.illinois.edu` | 403 | User/Browser | Veridian system. |
-| Canadiana `canadiana.ca` | 200 (Dec 2026) | **Script** (`canadiana`) | See `automation-world.md`. |
-| Trove `trove.nla.gov.au` | 200 (JS); API v3 `api.trove.nla.gov.au/v3/result` 401 | Browser/User | API needs a free key (user registers). |
-| Papers Past | 200 but "Making sure you're not a bot" page to curl | User/Browser | Same articles to 1945 by **script**: `nz_digitalnz`. |
-| British Newspaper Archive | 403 | User | Search free, reading pages paid. |
-| Delpher, `jsru.kb.nl`, `resolver.kb.nl` | robots.txt closes the hosts to automated clients (Dec 2026) | User (`delpher` prints the link; runs with `--robots ignore`) | Result pages are JS; the old SRU adapter was withdrawn. |
-| Belgicapress `belgicapress.be` | dead (timeout) | User | Unverified. |
-| Hemeroteca Digital Brasileira `bndigital.bn.gov.br/hemeroteca-digital/` | 403 | User/Browser | |
-| JPress / NLI `nli.org.il/en/newspapers/` | 403 | User/Browser | Old `web.nli.org.il/.../JPress` links are gone (410). |
-| Europeana | 200; **API 200** | **Bash/WebFetch** | The only open newspaper API that worked from scripts (§3). |
-| Other countries (Nordics, UK, Italy, Spain, Greece, Balkans, Slovakia, Latin America, South Africa, NZ, US states) | see list | **Script** or User | One row per portal in `automation-world.md`; run with `--country <code>`. |
-| Newspapers.com, GenealogyBank, MyHeritage, Findmypast, Ancestry | 200/403 | User only | Paid; free search shows counts or snippets only. |
-| Fulton History `fultonhistory.com` | 200 | User | NY State papers incl. Polish-American; Google-style search, clumsy. |
+<!-- table:countries -->
+| Country | Script searches | Link for the user |
+|---|---|---|
+| `at` | anno, ddb_zeitungsportal, digipress, dlib_si, europeana_news, kramerius, libraria | hungaricana, lehmann, tessmann |
+| `au` | trove | - |
+| `ba` | pretraziva | nsk_hr |
+| `bb`, `bs`, `cu`, `do`, `ht`, `jm`, `pa`, `pr`, `tt`, `vi` | dloc | - |
+| `be` | belgicapress | delpher, gallica |
+| `bg` | plovdiv | - |
+| `br` | - | br_hemeroteca |
+| `by` | epaveldas, nekrasovka, nlr | gwar, jpress, prlib, rusneb |
+| `ca` | canadiana, internet_archive | banq |
+| `ch` | digipress | ch_enewspaperarchives |
+| `cy` | hephaestus | - |
+| `cz` | anno, ddb_zeitungsportal, digipress, dikda, europeana_news, kramerius | adressbuecher, lehmann |
+| `de` | compgen_verlustlisten, ddb_zeitungsportal, digipress, europeana_news | adressbuecher, dk_mediestream |
+| `diaspora` | dlib_si, dloc, eggsa_newspapers, internet_archive | br_hemeroteca |
+| `dk` | - | dk_mediestream |
+| `ee`, `lv` | europeana_news, nlr, periodika | digar |
+| `es` | digibis | - |
+| `eu` | europeana_news | - |
+| `fi` | europeana_news, fi_digi | - |
+| `fr` | belgicapress, compgen_verlustlisten, europeana_news | gallica |
+| `gb` | gb_gazette | gb_bna, gb_welsh |
+| `gr` | efimeris_nlg | - |
+| `hr` | dlib_si, pretraziva | nsk_hr |
+| `hu` | anno, dikda | hungaricana, lehmann |
+| `ie` | - | gb_bna |
+| `il` | - | jpress |
+| `is` | - | is_timarit |
+| `it` | dlib_si, lastampa | tessmann |
+| `lt` | epaveldas, nekrasovka, nlr | adressbuecher, jpress |
+| `lu` | lu_bnl | - |
+| `md` | moldavica | - |
+| `me`, `mk` | pretraziva | - |
+| `mx` | hndm | - |
+| `nl` | belgicapress, europeana_news | delpher |
+| `no` | no_nb | - |
+| `nz` | nz_digitalnz | paperspast |
+| `pl` | anno, compgen_verlustlisten, ddb_zeitungsportal, digipress, dlibra_fulltext, epaveldas, europeana_news, kramerius, libraria, nekrasovka, nlr, periodika, polona | adressbuecher, gwar, jpress, lehmann, prlib, rusneb |
+| `pt` | - | hemeroteca_lisboa |
+| `ro` | moldavica | bcucluj, hungaricana |
+| `rs` | dikda, pretraziva | hungaricana |
+| `ru` | nekrasovka, nlr, periodika | adressbuecher, digar, gwar, prlib, rusneb |
+| `se` | se_kb | - |
+| `si` | dlib_si | - |
+| `sk` | dikda, kramerius | hungaricana |
+| `ua` | anno, libraria, nekrasovka, nlr | gwar, hungaricana, jpress, prlib, rusneb |
+| `us` | contentdm_news, dlib_si, internet_archive, open_oni, udn, unt_newspapers | chronam |
+| `world` | internet_archive, trove | delpher, gallica, paperspast |
+| `za` | eggsa_newspapers | - |
+<!-- /table -->
+
+Portals without an adapter:
+
+| Portal | Route | Notes |
+|---|---|---|
+| FBC `fbc.pionier.net.pl` | Browser/User; index by script in `digital-library-search` | One search over the Polish digital libraries; browser check at times. |
+| Other dLibra libraries (RCIN, Zielona Góra, Szczecin, Academica …) | Script in `digital-library-search` | Same URL scheme everywhere (§3). |
+| ZEFYS `zefys.staatsbibliothek-berlin.de` | Browser | Folded into the DDB newspaper portal: start there. |
+| Compact Memory (Frankfurt) | Browser/User | German-Jewish periodicals. |
+| RetroNews `retronews.fr` | Browser/User | Mostly paid; free search shows snippets. |
+| Illinois Digital Newspaper Collections `idnc.library.illinois.edu` | User/Browser | 403 to scripts. |
+| `pamyat-naroda.ru` | User | 403 to scripts; never via proxy. |
+| Newspapers.com, GenealogyBank, MyHeritage, Findmypast, Ancestry | User | Paid; free search shows counts or snippets only. |
+| Fulton History `fultonhistory.com` | User | NY State papers incl. Polish-American; clumsy search. |
+
+- Much Czech material after 1900 is "reading room only" (DNNT labels) in `kramerius`.
+- `nlr` tells which Russian titles and years exist, `nekrasovka` has the OCR text.
+- Papers Past itself is walled; `nz_digitalnz` has the same articles to 1945.
+- Old `web.nli.org.il/.../JPress` links are gone (410): use `jpress`.
+- MBC Małopolska `mbc.malopolska.pl`: use its own search box in a browser, scripts cannot reach it.
 
 ## 3. Recipes (exact URLs)
 
-**Europeana newspapers API (tested, 200, JSON).** Public demo key works but is rate limited; get a free key for
+**Europeana newspapers API (tested, 200, JSON).** Metadata records; `europeana_news` searches the full text. Public demo key works but is rate limited; get a free key for
 more.
 ```
 https://api.europeana.eu/record/v2/search.json?wskey=api2demo&query=Kowalski&qf=collection:newspaper&rows=5
@@ -75,7 +111,7 @@ returns page-level documents (`PID`, `rok`, `parent_pid`); open the item at
 
 **dLibra hosts (URL scheme tested = 200; results render in a browser).**
 `https://<host>/dlibra/results?q=<query>&action=SimpleSearchAction&type=-6&p=0`. Example:
-`https://jbc.bj.uj.edu.pl/dlibra/results?q=Kowalski&action=SimpleSearchAction&type=-6&p=0`. Hosts: see §2.
+`https://jbc.bj.uj.edu.pl/dlibra/results?q=Kowalski&action=SimpleSearchAction&type=-6&p=0`. Hosts: `digital-library-search`.
 
 **Polona.** `https://polona.pl/search/?query=Kowalski+Siedlce&filters=public:1` (public-domain/open items only;
 200, JS). Set the date facet and "Czasopisma/periodicals" type in the UI.
@@ -97,7 +133,7 @@ verified in a browser).
 **Gallica (browser).** `https://gallica.bnf.fr/services/engine/search/sru?operation=searchRetrieve&version=1.2&query=(gallica all "Narodowiec")`.
 Add ` and dc.type all "fascicule"` for periodical issues. Polish emigrant press in France: `heritage.bnf.fr/france-pologne`
 (200) lists Polish-language titles and what is on Gallica; the Polish Library in Paris has Narodowiec issues that
-appear in Polish digital libraries (e.g. `pbc.uw.edu.pl`).
+appear in Polish digital libraries (e.g. `pbc.uw.edu.pl`, robots.txt closed to scripts).
 
 **Chronicling America (browser).** `https://www.loc.gov/collections/chronicling-america/?q=Kowalski&dates=1900/1910`.
 Polish-language Chicago titles (Illinois Newspaper Project notes): Dziennik Chicagoski (sn83045747), Dziennik

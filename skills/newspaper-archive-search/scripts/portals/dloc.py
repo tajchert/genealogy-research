@@ -26,6 +26,7 @@ PORTAL = {
     "regions": ["cu", "do", "pr", "pa", "bs", "bb", "vi", "tt", "jm", "ht", "diaspora"],
     "needs": "api",
     "key_env": None,
+    "about": "Caribbean press",
     "status": "checked Dec 2026: full-text phrase search works from scripts, date, title and language filters ok",
     "manual_url": "https://dloc.com/results?fulltext={q}",
     "syntax": {"or": False, "wildcard": False, "phrase": True, "max_terms": 1},

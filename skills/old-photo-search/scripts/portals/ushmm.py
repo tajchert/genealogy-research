@@ -16,6 +16,7 @@ BASE = "https://collections.ushmm.org"
 PORTAL = {
     "id": "ushmm", "name": "USHMM Collections (Holocaust-era photographs)", "kinds": ["photo"],
     "regions": ["pl", "eu", "world"], "needs": "api", "robots": "closed", "key_env": None,
+    "about": "Holocaust museum photos, rights often restricted",
     "status": "robots.txt closes the site (checked Dec 2026): manual unless --robots ignore. checked Dec 2026: plain HTML search works ~1-2 s; facet URLs get HTTP 418 (not used)",
     "manual_url": "https://collections.ushmm.org/search/?q={q}",
     "syntax": {"or": None, "wildcard": None, "phrase": True, "max_terms": 4},

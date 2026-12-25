@@ -19,6 +19,7 @@ HOME = "https://www.szukajwarchiwach.gov.pl/"
 PORTAL = {
     "id": "nac", "name": "Szukaj w Archiwach / NAC (photos and scans)", "kinds": ["photo"],
     "regions": ["pl"], "needs": "browser", "key_env": None,
+    "about": "NAC photos in Szukaj w Archiwach",
     "status": "checked Dec 2026: needs headless browser (curl gets an Incapsula page); no challenge on a normal load",
     "manual_url": "https://www.szukajwarchiwach.gov.pl/wyszukiwarka?_Result_keywords={q}&_Result_images=true",
     "syntax": {"or": None, "wildcard": None, "phrase": False, "max_terms": 4},

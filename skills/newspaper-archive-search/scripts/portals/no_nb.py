@@ -26,6 +26,7 @@ API = "https://api.nb.no/catalog/v1"
 PORTAL = {
     "id": "no_nb", "name": "Nasjonalbiblioteket newspapers (Norway)", "kinds": ["newspaper"],
     "regions": ["no"], "needs": "api", "key_env": None,
+    "about": "Norwegian press",
     "status": "checked Dec 2026: open JSON API; about half the issues readable outside Norwegian libraries",
     "manual_url": "https://www.nb.no/search?q={q}&mediatype=aviser",
     "syntax": {"or": "OR", "wildcard": "*", "phrase": True, "max_terms": 8},

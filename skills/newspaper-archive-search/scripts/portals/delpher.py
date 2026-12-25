@@ -25,6 +25,7 @@ SRU = "https://jsru.kb.nl/sru/sru"
 PORTAL = {
     "id": "delpher", "name": "Delpher (KB, NL)", "kinds": ["newspaper"], "regions": ["nl", "be", "world"],
     "needs": "api", "robots": "closed", "key_env": None,
+    "about": "Dutch press",
     "status": "robots.txt closes the site (checked Dec 2026): manual unless --robots ignore. checked Dec 2026: open SRU (jsru.kb.nl), article-level OCR hits, ~1 s per call",
     "manual_url": "https://www.delpher.nl/nl/kranten/results?query={q}&coll=ddd",
     "syntax": {"or": None, "wildcard": "*", "phrase": True, "max_terms": 4},
