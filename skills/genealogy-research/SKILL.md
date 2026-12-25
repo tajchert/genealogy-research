@@ -79,7 +79,8 @@ countries, two dioceses and four languages over 150 years, and records are filed
 **Side skills** (separate skills in the same plugin; use them when installed and they share `findings.json`):
 `old-photo-search` for photos of an ancestor's village, school, parish or unit, and for dating or identifying a
 family photo; `newspaper-archive-search` for obituaries, wedding, court and emigrant notices in digitised
-newspapers (name forms, OCR variants, portal routing).
+newspapers (name forms, OCR variants, portal routing);
+`digital-library-search` for books, directories, calendars, reports and periodicals in Polish digital libraries.
 
 ## Scripts (Python 3; run them, don't re-implement)
 

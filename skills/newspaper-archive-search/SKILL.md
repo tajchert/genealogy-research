@@ -86,6 +86,9 @@ cite → record (including negatives) → next variant or portal.**
 8. **Stop** when the portals that hold the paper and period are exhausted, the notice is read and cited, or
    the OCR limits are the only blocker (say which issues to read page by page and where).
 
+**Sibling skill:** for books, directories, calendars and reports, or a sweep of the Polish digital libraries
+beyond newspapers, use `digital-library-search` if it is installed.
+
 ## Reference files, read when needed
 
 | File | Read it when |

@@ -26,18 +26,25 @@ Most AI genealogy help comes down to "try FamilySearch and Ancestry". This skill
 
 **Coverage:** today's Poland (all three partitions, Upper Silesia, post-1945 resettlement), the former Kresy, Galicia, Ukraine, Belarus, Lithuania, Latvia, Estonia, Czech lands, Austria, Germany (including the former German East), and Polish emigrants to France, Belgium and Germany.
 
-## Side skills: old photos and newspapers
+## Side skills: old photos, newspapers and digital libraries
 
-Two smaller skills ship alongside it and use the same `findings.json`, so anything they find lands in your tree with a citation. Each one also works on its own.
+Three smaller skills ship alongside it and use the same `findings.json`, so anything they find lands in your tree with a citation. Each one also works on its own.
 
 - **`old-photo-search`** finds photos of an ancestor's village, church, school, fire brigade or army unit in NAC, Polona, the regional digital libraries, fotopolska.eu, Europeana, Wikimedia Commons, the Bundesarchiv, the ÖNB, USHMM and others. Claude now runs the searches itself on the portals that allow it (Polona, Europeana, Wikimedia Commons, fotopolska.eu and the Bundesarchiv are the biggest) and hands you links only for the walled or robots-closed ones (Deutsche Fotothek, USHMM, Herder-Institut) (see [Automated access](#automated-access-robotstxt-and-site-terms)). It dates a family photo from its format, studio stamp, clothing and the writing on the back. It says who might be in it and on what basis, never from resemblance alone, and checks whether you may reuse a photo before it goes into a book.
   > "Find old photos of Biała Podlaska's railway station before 1939." · "Here's the front and back of a studio portrait from my grandmother. When and where was it taken?"
 - **`newspaper-archive-search`** looks for obituaries, wedding notices, court reports and emigrant-press mentions in Polona and the regional digital libraries, ANNO, Deutsches Zeitungsportal, Kramerius, epaveldas, Gallica, Chronicling America, Trove, Delpher, JPress and more, plus national and state newspaper sites in some 40 other countries (`--country se,us-mi`). Claude now runs the searches itself on the portals that allow it (ANNO, Kramerius, the Deutsche Digitale Bibliothek newspaper portal and Internet Archive are the biggest) and hands you links only for the walled or robots-closed ones (Delpher, CompGen address books) (see [Automated access](#automated-access-robotstxt-and-site-terms)). It builds every form of a name you need to search for (Polish case endings such as *Kowalskiego*, pre-1936 spelling, German and pre-1918 Cyrillic forms, common OCR misreadings), reads the whole page around each hit and cites title, date, issue, page and column.
   > "Was my great-uncle Stanisław Wróbel's death in 1931 in the Siedlce papers?" · "Search the Polish-American press for my family in Chicago, 1905–1925."
+- **`digital-library-search`** searches the Polish digital libraries (*biblioteki cyfrowe*) for old books, calendars, directories, school and society reports, leaflets and periodicals that mention a person or place. It keeps a registry of about 200 libraries saying how each one can be queried, whether it has an API, whether it takes parallel requests and what its `robots.txt` allows, including the ones that are dead, moved or behind a bot wall. It searches the libraries it may in parallel, together with the FBC index (metadata only) and Polona, reads the text of a hit where the library offers it, and always lists what it did not search, with a link (see [Automated access](#automated-access-robotstxt-and-site-terms)).
+  > "Search the Silesian digital libraries for my family before 1939." · "Is there a school report or address book from Siedlce that names them?"
+
+  ```bash
+  python3 scripts/library_search.py search "Kowalski" --years 1900-1939
+  python3 scripts/library_search.py libraries --region śląskie
+  ```
 
 ## Automated access, robots.txt and site terms
 
-Many of the archives and libraries these skills search don't approve automated traffic. Some say so in their `robots.txt`, some in their terms of use, and a few block Claude's agents by name. Whether to automate searches on them is **your decision**, so every skill asks once, at the start, which approach you want and saves it in `findings.json` (`meta.automation`) so all three skills follow it:
+Many of the archives and libraries these skills search don't approve automated traffic. Some say so in their `robots.txt`, some in their terms of use, and a few block Claude's agents by name. Whether to automate searches on them is **your decision**, so every skill asks once, at the start, which approach you want and saves it in `findings.json` (`meta.automation`) so all the skills follow it:
 
 | Approach | `meta.automation` / `--robots` | What Claude does |
 |---|---|---|
@@ -57,7 +64,7 @@ In every approach, CAPTCHAs, bot checks, logins, paywalls and country blocks sti
 
 If your Claude asks for a `.zip`, download [genealogy-research.zip](https://github.com/tajchert/genealogy-research/releases/latest/download/genealogy-research.zip) instead. It's the same file.
 
-The side skills are separate uploads: [old-photo-search.skill](https://github.com/tajchert/genealogy-research/releases/latest/download/old-photo-search.skill) and [newspaper-archive-search.skill](https://github.com/tajchert/genealogy-research/releases/latest/download/newspaper-archive-search.skill) (`.zip` copies are attached to the release too).
+The side skills are separate uploads: [old-photo-search.skill](https://github.com/tajchert/genealogy-research/releases/latest/download/old-photo-search.skill) and [newspaper-archive-search.skill](https://github.com/tajchert/genealogy-research/releases/latest/download/newspaper-archive-search.skill) and [digital-library-search.skill](https://github.com/tajchert/genealogy-research/releases/latest/download/digital-library-search.skill) (`.zip` copies are attached to the release too).
 
 ### Claude Code, Cursor, Codex and other agents ([skills CLI](https://github.com/vercel-labs/skills))
 
@@ -65,7 +72,7 @@ The side skills are separate uploads: [old-photo-search.skill](https://github.co
 npx skills@latest add tajchert/genealogy-research
 ```
 
-This offers all three skills. The plugin below installs all three.
+This offers all four skills. The plugin below installs all four.
 
 ### Claude Code plugin marketplace
 
@@ -76,7 +83,7 @@ This offers all three skills. The plugin below installs all three.
 
 ### Manual
 
-Copy `skills/genealogy-research/` (and, if you want them, `skills/old-photo-search/` and `skills/newspaper-archive-search/`) into your agent's skills folder, for example `~/.claude/skills/`.
+Copy `skills/genealogy-research/` (and, if you want them, `skills/old-photo-search/`, `skills/newspaper-archive-search/` and `skills/digital-library-search/`) into your agent's skills folder, for example `~/.claude/skills/`.
 
 **Works best with** a browser tool (Claude in Chrome, or computer use) so Claude can page through archive scans, and Python 3 for the bundled scripts. Both are optional: without a browser, Claude hands you links and reads the screenshots or PDFs you send back. Playwright (`pip install playwright && python -m playwright install chromium`) is optional too; it lets the side-skill runners search the browser-only portals such as NAC and periodika.lv.
 
@@ -147,6 +154,12 @@ skills/newspaper-archive-search/
 ├── SKILL.md
 ├── references/              # portal routing, sources (Poland & East, West & diaspora, world), OCR & names, citing
 └── scripts/                 # newspaper_search.py, name_forms.py, newspaper_links.py, portals/
+
+skills/digital-library-search/
+├── SKILL.md
+├── references/              # libraries by region, dLibra API, index and article APIs
+├── assets/libraries.json    # the registry of Polish digital libraries
+└── scripts/                 # library_search.py, registry.py, dlibra_client.py, portals/
 ```
 
 ### Scripts
@@ -174,6 +187,7 @@ skills/newspaper-archive-search/
 | `gov_places.py` | Historical names of a place (German, Polish, Russian…) from the GOV gazetteer; used by `newspaper_search.py --place-forms` |
 | `name_forms.py` | Every form of a name to search for: case endings, maiden names, old spellings, German and Cyrillic forms, OCR misreadings |
 | `newspaper_links.py` | Numbered newspaper-search links across portals with reachability notes; `--fetch` queries Europeana's newspaper collection |
+| `library_search.py` | Searches Polish digital libraries, the FBC index and Polona for a name or phrase and years, reads item text, lists the libraries in the registry and checks which are reachable |
 
 Optional extras: `openpyxl` for `.xlsx` output (without it the workbook is written as CSV files), and `pdftotext` (poppler) or `pdfplumber` for parsing PDFs.
 
@@ -188,7 +202,7 @@ Optional extras: `openpyxl` for `.xlsx` output (without it the workbook is writt
 ```bash
 ./scripts/build-skill.sh       # builds dist/<skill>.skill (+ .zip) for every skill in skills/
 claude plugin validate .       # checks the plugin marketplace manifest
-./scripts/check-shared.sh      # shared portal files identical in both side skills
+./scripts/check-shared.sh      # shared portal files identical across the side skills
 python3 -m unittest discover -s skills/<skill>/tests   # offline tests for a side skill
 ```
 

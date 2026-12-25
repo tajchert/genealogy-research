@@ -58,6 +58,9 @@ Works standalone ("pictures of Siedlce before 1939") and inside a genealogy sess
 6. **Check rights and credit** (`references/handling-and-rights.md`); record.
 7. **Log and report**; hand the user checks and next steps.
 
+**Sibling skill:** for text in Polish digital libraries (books, directories, calendars, periodicals) rather than
+photos, use `digital-library-search` if it is installed.
+
 ## Reference files — read when needed
 
 | File | Read it when |
