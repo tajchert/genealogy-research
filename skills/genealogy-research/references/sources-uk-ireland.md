@@ -2,7 +2,7 @@
 
 Contents: registration history; search order; fast queries; traps; back to the Polish village; not tested.
 
-Checked December 2026. Entry details (URL, parameters, limits) are in `../assets/sources/uk-ireland.json`; ids below
+Checked December 2026. Entry details (URL, parameters, limits) are in `assets/sources/uk-ireland.json`; ids below
 refer to it. Read them with `scripts/record_sources.py`. "Robots closed" means do not fetch: give the user the site.
 Lines marked (background) are general knowledge NOT checked for this guide: confirm before relying on them.
 

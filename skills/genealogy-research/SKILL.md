@@ -10,16 +10,18 @@ probable and what is only a lead. The work is a loop: **resume → intake → pl
 → extract everything → correlate → record → next generation.** Records are filed by *parish or civil office*, not by person,
 so most of the craft is in placing the person.
 
-**Small jobs skip intake and the loop.** The ground rules still hold; read only the file named:
+**Small jobs skip intake and the loop.** The ground rules still hold; read only the file named. Once a result gets a label,
+identifies a person or changes the tree on evidence, the job is no longer small:
 - One pasted record to read or translate: `reading-records.md` plus the language file. Give a faithful transcription, a
-  summary, `[?]` where unsure, and ask for the archive reference.
-- One GEDCOM fix: `gedcom_patch.py` (`scripts.md`), then `--validate`.
+  summary, `[?]` where unsure, and ask for the archive reference. Report illegitimacy or adoption factually and gently.
+- One GEDCOM fix the user dictates: `findings-schema.md`, then `gedcom_patch.py` (`scripts.md`) and `--validate`. Flag a
+  suspected duplicate, never delete it.
 - One question about a source or archive: the area guide.
 
 ## Ground rules
 
 1. **`findings.json` is the single source of truth.** Every fact, record, search (including negatives), to-do and assumption
-   goes there first; workbook, GEDCOM, tree page and book are *regenerated* from it, never patched by hand. Correct the
+   goes there first, imported conclusions with their citations; workbook, GEDCOM, tree page and book are *regenerated* from it, never patched by hand. Correct the
    user's own GEDCOM with `gedcom_patch.py --apply`: never hand-edit it, never `--merge` to correct.
 2. **Secure the direct line before going sideways.** Every parent–child link from the user to the earliest ancestor should
    rest on a record naming the parents.
@@ -65,7 +67,7 @@ so most of the craft is in placing the person.
 | When you need Arolsen, IPN, GOV, MyHeritage photos, graves or an API | `search-other-sites.md` |
 | Before opening scans in the browser | `scan-viewers.md` |
 | Before reading a record | `reading-records.md`, then only the page's language: `reading-latin.md`, `reading-polish.md`, `reading-russian.md` or `reading-german.md` |
-| Before setting a label, merging identities or logging a negative | `methodology.md` |
+| Before planning a search, setting a label, merging identities or logging a negative | `methodology.md` |
 | When auditing a compiled tree, bracketing a date, testing a legend, interviewing, or studying a surname | `methodology-special-cases.md` |
 | Before writing `findings.json` | `findings-schema.md` |
 | When the user brings facts, a chronicle or a tree to verify | `verification.md` |

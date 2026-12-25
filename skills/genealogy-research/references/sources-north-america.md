@@ -4,7 +4,7 @@ Contents: registration history; search order; fast queries; blocked sites; traps
 not tested.
 
 Checked December 2026. Entry details (URL, query, filters, limits) are in
-`../assets/sources/north-america.json`; ids below refer to it. Lines marked "(background)" are general knowledge
+`assets/sources/north-america.json`; ids below refer to it. Lines marked "(background)" are general knowledge
 that was not tested in this check.
 
 ## Registration history

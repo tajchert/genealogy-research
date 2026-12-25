@@ -3,7 +3,7 @@
 Contents: Poles here: search first; Brazil; Argentina; Uruguay and other Latin America; Italy; Spain; Portugal;
 Greece and Malta; not found and not tested.
 
-Checked December 2026. Entry details (URLs, parameters, limits) are in `../assets/sources/latin-south.json`; ids
+Checked December 2026. Entry details (URLs, parameters, limits) are in `assets/sources/latin-south.json`; ids
 below refer to it. Read them with `scripts/record_sources.py`. "Robots closed" means do not fetch: give the user
 the link. Lines marked (background) are general knowledge and were NOT checked in this session.
 
@@ -83,6 +83,8 @@ Search first:
 
 Fast queries:
 - Antenati names take one year only (`--year`); ranges work in the register search.
+- `it-cisei-emigrants`: sailings from Italy, including 1947-1950 displaced persons with Polish names (Australia,
+  Argentina). Try it for DPs who went overseas through Italy.
 - Caduti stops at 1000 rows and CISEI at 15: add `--given` for common surnames.
 - Antenati: `localita` and `anno` narrow strongly (Ferrari: 7752 pages alone, 76 in Viadana). Paging is `s_page`.
   A trailing `*` works (Kowalsk* finds Kowalsky).
@@ -138,14 +140,8 @@ comes from the Brazilian record (background).
 
 ## Not found and not tested
 
-Not tested: altreitalie and CISEI emigrant databases (no person search located on the pages fetched), Friuli, Italian
-cemeteries, prisoner-of-war lists, LeBI, Italian newspapers, Galiciana, Badajoz, Barcelona cemetery search, Spanish
+Not tested: altreitalie (no person search located on the pages fetched), cimitericapitolini (Rome), Milan and Turin
+cemetery searches, APERS (Rio Grande do Sul) name search, Parana archive (no answer), Mexico, Friuli, II Corps
+cemeteries in Italy, prisoner-of-war lists, LeBI, Italian newspapers, Galiciana, Badajoz, Barcelona cemetery search, Spanish
 war victim databases, Portuguese passport indexes, Santa Catarina archives, Sao Paulo state archive, AGN and AGLP
 (Argentina), Chilean civil registry, Peru, Paraguay, Turkey.
-
-## Added in the second pass (Checked December 2026)
-- `it-cisei-emigrants`: sailings from Italy, including 1947-1950 displaced persons with Polish names (Australia,
-  Argentina). Try it for DPs who went overseas through Italy.
-- Not tested further: altreitalie, Rome (cimitericapitolini), Milan and Turin cemetery searches, APERS (Rio Grande
-  do Sul) name search, Parana archive (no answer), Santa Catarina, Chile, Mexico, II Corps cemeteries in Italy,
-  Digitarq and Museu da Imigracao retries (their entries are unchanged).

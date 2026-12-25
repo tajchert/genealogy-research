@@ -63,7 +63,7 @@ Red flags: two people of the same name in the parish (check deaths of infants: a
 - **Almost certain (Prawie pewne)**: several independent records point the same way, nothing contradicts them, but no
   record states it outright. Still not Proven; in prose "prawie pewne", never "z pewnością". Write down the reasons for
   and against it and the single record that would upgrade it (`assumptions` → `evidence`, `would_refute`).
-- **Probable**: index only; or one original record whose information is secondary (parents of an elderly person named by
+- **Probable**: index or grave only; or one original record whose information is secondary (parents of an elderly person named by
   non-kin declarants in a death act; age at death); or a sound indirect (FAN-club) argument with no conflict.
 - **Lead**: name/place fit only. Compiled online trees and published genealogies without sources stay here until one of
   their facts is checked against a record; check one cheap fact first, and if it holds, raise the rest to Probable with a note.

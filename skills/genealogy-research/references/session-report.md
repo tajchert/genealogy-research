@@ -6,10 +6,8 @@ Contents: communicating · report template. Verification jobs use the report and
 
 - Every user-visible line — including short progress notes while helpers run — is in the user's
   language. No empty turns: if there is nothing new, wait.
-- Mark facts read from a scan as such; index-only or grave facts are written as Probable.
+- Mark facts read from a scan as such.
 - When a third party keeps the tree, every delivery after the first includes a delta change log.
-- When importing conclusions from another chat, book or person, carry their citations into
-  findings.json — a label without a citation can't be re-checked.
 - Chat updates ≤ ~400 words: what moved (one sentence), new proven facts, corrections, what you
   need from the user, deliverables updated. Detail lives in the workbook/report.
 - Every report has a **"Checks for you to run"** block: site, exact URL, query, what to look for,

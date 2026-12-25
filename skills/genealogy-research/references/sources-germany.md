@@ -4,7 +4,7 @@ Contents: Germany (registration history · search this first · church books · 
 place tools · military & WWII · fast queries · traps · back to a Polish village) · Switzerland · Liechtenstein · blocked
 and user-only · not tested. Checked December 2026.
 
-Ids refer to `../assets/sources/germany-swiss.json`; URLs, parameters and login rules are there. Czech lands, Austria,
+Ids refer to `assets/sources/germany-swiss.json`; URLs, parameters and login rules are there. Czech lands, Austria,
 Slovakia, Hungary: `sources-habsburg.md`.
 
 ## Germany

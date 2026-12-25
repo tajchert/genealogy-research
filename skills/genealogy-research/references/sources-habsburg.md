@@ -3,7 +3,7 @@
 Contents: how to use, Czech lands, Austria, Slovakia, Hungary, Slovenia, Croatia, Romania, Serbia and Bosnia,
 back to a Polish village, not tested.
 
-Checked December 2026. Catalogue: `../assets/sources/habsburg.json` (query with `scripts/record_sources.py`).
+Checked December 2026. Catalogue: `assets/sources/habsburg.json` (query with `scripts/record_sources.py`).
 Newspapers are covered by the newspaper-archive-search skill (anno, kramerius, hungaricana).
 
 ## How to use

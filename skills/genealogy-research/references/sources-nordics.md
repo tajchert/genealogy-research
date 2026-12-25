@@ -2,7 +2,7 @@
 
 Contents: how to use, Poles in the Nordics, Sweden, Denmark, Norway, Finland, Iceland, back to Poland, not tested.
 
-Checked December 2026. Entry details (URLs, filters, access) are in `../assets/sources/nordics.json`; ids below
+Checked December 2026. Entry details (URLs, filters, access) are in `assets/sources/nordics.json`; ids below
 refer to it. Read them with `scripts/record_sources.py`. "Robots closed" means do not fetch: give the user the link.
 
 Registration-history lines marked (background) are general knowledge, NOT checked for this guide; confirm before
