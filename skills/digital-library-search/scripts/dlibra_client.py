@@ -1,0 +1,1026 @@
+#!/usr/bin/env python3
+"""Client for dLibra digital libraries (generations 7, 6 and 5). `lib` is a row of assets/libraries.json.
+
+  search(http, lib, query, *, years=None, types=None, fulltext=True, limit=25, q=None) -> (hits, total or None)
+  search_many(http, lib, queries, **same)   several queries; dLibra 7 answers up to 8 in one request
+  item(http, lib, edition_id)               metadata and files of one object
+  text(http, lib, edition_id, *, find=None, pages=None) -> [{"page", "text", "url"}]
+        find: passages around the words, with their page number; pages: 3, "2-4" or [1, 5]; neither: every page
+  oai(http, lib, verb, **args)              OAI-PMH records as dicts (follows resumptionToken up to max_records)
+
+What each generation can do was proved live, checked Dec 2026; see references/dlibra-api.md.
+Reading text needs pdftotext (poppler) or pypdf for PDF, and djvutxt + djvudump (djvulibre) for DjVu.
+Not run directly; `python3 dlibra_client.py --help` prints this text.
+"""
+import argparse
+import base64
+import html as _html
+import json
+import os
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+import portal_common as pc  # noqa: E402
+from portal_common import FetchError, Hit, OfflineMiss, WallError, clean_html, fold  # noqa: E402
+
+BATCH = 8              # queries per GraphQL request (9 were tried and answered in 1.3 s)
+MAX_PAGE_FILES = 40    # one-file-per-page DjVu: pages read per call (one request a second)
+V5_PAGES = 3           # dLibra 5 shows 15 results a page
+CONTEXT = 200          # characters kept on each side of a found word
+
+# ------------------------------------------------------------------ types and dates
+
+# vocabulary -> pattern on the library's own type names (folded: lower case, no accents); first match wins
+_TYPES = [
+    ("map", r"\bmap|\bplan\b|\bplany\b|\batlas|kartogr"),
+    ("photo", r"fotogr|photo|zdjec|pocztowk|karta pocztowa|karty pocztowe|postcard|negatyw|ikonogr|grafik|rycin|"
+              r"\bobraz\b|rysun|\bimage\b"),
+    ("manuscript", r"rekopi|manuscript|maszynopis|\blisty?\b|korespond"),
+    ("archive", r"archiw|archival|\bakta?\b|\bakty\b|aktow|metrykaln|dokument urzed|dokument zycia|dokumenty zycia|"
+                r"dyplom|afisz|ulotk|ulotn|okolicznosc|nekrolog|klepsydr"),
+    ("article", r"artyk|article|rozdzial|referat"),
+    ("newspaper", r"gazet|dziennik|newspaper"),
+    ("periodical", r"czasopis|tygodnik|miesiecznik|periody|periodical|journal|jednodniowk|ciagle|\bpras"),
+    ("book", r"ksiazk|book|starodruk|stary druk|stare druki|broszur|kalendarz|monogra|inkunab|sprawozd|informator|"
+             r"schematyzm|\bdruki?\b|katalog|kronik|nadbitk|odbitk"),
+]
+TYPES = ("newspaper", "periodical", "book", "article", "map", "photo", "manuscript", "archive", "other")
+_PRESS = ("newspaper", "periodical")
+_TYPE_FIELDS = ("DetailedType", "Type")
+_DATE_FIELDS = ("Date", "Issued", "Created", "PublicationDate", "CreationPublicationDate")
+
+
+def doc_type(value):
+    """The library's own type name -> our vocabulary: 'czasopisma' -> 'periodical', 'mapa' -> 'map'."""
+    f = fold(value or "")
+    return next((t for t, rx in _TYPES if re.search(rx, f)), "other")
+
+
+def _want_types(types):
+    types = [t.strip() for t in types.split(",")] if isinstance(types, str) else list(types or [])
+    bad = [t for t in types if t and t not in TYPES]
+    if bad:
+        raise ValueError(f"unknown type(s) {', '.join(bad)}; use {', '.join(TYPES)}")
+    want = {t for t in types if t}
+    if want & set(_PRESS):         # libraries file newspapers under "czasopismo" (periodical) too
+        want |= set(_PRESS)
+    return want
+
+
+def _norm_date(s):
+    """'1916.01.16' -> '1916-01-16'; anything else unchanged."""
+    return re.sub(r"\b(1[4-9]\d\d|20\d\d)\.(\d\d)(?:\.(\d\d))?\b",
+                  lambda m: "-".join(x for x in m.groups() if x), (s or "").strip())
+
+
+def _date_span(s):
+    """('1916-01-16', '1916-01-16'), ('1900', '1910') for a range, or None. Prefixes compare as strings."""
+    found = re.findall(r"(?<!\d)(1[4-9]\d\d|20\d\d)(?:-(\d\d)(?:-(\d\d))?)?(?!\d)", _norm_date(s))
+    if not found:
+        return None
+    vals = sorted("-".join(x for x in f if x) for f in found)
+    return vals[0], vals[-1]
+
+
+def _date_ok(date, title, lo, hi):
+    """True / False; None when neither the date nor the title has a year."""
+    span = _date_span(date) or _date_span(title)
+    if not span:
+        return None
+    a, b = span
+    return (not lo or b >= lo[:len(b)]) and (not hi or a <= hi[:len(a)])
+
+
+# ------------------------------------------------------------------ query
+
+def _term(t, fuzzy=False):
+    t = t.strip()
+    if " " in t:
+        return f'"{t}"'
+    return t + "~1" if fuzzy and len(t) > 4 and not re.search(r"[*?]", t) else t
+
+
+def compile_text(q):
+    """portal_common.Query -> query text (Lucene syntax; the same operators work in all three generations)."""
+    if q.raw:
+        return q.raw
+    cl = [_term(t, q.fuzzy) for t in q.all] + [f'"{p}"' for p in q.phrases]
+    for g in (g for g in q.any if g):
+        cl.append("(" + " OR ".join(_term(t, q.fuzzy) for t in g) + ")" if len(g) > 1 else _term(g[0], q.fuzzy))
+    for terms, dist in q.near:
+        if re.search(r"[*?]", " ".join(terms)):        # wildcards do not work inside quotes
+            cl.append("(" + " AND ".join(_term(t) for t in terms) + ")")
+        else:
+            cl.append('"' + " ".join(terms) + f'"~{int(dist)}')
+    if q.place and fold(q.place) not in fold(" ".join(cl)):
+        cl.append(_term(q.place))
+    return (" AND ".join(cl) + "".join(f" NOT {_term(t)}" for t in q.exclude)).strip()
+
+
+class _Spec:
+    """One normalised search: text, day bounds, types, title words, title ids, language."""
+
+    def __init__(self, query, years, types, fulltext, limit, q):
+        self.text = compile_text(q) if q is not None else (query or "").strip()
+        if q is not None:
+            self.lo, self.hi = pc.date_bounds(q)
+        else:
+            a, b = years or (None, None)
+            self.lo, self.hi = f"{a}-01-01" if a else "", f"{b}-12-31" if b else ""
+        self.types = _want_types(types)
+        titles = list(q.titles) if q is not None else []
+        self.title_ids = [t for t in titles if t.isdigit()]
+        self.titles = [t for t in titles if not t.isdigit()]
+        lang = (q.language or "").lower() if q is not None else ""
+        self.lang = pc.LANG3.get(lang, lang)
+        self.fulltext, self.limit, self.label = fulltext, max(1, limit), self.text or "; ".join(titles)
+
+    @property
+    def dated(self):
+        return bool(self.lo or self.hi)
+
+    def range(self):
+        return "%s~%s" % (self.lo.replace("-", ""), self.hi.replace("-", ""))
+
+    def title_expr(self):
+        t = [f'"{x}"' if " " in x else x for x in self.titles]
+        return t[0] if len(t) == 1 else "(" + " OR ".join(t) + ")"
+
+
+# usual type names, for the dLibra 6 libraries that apply a type filter but do not list the values on the page
+_USUAL = {"newspaper": ["czasopismo", "gazeta"], "periodical": ["czasopismo", "czasopisma"], "book": ["książka", "książki"],
+          "article": ["artykuł"], "map": ["mapa"], "photo": ["fotografia", "pocztówka"], "manuscript": ["rękopis"],
+          "archive": ["archiwalia", "dokument życia społecznego"]}
+
+
+def _filters(spec, facets, seen=()):
+    """(qf values, names of filters this library cannot apply itself), or (None, []) when nothing can match.
+    facets: {"values": {field: [values]}, "ranges": [date fields]} as offered next to the unfiltered results.
+    seen: type names of the unfiltered hits, used with the usual names when the library offers no list."""
+    qf, left = [], []
+    if spec.types:
+        vals = next(((f, facets["values"][f]) for f in _TYPE_FIELDS if facets["values"].get(f)), None)
+        if vals is None:
+            left.append("type")
+            if seen:
+                names = [v for v in seen if doc_type(v) in spec.types] + [v for t in spec.types for v in _USUAL.get(t, [])]
+                qf += [f"Type:{v}" for v in sorted(set(names))]
+        else:
+            mine = [v for v in vals[1] if doc_type(v) in spec.types]
+            if not mine:
+                return None, []
+            qf += [f"{vals[0]}:{v}" for v in mine]
+    if spec.dated:
+        field = next((f for f in _DATE_FIELDS if f in facets["ranges"]), None)
+        if field:
+            qf.append(f"{field}_range:{spec.range()}")
+        else:
+            left.append("date")
+    if spec.lang:
+        if facets["values"].get("Language"):
+            qf.append("Language:" + spec.lang)
+        else:
+            left.append("language")
+    return qf, left
+
+
+def _undated(rows, spec, taken, total):
+    """Hits of the unfiltered search with no date field but a fitting year in the title. A library's own date filter
+    drops them, and in some libraries whole newspapers have no date field."""
+    seen = {h.url for h in taken}
+    left = ["date"] + (["type"] if spec.types else [])
+    out = [h for h in rows if not h.date and h.url not in seen and _date_ok("", h.title, spec.lo, spec.hi)
+           and _keep(h, spec, left)]
+    for h in out:
+        h.extra.update(total=total, date_from_title=True)
+    return out
+
+
+def _typed(hits, spec):
+    """Some libraries filter by a type field they do not show: then the asked type is the hit's type."""
+    for h in hits:
+        if not h.extra["type"] and len(spec.types - {"newspaper"}) == 1:
+            h.extra["doc_type"] = next(iter(spec.types - {"newspaper"}))
+            h.kind = _kind(h.extra["doc_type"], "", h.snippet)
+    return hits
+
+
+def _mix(dated, undated, limit):
+    """First `limit` hits; hits dated only by their title keep a quarter of the places."""
+    keep = min(len(undated), max(limit // 4, limit - len(dated)))
+    return dated[:limit - keep] + undated[:keep]
+
+
+def _keep(hit, spec, left):
+    """Client-side check of the filters the library could not apply. Undecidable hits stay, marked."""
+    undecided = []
+    if "date" in left:
+        ok = _date_ok(hit.date, hit.title, spec.lo, spec.hi)
+        if ok is False:
+            return False
+        if ok is None:
+            undecided.append("date")
+    if "type" in left:
+        if not hit.extra.get("type"):
+            undecided.append("type")
+        elif hit.extra["doc_type"] not in spec.types:
+            return False
+    if "title" in left:
+        t = fold(hit.title + " " + hit.extra.get("group_title", ""))
+        if not any(fold(x) in t for x in spec.titles):
+            return False
+    if "language" in left:
+        undecided.append("language")
+    if undecided:
+        hit.extra["not_checked"] = undecided
+    return True
+
+
+# ------------------------------------------------------------------ small helpers
+
+def base_url(lib):
+    """'https://host' of a registry row (its url without the trailing /dlibra)."""
+    return re.sub(r"(?<!/)/dlibra(?:/.*)?$", "", lib["url"].rstrip("/")).rstrip("/")
+
+
+def generation(lib):
+    m = re.fullmatch(r"dlibra(\d)", lib.get("platform") or "")
+    if not m:
+        raise FetchError(lib.get("url", lib.get("id", "")), f"not a dLibra library (platform {lib.get('platform')})")
+    return int(m.group(1))
+
+
+def item_url(lib, edition_id, publication_id=None):
+    if generation(lib) == 5:
+        return f"{base_url(lib)}/dlibra/docmetadata?id={edition_id}"
+    pub = f"/{publication_id}" if publication_id else ""
+    return f"{base_url(lib)}/dlibra/publication{pub}/edition/{edition_id}"
+
+
+def _eid(edition_id):
+    s = str(edition_id).strip()
+    if not s.isdigit():
+        m = re.search(r"(?:/edition/|[?&]id=|:)(\d+)", s)
+        if not m:
+            raise ValueError(f"bad edition id {edition_id!r}: use the number, the item link or the oai: identifier")
+        s = m.group(1)
+    return s
+
+
+_CHALLENGE = re.compile(r"<title>[^<]*(?:High Load|Verifying Browser|Just a moment)", re.I)
+
+
+def _get_text(http, url, params=None, headers=None):
+    """http.get_text that also knows dLibra's own "High Load - Verifying Browser" proof-of-work page."""
+    page = http.get_text(url, params=params, headers=headers)
+    if _CHALLENGE.search(page[:3000]):
+        http.forget(url, params=params)
+        raise WallError(pc._canon_url(url, params), "'Verifying Browser' page")
+    return page
+
+
+def _open(http, url, method="GET"):
+    """(final URL, session cookie) of a small request. Http hides redirects and Set-Cookie, and dLibra needs both:
+    the redirect names the file behind /Content/<id>/, and dLibra 5 search works only inside a session."""
+    if http.offline:
+        raise OfflineMiss(url, "redirects and sessions have no fixtures")
+    http._robots_check(url)
+    http._pace(url)
+    req = urllib.request.Request(url, headers={"User-Agent": http.user_agent}, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=min(http.timeout, 30)) as r:
+            cookies = r.headers.get_all("Set-Cookie") or []
+            head = r.read(3000).decode("utf-8", "replace") if "html" in r.headers.get("Content-Type", "") else ""
+            final = r.url
+    except urllib.error.HTTPError as e:
+        e.close()
+        raise FetchError(url, f"HTTP {e.code}", slow=e.code >= 500, status=e.code)
+    except OSError as e:
+        raise FetchError(url, f"network error: {e}", slow=True)
+    if _CHALLENGE.search(head):
+        raise WallError(url, "'Verifying Browser' page")
+    return final, "; ".join(c.split(";")[0] for c in cookies)
+
+
+def _kind(dt, typ, snippet):
+    """portal_common hit kind of a document type."""
+    if dt in _PRESS:
+        return "newspaper-page" if snippet else "issue"
+    return {"article": "article", "photo": "postcard" if "poczt" in fold(typ) else "photo"}.get(dt, "other")
+
+
+def _hit(lib, spec, *, title, url, date="", typ="", snippet="", creator="", group="", eid="", pid="", total=None):
+    dt = doc_type(typ)
+    snippet = clean_html(snippet)
+    kind = _kind(dt, typ, snippet)
+    extra = {"library": lib["id"], "type": typ, "doc_type": dt, "elementId": eid, "publicationId": pid, "total": total}
+    extra.update({k: v for k, v in (("highlight", snippet), ("creator", creator), ("group_title", group)) if v})
+    return Hit(portal="dlibra", query=spec.label, title=clean_html(title).replace("**", "").strip(), url=url,
+               date=_norm_date(date), kind=kind, snippet=snippet, holder=lib.get("name", lib["id"]), extra=extra)
+
+
+# ------------------------------------------------------------------ search
+
+def search(http, lib, query, *, years=None, types=None, fulltext=True, limit=25, q=None):
+    """(hits, total). `total` is the library's own count for the query as sent; None when it gave none.
+    years (from, to) with None for open ends; types from TYPES; fulltext=False searches the descriptions only.
+    q (portal_common.Query) replaces query and years. Filters the library cannot apply are checked on the hits:
+    extra["not_checked"] names what could not be decided."""
+    return search_many(http, lib, [query if q is None else q], years=years, types=types, fulltext=fulltext,
+                       limit=limit)[0]
+
+
+def search_many(http, lib, queries, *, years=None, types=None, fulltext=True, limit=25):
+    """[(hits, total), ...] in the order of `queries` (strings or Query objects)."""
+    specs = [_Spec(None, None, types, fulltext, limit, x) if isinstance(x, pc.Query) else
+             _Spec(x, years, types, fulltext, limit, None) for x in queries]
+    gen = generation(lib)
+    if gen == 7:
+        return [r for i in range(0, len(specs), BATCH) for r in _search7(http, lib, specs[i:i + BATCH])]
+    return [(_search6 if gen == 6 else _search5)(http, lib, s) for s in specs]
+
+
+# ---- dLibra 7: GraphQL
+
+_RESULT = ("{searchResults{totalResultsCount failureMessage searchResults{"
+           + " ".join(f'{a}:attributeValues(rdfName:"{a}")' for a in
+                      ("Title", "Creator", "Date", "Issued", "Type", "DetailedType", "GroupTitle", "Description"))
+           + " elementId publicationId contentHighlight}}}")
+
+
+def _gql(http, lib, query, variables):
+    data = http.post_json(base_url(lib) + "/graphql", {"query": query, "variables": variables})
+    if not isinstance(data, dict) or not data.get("data"):
+        raise FetchError(base_url(lib) + "/graphql", "GraphQL error " + str((data or {}).get("errors"))[:160])
+    return data["data"]
+
+
+def _request(page, params):
+    return {"page": page, "language": "pl", "params": [{"name": k, "value": str(v)} for k, v in params]}
+
+
+def _params(spec, qf, ipp):
+    """dLibra 7 search parameters. A title filter needs the advanced action, which also reaches the text."""
+    mode = "-6" if spec.fulltext else "-2"
+    if spec.titles:
+        vals = ([f"q:{spec.text}"] if spec.text else []) + [f"Title:{spec.title_expr()}"]
+        p = [("action", "AdvancedSearchAction"), ("type", "-3")]
+        p += [(f"val{i + 1}", ("AND:" if i else "") + v) for i, v in enumerate(vals)]
+    else:
+        p = [("q", spec.text or "*"), ("action", "SimpleSearchAction"), ("type", mode)]
+    qf = [f"root_id:{i}" for i in spec.title_ids] + list(qf)
+    return p + [("p", 0), ("ipp", ipp)] + [(f"qf{i + 1}", v) for i, v in enumerate(qf)]
+
+
+_NO_FACETS = {"values": {}, "ranges": []}
+BASE_ROWS = 100        # rows of the unfiltered request that comes before a filtered one
+
+
+def _ask7(http, lib, params, facets=False):
+    """Several searches in one GraphQL request -> [components or {}]; a refused search does not spoil the others."""
+    if not params:
+        return []
+    want = _RESULT[:-1] + (" searchFilter{facetItems{fieldName values{value}} rangeFacets{fieldName}}}" if facets else "}")
+    head = ",".join(f"$r{i}:RequestInput" for i in range(len(params)))
+    body = " ".join(f"a{i}:components(requestInput:$r{i}){want}" for i in range(len(params)))
+    data = _gql(http, lib, f"query({head}){{{body}}}", {f"r{i}": _request("results", p) for i, p in enumerate(params)})
+    return [data.get(f"a{i}") or {} for i in range(len(params))]
+
+
+def _facets7(comp):
+    f = comp.get("searchFilter") or {}
+    return {"values": {x["fieldName"]: [v["value"] for v in x.get("values") or []] for x in f.get("facetItems") or []},
+            "ranges": [x["fieldName"] for x in f.get("rangeFacets") or []]}
+
+
+def _result7(lib, comp):
+    sr = comp.get("searchResults") or {}
+    if sr.get("totalResultsCount") is None or sr.get("failureMessage"):
+        raise FetchError(base_url(lib) + "/graphql", f"search refused ({sr.get('failureMessage') or 'server error'})")
+    return sr
+
+
+def _rows7(lib, spec, sr):
+    def one(r, *names):
+        return next((", ".join(str(v) for v in r[n]) for n in names if r.get(n)), "")
+    total = sr.get("totalResultsCount")
+    return [_hit(lib, spec, title=one(r, "Title"), url=item_url(lib, r["elementId"], r["publicationId"]),
+                 date=one(r, "Date", "Issued"), typ=one(r, "DetailedType", "Type"),
+                 snippet=r.get("contentHighlight") or "", creator=one(r, "Creator"), group=one(r, "GroupTitle"),
+                 eid=str(r["elementId"]), pid=str(r["publicationId"]), total=total)
+            for r in sr.get("searchResults") or []]
+
+
+def _search7(http, lib, specs):
+    need = [n for n, s in enumerate(specs) if s.types or s.dated or s.lang]
+    base = dict(zip(need, _ask7(http, lib, [_params(specs[n], [], BASE_ROWS if specs[n].dated else 1) for n in need],
+                                facets=True)))
+    plan = {n: _filters(s, _facets7(base[n]) if n in base else _NO_FACETS) for n, s in enumerate(specs)}
+    asked = [n for n in plan if plan[n][0] is not None]
+    answers = dict(zip(asked, _ask7(http, lib, [_params(specs[n], plan[n][0], 500 if plan[n][1] else
+                                                        min(500, specs[n].limit)) for n in asked])))
+    out = []
+    for n, s in enumerate(specs):
+        all_years = _result7(lib, base[n]) if n in base else None
+        if n not in answers:                   # none of the matches is of the asked type
+            out.append(([], 0))
+            continue
+        sr, left = _result7(lib, answers[n]), plan[n][1]
+        hits, total = _typed([h for h in _rows7(lib, s, sr) if _keep(h, s, left)], s), sr["totalResultsCount"]
+        undated = _undated(_rows7(lib, s, all_years), s, hits, total) if s.dated and "date" not in left else []
+        hits = _mix(hits, undated, s.limit)
+        for h in hits if s.dated else []:
+            h.extra["total_all_years"] = all_years["totalResultsCount"]
+        out.append((hits, total))
+    return out
+
+
+# ---- dLibra 6: server-rendered results page
+
+_BOX6 = re.compile(r'<div class="objectbox objectbox--main">(.*?)(?=<div class="objectbox objectbox--main">|\Z)', re.S)
+_TOTAL6 = re.compile(r'results__header--text">[^<:]*:?[^<]*<strong>\s*([\d\s\xa0]+)', re.S)
+
+
+def _facets6(page):
+    vals = {}
+    for f, v in re.findall(r'data-type="([^"]+)"\s+data-value="([^"]*)"', page):
+        v = urllib.parse.unquote_plus(_html.unescape(v))
+        if v not in vals.setdefault(f, []):
+            vals[f].append(v)
+    return {"values": vals, "ranges": re.findall(r'data-field="(\w+?)_range(?:_values)?"', page)}
+
+
+def _total6(page):
+    m = _TOTAL6.search(page)
+    return int(re.sub(r"\D", "", m.group(1))) if m and re.search(r"\d", m.group(1)) else None
+
+
+def _rows6(lib, spec, page):
+    total, out = _total6(page), []
+    for blk in _BOX6.findall(page):
+        m = re.search(r'href="[^"]*/dlibra/publication/(\d+)/edition/(\d+)"', blk)
+        if not m:
+            continue
+
+        def attr(cls):
+            a = re.search(r'objectbox__text--%s"\s+title="([^"]*)"' % cls, blk)
+            return _html.unescape(a.group(1)).strip() if a else ""
+        typ = re.search(r'<div class="objectbox__type">(.*?)</div>', blk, re.S)
+        out.append(_hit(lib, spec, title=attr("title"), url=item_url(lib, m.group(2), m.group(1)), date=attr("date"),
+                        typ=clean_html(typ.group(1)) if typ else "", creator=attr("creator"), eid=m.group(2),
+                        pid=m.group(1), total=total))
+    return out
+
+
+def _params6(spec, qf, ipp):
+    if spec.titles:              # the advanced form sends the words for the text as "cont"
+        p = {"action": "AdvancedSearchAction", "type": "-3", "val1": f"Title:{spec.title_expr()}"}
+        if spec.text:
+            p["cont" if spec.fulltext else "val2"] = spec.text if spec.fulltext else f"*:{spec.text}"
+    else:
+        p = {"q": spec.text or "*", "action": "SimpleSearchAction", "type": "-6" if spec.fulltext else "-2"}
+    p.update({"p": 0, "ipp": ipp})
+    p.update({f"qf{i + 1}": v for i, v in enumerate([f"root_id:{i}" for i in spec.title_ids] + list(qf))})
+    return p
+
+
+def _page6(http, lib, spec, qf, ipp):
+    """(page, total, hits) of one results page."""
+    url = base_url(lib) + "/dlibra/results"
+    page = _get_text(http, url, _params6(spec, qf, ipp))
+    total, rows = _total6(page), _rows6(lib, spec, page)
+    if total is None and not rows and "results__header" not in page:
+        raise FetchError(url, "unexpected results page (site changed?)")
+    return page, total, rows
+
+
+def _search6(http, lib, spec):
+    facets, base = _NO_FACETS, []
+    if spec.types or spec.dated or spec.lang:
+        page, total, base = _page6(http, lib, spec, [], BASE_ROWS if spec.dated or spec.types else 1)
+        facets = _facets6(page)
+        if not total:
+            return [], total
+    qf, left = _filters(spec, facets, {h.extra["type"] for h in base if h.extra["type"]})
+    if qf is None:
+        return [], 0
+    _page, total, rows = _page6(http, lib, spec, qf, 200 if left else min(500, spec.limit))
+    hits = _typed([h for h in rows if _keep(h, spec, left)], spec)
+    undated = _undated(base, spec, hits, total) if spec.dated and "date" not in left else []
+    return _mix(hits, undated, spec.limit), total
+
+
+# ---- dLibra 5: results page inside a session
+
+def _session5(http, url):
+    """dLibra 5 runs the search it stored in the session: the first request (skipSearch=true) stores it and the second
+    (skipSearch=false) shows it. A session is used for one search only, or it shows the previous one's results."""
+    if http.offline:
+        return ""
+    cookie = _open(http, url)[1]
+    if "JSESSIONID" not in cookie:
+        raise FetchError(url, "dLibra 5 gave no session cookie")
+    return cookie
+
+
+def _rows5(lib, spec, page):
+    m = re.search(r"var total = (\d+)", page)
+    total, out = int(m.group(1)) if m else None, []
+    for blk in page.split('class="resultMetadataTable"')[1:]:
+        m = re.search(r'class="dLSearchResultTitle" href="[^"]*?/dlibra/(docmetadata|publication)\?id=(\d+)', blk)
+        t = re.search(r"class='src_titleLink_title'>(.*?)</span>", blk, re.S)
+        if not m or not t:
+            continue
+        meta = {fold(clean_html(k)): clean_html(_html.unescape(v)) for k, v in
+                re.findall(r"<b>([^<]*)</b>:\s*<span class=\"dL_sn\" content=\"([^\"]*)\"", blk)}
+        date = next((v for k, v in meta.items() if re.search(r"\bdat", k)), "")
+        typ = next((v for k, v in meta.items() if re.search(r"\btyp|\btype", k)), "")
+        group = m.group(1) == "publication"
+        who = re.search(r'<p class="resultAuthor">(.*?)</p>', blk, re.S)
+        h = _hit(lib, spec, title=t.group(1), date=date, typ=typ, total=total, eid="" if group else m.group(2),
+                 pid=m.group(2) if group else "", creator=clean_html(who.group(1)) if who else "",
+                 url=f"{base_url(lib)}/dlibra/{m.group(1)}?id={m.group(2)}")
+        n = re.search(r'class="resultAggregationLink".*?<b>(\d+)</b>', blk, re.S)
+        if n:
+            h.extra["matching_issues"] = int(n.group(1))
+        out.append(h)
+    return out, total
+
+
+def _search5(http, lib, spec):
+    text = spec.text or "; ".join(spec.titles)
+    if not text:
+        raise FetchError(lib["url"], "dLibra 5 needs search words")
+    left = [n for n, on in (("date", spec.dated), ("type", spec.types), ("title", spec.titles or spec.title_ids),
+                            ("language", spec.lang)) if on]
+    hits, seen, total = [], set(), None
+    for mode in (("-1", "-2") if spec.fulltext else ("-2",)):      # -1 text, -2 descriptions; -3 hides issues in groups
+        if len(hits) >= spec.limit:
+            break
+        params = {"action": "SearchAction", "queryType": mode, "query": text, "dirids": "1"}
+        url = base_url(lib) + "/dlibra/results"
+        cookie = _session5(http, pc._canon_url(url, dict(params, skipSearch="true")))
+        for page_no in range(V5_PAGES):
+            p = dict(params, skipSearch="false")
+            if page_no:
+                p["search:pageindex"] = page_no
+            page = _get_text(http, url, p, {"Cookie": cookie} if cookie else None)
+            rows, n = _rows5(lib, spec, page)
+            if n is None and not rows:
+                if "resultMetadataTable" in page or "SearchResult" not in page:
+                    raise FetchError(url, "unexpected results page (site changed?)")
+                break
+            if not page_no:
+                total = n if total is None else max(total, n or 0)
+            for h in rows:
+                if h.url not in seen and _keep(h, spec, left):
+                    seen.add(h.url)
+                    hits.append(h)
+            if len(hits) >= spec.limit or (page_no + 1) * 15 >= (n or 0):
+                break
+    for h in hits:
+        h.extra["total"] = total
+    return hits[:spec.limit], total
+
+
+# ------------------------------------------------------------------ item
+
+_MIME = {"pdf": "application/pdf", "djvu": "image/vnd.djvu", "jpg": "image/jpeg", "jpeg": "image/jpeg",
+         "png": "image/png", "tif": "image/tiff", "tiff": "image/tiff", "htm": "text/html", "html": "text/html",
+         "txt": "text/plain", "epub": "application/epub+zip", "mp3": "audio/mpeg", "zip": "application/zip"}
+
+
+def _ext(url):
+    return os.path.splitext(urllib.parse.urlsplit(url).path)[1].lower().lstrip(".")
+
+
+def _file(url, label=""):
+    return {"url": url, "mime": _MIME.get(_ext(url), ""), "label": label}
+
+
+def _tree_files(lib, eid, tree):
+    out = []
+
+    def walk(nodes, folder):
+        for n in nodes or []:
+            if n.get("items"):
+                walk(n["items"], n.get("name") or folder)
+            elif n.get("fullPath") and _ext(n["fullPath"]) in _MIME:
+                out.append(_file(f"{base_url(lib)}/Content/{eid}{urllib.parse.quote(n['fullPath'])}", folder))
+    walk((tree or {}).get("items"), "")
+    return out
+
+
+def _page_count(files):
+    """Pages, when the object has one file per page; None when unknown (one PDF or DjVu for everything)."""
+    for ext in ("djvu", "jpg", "jpeg", "png"):
+        names = [os.path.basename(f["url"]) for f in files if _ext(f["url"]) == ext]
+        if len(names) > 1:
+            stems = [n.rsplit(".", 1)[0] for n in names]
+            index = any(all(s.startswith(x) for s in stems) for x in stems)      # x.djvu lists x_0001.djvu, ...
+            return len(names) - int(index)
+    return None
+
+
+def item(http, lib, edition_id):
+    """Metadata of one object. edition_id: the number, the item link, or the oai: identifier."""
+    eid = _eid(edition_id)
+    return (_item7 if generation(lib) == 7 else _item_html)(http, lib, eid)
+
+
+_ITEM7 = ("query($r:RequestInput,$g:RequestInput,$e:String!){i:components(requestInput:$r){publicationPage{errorState "
+          "publication{id name} edition{id name} externalContent{mainLink mimetype} metadata{attribute{rdfName} "
+          "simpleValues{value} dateValues{value} personValues{value}} rootNode{info{id label}} editionAccessType}} "
+          "f:components(requestInput:$g){contentFiles{filesTreeJson(editionId:$e)}}}")
+
+
+def _item7(http, lib, eid):
+    d = _gql(http, lib, _ITEM7, {"r": _request("publication", [("id", eid)]), "g": _request("graphql", []), "e": eid})
+    pp = (d.get("i") or {}).get("publicationPage") or {}
+    if not pp.get("edition") or str(pp["edition"].get("id")) != eid:
+        raise FetchError(item_url(lib, eid), f"no object with edition id {eid} {pp.get('errorState') or ''}".strip())
+    meta = {}
+    for m in pp.get("metadata") or []:
+        vals = [v["value"] for k in ("simpleValues", "dateValues", "personValues") for v in m.get(k) or [] if v]
+        meta.setdefault(m["attribute"]["rdfName"], []).extend(clean_html(str(v)) for v in vals)
+    try:
+        tree = json.loads(((d.get("f") or {}).get("contentFiles") or {}).get("filesTreeJson") or "{}")
+    except ValueError:
+        tree = {}
+    files = _tree_files(lib, eid, tree)
+    ext = pp.get("externalContent") or {}
+    if not files and ext.get("mainLink"):
+        files = [dict(_file(ext["mainLink"], "external"), mime=ext.get("mimetype") or "")]
+    root = ((pp.get("rootNode") or {}).get("info") or {})
+    pid = str((pp.get("publication") or {}).get("id") or "")
+    group = "; ".join(meta.get("GroupTitle") or []) or (root.get("label") if str(root.get("id")) != pid else "") or ""
+    out = _item(lib, eid, pid, meta, files, group, pp["edition"].get("name"))
+    out["access"] = pp.get("editionAccessType") or ""
+    return out
+
+
+def _item(lib, eid, pid, meta, files, group, name=""):
+    def join(*keys):
+        return next(("; ".join(dict.fromkeys(meta[k])) for k in keys if meta.get(k)), "")
+    dates = sorted(dict.fromkeys(_norm_date(v) for k in _DATE_FIELDS[:3] for v in meta.get(k) or []),
+                   key=lambda v: (_date_span(v) or ("9999",))[0])           # scans carry a second, modern date
+    exts = {_ext(f["url"]) for f in files}
+    return {"title": (meta.get("Title") or [name or ""])[0], "creator": join("Creator"), "date": "; ".join(dates),
+            "type": join("DetailedType", "Type"), "description": join("Description"), "publication_id": pid,
+            "edition_id": eid, "url": item_url(lib, eid, pid or None), "group_title": group, "files": files,
+            "pages": _page_count(files),
+            "text_layer": False if exts and exts <= {"jpg", "jpeg", "png", "tif", "tiff", "mp3"} else None,
+            "metadata": meta}
+
+
+def _item_html(http, lib, eid):
+    """dLibra 5 and 6: the Dublin Core <meta> tags of the item page."""
+    url = item_url(lib, eid)
+    page = _get_text(http, url)
+    meta = {}
+    for tag in re.findall(r"<meta\s[^>]*>", page):
+        n, c = re.search(r'name="DC\.(\w+)"', tag), re.search(r'content="([^"]*)"', tag, re.S)
+        if n and c and _html.unescape(c.group(1)).strip():
+            meta.setdefault(n.group(1).capitalize(), []).append(re.sub(r"\s+", " ", _html.unescape(c.group(1))).strip())
+    if not meta.get("Title"):
+        raise FetchError(url, f"no object with edition id {eid}")
+    meta["Type"] = [t for t in meta.get("Type", []) if t != "document"]
+    m = re.search(r"/publication/(\d+)/edition/%s\b" % eid, page) or \
+        re.search(r'name="DC\.identifier" content="[^"]*/publication/(\d+)"', page)
+    base = base_url(lib)
+    main = re.search(r'name="citation_pdf_url"\s+content="([^"]+)"', page)
+    files = [_file(re.sub(r"^https?://[^/]+", base, _html.unescape(main.group(1))), "PDF")] if main else []
+    for fid in sorted(set(re.findall(r"/Content/%s/download\?format_id=(\d+)" % eid, page))):
+        files.append({"url": f"{base}/Content/{eid}/?format_id={fid}", "mime": "", "label": f"format {fid}"})
+    if not files:
+        files = [{"url": f"{base}/Content/{eid}/", "mime": "", "label": "main file"}]
+    return _item(lib, eid, m.group(1) if m else "", meta, files, "")
+
+
+# ------------------------------------------------------------------ text
+
+class ToolMissing(FetchError):
+    """No program here can read this file type; .url is the file for the user to open."""
+
+
+def _run(cmd):
+    try:
+        p = subprocess.run(cmd, capture_output=True, timeout=120)
+    except subprocess.TimeoutExpired:
+        return 1, ""
+    return p.returncode, p.stdout.decode("utf-8", "replace")
+
+
+def _split_pages(out):
+    pages = out.split("\f")
+    return pages[:-1] if len(pages) > 1 and not pages[-1].strip() else pages
+
+
+def _with_file(data, suffix, fn):
+    fd, path = tempfile.mkstemp(suffix=suffix)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+        return fn(path)
+    finally:
+        os.unlink(path)
+
+
+def pdf_pages(data, url=""):
+    """Text of every page of a PDF ('' for a page without a text layer)."""
+    if shutil.which("pdftotext"):
+        code, out = _with_file(data, ".pdf", lambda p: _run(["pdftotext", "-enc", "UTF-8", p, "-"]))
+        if code == 0:
+            return _split_pages(out)
+        raise FetchError(url, "pdftotext could not read this PDF")
+    try:
+        import io
+
+        import pypdf
+    except ImportError:
+        raise ToolMissing(url, "reading PDF text needs pdftotext (install poppler) or pypdf")
+    try:
+        return [p.extract_text() or "" for p in pypdf.PdfReader(io.BytesIO(data)).pages]
+    except Exception as e:
+        raise FetchError(url, f"pypdf could not read this PDF ({type(e).__name__})")
+
+
+def _djvu_text_only(data):
+    """A one-page DjVu cut down to its size and text chunks. Pages often refer to shared image dictionaries in other
+    files; djvutxt refuses to open the page without them, although the text does not need them."""
+    if data[:8] != b"AT&TFORM" or data[12:16] != b"DJVU":
+        return None
+    out, i = b"DJVU", 16
+    while i + 8 <= len(data):
+        n = struct.unpack(">I", data[i + 4:i + 8])[0]
+        chunk = data[i:i + 8 + n + (n & 1)]
+        if data[i:i + 4] in (b"INFO", b"TXTa", b"TXTz"):
+            out += chunk
+        i += len(chunk)
+    return b"AT&TFORM" + struct.pack(">I", len(out)) + out
+
+
+def djvu_pages(data, url=""):
+    """Text of every page inside one DjVu file."""
+    if not shutil.which("djvutxt"):
+        raise ToolMissing(url, "reading DjVu text needs djvutxt (install djvulibre)")
+    return _split_pages(_with_file(_djvu_text_only(data) or data, ".djvu", lambda p: _run(["djvutxt", p]))[1])
+
+
+def djvu_index(data):
+    """Page file names, in page order, when the DjVu only lists other files ("indirect"); else None."""
+    if data[12:16] != b"DJVM" or len(data) > 200_000 or b"FORM" in data[16:] or not shutil.which("djvudump"):
+        return None
+    out = _with_file(data, ".djvu", lambda p: _run(["djvudump", p]))[1]
+    if "(indirect" not in out:
+        return None
+    return [m for m in re.findall(r"^\s+(.+?) -> ", out, re.M) if m.lower().endswith((".djvu", ".djv"))]
+
+
+def _download(http, url):
+    data, _ = http.get_bytes(url)
+    if data[:300].lstrip()[:1] == b"<":
+        if _CHALLENGE.search(data[:3000].decode("utf-8", "replace")):
+            raise WallError(url, "'Verifying Browser' page")
+        raise FetchError(url, "a web page came back instead of a file")
+    return data
+
+
+def _djvu_set(http, urls, want):
+    """{page number: text} of one-page DjVu files given in page order."""
+    nums = [n for n in range(1, len(urls) + 1) if want is None or n in want]
+    if len(nums) > MAX_PAGE_FILES:
+        http.note(f"only {MAX_PAGE_FILES} of {len(nums)} pages read; ask for the rest with pages=")
+        nums = nums[:MAX_PAGE_FILES]
+    return {n: "\n".join(djvu_pages(_download(http, urls[n - 1]), urls[n - 1])) for n in nums}
+
+
+def _file_pages(http, url, want):
+    """{page number: text} of one file, or of a list of page files; `want` limits the pages (None = all)."""
+    if isinstance(url, list):
+        return _djvu_set(http, url, want)
+    data = _download(http, url)
+    if data[:5] == b"%PDF-" or b"%PDF-" in data[:1024]:
+        texts = pdf_pages(data, url)
+    elif data[:4] == b"AT&T":
+        names = djvu_index(data)
+        if names is not None:
+            folder = url.rsplit("/", 1)[0]
+            return _djvu_set(http, [f"{folder}/{urllib.parse.quote(n)}" for n in names], want)
+        texts = djvu_pages(data, url)
+    else:
+        raise ToolMissing(url, "this object is images only, without a text layer")
+    return {i + 1: t for i, t in enumerate(texts) if want is None or i + 1 in want}
+
+
+def _pages_arg(pages):
+    if pages is None or pages == "":
+        return None
+    if isinstance(pages, int):
+        return {pages}
+    out = set()
+    for part in (pages.split(",") if isinstance(pages, str) else pages):
+        m = re.fullmatch(r"\s*(\d+)\s*(?:-\s*(\d+))?\s*", str(part))
+        if not m:
+            raise ValueError(f"bad pages {pages!r}; use 3, 2-4 or 1,5")
+        out |= set(range(int(m.group(1)), int(m.group(2) or m.group(1)) + 1))
+    return out
+
+
+def _find_rx(find, spaced=False):
+    """[[regex, ...], ...]: alternatives (OR), each a list of words or phrases that must be on the page.
+    Endings are left open, like the libraries' own stemming: Kowalski also finds Kowalskiego.
+    spaced: allow a space or a hyphen after any letter, as old OCR writes "K o w alski"."""
+    def word(w):
+        f = re.sub(r"[^\w*?]", "", fold(w))
+        if not re.search(r"[*?]", f):
+            f = (f[:-2] if len(f) > 5 else f[:-1] if len(f) > 4 else f) + "*"
+        return "".join(r"\w*" if c == "*" else r"\w" if c == "?" else re.escape(c) + (gap if len(f) > 5 else "")
+                       for c in f)
+    gap = r"[ \xad-]?" if spaced else ""
+    alts = []
+    for part in re.split(r"\s+OR\s+", re.sub(r"\s(?:AND\s+)?NOT\s+(\"[^\"]*\"|\S+)", " ", find)):
+        rx = []
+        for phrase, single in re.findall(r'"([^"]+)"(?:~\d+)?|([^\s"()]+)', part):
+            words = [w for w in (word(x) for x in (phrase or re.sub(r"~\d*$", "", single)).split()) if w != r"\w*"]
+            if words and single not in ("AND",):
+                rx.append(re.compile(r"(?<!\w)" + r"\W+".join(words) + r"(?!\w)"))
+        if rx:
+            alts.append(rx)
+    return alts
+
+
+def _passages(text, regexes):
+    folded, pos = pc.fold_map(text)
+    spans = sorted(m.span() for rx in regexes for m in rx.finditer(folded))
+    merged = []
+    for a, b in ((max(0, pos[a] - CONTEXT), pos[b - 1] + 1 + CONTEXT) for a, b in spans):
+        if merged and a <= merged[-1][1]:
+            merged[-1][1] = max(b, merged[-1][1])
+        else:
+            merged.append([a, b])
+    return " … ".join(text[a:b].strip() for a, b in merged)
+
+
+def _tidy(t):
+    t = re.sub(r"(\w)[-\u00ad\u00ac]\s*\n\s*(?=[a-ząćęłńóśźż])", r"\1", t.replace("\x0c", "\n").replace("\x1f", "\n"))
+    return re.sub(r"\n{3,}", "\n\n", re.sub(r"[ \t]+", " ", re.sub(r"[\x00-\x08\x0b-\x1f]", "", t))).strip()
+
+
+def _snippets7(http, lib, eid, find):
+    """dLibra 7: every occurrence with its context, straight from the search index (no page numbers)."""
+    ref = "results?q=%s&action=SimpleSearchAction&type=-6&p=0" % urllib.parse.quote(find)
+    s = base64.b64encode(ref.encode()).decode().rstrip("=")
+    d = _gql(http, lib, "query($g:RequestInput,$e:String!,$s:String!){components(requestInput:$g){contentSearch{"
+                        "h:contentSearchHighligts(editionId:$e,search:$s)}}}",
+             {"g": _request("graphql", []), "e": eid, "s": s})
+    got = (((d.get("components") or {}).get("contentSearch") or {}).get("h")) or []
+    return [clean_html(str(x)) for x in got if x]
+
+
+def _text_files(http, lib, eid, want):
+    """Candidate files for reading, best first."""
+    if generation(lib) == 7:
+        files = [f["url"] for f in _item7(http, lib, eid)["files"]]
+        pdf = [u for u in files if _ext(u) == "pdf"]
+        djvu = [u for u in files if _ext(u) == "djvu"]
+        if len(djvu) > 1:          # one file per page, usually with an index file (x.djvu for x_0001.djvu, ...)
+            stems = {u: os.path.basename(u).rsplit(".", 1)[0] for u in djvu}
+            index = [u for u in djvu if re.search(r"index|directory", stems[u], re.I)
+                     or all(s.startswith(stems[u]) for s in stems.values())]
+            djvu = index[:1] or [sorted(djvu)]
+        if not (pdf or djvu) and files:
+            raise ToolMissing(files[0], "this object is images only, without a text layer")
+        first = djvu + pdf if want and len(want) <= 3 and len(pdf) != 1 else pdf[:1] + djvu
+        if first:
+            return first
+    url = f"{base_url(lib)}/Content/{eid}/"
+    return [_open(http, url, "HEAD")[0]]
+
+
+def text(http, lib, edition_id, *, find=None, pages=None):
+    """[{"page", "text", "url"}]. With `find`, only the pages with those words and the passages around them; the page
+    is "" when the library gave the passage but the file could not be read here. [] = no text layer / not found."""
+    eid, want = _eid(edition_id), _pages_arg(pages)
+    link = item_url(lib, eid)
+    snippets = _snippets7(http, lib, eid, find) if find and generation(lib) == 7 else []
+    got, err = {}, None
+    try:
+        for url in _text_files(http, lib, eid, want):
+            try:
+                got = {n: _tidy(t) for n, t in _file_pages(http, url, want).items()}
+            except FetchError as e:
+                err = err or e
+                continue
+            if any(got.values()):
+                link = url if isinstance(url, str) else url[0]
+                break
+    except (FetchError, WallError) as e:
+        err = err or e
+    got = {n: t for n, t in got.items() if t}
+    if not find:
+        if not got and err:
+            raise err
+        return [{"page": n, "text": t, "url": link} for n, t in sorted(got.items())]
+    exact, out = _find_rx(find), []
+    # all words on one page; then the same in text with gaps between letters; then any of the words
+    for alts, strict in ((exact, True), (_find_rx(find, spaced=True), True), (exact, False)):
+        for n, t in sorted(got.items()):
+            f = fold(t)
+            rx = [r for a in alts if (all if strict else any)(x.search(f) for x in a) for r in a]
+            if rx:
+                out.append({"page": n, "text": _passages(t, rx), "url": link})
+        if out:
+            return out
+    if snippets:
+        return [{"page": "", "text": s, "url": link} for s in snippets]
+    if not got and err:
+        raise err
+    return []
+
+
+# ------------------------------------------------------------------ OAI-PMH
+
+_OAI = "{http://www.openarchives.org/OAI/2.0/}"
+
+
+def oai_url(lib):
+    return (lib.get("api") or {}).get("oai") or base_url(lib) + "/dlibra/oai-pmh-repository.xml"
+
+
+def _oai_page(http, lib, params):
+    url = oai_url(lib)
+    page = _get_text(http, url, params)
+    try:
+        root = ET.fromstring(page.strip().encode("utf-8"))
+    except ET.ParseError:
+        http.forget(url, params=params)
+        raise FetchError(url, "the answer is not OAI-PMH XML")
+    e = root.find(_OAI + "error")
+    if e is not None and e.get("code") not in ("noRecordsMatch", "noSetHierarchy"):
+        raise FetchError(url, f"OAI-PMH {e.get('code')}: {(e.text or '').strip()}")
+    return root
+
+
+def _oai_record(lib, rec):
+    head = rec if rec.tag == _OAI + "header" else rec.find(_OAI + "header")
+    ident = (head.findtext(_OAI + "identifier") or "").strip()
+    out = {"identifier": ident, "datestamp": (head.findtext(_OAI + "datestamp") or "").strip(),
+           "sets": [(s.text or "").strip() for s in head.findall(_OAI + "setSpec")],
+           "deleted": head.get("status") == "deleted"}
+    m = re.search(r":(\d+)$", ident)
+    if m:
+        out.update(edition_id=m.group(1), url=item_url(lib, m.group(1)))
+    meta = rec.find(_OAI + "metadata")
+    fields = {}
+    for el in (list(meta[0].iter())[1:] if meta is not None and len(meta) else []):
+        if (el.text or "").strip():
+            fields.setdefault(el.tag.split("}")[-1], []).append(el.text.strip())
+    out.update({k if k not in out else "dc_" + k: v for k, v in fields.items()})
+    return out
+
+
+def oai(http, lib, verb, *, max_records=200, **args):
+    """Yield dicts. Verbs: Identify, ListMetadataFormats, ListSets, ListIdentifiers, ListRecords, GetRecord.
+    Arguments: metadataPrefix (default oai_dc), set, from_ and until (dates the record CHANGED, not issue dates),
+    identifier (an edition id is enough). Lists stop after max_records (None = everything; 20 records a page)."""
+    args = {k.rstrip("_"): v for k, v in args.items() if v is not None}
+    if verb in ("ListRecords", "ListIdentifiers", "GetRecord"):
+        args.setdefault("metadataPrefix", "oai_dc")
+    if verb == "GetRecord" and str(args.get("identifier", "")).isdigit():
+        repo = _oai_page(http, lib, {"verb": "Identify"}).find(f".//{{*}}repositoryIdentifier")
+        host = repo.text.strip() if repo is not None and repo.text else urllib.parse.urlsplit(lib["url"]).netloc
+        args["identifier"] = f"oai:{host}:{args['identifier']}"
+    params, n = {"verb": verb, **args}, 0
+    while True:
+        root = _oai_page(http, lib, params)
+        if verb == "Identify":
+            yield {el.tag.split("}")[-1]: el.text.strip() for el in root.find(_OAI + verb).iter() if (el.text or "").strip()}
+            return
+        tag = {"ListSets": "set", "ListMetadataFormats": "metadataFormat", "ListIdentifiers": "header"}.get(verb, "record")
+        for el in root.iter(_OAI + tag):
+            if max_records is not None and n >= max_records:
+                return
+            n += 1
+            yield (_oai_record(lib, el) if tag in ("header", "record")
+                   else {c.tag.split("}")[-1]: (c.text or "").strip() for c in el})
+        token = root.find(f".//{_OAI}resumptionToken")
+        if token is None or not (token.text or "").strip():
+            return
+        params = {"verb": verb, "resumptionToken": token.text.strip()}
+
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()

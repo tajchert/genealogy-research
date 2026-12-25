@@ -1,0 +1,10 @@
+{"checked": "2026-12", "libraries": [
+ {"id": "bmino", "name": "Kujawska BC Inowrocław", "url": "http://dlibra.bmino.pl/dlibra", "platform": "dlibra5", "status": "ok", "region": "kujawsko-pomorskie", "content": ["newspapers"], "genealogy": 1, "robots": "open"},
+ {"id": "gone", "name": "Closed library", "url": "https://gone.example/dlibra", "platform": "dlibra6", "status": "dead", "region": "łódzkie", "content": ["books"], "genealogy": 2, "robots": "none"},
+ {"id": "jbc", "name": "Jagiellońska BC", "url": "https://jbc.bj.uj.edu.pl/dlibra", "platform": "dlibra7", "status": "ok", "region": "małopolskie", "content": ["newspapers", "books"], "genealogy": 3, "robots": "paths"},
+ {"id": "mbc", "name": "Mazowiecka BC", "url": "https://mbc.cyfrowemazowsze.pl/dlibra", "platform": "dlibra6", "status": "robots_closed", "region": "mazowieckie", "content": ["newspapers"], "genealogy": 3, "robots": "closed"},
+ {"id": "old", "name": "Merged library", "url": "https://old.example/dlibra", "platform": "dlibra6", "status": "merged", "successor": "jbc", "region": "małopolskie", "content": [], "genealogy": 1, "robots": "none"},
+ {"id": "omk", "name": "Not dLibra", "url": "https://omk.example/", "platform": "omeka", "status": "ok", "region": "łódzkie", "content": ["photos"], "genealogy": 1, "robots": "open"},
+ {"id": "pbc", "name": "Pomorska BC", "url": "https://pbc.gda.pl/dlibra", "platform": "dlibra7", "status": "ok", "region": "pomorskie", "content": ["newspapers"], "genealogy": 3, "robots": "paths"},
+ {"id": "sacz", "name": "Sądecka BC", "url": "https://sbc.nowysacz.pl/dlibra", "platform": "dlibra6", "status": "slow", "region": "małopolskie", "content": ["books"], "genealogy": 2, "robots": "paths"}
+]}

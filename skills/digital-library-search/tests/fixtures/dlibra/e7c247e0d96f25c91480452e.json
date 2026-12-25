@@ -1,0 +1,50 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json;charset=UTF-8"
+ },
+ "body": "{\"data\":{\"a0\":{\"searchResults\":{\"totalResultsCount\":18821,\"failureMessage\":null,\"searchResults\":[{\"Title\":[\"Annales Academiae Medicae Gedanensis, 2008, supl. 4 : Ilościowe oznaczanie chemioterapeutyków w materiale biologicznym pochodzenia zwierzęcego za pomocą elektroforezy kapilarnej z uwzględnieniem najwyższej dopuszczalnej pozostałości\"],\"Creator\":[\"<em>Kowalski</em>, Piotr\"],\"Date\":[\"2008\"],\"Issued\":null,\"Type\":[\"rozprawa habilitacyjna\",\"czasopisma\"],\"DetailedType\":null,\"GroupTitle\":null,\"Description\":null,\"elementId\":\"11433\",\"publicationId\":\"4188\",\"contentHighlight\":\"2007, 43, 222. \\n8 Piotr <em>Kowalski</em>\\n11. <em>Kowalski</em> P., Konieczna L.: Determination of penicillins\"},{\"Title\":[\"Jedniodniówka : 50 lat : Gazeta jubileuszowa Szkoły Muzycznej I i II stopnia im. F. Nowowiejskiego w Gdańsku / redakcja: Iwona Bezdziecka-Kosik ; konsultacja: Janina Brach\"],\"Creator\":null,\"Date\":[\"2000\"],\"Issued\":null,\"Type\":[\"czasopisma\",\"gazeta\"],\"DetailedType\":null,\"GroupTitle\":null,\"Description\":null,\"elementId\":\"139913\",\"publicationId\":\"158596\",\"contentHighlight\":\"stycznia 1998 r. A leksandra \\n<em>Kowalska</em>-Lach dzięki zaufa­\\nniu pracowników i nauczycieli \\n\"},{\"Title\":[\"Orędownik Diecezji Chełmińskiej, 1947.01-02 nr 1\"],\"Creator\":null,\"Date\":null,\"Issued\":null,\"Type\":[\"czasopisma\"],\"DetailedType\":null,\"GroupTitle\":null,\"Description\":null,\"elementId\":\"79535\",\"publicationId\":\"87834\",\"contentHighlight\":\"roku.\\nf  KAZIM IERZ JÓZEF <em>KOWALSKI</em>,\\nBiskup Chełmiński\\n3\\n4 '\\nW  SPRAWIE PAPIESKIEGO DZIEŁA\"}]}}}}",
+ "request": {
+  "method": "POST",
+  "url": "https://pbc.gda.pl/graphql",
+  "body": {
+   "query": "query($r0:RequestInput){a0:components(requestInput:$r0){searchResults{totalResultsCount failureMessage searchResults{Title:attributeValues(rdfName:\"Title\") Creator:attributeValues(rdfName:\"Creator\") Date:attributeValues(rdfName:\"Date\") Issued:attributeValues(rdfName:\"Issued\") Type:attributeValues(rdfName:\"Type\") DetailedType:attributeValues(rdfName:\"DetailedType\") GroupTitle:attributeValues(rdfName:\"GroupTitle\") Description:attributeValues(rdfName:\"Description\") elementId publicationId contentHighlight}}}}",
+   "variables": {
+    "r0": {
+     "page": "results",
+     "language": "pl",
+     "params": [
+      {
+       "name": "q",
+       "value": "Kowalski"
+      },
+      {
+       "name": "action",
+       "value": "SimpleSearchAction"
+      },
+      {
+       "name": "type",
+       "value": "-6"
+      },
+      {
+       "name": "p",
+       "value": "0"
+      },
+      {
+       "name": "ipp",
+       "value": "3"
+      },
+      {
+       "name": "qf1",
+       "value": "Type:czasopisma"
+      },
+      {
+       "name": "qf2",
+       "value": "Type:gazeta"
+      }
+     ]
+    }
+   }
+  }
+ }
+}
