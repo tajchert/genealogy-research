@@ -21,6 +21,8 @@ def problems(root=ROOT):
             out.append(f"{name}: frontmatter name is {meta.get('name')!r}")
         if not 0 < len(desc) <= MAX_DESCRIPTION:
             out.append(f"{name}: description has {len(desc)} characters (1-{MAX_DESCRIPTION} allowed)")
+        if desc[:1] in "|>":
+            out.append(f"{name}: write the description on one line")
         if ": " in desc or " #" in desc:
             out.append(f"{name}: description holds ': ' or ' #', which breaks unquoted YAML")
         block = ROUTING.search(text)
@@ -33,9 +35,16 @@ def problems(root=ROOT):
                             if (root / "skills" / s).is_dir())
                 if not here and not other:
                     out.append(f"{name}: {doc.name} names {ref}, which does not exist")
+            for ref in sorted(set(re.findall(r"`([a-z0-9-]+-[a-z0-9-]+\.md|methodology\.md|deliverables\.md)`", body))):
+                if not list((root / "skills").glob(f"*/references/{ref}")):
+                    out.append(f"{name}: {doc.name} names {ref}, which does not exist")
+            for ref, title in re.findall(r"`(?:references/)?([\w-]+\.md)` → (When a fact is Proven)", body):
+                if not any(f"# {title}" in p.read_text(encoding="utf-8") for p in (root / "skills").glob(f"*/references/{ref}")):
+                    out.append(f"{name}: {doc.name} points to '{title}' in {ref}, which has no such heading")
     if None in routing.values() or len(set(routing.values())) > 1:
+        common = max(routing.values(), key=list(routing.values()).count)
         out.append("routing table missing or different in: " + ", ".join(
-            n for n, b in routing.items() if b is None or b != routing.get("genealogy-research")))
+            n for n, b in routing.items() if b is None or b != common))
     return out
 
 

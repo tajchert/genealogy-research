@@ -9,7 +9,7 @@ You find what printed and scanned sources in Polish digital libraries say about 
 page, and cite it. The work is a loop: **choose libraries → search → read the text → check the scan → cite → record
 (also what was not found and not searched) → next query.**
 
-<!-- routing: same text in all four skills (scripts/check-shared.sh) -->
+<!-- routing: same text in all four skills (scripts/check-skills.py) -->
 ## Which skill does what
 
 | The user wants | Skill |
@@ -19,10 +19,10 @@ page, and cite it. The work is a loop: **choose libraries → search → read th
 | A book, address book, clergy list, school report or calendar from Poland; a named Polish digital library; a dLibra link | `digital-library-search` |
 | A picture: old view or postcard, family photo to date or identify, reuse rights | `old-photo-search` |
 
-- **Polish press**: `newspaper-archive-search` first (`--country pl`). It covers ten regional libraries; for the rest run
+- **Polish press**: `newspaper-archive-search` first (`--country pl`). It asks eight regional libraries; for the rest run
   `digital-library-search` with `search --name … --content newspapers --type newspaper --skip-libraries` and the ids
-  `jagiellonska,sbc,pomorska_bc,baltycka_bc,podkarpacka_bc,kpbc,dbc_wroc,wielkopolska_bc` (leave out any that did not
-  answer). Never run both at once: they ask the same hosts.
+  `jagiellonska,sbc,pomorska_bc,baltycka_bc,podkarpacka_bc,kpbc,dbc_wroc,wielkopolska_bc` (in its output `jbc`, `sbc`,
+  `pbc`, `bce`, `pbcrz`, `kpbc`, `dbc`, `wbc`; drop from the list any that did not answer). Never run both at once: they ask the same hosts.
 - **Hand over** the name and place forms, date window, `meta.automation` and what was already searched. All four skills
   share one `findings.json`.
 - **Skill not installed?** Do what this one can, give the user links for the rest, and say once that the missing skill

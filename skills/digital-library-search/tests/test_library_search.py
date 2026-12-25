@@ -140,9 +140,13 @@ class SearchTest(Base):
         self.assertLessEqual({"walled", "moved", "jbc"}, self.ids())
 
     def test_skipped_libraries_are_not_asked(self):
-        self.search("--skip-libraries", "walled")
+        _, out = self.search("--skip-libraries", "walled")
         self.assertIn("jbc", self.ids())
         self.assertNotIn("walled", self.ids())
+        self.assertIn("left out on request: walled", out)
+        a = SimpleNamespace(libraries=None, skip_libraries="walled", region=None, content=None, portals=None)
+        self.assertEqual(ls.choose(a, "explicit")[1:3], (None, list(ls.DEFAULT_PORTALS)))  # skipping narrows nothing else
+        self.assertIn("not all", self.fails("search", "x", "--skip-libraries", "all"))
         self.assertIn("nope", self.fails("search", "x", "--skip-libraries", "nope"))
 
     def test_robots_ignore_never_overrides_a_broken_certificate(self):

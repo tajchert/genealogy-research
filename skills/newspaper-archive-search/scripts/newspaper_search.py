@@ -19,7 +19,7 @@ stops and you get a one-click URL. Browser portals need Playwright
 
 Examples:
   newspaper_search.py --name "Jan Kowalski" --place Siedlce --years 1900-1939 --country pl
-  newspaper_search.py --name "Anna Kowalska" --maiden "Anna Nowak" --fetch-text 3 --md hits.md
+  newspaper_search.py --name "Anna Kowalska" --maiden "Anna Nowak" --country pl,at --fetch-text 3 --md hits.md
   newspaper_search.py --query '"Jana Kowalskiego"' --portals polona --findings findings.json
   newspaper_search.py --name "Jan Kowalski" --country us-mi,ca --years 1900-1939    # only portals for those places
   newspaper_search.py --list --country it

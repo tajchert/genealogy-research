@@ -108,14 +108,16 @@ This is the only definition; every other file points here. All of these must hol
    double dates) **have a second, blind reading that agrees** (protocol: `model-choice.md`), from another model family.
 
 **Only one provider, or one agent working alone?** Two readings by the same model family share mistakes, so
-condition 5 is met only when the proof is strong without it:
+condition 5 is met only when the proof is strong and nothing is at risk. All of these must hold:
 
 - the field is plainly legible, with no `[?]` and no letter or numeral that could be read another way;
 - a second reading agrees: a fresh helper reading blind or, with no helpers, your own new letter-by-letter
   transcription from a fresh full-size crop, written down before you look at the first one;
 - something independent of your reading agrees too: another act, the duplicate book, a signature, an index made by
   other people, or the act's own cross-check (age in words against the birth date). The user's tree and compiled
-  trees don't count.
+  trees don't count;
+- nothing is at risk if the reading is wrong: the fact doesn't overturn a value in the user's tree, settle a conflict
+  or choose between namesakes. Those wait for a reader from another provider, or the user.
 
 Record it in `read_by` as `same-family` or `single-agent`. If anything is missing or in doubt, the fact stays Almost
 certain, and a to-do says what would settle it.

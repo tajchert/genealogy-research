@@ -34,7 +34,7 @@ year or ruled out the true father.
 
 - **Which fields**: mother's maiden name, ages, birth date and birthplace, parents' names, spelled-out
   numerals ("dwudziestego siódmego", "двадцать семь") and double Julian/Gregorian dates. These always get a
-  second reader, and one reading never makes them Proven (`methodology.md` → When a fact is Proven).
+  second reading, and one reading never makes them Proven (`methodology.md` → When a fact is Proven).
 - **Blind means blind**: neutral file names (`F01.jpg`, not `1871_Nowak_birth.jpg`), no tree values, no
   earlier reading, no helper brief and no expected surname or first words in the prompt. Give only the locator
   (act number, year, page) and the list of fields to copy. A reader who knows the family name "corrects" the scan toward

@@ -147,16 +147,21 @@ def plain_words(a, near=False):
 
 # ------------------------------------------------------------------ which libraries, which portals
 
+def skipped_ids(a):
+    """Ids of --skip-libraries; a merged library stands for the one that took it over. ValueError if unknown."""
+    ids = _csv([a.skip_libraries]) if a.skip_libraries else []
+    if "all" in ids:
+        raise ValueError("--skip-libraries needs library ids, not all")
+    return [r["id"] for r in registry.select(",".join(ids))] if ids else []
+
+
 def choose(a, robots):
     """(libraries for the dlibra portal, FBC provider names or None, portal ids, [(row, reason)] to open by hand)."""
     narrowed = bool(a.libraries not in (None, "", "all") or a.region or a.content)
     rows = registry.select(a.libraries, region=a.region, content=a.content, min_genealogy=1, usable=False)
-    skip = _csv([a.skip_libraries]) if a.skip_libraries else []
-    if skip:
-        registry.select(",".join(skip))  # an unknown id is an error, not a library searched twice
-        rows = [r for r in rows if r["id"] not in skip]
-        narrowed = True
-    if narrowed and not rows:
+    skip = skipped_ids(a)
+    rows = [r for r in rows if r["id"] not in skip]
+    if not rows:
         raise ValueError("no library in the registry fits --libraries / --skip-libraries / --region / --content")
     named = a.libraries not in (None, "", "all")
     dl, by_hand, own = [], [], []
@@ -178,6 +183,7 @@ def choose(a, robots):
         want = ["dlibra", "fbc_index"] + (own if named else [])
     else:
         want = list(DEFAULT_PORTALS)
+    want = [p for p in want if p not in [OWN_PORTAL.get(i) for i in skip]]
     providers = list(dict.fromkeys(r["fbc_provider"] for r in rows if r.get("fbc_provider"))) if narrowed else None
     if narrowed and not dl and "dlibra" in want:
         want.remove("dlibra")
@@ -344,6 +350,11 @@ def print_missed(missed, more=""):
         print(f"  … and {more}")
 
 
+def print_skipped(a):
+    if a.skip_libraries:
+        print(f"left out on request: {', '.join(skipped_ids(a))}")
+
+
 def log_entries(a, statuses, report, missed, words, more=""):
     params = "; ".join(f"{k} {v}" for k, v in (
         ("years", a.years), ("place", a.place), ("type", a.type), ("libraries", a.libraries),
@@ -434,6 +445,7 @@ def cmd_search(a, ap):
         for pid, mod in portals.items():
             explain(pid, mod, queries_for(mod)[0], types, dl, providers)
         print_missed(skipped + [(r["id"], why, link(r, near)) for r, why in by_hand], more)
+        print_skipped(a)
         return 0 if portals else 1
 
     surs, givens = client.name_forms(a.name) if a.name else ([], [])
@@ -461,6 +473,7 @@ def cmd_search(a, ap):
             print("This is not proof of absence: the libraries listed below were not "
                   "searched, and scanned text is full of reading errors.")
         print_missed(missed, more)
+        print_skipped(a)
         limit = datetime.date.today().year - 100
         recent = sum(int(m.group(1)) > limit for m in (re.search(r"\b(1[5-9]\d\d|20\d\d)\b", h.date or "") for h in hits) if m)
         if recent:

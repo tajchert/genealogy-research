@@ -14,7 +14,7 @@ Contents: 1. Item types that carry genealogy · 2. Reading the full page · 3. E
 | Urodziny, chrzest (rare, usually upper class) | Parents, godparents | Birth +1 to 14 days |
 | Ogłoszenia o sprzedaży majątku, licytacje, spadki, "wezwanie spadkobierców" | Land, heirs, places | Court notices years after death |
 | Lists of emigrants, ships' arrivals, passenger arrivals, emigration agent ads; repatriation lists | Departure towns, destinations, companions | |
-| Wojna i wojsko: powołania, lists of conscripts, casualty lists (Verlustlisten = main skill), POW lists | Class, birth year, unit, place | |
+| Wojna i wojsko: powołania, lists of conscripts, casualty lists (Verlustlisten: `automation-de-at.md`), POW lists | Class, birth year, unit, place | |
 | Sądowe, policyjne: sprawozdania z sądu, kronika kryminalna, wypadki | Name, age, address, occupation | Event +1 to 3 days |
 | Szkoła: wyniki egzaminów, uczniowie, nagrody; matura lists | Pupil names, grade, teacher, school, class year | June-July |
 | Rzemiosło, firmy, cech, OSP, parish committees, "z ruchu ludności" (vital statistics tables) | Occupation, associations | Annual |

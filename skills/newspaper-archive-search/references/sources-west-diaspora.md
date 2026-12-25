@@ -28,7 +28,7 @@ the portals' own descriptions and was not verified title by title.
   (pbc.gda.pl), Szczecin and Zielona Góra DLs, Greater Poland DL. Search them in German (Fraktur OCR).
 - **Compact Memory** (https://sammlungen.ub.uni-frankfurt.de/cm) for German-Jewish papers; **DigiZeitschriften**
   (https://www.digizeitschriften.de/) for scholarly and church periodicals; `sachsen.digital`, `digital.staatsbibliothek-berlin.de` (both 200) for Saxon and Berlin holdings.
-- Verlustlisten (WWI casualty lists) are in the main skill (`sources-germany-central.md`); don't search them here.
+- Verlustlisten (WWI casualty lists): `newspaper_search.py --portals compgen_verlustlisten` (`automation-de-at.md`).
 - Church gazettes and *Amtsblatt* notices (name changes, land consolidation, lost documents) are a good
   second hit-source for German-line villagers.
 

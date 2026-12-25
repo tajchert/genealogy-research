@@ -163,7 +163,7 @@ English summary. Mark illegible parts instead of guessing.
 - **Calibrate before reading an absence.** Before concluding anything from a missing word (no "deceased"
   beside a parent, no "widow"), check another act in the same register for whether this clerk wrote it at all.
 - **OCR is for print only.** Handwriting is read from the image; identity-critical fields get a blind second
-  reader (`model-choice.md`). Even on print, check OCR numbers, ages and place names against the image: an
+  reading (`model-choice.md`). Even on print, check OCR numbers, ages and place names against the image: an
   OCR hit put a business in the wrong town, and an OCR number differed from the page.
 
 ## 8. Place names in Russian-era acts (1868–1917): ambiguity rules
@@ -232,6 +232,6 @@ English summary. Mark illegible parts instead of guessing.
   a Catholic church is common.
 - Post-war **USC annotations** on archival birth acts give death (and marriage) dates with the USC act
   number ("zmarła dnia 14 maja 1998 r. w Radomiu. Akt zgonu nr 321/1998 USC Radom" — invented example). Transcribe
-  them; they are official (Proven for the date) and give the reference for an odpis.
+  them; they are official (primary for the date; the Proven conditions in `methodology.md` still apply) and give the reference for an odpis.
 - Upper Silesia: Polish dialect form, German name, Nazi-era renaming and today's name can all differ
   (Kędzierzyn = Kandrzin = Heydebreck O.S.) — see sources-poland.md §2c.
