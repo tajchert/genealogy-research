@@ -1,7 +1,12 @@
 import io
 import contextlib
 import importlib.util
+import json
 import os
+import signal
+import tempfile
+import threading
+import time
 import unittest
 
 from harness import FIXTURES
@@ -100,6 +105,84 @@ class NewspaperSearchTest(unittest.TestCase):
                           "--limit", "3", "--portals", "polona", "--offline", FIXTURES, "--no-cache"])
         self.assertEqual(rc, 0)
         self.assertIn("polona", out.getvalue())
+
+
+class InterruptedRunTest(unittest.TestCase):
+    """A run stopped by a time limit must keep the finished portals and say that it is incomplete."""
+
+    def fake(self, pid, search):
+        import types
+        return types.SimpleNamespace(PORTAL={"id": pid, "needs": "api", "manual_url": "https://m/?q={q}"},
+                                     search=search)
+
+    def run_main(self, d, slow_search):
+        def quick(http, query, *, years=None, place=None, limit=20, mode=None):
+            return [pc.Hit("quick", query, "Jan Kowalski", "https://f/1", snippet="Jan Kowalski")]
+        portals = {"quick": self.fake("quick", quick), "slow": self.fake("slow", slow_search)}
+        orig = ns.pc.select_portals
+        ns.pc.select_portals = lambda kind, spec: portals
+        out, err = io.StringIO(), io.StringIO()
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                rc = ns.main(["--query", "Kowalski", "--md", d + "/o.md", "--json", d + "/o.jsonl",
+                              "--findings", d + "/f.json", "--no-cache"])
+        finally:
+            ns.pc.select_portals = orig
+        return rc, out.getvalue(), err.getvalue()
+
+    def read(self, path):
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+
+    def wait_for(self, path):
+        for _ in range(500):
+            if os.path.exists(path):
+                return
+            time.sleep(0.01)
+
+    def test_results_are_on_disk_while_a_portal_is_still_running(self):
+        seen = {}
+        with tempfile.TemporaryDirectory() as d:
+            def slow(http, query, **kw):
+                self.wait_for(d + "/f.json")
+                for name in ("o.md", "o.jsonl", "o.jsonl.incomplete", "f.json"):
+                    seen[name] = self.read(f"{d}/{name}")
+                return []
+            rc, _, _ = self.run_main(d, slow)
+            self.assertEqual(rc, 0)
+            self.assertTrue(seen["o.md"].startswith("**INCOMPLETE: not finished: slow"))
+            self.assertIn("https://f/1", seen["o.md"])
+            self.assertIn("https://f/1", seen["o.jsonl"])
+            self.assertIn("not finished: slow", seen["o.jsonl.incomplete"])
+            self.assertEqual([e["source"] for e in json.loads(seen["f.json"])["log"]], ["quick"])
+            # the finished run drops every mark
+            self.assertNotIn("INCOMPLETE", self.read(d + "/o.md"))
+            self.assertEqual(sorted(os.listdir(d)), ["f.json", "o.jsonl", "o.md"])
+            self.assertEqual(len(json.loads(self.read(d + "/f.json"))["log"]), 2)
+
+    @unittest.skipUnless(hasattr(signal, "SIGKILL"), "POSIX signals")
+    def test_sigterm_keeps_what_finished_and_names_the_rest(self):
+        release = threading.Event()
+        before = signal.getsignal(signal.SIGTERM)
+        with tempfile.TemporaryDirectory() as d:
+            def slow(http, query, **kw):
+                self.wait_for(d + "/f.json")
+                os.kill(os.getpid(), signal.SIGTERM)
+                release.wait(10)
+                return []
+            try:
+                rc, out, err = self.run_main(d, slow)
+            finally:
+                release.set()
+            self.assertEqual(rc, 130)
+            self.assertIn("INTERRUPTED: not finished: slow", err)
+            self.assertIn("https://f/1", out)
+            self.assertIn("INCOMPLETE", self.read(d + "/o.md"))
+            self.assertTrue(os.path.exists(d + "/o.jsonl.incomplete"))
+            log = json.loads(self.read(d + "/f.json"))["log"]
+            self.assertEqual([(e["source"], e["result"]) for e in log],
+                             [("quick", "1 hits"), ("slow", "not finished: run interrupted")])
+        self.assertEqual(signal.getsignal(signal.SIGTERM), before)
 
 
 class AdaptersListTest(unittest.TestCase):

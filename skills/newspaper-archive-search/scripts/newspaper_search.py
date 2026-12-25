@@ -33,14 +33,21 @@ what a portal cannot do is post-filtered on the snippet and named in its status 
   newspaper_search.py --name "Jan Kowalski" --years 1900-1939 --explain     # native queries + URLs, no search
   newspaper_search.py --raw 'ddb_zeitungsportal="Wilhelm Wrobel"~5 AND Kattowitz' --years 1900-1939
 
-Exit code 0 if any portal ran, 1 if none could. Standard library only.
+--md, --json and --findings are written as each portal finishes, so a run stopped by a time limit keeps
+what it has. Until the run ends the --md file starts with INCOMPLETE and --json has an OUT.jsonl.incomplete
+file beside it, both naming what is missing.
+
+Exit code 0 if any portal ran, 1 if none could, 130 if interrupted. Standard library only.
 """
 import argparse
 import datetime
 import json
 import os
+import queue
 import re
+import signal
 import sys
+import threading
 from dataclasses import replace
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -273,6 +280,72 @@ def flag_recent(hits, this_year=None):
     return n
 
 
+def merge_hits(lists):
+    """Round-robin over the portals' hit lists, deduped by URL (the same order pc.run_portals gives)."""
+    merged, seen = [], set()
+    for i in range(max((len(x) for x in lists), default=0)):
+        for lst in lists:
+            if i < len(lst) and lst[i].url not in seen:
+                seen.add(lst[i].url)
+                merged.append(lst[i])
+    return merged
+
+
+def write_results(hits, json_path=None, md_path=None, pending=""):
+    """pc.write_outputs through temp files, so an interrupted run never leaves half a file. pending says what is
+    not done yet: the markdown file starts with it and OUT.jsonl.incomplete holds it until a complete write.
+    Returns the table without that note."""
+    final = [os.path.realpath(p) if p else None for p in (json_path, md_path)]
+    # a pipe or /dev/stdout cannot be replaced: written directly
+    tmp = [f"{p}.tmp" if p and (os.path.isfile(p) or not os.path.exists(p)) else p for p in final]
+    md = pc.write_outputs(hits, *tmp)
+    note = f"INCOMPLETE: {pending}. Rows and numbers can still change; missing results are not \"no hits\"."
+    if pending and md_path:
+        with open(tmp[1], "w", encoding="utf-8") as f:
+            f.write(f"**{note}**\n\n{md}")
+    if json_path:                      # before the replace: never a partial file without its marker
+        marker = json_path + ".incomplete"
+        if pending and tmp[0] != final[0]:
+            with open(marker, "w", encoding="utf-8") as f:
+                f.write(note + "\n")
+    for t, p in zip(tmp, final):
+        if t != p:
+            os.replace(t, p)
+    if json_path and not pending and os.path.exists(json_path + ".incomplete"):
+        os.remove(json_path + ".incomplete")
+    return md
+
+
+def search_portals(http, portals, queries_for, on_done, **kw):
+    """pc.run_portals with one call per portal, all in parallel; on_done(pid, hits, status) runs in this thread
+    as each portal finishes."""
+    done = queue.Queue()
+
+    def one(pid, mod):
+        try:
+            hits, statuses = pc.run_portals(http, {pid: mod}, queries_for, log=lambda line: None, **kw)
+            done.put((pid, hits, statuses[pid], None))
+        except BaseException as e:  # noqa: BLE001 - re-raised in the calling thread
+            done.put((pid, [], None, e))
+
+    for pid, mod in portals.items():
+        threading.Thread(target=one, args=(pid, mod), daemon=True).start()
+    left = len(portals)
+    while left:
+        try:
+            pid, hits, st, error = done.get(timeout=0.5)      # a timeout keeps Ctrl-C / SIGTERM deliverable
+        except queue.Empty:
+            continue
+        if error:
+            raise error
+        left -= 1
+        on_done(pid, hits, st)
+
+
+def _interrupt(signum, frame):
+    raise KeyboardInterrupt
+
+
 def explain(portals, queries_for):
     """Print the native request each portal would get (no network)."""
     for pid, mod in portals.items():
@@ -383,79 +456,121 @@ def main(argv=None):
 
     matcher = make_matcher(a.name, a.maiden, a.place, forms) if a.name else None
     shown = []          # (hit, path, level, snippets) of the texts fetched
-    with pc.make_http(a) as http:
-        hits, statuses = pc.run_portals(http, portals, queries_for, years=years, place=a.place,
-                                        limit=a.limit, mode="newspaper", strict=a.strict)
+    found, statuses, unsaved = {}, {}, []      # per portal, as they finish; findings entries not yet written
+    params = f"years {a.years or 'any'}; place {a.place or '-'}; limit {a.limit}" + (
+        f"; advanced {pc.query_to_text(base)}" if base else "")
+    question = f"newspaper mentions of {a.name or a.query}"
+
+    def arranged():
+        hits = merge_hits([found[pid] for pid in portals if pid in found])
         if matcher:
             hits = pc.sort_by_match(annotate(hits, matcher))     # name matches first; unmatched are kept
-        hits = pc.sort_by_post_filter(hits)                      # then pass > unchecked > fail (stable)
-        if a.fetch_text and hits:
-            os.makedirs(a.texts_dir, exist_ok=True)
-            done = 0
-            for h in list(hits):                                  # already in match order
-                if done >= a.fetch_text:
-                    break
-                mod = portals.get(h.portal)
-                if not hasattr(mod, "fetch_text"):
-                    continue
-                http.set_portal(h.portal)
-                try:
-                    text = mod.fetch_text(http, h)
-                except (pc.WallError, pc.FetchError) as e:
-                    shown.append((h, None, None, [f"text not fetched ({e}) → {h.url}"]))
+        return pc.sort_by_post_filter(hits)                      # then pass > unchecked > fail (stable)
+
+    def on_done(pid, portal_hits, st):
+        found[pid], statuses[pid] = portal_hits, st
+        print(f"{pid}: {st['msg']}", flush=True)
+        left = [p for p in portals if p not in found]
+        if a.json or a.md:
+            write_results(arranged(), a.json, a.md, pending=f"not finished: {', '.join(left)}" if left
+                          else "the run has not ended")
+        if a.findings:
+            unsaved.extend(pc.findings_log_entries({pid: st}, params, "newspaper_search.py", question=question))
+            try:
+                pc.append_findings(a.findings, unsaved)
+                unsaved.clear()
+            except (OSError, ValueError) as e:      # keep searching; the last write below reports it
+                print(f"warning: {a.findings} not written yet ({e})", file=sys.stderr)
+
+    old_term = None
+    if threading.current_thread() is threading.main_thread():
+        old_term = signal.signal(signal.SIGTERM, _interrupt)     # `timeout` and task stops send SIGTERM
+    try:
+        with pc.make_http(a) as http:
+            search_portals(http, portals, queries_for, on_done, years=years, place=a.place,
+                           limit=a.limit, mode="newspaper", strict=a.strict)
+            hits = arranged()
+            if a.fetch_text and hits:
+                os.makedirs(a.texts_dir, exist_ok=True)
+                done = 0
+                for h in list(hits):                                  # already in match order
+                    if done >= a.fetch_text:
+                        break
+                    mod = portals.get(h.portal)
+                    if not hasattr(mod, "fetch_text"):
+                        continue
+                    http.set_portal(h.portal)
+                    try:
+                        text = mod.fetch_text(http, h)
+                    except (pc.WallError, pc.FetchError) as e:
+                        shown.append((h, None, None, [f"text not fetched ({e}) → {h.url}"]))
+                        done += 1
+                        continue
+                    if not text:
+                        continue
+                    n_file = len(shown) + 1
+                    path = os.path.join(a.texts_dir, f"{h.portal}_{n_file}.txt")
+                    with open(path, "w", encoding="utf-8") as f:
+                        f.write(f"# {h.title} | {h.date} | {h.page} | {h.url}\n\n{text}")
                     done += 1
+                    if pc.recheck(h, text) and a.strict and pc.pf_state(h) == "fail":
+                        h.extra["dropped_by_strict"] = True      # full text fails a check: removed below
+                    level, snips = None, None
+                    if matcher:               # re-check the whole text; centre the excerpt on the name
+                        level, spans = matcher(text)
+                        if pc.MATCH_RANK[level] < pc.match_rank(h):
+                            h.extra["match"] = level
+                        h.extra["text_match"] = level
+                        snips = centred_context(text, spans)
+                    if not snips:
+                        snips = context(text, h.query) or [text[:400]]
+                    shown.append((h, path, level, snips))
+                if matcher:
+                    hits = pc.sort_by_match(hits)
+                hits = pc.sort_by_post_filter(hits)                  # marks may have changed after the re-check
+                if a.strict:
+                    gone = [h for h in hits if h.extra.get("dropped_by_strict")]
+                    hits = [h for h in hits if not h.extra.get("dropped_by_strict")]
+                    shown = [s for s in shown if s[0] not in gone]
+                    if gone:
+                        print(f"--strict: {len(gone)} fetched hit(s) dropped, the full text fails the check")
+            recent = flag_recent(hits)
+            md = write_results(hits, a.json, a.md)
+            print()
+            print(md if hits else "No hits.")
+            if recent:
+                print(f"Privacy: {recent} hit(s) are from the last 100 years and may name living people. "
+                      "Use only what concerns people known to be dead.")
+            for h, path, level, snips in shown:
+                n = hits.index(h) + 1
+                if path is None:
+                    print(f"#{n} {h.portal}: {snips[0]}")
                     continue
-                if not text:
-                    continue
-                n_file = len(shown) + 1
-                path = os.path.join(a.texts_dir, f"{h.portal}_{n_file}.txt")
-                with open(path, "w", encoding="utf-8") as f:
-                    f.write(f"# {h.title} | {h.date} | {h.page} | {h.url}\n\n{text}")
-                done += 1
-                if pc.recheck(h, text) and a.strict and pc.pf_state(h) == "fail":
-                    h.extra["dropped_by_strict"] = True      # full text fails a check: removed below
-                level, snips = None, None
-                if matcher:               # re-check the whole text; centre the excerpt on the name
-                    level, spans = matcher(text)
-                    if pc.MATCH_RANK[level] < pc.match_rank(h):
-                        h.extra["match"] = level
-                    h.extra["text_match"] = level
-                    snips = centred_context(text, spans)
-                if not snips:
-                    snips = context(text, h.query) or [text[:400]]
-                shown.append((h, path, level, snips))
-            if matcher:
-                hits = pc.sort_by_match(hits)
-            hits = pc.sort_by_post_filter(hits)                  # marks may have changed after the re-check
-            if a.strict:
-                gone = [h for h in hits if h.extra.get("dropped_by_strict")]
-                hits = [h for h in hits if not h.extra.get("dropped_by_strict")]
-                shown = [s for s in shown if s[0] not in gone]
-                if gone:
-                    print(f"--strict: {len(gone)} fetched hit(s) dropped, the full text fails the check")
-        recent = flag_recent(hits)
-        print()
-        print(pc.write_outputs(hits, a.json, a.md) if hits else "No hits.")
-        if recent:
-            print(f"Privacy: {recent} hit(s) are from the last 100 years and may name living people. "
-                  "Use only what concerns people known to be dead.")
-        for h, path, level, snips in shown:
-            n = hits.index(h) + 1
-            if path is None:
-                print(f"#{n} {h.portal}: {snips[0]}")
-                continue
-            tag = f" [match: {h.extra.get('match')}; in full text: {level}]" if level else ""
-            print(f"\n#{n} {h.portal} — {h.title} ({h.date}, {h.page}){tag} → {path}")
-            if level in ("place only", "unknown"):
-                print("   (name not found in the fetched text; excerpt is not about the person)")
-            for sn in snips:
-                print(f"   … {sn} …")
+                tag = f" [match: {h.extra.get('match')}; in full text: {level}]" if level else ""
+                print(f"\n#{n} {h.portal} — {h.title} ({h.date}, {h.page}){tag} → {path}")
+                if level in ("place only", "unknown"):
+                    print("   (name not found in the fetched text; excerpt is not about the person)")
+                for sn in snips:
+                    print(f"   … {sn} …")
+    except KeyboardInterrupt:
+        left = [p for p in portals if p not in found]
+        if a.findings:
+            unsaved.extend(pc.log_entry(p, a.query or a.name or "", params, "not finished: run interrupted",
+                                        "newspaper_search.py", question=question,
+                                        next_step=f"rerun with --portals {p}") for p in left)
+            pc.append_findings(a.findings, unsaved)
+        kept = ", ".join(x for x in (a.md, a.json, a.findings) if x) or "the table above"
+        if arranged():
+            print(pc.write_outputs(arranged()), flush=True)
+        print(f"INTERRUPTED: {'not finished: ' + ', '.join(left) if left else 'all portals answered, run not ended'}"
+              f" (not \"no hits\"). Kept: {kept}", file=sys.stderr)
+        return 130
+    finally:
+        if old_term is not None:
+            signal.signal(signal.SIGTERM, old_term)
     ran = [s for s in statuses.values() if s["state"] in ("ok", "none")]
     if a.findings:
-        params = f"years {a.years or 'any'}; place {a.place or '-'}; limit {a.limit}" + (
-            f"; advanced {pc.query_to_text(base)}" if base else "")
-        pc.append_findings(a.findings, pc.findings_log_entries(
-            statuses, params, "newspaper_search.py", question=f"newspaper mentions of {a.name or a.query}"))
+        pc.append_findings(a.findings, unsaved)
         print(f"Logged {sum(len(s['queries']) for s in statuses.values())} queries to {a.findings}")
     return 0 if ran else 1
 
