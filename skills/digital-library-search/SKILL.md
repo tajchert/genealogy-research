@@ -57,9 +57,12 @@ page, and cite it. The work is a loop: **choose libraries → search → read th
 4. **Search**, twice for most questions:
    - in the scanned text: `search --name "Jan Kowalski" --place Radom --years 1900-1939 --fetch-text 3`
    - in the descriptions, to find the book itself: `search '"księga adresowa" (Radom OR Radomia)' --metadata-only`
-5. **Read.** `text <link> --find Kowalski` prints the passages with page numbers; `--pages 12-14` reads around them.
-   `item <link>` gives title, date, files and a ready citation.
-6. **Check the scan** at the link: surname, neighbours in the list, title page with year. Transcribe verbatim, doubtful letters [?].
+5. **Read.** `text '<link>' --find 'Kowalski|Kowalska'` prints the passages with scan numbers; `--pages 12-14` reads around them.
+   "Searched pages 1-40 of N only" is no negative: run the `--pages` it names. `item '<link>'` gives title, date, files and a
+   ready citation. dLibra and Polona links both work; quote them.
+6. **Check the scan**: `page '<link>' 12` saves it full size; open the picture. In a list, save the page with its heading too.
+   Read surname, neighbours, title page with year. Transcribe verbatim, doubtful letters [?]. Never use the viewer's
+   download link: robots.txt closes it.
 7. **Cite and record** (below), then follow what the hit gives: street, trade, parish, spouse → next query or `genealogy-research`.
 8. **Stop** when the libraries for the region and period are searched and the rest is a link list for the user.
 
@@ -107,12 +110,13 @@ without one: the scripts use only the API, the user opens the pages.
 | Command | Does |
 |---|---|
 | `search [QUERY] [--name "Given Surname"] [--place X] [--years A-B] [--region R] [--libraries ids] [--skip-libraries ids] [--portals p,q] [--metadata-only] [--fetch-text N] [--per-library N] [--md out.md] [--findings findings.json]` | Many libraries at once; one numbered list with dates and links, name matches first, then what was not searched. |
-| `item <link>` or `item <library> <id>` | Title, date, files, citation. |
-| `text <link> [--find WORD] [--pages 2-4] [--out FILE]` | The scanned text with page numbers. For a closed library, its Internet Archive copy when there is one. |
+| `item <link> [<link> …]` or `item <library> <id>` | Title, date, files, citation. |
+| `text <link> [--find 'A\|B'] [--pages 2-4] [--max-pages N] [--max-mb N] [--out FILE]` | The scanned text with scan numbers. For a closed library, its Internet Archive copy when there is one. |
+| `page <link> N [--out FILE\|DIR]` | Page picture into `scans/`; warns when too small to read. |
 | `libraries [ids] [--region R] [--content newspapers] [--platform P] [--by-hand] [--json]` | The registry of Polish digital libraries: holdings, status, address. `--by-hand`: only those no script searches. |
 | `check [ids] [--all]` | Asks each library now (under a minute) and shows where the registry is out of date. |
 
-`search`, `item` and `text` exit 0 if anything could be asked, 1 if nothing could.
+`search`, `item`, `text` and `page` exit 0 if anything could be asked, 1 if nothing could.
 
 | Reference | Read it when |
 |---|---|

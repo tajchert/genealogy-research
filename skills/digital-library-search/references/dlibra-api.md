@@ -2,7 +2,7 @@
 
 Proved with live requests, checked Dec 2026. The code is `scripts/dlibra_client.py`; read this when a library stops
 answering, or for a search the scripts don't offer. Contents: overview, dLibra 7, dLibra 6, dLibra 5, reading the
-text, OAI-PMH, load and walls.
+text, page pictures, Polona objects, OAI-PMH, load and walls.
 
 ## Overview
 
@@ -94,12 +94,39 @@ curl -s -c jar "$U&skipSearch=true" -o /dev/null; sleep 1; curl -s -b jar "$U&sk
 ## Reading the text
 
 - `/Content/<edition id>/` redirects to the main file in all three generations; `?format_id=N` picks another format.
+- **Never `/Content/<id>/download` or `/Content/<id>/zip`**: robots.txt closes both (jbc, bc.radom.pl, sbc.nowysacz.pl). The
+  viewer's download button leads there; the client refuses such links.
+- A `/publication/<id>` link is not an edition. The client opens the page and takes its only edition, or lists the ids.
+- `editionAccessType` (dLibra 7) other than `AVAILABLE` means the library limits access; `item` shows it. No limited object
+  was met in the checks.
+- A ZIP is unpacked: its PDF files, else its DjVu files, in number order.
+- `[scan N]` is the position in the object, not the printed page number.
+- One file per page: 40 pages a run (`--max-pages`); two failures in a row end the run, and what was read is kept. The line
+  "Searched pages 1-40 of N only" names the gap and the `--pages` to ask next. Files stay in the cache folder.
 - PDF with a text layer: `pdftotext`. DjVu: `djvutxt` (one file, or one file per page in dLibra 7).
 - A DjVu page may refer to shared files that are missing, and `djvutxt` then refuses it. Keeping only the `INFO` and
   `TXTz`/`TXTa` parts of the file makes it readable (pbc.gda.pl 46626); the client does that.
 - OCR may put gaps between letters ("K o w alski"). `text(..., find=...)` tries the exact word, then the word with gaps.
 - Proved: jbc 171316, pbc.gda 46626 (7), pbc.biaman 6277, sbc.nowysacz 1488, dbc 19899 (6), dlibra.mbpkk 77,
   dlibra.bmino 372211849 (5). Pictures only, no text: kpbc 92131.
+
+## Page pictures
+
+`page <link> N` saves one PNG or JPG per page through the same `/Content/<edition id>/` route.
+
+- PDF: `pdftoppm -r 300`, not `pdfimages`: a page is often a blurred colour layer plus a sharp mask, and neither is readable alone.
+- DjVu: `ddjvu`. A one-page file may name shared files (`INCL` chunks); they lie in the same folder and are fetched too.
+- Under 1000 px across there is a warning: look for a better scan before reading a name.
+- Tried: jbc 171316 (DjVu, 2568 x 3478 px), sbc.nowysacz 1488 (PDF, 1347 x 2312 px).
+
+## Polona objects
+
+- `?page=` in a link counts from 0, scans from 1: `?page=6` is `[scan 7]`.
+- Page list: `https://polona.pl/api/search-service/search/iiif/<object id>/manifest.json` (IIIF 3; the client reads IIIF 2
+  too). A canvas label is the printed page. Full size: `<image>/full/max/0/default.jpg` (3013 x 4053 px).
+- Text: the text search can't be limited to an object. The client limits it to the title and keeps the object's own hits; `*`
+  lists every page with text. `(a OR b)` next to other words is refused: give each combination its own `--find`.
+- polona.pl has no robots.txt: the address answers with the site's own page.
 
 ## OAI-PMH
 
