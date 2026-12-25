@@ -15,7 +15,7 @@ for maps), no archive or genealogy site did.
 | AGAD inventories | ✓ XML (`agad.gov.pl/inwentarze/KLwo301new.xml` and siblings) | ✓ | | Tells which books exist |
 | TsDIAL catalogue PDFs | ✗ 403 to a script (checked Dec 2026) | ✓ | ✓ link | Fond 618 op. 2 Roman Catholic; fond 201 Greek Catholic |
 | des.genealogy.net | ✓ GET | | | `record_sources.py --show de-des-all`: `firstname` and `page` work, project searches take more fields |
-| IPN inventory | ✓ via `site:inwentarz.ipn.gov.pl` search + `/print/pdf/node/<id>` | | | |
+| IPN inventory | catalogue | ✓ | | `record_sources.py --show pl-ipn-inventory`; one description as PDF: `/print/pdf/node/<id>` |
 | Indeks Represjonowanych | catalogue | ✓ | | `record_sources.py --show pl-indeks-represjonowanych` |
 | straty.pl | catalogue | ✓ | | `record_sources.py --show pl-straty`; POST form |
 | Arolsen | finding-aid pages `/en/archive/<sig>` ✓ | ✓ name index | accept terms for documents | |
@@ -37,10 +37,11 @@ The Polish ones answer a plain request (checked Dec 2026). Take URL and paramete
 (`record_sources.py --show ID`), under the automation mode the user chose.
 
 - **straty.pl** (`pl-straty`): POST form `szukaj-osoby.php`; details by posting `id<N>=1`. A common surname alone answers
-  "too many results": add a given name or birthplace.
+  "too many results": add a given name or birthplace. Surname not found: search
+  the birthplace alone.
 - **Indeks Represjonowanych** (`pl-indeks-represjonowanych`): search by surname; rows link to a detail page.
 - **Arolsen**: the name index is readable without accepting the terms; opening documents needs the user
-  to accept them. No online hit ≠ no record (send an inquiry).
+  to accept them (`record_sources.py --show de-arolsen`). No online hit ≠ no record (send an inquiry).
 - **OBD Memorial**: give the user the link `obd-memorial.ru/html/search.htm?f=<surname>&n=<given>`; don't try to pass its
   security page.
 - **Cemeteries**: grobonet national + local subdomains, parish/municipal locators — see

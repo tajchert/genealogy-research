@@ -20,9 +20,9 @@ compressed PDF the fetch tool can't read: download it, run `pdftotext`, note the
 | szukajwarchiwach fonds page | ✓ | ✓ | | Unit lists and unit pages: browser only ("Portlet tymczasowo niedostępny" via WebFetch) |
 | szukajwarchiwach scans | ✗ | ✓ | CAPTCHA | `scan-viewers.md`; Imperva check after bursts (below) |
 | metryki.genealodzy.pl images | ✗ (metbox3 unreachable) | ✓ | | `scan-viewers.md` |
-| metryki.genbaza.pl | ✗ | ✓ | login | |
+| genbaza.pl/metryki | ✗ | ✓ one tab, human pace | login, download | Terms and limits below |
 | FamilySearch catalogue page by ID | ✓ sometimes | ✓ | | Catalogue *search* fails via WebFetch; werelate.org mirrors catalogue entries (film numbers without login) |
-| FamilySearch images / records | ✗ (robots) | ✓ after login | login | Padlocked films = FamilySearch centre only |
+| FamilySearch images / records | ✗ (robots) | ✓ after login | login | Two kinds of locks (below) |
 | BBC dLibra (Bialska Biblioteka Cyfrowa) | single PDFs ✓, search ✗ | ✓ | | Parish originals for Biała |
 | Polona, PBC, Lubelska BC and other digital libraries | ✗ | ✓ | | Search and page text by script: `digital-library-search` skill, which knows the closed ones (Mazowiecka BC: user only) |
 | Lubgens, SGGEE | ✗ | ✓ | | |
@@ -93,7 +93,7 @@ indexed as a birth) — verify on the scan.
 - Citation: fonds number/unit signature, unit URL, scan number.
 - No scans online → note archive and signature for an offline request.
 
-## metryki.genealodzy.pl, metryki.genbaza.pl
+## metryki.genealodzy.pl, GenBaza
 
 - metryki.genealodzy.pl: collection `id<N>`; files per year and type at `/id<N>-sy<year>-kt<1|2|3>`
   (1 births with index files `SkU-NN`, 2 marriages `SkM-NN`, 3 deaths `SkZ-NN`); act files named by act
@@ -101,21 +101,38 @@ indexed as a birth) — verify on the scan.
   *parish* copy when szukajwarchiwach has the state duplicate — use it when the gutter hides a word.
   Checked Dec 2026 (browser): no bot wall over many sessions; full-page images fetched one at a time, 4–6 s
   apart, all came through. The year's index (skorowidz) is usually the last file of that year.
-- metryki.genbaza.pl: free account; the user signs in; browse archive → fonds → year.
+- **GenBaza** (genbaza.pl/metryki, browser only). robots.txt read Dec 2026: AI tools may read pages, one request every 10 s;
+  scan images, downloads and search results are closed to them. Reported Dec 2026, not re-checked: terms section 7 allows
+  reading at a person's pace and forbids serial downloading and stored copies of listings; every page has a hidden footer line
+  saying so; without login about 25 scans a day open.
+  - Before the first scan tell the user about section 7 and the footer line, agree who opens pages, then keep to that. In
+    `strict` the user opens the scans.
+  - The user signs in first. The daily-limit page is not a negative.
+  - One tab, 10 s or more between pages, only look-ups for a named act. No inventory, no saved listings. The "Pobierz skan"
+    button is for the user to click.
+  - Route: voivodeship → state archive (one page lists its parishes) → parish (table of years) → year folder; suffix `al` =
+    marriage papers. `/<n>` after the folder address opens scan n; `#zoom=Z&x=X&y=Y` (x, y as fractions) zooms: set
+    `location.hash`, don't drag. Folder addresses hold a random token: take them from the listing. Holdings are partial, so
+    check the list before proposing a book.
 
 ## FamilySearch
 
 - The user signs in in the browser pane (never type their password). Then use
   `assets/browser/familysearch.js` to list a film's images and open them full size.
-- Catalogue: click through Places (URL parameters are unreliable); note film/DGS numbers and padlocks.
+- Catalogue addresses (reported working Dec 2026, signed in): `/en/search/catalog/results?q.place=<place>`,
+  `/en/search/catalog/koha:<id>`, `/search/film/<DGS>`. Try the German or Russian place name too, and open both "Church
+  records" and "Civil registration". Note film/DGS numbers and padlocks.
   werelate.org mirrors many catalogue entries and gives film numbers without login.
-- Padlocked films ("view at a FamilySearch centre/affiliate library") — say so, offer the archive's own
-  copy or a request letter instead. Checked Dec 2026 (browser, after login): **an image count in the catalogue
+- Two kinds of locks: "view at a FamilySearch centre/affiliate library", and "unavailable for online viewing at this time",
+  with no centre offered. Send the user to a centre only when the page offers it; otherwise offer the archive's own copy (the
+  catalogue note often names the archive) or a request letter. Checked Dec 2026 (browser, after login): **an image count in the catalogue
   does not mean the images are open.** Check the padlock (or one image) before planning work on a film. Keep **one ranked
   list of locked films** for a centre visit (biggest gain first, with the film, image range and what to look for).
 - **A catalogue entry is not a map of the film.** Image counts and year ranges from the catalogue or a helper's estimate
   can be far off. Check the first and last image, write down the verified ranges separately from assumed ones, and note
   duplicate frames. DGS numbers are zero-padded to 9 digits in URLs.
+- Indexed collections cover parishes unevenly and can label places wrongly: before logging a zero, run the coverage test
+  (`methodology.md`).
 - "Image Restricted" on a film image: try the collection's index search (e.g. Lublin RC books,
   `familysearch.org/en/search/collection/1867931`), then the archive's own copy, or the parish **alegaty**
   unit for the year on szukajwarchiwach — birth extracts filed for a marriage carry the marriage act number.
@@ -133,6 +150,8 @@ Geneo (JZI), Galicia Genealogy: the others each have their own form: browser, or
 - `explicit` (default): fetch unless `robots.txt` names `Claude-User`/`Claude-Code`/`Claude-SearchBot` (or this
   tool) for that path, or is `User-agent: *` + `Disallow: /`.
 - `ignore`: don't check `robots.txt` or terms; the user has taken responsibility.
+- The mode also binds requests you write by hand and links found by another skill. Page closed to you? Say so and give the link.
+- New portal: read its robots.txt and terms before the first batch of pages, not after.
 - All modes: no CAPTCHA solving, no logging in for the user, no paywall or geoblock workarounds, no scripted
   Geneteka access (only the paced browser use above, and only in `ignore`), polite pacing.
 
@@ -142,6 +161,8 @@ Geneo (JZI), Galicia Genealogy: the others each have their own form: browser, or
   ≤ 60 thumbnails. When a fetch returns the challenge page (`'BLOCKED'` in the helper), **stop and ask the
   user right away** to tick the box in the browser pane (desktop app: show the pane), then open a fresh
   tab if the old one stays stuck.
+- szukajwarchiwach scan lists and its image server fail separately. Save every list you get; when lists time out, log `retry` and
+  go on with images already mapped.
 - **grobonet**: CAPTCHA after bursts — same hand-off.
 - **Parallel helpers share one IP**: budgets are per session, not per helper. One owner per site.
 - Never use the user's own browser to get round throttling.

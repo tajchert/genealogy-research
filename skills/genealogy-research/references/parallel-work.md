@@ -1,6 +1,6 @@
 # Working in parallel (subagents)
 
-Contents: split and ownership · the brief file (template) · merging and verification.
+Contents: split and ownership · small main session · wide sweeps · the brief file (template) · merging and verification.
 
 ## Split and ownership
 
@@ -17,6 +17,7 @@ Contents: split and ownership · the brief file (template) · merging and verifi
   unit pages, metbox images and FamilySearch are browser-only). Give them a "needs browser" output list
   instead of letting them prove sites are blocked. **Check each helper's tools before assigning portal
   work**: subagents, other providers' agents and other harnesses may lack the browser. Say in the brief whether the helper has one.
+  FamilySearch or GenBaza: have the user sign in before the helper starts.
 - **Big unindexed books**: fix an image → year map first, then split into chunks of about 30 images per
   reader (helpers hit their turn limit after about 35), with a blind second reader on the key acts.
 - **Blind readers are not briefed helpers.** A blind second reader never gets the brief, the tree or earlier
@@ -34,6 +35,21 @@ Contents: split and ownership · the brief file (template) · merging and verifi
   any place-based helper: confirm the place in a second record — or give it all alternatives.
 - **Redirect helpers with a message as soon as a place hypothesis changes.**
 - Take places from the person's own vital records, never from a relative's burial or later address.
+
+## Keep the main session small
+
+- Helpers write facts to files (`facts_<topic>.json`) and return counts, decisions and paths, not transcriptions.
+- Look at crops or contact images, not full pages; more than a few photos go to a reader helper that returns text.
+- Summarise old reports once, into a file. Keep a state file (done, running, open, next) and update it before each wave.
+- Importing into the tree or a book is a job for a separate session that starts from the files.
+
+## Wide sweeps (many libraries, names and places)
+
+1. Wave 1: one shared search run, not one per helper (`digital-library-search`: `library_search.py batch`). Split its hits by topic
+   among helpers that read the pages.
+2. Merge, then make the next wave from the open list: unopened hits, sites that didn't answer, new names and places.
+3. A second round on the same topic goes to the same helper, which knows the pages.
+4. Stop when a wave brings only known facts.
 
 ## The brief file
 
@@ -58,6 +74,10 @@ Template:
 - source/site, years, record types; deliver: output file path
 ## Rules
 - No Geneteka. No passwords. Never solve CAPTCHAs: stop and report 'BLOCKED'.
+- First: load skill(s) <names>; automation mode <strict|explicit|ignore>, also for requests you write by hand; call each tool
+  you need once and report at once if one is missing.
+- Sites: <site>: robots/terms status, pages allowed, seconds between requests (copy limits already in our notes). Site not listed:
+  read its robots.txt and report before loading more than a few pages.
 - Allowed tool per site: <site>: browser only (no curl/fetch: it trips the bot wall for hours) · <site>: WebFetch ok
 - Budget: <n> page loads (or scans) on <site>. Budgets are a session total per site, split across helpers
   (szukajwarchiwach shows its check after ~40 rapid loads); when yours runs out, stop and list what's not
@@ -89,7 +109,8 @@ Template:
 - unit-id table, book layout for these years, known index positions
 ## Output format
 - findings: one block per record (citation, transcription, people + roles, proposed confidence),
-  marked NEW or ALREADY KNOWN (check findings.json first and cite it)
+  marked NEW or ALREADY KNOWN (search findings.json by name, date and place first; say what you searched)
+- hits not opened: number and where
 - negatives: year · unit · scans checked · entries seen under the letter · unread rows · kind of zero
 - unfinished files: start with "PARTIAL – do not import"
 - final reply: ≤ 200 words, what was read, what's negative, what's blocked (URL), what's not done

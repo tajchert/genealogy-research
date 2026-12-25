@@ -24,6 +24,9 @@ Contents: 1. Item types that carry genealogy · 2. Reading the full page · 3. E
 
 Hits in **advertisements** are easy to miss and genealogically strong (a firm's owner name and address).
 
+**Context sweep** (when the user wants the events around the family): village or street + event words (pożar, powódź, strajk,
+plebiscyt) + the years they lived there. Label each hit "context" and say whether anything shows the family was affected.
+
 ## 2. Reading the full page
 
 1. Open the **page image**, not only the OCR hit. Zoom to the column.

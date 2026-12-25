@@ -225,6 +225,13 @@ The last column is what such publications usually contain, not a promise about a
 - `--type` helps less than it seems: address books, calendars and leaflets are often filed under "other". Leave it out when
   nothing comes back.
 
+**Read address books and name lists by section.** Full-text search misses names, most of all in Fraktur. Find the right heading
+(town, street, trade), then read the whole section on the page images against every family surname, in-laws included.
+- Printed page and scan number differ: work out the offset once.
+- Quote the entry as printed. A name with a trade is a lead: the same place and trade can't both find the person and confirm them.
+- Log a negative as edition, section and pages read.
+- Books of 1939–1945 use German place and street names.
+
 ## 4. Limits and walls
 
 - The scripts keep one request a second to a host and ask different libraries in parallel. Don't start several
@@ -237,7 +244,9 @@ The last column is what such publications usually contain, not a promise about a
 - **Certificate errors**: some libraries let their certificate expire. The scripts don't switch the check off. Try again
   another day (`check <id>`); you decide whether to open the page in the browser.
 - **robots.txt**: libraries that close the site, or name AI agents, are not asked unless the user chose `--robots ignore`.
-- `kul` asks robots for 10 s between requests: keep to single searches there.
+- **No answer is not "nothing there".** At the end ask the silent libraries again, one at a time (`check <id>`), and list those still
+  silent. A slow library stays on the list.
+- `kul` asks robots for 10 s between requests and often answers late: single searches only.
 
 ## 5. Moved addresses
 

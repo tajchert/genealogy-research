@@ -115,7 +115,8 @@ returns page-level documents (`PID`, `rok`, `parent_pid`); open the item at
 `https://<host>/dlibra/results?q=<query>&action=SimpleSearchAction&type=-6&p=0`. Example:
 `https://jbc.bj.uj.edu.pl/dlibra/results?q=Kowalski&action=SimpleSearchAction&type=-6&p=0`. Hosts: `digital-library-search`.
 
-**Polona.** `https://polona.pl/search/?query=Kowalski+Siedlce&filters=public:1` (public-domain/open items only;
+**Polona.** By script: `--portals polona`; it counts open items only, so a zero says nothing about protected (mostly later)
+issues. In a browser: `https://polona.pl/search/?query=Kowalski+Siedlce&filters=public:1` (public-domain/open items only;
 200, JS). Set the date facet and "Czasopisma/periodicals" type in the UI.
 
 **FBC (all Polish dLibra at once).** `https://fbc.pionier.net.pl/search#/results?q=Kowalski` (200, JS).

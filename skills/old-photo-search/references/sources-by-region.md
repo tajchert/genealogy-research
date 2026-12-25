@@ -124,7 +124,7 @@ archives above hold press and institutional views, not the family's neighbours.
 | Internet Archive | `https://archive.org/advancedsearch.php?q=Siedlce+photographs&fl[]=identifier&rows=5&output=json` | 200; photo albums and yizkor books |
 | Wikidata | `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=Siedlce&language=pl&format=json` | 200; alternative place names in many languages — use for the `--alt` list |
 
-Not open: Polona (no public API found: `api/entities` 404, `search-service` 400 for GET), NAC, DDB (needs a
+Polona: by script (`--portals polona`). Not open: NAC, DDB (needs a
 key), LoC (403), DPLA (403, key), Trove (free key, user registers it).
 
 ## 8. Things that are not on a website

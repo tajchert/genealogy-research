@@ -33,7 +33,7 @@ the portal's title list before claiming a gap. A dead link below was unreachable
   and ISAP (https://isap.sejm.gov.pl/).
 - Congress Poland provincial gazettes (*Dziennik Urzędowy Gubernii ...*, 19th c.): court summonses of heirs and
   missing persons, conscription lists, name changes, bankruptcies, land auctions. Find them through FBC by
-  governorate name.
+  governorate name. Search the property too (address, hipoteka number) and in-laws' surnames.
 - Galician *Gazeta Lwowska* (official part): court edicts, "Amortyzacja", missing persons. See §2.
 - Prussian partition: *Amtsblatt der Königlichen Regierung zu ...* (German, in DDB and regional DLs).
 
