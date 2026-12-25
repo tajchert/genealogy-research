@@ -125,6 +125,10 @@ class PortalTest(unittest.TestCase):
             self.assertEqual(self.mod.fetch_text(self.http, h), "[scan 2] Jan Kowalski")
         with mock.patch.object(dlibra_client, "text", side_effect=pc.FetchError("u", "x")):
             self.assertEqual(self.mod.fetch_text(self.http, h), "short")
+        part = dlibra_client.Pages([{"page": 2, "text": "Jan Kowalski", "url": "u"}])
+        part.searched, part.total, part.unread = [1, 2], 9, [3, 4, 5, 6, 7, 8, 9]
+        with mock.patch.object(dlibra_client, "text", return_value=part):
+            self.assertRegex(self.mod.fetch_text(self.http, h), r"(?s)^Searched pages 1-2 of 9 only.*\[scan 2\] Jan Kowalski$")
 
 
 if __name__ == "__main__":

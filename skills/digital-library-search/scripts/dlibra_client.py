@@ -356,6 +356,7 @@ def _open(http, url, method="GET"):
         raise OfflineMiss(url, "redirects and sessions have no fixtures")
     pc._check_scheme(url)
     http._robots_check(url)
+    _guard(http)
     req = urllib.request.Request(url, headers={"User-Agent": http.user_agent}, method=method)
     try:
         with http._turn(url), http._opener.open(req, timeout=min(http.timeout, 30)) as r:       # checks each redirect
@@ -834,7 +835,25 @@ def _item_html(http, lib, eid):
 # ------------------------------------------------------------------ text
 
 # robots.txt of the libraries closes these whole-object downloads; /Content/<id>/ gives the same file openly
-_CLOSED = re.compile(r"/Content/[^/]+/(?:download|zip)", re.I)
+_CLOSED = re.compile(r"/Content/[^/]+/(?:download|zip)(?:[/?#]|$)", re.I)
+
+
+class _ClosedRedirects(urllib.request.BaseHandler):
+    """Asked before the normal redirect handler: a library must not lead us to a link its robots.txt closes."""
+    handler_order = 100
+
+    def http_error_302(self, req, fp, code, msg, headers):
+        to = urllib.parse.urljoin(req.full_url, headers.get("Location") or "")
+        if _CLOSED.search(to):
+            fp.close()
+            raise FetchError(req.full_url, "leads to a /download or /zip link, which robots.txt closes")
+
+    http_error_301 = http_error_303 = http_error_307 = http_error_308 = http_error_302
+
+
+def _guard(http):
+    if not any(isinstance(h, _ClosedRedirects) for h in http._opener.handlers):
+        http._opener.add_handler(_ClosedRedirects())
 
 
 class ToolMissing(FetchError):
@@ -954,6 +973,7 @@ def _download(http, url, max_mb=MAX_MB):
     data = _cached_file(http, url)
     if data is not None and len(data) <= max_mb * 1_000_000:
         return data
+    _guard(http)
     try:
         data, _ = http.get_bytes(url, max_bytes=max_mb * 1_000_000)
     except FetchError as e:
@@ -1009,13 +1029,15 @@ def _unzip(data, url="", max_mb=MAX_MB):
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             for ext in ("pdf", "djvu"):
                 found = sorted((i for i in z.infolist() if _ext(i.filename) == ext), key=lambda i: _page_order(i.filename))
-                if sum(i.file_size for i in found) > 10 * max_mb * 1_000_000:
+                if sum(i.file_size for i in found) > 3 * max_mb * 1_000_000:
                     raise FetchError(url, f"ZIP too large when unpacked: run again with --max-mb {max_mb * 3}")
                 files = [(i.filename, z.read(i)) for i in found]
                 files = [f for f in files if len(files) == 1 or djvu_index(f[1]) is None]
                 if files:
                     return files
-    except (zipfile.BadZipFile, RuntimeError, NotImplementedError) as e:
+    except FetchError:
+        raise
+    except Exception as e:                      # a damaged file fails in many ways: BadZipFile, zlib.error, EOFError ...
         raise FetchError(url, f"this ZIP could not be opened ({type(e).__name__})")
     raise ToolMissing(url, "this ZIP holds no PDF or DjVu")
 
@@ -1060,8 +1082,16 @@ def _pages_arg(pages):
         m = re.fullmatch(r"\s*(\d+)\s*(?:-\s*(\d+))?\s*", str(part))
         if not m:
             raise ValueError(f"bad pages {pages!r}; use 3, 2-4 or 1,5")
-        out |= set(range(int(m.group(1)), int(m.group(2) or m.group(1)) + 1))
+        first, last = int(m.group(1)), int(m.group(2) or m.group(1))
+        if first < 1 or last < first:
+            raise ValueError(f"bad pages {pages!r}; scans start at 1, the smaller number comes first")
+        out |= set(range(first, last + 1))
     return out
+
+
+def absent(pages, total):
+    """Scan numbers asked for that the object does not have."""
+    return {n for n in _pages_arg(pages) or () if total and n > total}
 
 
 def find_query(find):

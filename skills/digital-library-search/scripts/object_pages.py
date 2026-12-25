@@ -35,6 +35,8 @@ LISTED = 1000           # pages per answer of Polona's text search (3.5 MB, 0.7 
 LISTS = 5               # such answers per question
 SMALL = 1000            # a page narrower than this is hard to read and usually a preview
 DPI = 300
+MAX_PIXELS = 100_000_000        # 3 bytes each when drawn; a broadsheet page at 300 dpi has 35 million
+MAX_SHARED = 4          # shared files of a DjVu page; real ones name one
 INSTALL = {"pdftoppm": "poppler", "ddjvu": "djvulibre"}
 
 
@@ -133,6 +135,10 @@ def polona_text(http, oid, *, find=None, pages=None, max_pages=client.MAX_PAGE_F
     title, total, whole, hits = m["title"], len(m["pages"]), True, {}
     if want:
         want = {n for n in want if n <= total}
+        if not want:                    # an empty set would mean "every page" below
+            out = client.Pages()
+            out.total = total
+            return out
     if find:
         for q in _polona_queries(find):
             got, done = _polona_hits(http, oid, title, q)
@@ -250,16 +256,31 @@ def _call(cmd):
         return ""
 
 
+def _drawable(url, w, h, hint=""):
+    if w * h > MAX_PIXELS:
+        raise FetchError(url, f"the page would be {int(w)} x {int(h)} px, too large to draw{hint}")
+
+
+def _drawn(url, path, limit=MAX_PIXELS * 3 + 1000):
+    if os.path.getsize(path) > limit:
+        raise FetchError(url, "the drawn page is too large to read")
+    with open(path, "rb") as f:
+        return f.read()
+
+
 def pdf_picture(path, n, url, dpi=DPI):
     """(PNG, pixels across the page that the scan inside really has, or None)."""
     _need("pdftoppm", url)
+    size = re.search(r"^Page\s+\d+ size:\s+([\d.]+) x ([\d.]+)", _call(["pdfinfo", "-f", str(n), "-l", str(n), path]), re.M) \
+        if shutil.which("pdfinfo") else None
+    if size:
+        _drawable(url, *(float(x) * dpi / 72 for x in size.groups()), ": try a lower --dpi")
     with tempfile.TemporaryDirectory() as tmp:
         _call(["pdftoppm", "-r", str(dpi), "-f", str(n), "-l", str(n), "-png", path, os.path.join(tmp, "p")])
         made = glob.glob(os.path.join(tmp, "p*.png"))
         if not made:
             raise FetchError(url, f"pdftoppm could not draw page {n}")
-        with open(made[0], "rb") as f:
-            data = f.read()
+        data = _drawn(url, made[0])
     # a page often has a poor colour layer and a sharp mask: the widest layer says how good the scan is
     rows = [r.split() for r in _call(["pdfimages", "-list", "-f", str(n), "-l", str(n), path]).splitlines()[2:]] \
         if shutil.which("pdfimages") else []
@@ -291,13 +312,17 @@ def _shared_parts(data):
         if data[i:i + 4] == b"INCL":
             out.append(data[i + 8:i + 8 + n].decode("utf-8", "replace").strip("\0 \n"))
         i += 8 + n + (n & 1)
-    return [x for x in out if x and x not in (".", "..") and not re.search(r"[/\\\0]", x)]
+    out = dict.fromkeys(x for x in out if x and x not in (".", "..") and not re.search(r"[/\\\0]", x))
+    return list(out)[:MAX_SHARED]
 
 
 def djvu_picture(http, data, n, url, max_mb=client.MAX_MB, own_file=False):
     """PNG of page n. own_file: a one-page file of a set; the shared files it names are fetched next to it."""
     _need("ddjvu", url)
-    with tempfile.TemporaryDirectory() as tmp:
+    sizes = [struct.unpack(">HH", x) for x in re.findall(rb"INFO\0\0\0\x0a(.{4})", data, re.S)]       # one per page
+    if sizes:
+        _drawable(url, *(sizes[n - 1] if n <= len(sizes) else max(sizes)))
+    with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as drawn:
         for name in _shared_parts(data) if own_file else []:
             try:
                 part = client._download(http, client._page_urls(url, [name])[0], max_mb)
@@ -305,13 +330,12 @@ def djvu_picture(http, data, n, url, max_mb=client.MAX_MB, own_file=False):
                 continue                    # ddjvu says below whether it can do without
             with open(os.path.join(tmp, name), "wb") as f:
                 f.write(part)
-        src, out = os.path.join(tmp, "page-to-draw.djvu"), os.path.join(tmp, "page-drawn.ppm")
+        src, out = os.path.join(tmp, "page-to-draw.djvu"), os.path.join(drawn, "page.ppm")    # apart from the fetched files
         with open(src, "wb") as f:
             f.write(data)
         _call(["ddjvu", "-format=ppm", f"-page={n}", src, out])
         try:
-            with open(out, "rb") as f:
-                return ppm_to_png(f.read())
+            return ppm_to_png(_drawn(url, out))
         except (OSError, ValueError):
             raise FetchError(url, f"ddjvu could not draw page {n}")
 

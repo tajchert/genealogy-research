@@ -838,11 +838,14 @@ def _closed_reason(row):
     return registry.why_unusable(row) or f"no script for its software ({row.get('platform')})"
 
 
+_UUID = re.compile(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
+
+
 def _objects(a, ap, tokens):
     """[(library or link, id or None)] from the words of the command line: LINK LINK ... or LIBRARY ID [LIBRARY ID ...]."""
     out, lib, fresh = [], None, False
     for t in tokens:
-        if t.isdigit() or t.startswith("oai:") or (fresh and t.startswith("http")):
+        if t.isdigit() or t.startswith("oai:") or (fresh and t.startswith("http")) or (lib == "polona" and _UUID.fullmatch(t)):
             if not lib:
                 ap.error(f"{t}: give LIBRARY and ID, or the link of the object")
             out.append((lib, t))
@@ -861,7 +864,7 @@ def _objects(a, ap, tokens):
 def _polona(a, ap):
     """(object id, scan number) when the object is Polona's; a Polona link never goes to the dLibra code."""
     link_ = a.library if a.library.startswith("http") else a.id if a.library == "polona" else None
-    if link_ and a.library == "polona" and re.fullmatch(r"[0-9a-fA-F-]{36}", link_):
+    if link_ and a.library == "polona" and _UUID.fullmatch(link_):
         return link_.lower(), None
     if link_ and a.library == "polona" and not link_.startswith("http"):
         ap.error("for Polona give the link of the object: https://polona.pl/item-view/<id>?page=N")
@@ -1014,9 +1017,13 @@ def cmd_text(a, ap):
                 print(f"The Internet Archive has a copy without text: \"{copy['title']}\" {copy['url']}" if copy else
                       "No copy found in the Internet Archive. Open the link by hand.", file=sys.stderr)
                 return 1
+    total = getattr(parts, "total", None)
+    none = client.absent(a.pages, total)
+    if none and len(none) < len(client._pages_arg(a.pages)):
+        gap = f"{gap}\nNo scan {client.spans(none)}: the object has {total}.".strip()
     head = f"# {row['name']} | {url}{origin}\n" + (gap + "\n" if gap else "")
     if not parts:
-        body = _nothing(a, parts, find, gap)
+        body = _nothing(a, parts, find)
     else:
         body = "\n\n".join((f"[scan {p['page']}]\n" if p["page"] != "" else "[scan unknown]\n" if find else "") + p["text"]
                            for p in parts)
@@ -1029,10 +1036,12 @@ def cmd_text(a, ap):
     return 0
 
 
-def _nothing(a, parts, find, gap):
+def _nothing(a, parts, find):
     """What an empty answer means: not found, not all read, or no text to search."""
     seen, total = getattr(parts, "searched", ()), getattr(parts, "total", None)
-    if a.pages and total and not seen and not gap:
+    gap = parts.gap() if isinstance(parts, client.Pages) else ""
+    none, asked = client.absent(a.pages, total), client._pages_arg(a.pages) or set()
+    if none and none == asked:
         return f"No scan {a.pages}: the object has {total}."
     if seen and parts.blank == len(seen):
         out = f"No text layer on the {len(seen)} page(s) read" + (", so nothing could be searched." if find else ".")
@@ -1041,7 +1050,7 @@ def _nothing(a, parts, find, gap):
     elif gap:
         out = "Not found on the pages that were searched; others were not."
     else:
-        out = f"Not found on scan(s) {a.pages} (of {total or '?'})." if a.pages else "Not found in this object."
+        out = f"Not found on scan(s) {client.spans(asked - none)} (of {total or '?'})." if a.pages else "Not found in this object."
     return out + " Text recognition makes mistakes: look at the page pictures (page <link> N) before you call it a negative."
 
 

@@ -6,8 +6,11 @@ import os
 import struct
 import tempfile
 import unittest
+import urllib.request
+import urllib.response
 import zipfile
 import zlib
+from email.message import Message
 from unittest import mock
 
 from harness import FIXTURES
@@ -152,6 +155,32 @@ class FilesTest(unittest.TestCase):
             with self.assertRaisesRegex(pc.FetchError, "robots"):
                 d._download(http, f"https://sbc.nowysacz.pl/Content/5/{route}")
         self.assertEqual(http.calls, [])
+        self.assertEqual(d._download(http, "https://sbc.nowysacz.pl/Content/5/zipser_1900.pdf"), b"%PDF-")
+
+    def test_a_redirect_to_a_closed_route_is_not_followed(self):
+        asked = []
+
+        class Site(urllib.request.BaseHandler):
+            handler_order = 1
+
+            def https_open(self, req):
+                asked.append(req.full_url)
+                h = Message()
+                h["Location"] = {"https://x.example/Content/5/": "/Content/5/download/",
+                                 "https://x.example/Content/6/": "/Content/6/a.pdf"}.get(req.full_url, "")
+                r = urllib.response.addinfourl(io.BytesIO(b"%PDF-"), h, req.full_url, 302 if h["Location"] else 200)
+                r.msg = "x"
+                return r
+        for ask in (d._download, d._open):
+            asked.clear()
+            http = pc.Http(min_interval=0, retries=0)
+            http._robots_check = lambda url: None
+            http._opener.add_handler(Site())
+            with self.assertRaisesRegex(pc.FetchError, "robots.txt closes"):
+                ask(http, "https://x.example/Content/5/")
+            self.assertEqual(asked, ["https://x.example/Content/5/"])
+            ask(http, "https://x.example/Content/6/")
+            self.assertEqual(asked[1:], ["https://x.example/Content/6/", "https://x.example/Content/6/a.pdf"])
 
     def test_too_large(self):
         http = Fake(lambda *a: b"")
@@ -188,6 +217,13 @@ class FilesTest(unittest.TestCase):
             d._unzip(pack(note_txt=b"x"))
         with self.assertRaisesRegex(pc.FetchError, "could not be opened"):
             d._unzip(b"PK\x03\x04broken")
+        b = io.BytesIO()
+        with zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("a.pdf", b"%PDF-" + bytes(range(256)) * 20)
+        bad = bytearray(b.getvalue())
+        bad[35:60] = b"\xff" * 25                    # the packed data after the 30-byte header and the name
+        with self.assertRaisesRegex(pc.FetchError, "could not be opened"):
+            d._unzip(bytes(bad))
 
     def test_restricted(self):
         self.assertFalse(d.restricted({}) or d.restricted({"access": "AVAILABLE"}))
@@ -239,6 +275,12 @@ class PolonaTest(unittest.TestCase):
         got = op.polona_text(PolonaHttp(Polona({1: "a"}, 5)), OID, pages="1-2")
         self.assertIn("No text on scan(s) 2", got.gap())
 
+    def test_pages_the_object_does_not_have(self):
+        site = Polona({n: "Kowalski" for n in range(1, 11)})
+        for kw in ({}, {"find": "Kowalski"}):
+            got = op.polona_text(PolonaHttp(site), OID, pages="500", **kw)
+            self.assertEqual((got, got.total), ([], 10))
+
     def test_images(self):
         http = PolonaHttp(Polona({1: ""}, 3))
         got = op.polona_images(http, OID, [2, 9])
@@ -266,6 +308,35 @@ class PictureTest(unittest.TestCase):
     def test_shared_parts_stay_in_the_folder(self):
         page = djvu((b"INFO", b"i" * 10), (b"INCL", b"dict.iff"), (b"INCL", b"../evil"), (b"INCL", b"/etc/x"), (b"Sjbz", b"a"))
         self.assertEqual(op._shared_parts(page), ["dict.iff"])
+        many = djvu(*[(b"INCL", b"d%d" % n) for n in range(3000)])
+        self.assertLessEqual(len(op._shared_parts(many)), 4)
+
+    def test_a_fetched_file_is_never_taken_for_the_drawn_page(self):
+        page = djvu(*[(b"INCL", n) for n in (b"page-drawn.ppm", b"page.ppm")])
+        http = Fake(lambda *a: b"P6\n1 1\n255\nabc")
+        with mock.patch.object(op, "_call", return_value=""), mock.patch.object(op.shutil, "which", return_value="/x"), \
+                self.assertRaisesRegex(pc.FetchError, "could not draw"):
+            op.djvu_picture(http, page, 1, "https://x/p1.djvu", own_file=True)
+        self.assertEqual(len(http.calls), 2)
+
+    def test_huge_pages_are_not_drawn(self):
+        cmds = []
+
+        def call(cmd):
+            cmds.append(cmd[0])
+            return "Page    3 size: 14400 x 14400 pts (rotated 0 degrees)\n"
+        with mock.patch.object(op, "_call", call), mock.patch.object(op.shutil, "which", return_value="/x"):
+            with self.assertRaisesRegex(pc.FetchError, "too large to draw: try a lower --dpi"):
+                op.pdf_picture("a.pdf", 3, "u")
+            with self.assertRaisesRegex(pc.FetchError, "too large to draw"):
+                op.djvu_picture(None, djvu((b"INFO", b"\xff\xff\xff\xff" + b"i" * 6)), 1, "u")
+        self.assertEqual(cmds, ["pdfinfo"])
+        with tempfile.NamedTemporaryFile() as f:
+            f.write(b"12345")
+            f.flush()
+            self.assertEqual(op._drawn("u", f.name, 5), b"12345")
+            with self.assertRaisesRegex(pc.FetchError, "too large to read"):
+                op._drawn("u", f.name, 4)
 
     def test_missing_tool_is_named_before_the_download(self):
         http = Fake(mock.Mock(side_effect=AssertionError("downloaded")))
@@ -365,6 +436,29 @@ class CommandTest(unittest.TestCase):
         self.assertIn("No scan 90: the object has 10.", out)
         self.assertNotIn("negative", out)
 
+        p = d.Pages()
+        p.total, p.searched = 7, [6, 7]
+        self.patch(d, "text", lambda *a, **kw: p)
+        out = self.run_cli("text", "jbc", "77", "--pages", "6-9", "--find", "Kowalski")[1]
+        self.assertIn("No scan 8-9: the object has 7.", out)
+        self.assertIn("Not found on scan(s) 6-7 (of 7).", out)
+
+    def test_polona_word_on_another_scan(self):
+        site = Polona({n: "Kowalski" if n == 9 else "Nowak" for n in range(1, 11)})
+        text = op.polona_text
+        self.patch(op, "polona_text", lambda http, oid, **kw: text(PolonaHttp(site), oid, **kw))
+        out = self.run_cli("text", LINK, "--find", "Kowalski", "--pages", "3-5")[1]
+        self.assertIn("Not found on scan(s) 3-5 (of 10).", out)
+        self.assertNotIn("No scan", out)
+        self.assertIn("No scan 500: the object has 10.", self.run_cli("text", LINK, "--pages", "500")[1])
+        self.assertIn("can't combine", self.fails("text", LINK, "--find", "(a|b) c", "--no-cache"))
+
+    def test_bad_page_numbers_are_usage_errors(self):
+        for pages in ("abc", "5-3", "0"):
+            for cmd in (("page", LINK, pages), ("page", "jbc", "77", pages), ("text", LINK, "--pages", pages),
+                        ("text", "jbc", "77", "--pages", pages)):
+                self.assertIn("bad pages", self.fails(*cmd, "--no-cache"), cmd)
+
     def test_polona_link_stays_with_polona(self):
         for name in ("text", "item"):
             self.patch(d, name, mock.Mock(side_effect=AssertionError("dLibra code asked")))
@@ -387,6 +481,8 @@ class CommandTest(unittest.TestCase):
         self.assertEqual([x["title"] for x in json.loads(self.run_cli("item", "jbc", "77", "78", "--json")[1])], ["T 77", "T 78"])
         self.assertEqual(json.loads(self.run_cli("item", "jbc", "77", "--json")[1])["title"], "T 77")
         self.assertIn("give LIBRARY and ID", self.fails("item", "jbc"))
+        self.patch(op, "polona_item", lambda http, oid: {"title": oid, "date": "", "url": "u", "files": []})
+        self.assertIn(OID, self.run_cli("item", "polona", OID)[1])
 
     def pictures(self, width=3000, scan_width=None):
         self.patch(op, "polona_images", lambda http, oid, nums, mb: [
