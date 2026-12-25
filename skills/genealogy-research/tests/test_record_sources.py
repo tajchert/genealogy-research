@@ -142,19 +142,16 @@ class Geneteka(unittest.TestCase):
         with self.assertRaises(r.urllib.error.URLError):
             r.NoForbiddenRedirect().redirect_request(None, None, 302, "", {}, "https://geneteka.genealodzy.pl/")
 
-    def test_catalogue_entries_and_command_line(self):
-        ids = [s["id"] for s in r.load() if r.forbidden(s)]
-        self.assertEqual(ids, ["pl-geneteka"])
+    def test_catalogue_entry_is_skipped_by_check(self):
+        self.assertEqual([s["id"] for s in r.load() if r.forbidden(s)], ["pl-geneteka"])
         for argv in (["--check"], ["--check", "pl-geneteka"], ["--check", "--region", "poland"]):
-            with mock.patch.object(sys, "argv", ["x", *argv]), mock.patch.object(r, "fetch") as fetch, \
-                    mock.patch.object(r, "check", wraps=lambda s, m: r.forbidden(s) and ("skip", "") or ("ok", "")), \
+            with mock.patch.object(sys, "argv", ["x", *argv]), mock.patch.object(r.time, "sleep"), \
+                    mock.patch.object(r, "fetch", return_value=("wall", "u")) as fetch, \
                     contextlib.redirect_stdout(io.StringIO()) as out:
                 r.main()
-            fetch.assert_not_called()
-            if "pl-geneteka" in argv:
-                self.assertIn("skip", out.getvalue())
-        for s in (s for s in r.load() if r.forbidden(s)):
-            self.assert_no_request(lambda: r.check(s, "ignore"))
+            self.assertFalse([c for c in fetch.call_args_list if r.forbidden(c.args[0])])
+            if argv != ["--check"]:
+                self.assertRegex(out.getvalue(), r"skip\s+pl-geneteka")
 
 
 class FindAndOrder(unittest.TestCase):

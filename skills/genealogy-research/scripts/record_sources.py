@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Catalogue of record sources outside Poland: find the right one, build its query URL, fetch it, re-check it.
+"""Catalogue of record sources in Poland and abroad: find the right one, build its query URL, fetch it, re-check it.
 
 Data: ../assets/sources/<region>.json (one JSON list per region; fields: ../references/sources-catalogue.md).
 
