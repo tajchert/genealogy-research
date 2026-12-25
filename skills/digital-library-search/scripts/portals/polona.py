@@ -22,11 +22,14 @@ Advanced search (newspaper mode, compile_query; proved live Dec 2026, totals of 
   two titles are ORed: + "Nowa Reforma" 610 -> 795); publishPlace Siedlce -> 72; language niemiecki
   -> 1 331; sort OLDEST / NEWEST reorder (1743 first / 2026 first). Not supported: "a b"~5 proximity
   (~5 is read as a word: 312 < 401), fuzzy (Wróbel~ = Wróbel), +required, region.
+A group the engine can't take ((Kowalski OR Zieliński) Radom) becomes one request per alternative, MAX_REQUESTS at
+most; the hits are merged by link. More than that is refused with a message, never sent in part.
 Field names come from GET /api/search-service/search/advanced-form (fulltextSearchAdditionalCriteria).
 """
+import itertools
 import urllib.parse
 
-from portal_common import Hit, clean_html, common_stem, date_bounds, fold
+from portal_common import FetchError, Hit, clean_html, common_stem, date_bounds, fold
 
 API = "https://polona.pl/api/search-service"
 PORTAL = {
@@ -38,6 +41,7 @@ PORTAL = {
     "capabilities": {"phrase", "not", "wildcard", "date_day", "date_year", "title", "pub_place", "language",
                      "sort"},
 }
+MAX_REQUESTS = 6         # requests one search may be split into
 PHOTO_CATEGORIES = ["Pocztówki", "Fotografia", "Grafika i Rysunek"]
 NEWS_CATEGORIES = ["Czasopisma", "Prasa"]
 LIBRARY_CATEGORIES = ["Książki", "Czasopisma", "Prasa", "Druki ulotne", "Artykuły", "Rękopisy"]
@@ -77,8 +81,9 @@ def _categories(mode, types=None):
 
 def compile_query(q, mode="newspaper", types=None):
     """Query -> full-text search request (newspaper and library mode): words ANDed, "phrases", -exclusions, Kowalsk*
-    wildcards; one any-group alone -> searchOperator OR; any-group next to other terms -> shared-stem
-    wildcard (Wrób*) and post-filtered; near -> words ANDed and post-filtered; titles / place of
+    wildcards; one any-group of single words alone -> searchOperator OR; any other any-group -> shared-stem
+    wildcard (Wrób*) and post-filtered, or without a shared stem one request per alternative ("requests": the params
+    of each; "refused": why nothing can be sent); near -> words ANDed and post-filtered; titles / place of
     publication -> fieldQueries; dates (day precision), language -> filters; sort RELEVANCE/OLDEST/NEWEST."""
     uns, words, op = set(), list(q.all), "AND"
     for terms, _ in q.near:
@@ -88,20 +93,31 @@ def compile_query(q, mode="newspaper", types=None):
         uns.add("fuzzy")
     if q.region:
         uns.add("region")
-    groups = [g for g in q.any if g]
-    if len(groups) == 1 and not (words or q.phrases or q.place):
+    groups, split = [g for g in q.any if g], []
+    if len(groups) == 1 and not (words or q.phrases or q.place or q.exclude or any(set(t) & set(" *?") for t in groups[0])):
         words, op = list(groups[0]), "OR" if len(groups[0]) > 1 else "AND"
     else:
         for g in groups:
-            stem = common_stem(g)
+            stem = "" if any(" " in t for t in g) and len(g) > 1 else common_stem(g)
             if stem:
                 words.append(stem)
-            if len(g) > 1:
-                uns.add("group")
+                if len(g) > 1:
+                    uns.add("group")
+            else:
+                split.append(list(dict.fromkeys(g)))
     if q.place and fold(q.place) not in fold(" ".join(words + q.phrases)):
         words.append(q.place)
-    parts = [f'"{p}"' for p in q.phrases] + [f'"{w}"' if " " in w else w for w in words]
-    text = q.raw or " ".join(list(dict.fromkeys(parts)) + [f"-{x}" for x in q.exclude])
+
+    def text_with(more):
+        parts = [f'"{p}"' for p in q.phrases] + [f'"{w}"' if " " in w else w for w in [*more, *words]]
+        return " ".join(list(dict.fromkeys(parts)) + [f'-"{x}"' if " " in x else f"-{x}" for x in q.exclude])
+    n = 1
+    for g in split:
+        n *= len(g)
+    refused = "" if q.raw or n <= MAX_REQUESTS else (
+        f"Polona can't combine OR groups with other words, and this query would need {n} requests (at most "
+        f"{MAX_REQUESTS}): run one query per name form or place")
+    texts = [q.raw] if q.raw else [] if refused else list(dict.fromkeys(map(text_with, itertools.product(*split))))
     cats = _categories(mode, types)
     kf = {"copyright": ["false"], "category": cats}
     if q.language:
@@ -121,11 +137,19 @@ def compile_query(q, mode="newspaper", types=None):
     if fields:
         body["fieldQueries"] = fields
     sort = SORTS.get(q.sort, "RELEVANCE")
-    url = [("searchTab", "fulltext"), ("fulltextQuery", text), ("fulltextMode", op), ("copyright", "false"),
+    # a person's link takes one alternative: the web page has no OR next to other words either
+    first = texts[0] if texts else text_with(g[0] for g in split)
+    url = [("searchTab", "fulltext"), ("fulltextQuery", first), ("fulltextMode", op), ("copyright", "false"),
            ("sort", sort)] + [("dates.startRange", lo)] * bool(lo) + [("dates.endRange", hi)] * bool(hi)
     url += [("language", v) for v in kf.get("language", [])] + [("category", c) for c in cats]
-    return {"query": text, "params": {"query": text, "sort": sort}, "body": body,
-            "unsupported": sorted(uns), "url": "https://polona.pl/objects?" + urllib.parse.urlencode(url)}
+    out = {"query": " | ".join(texts) or f"(not sent: {refused})" if refused or len(texts) > 1 else first,
+           "params": {"query": texts if len(texts) > 1 else first, "sort": sort}, "body": body,
+           "unsupported": sorted(uns), "url": "https://polona.pl/objects?" + urllib.parse.urlencode(url)}
+    if len(texts) > 1:
+        out["requests"] = [{"query": t, "sort": sort} for t in texts]
+    if refused:
+        out.update(refused=refused, params={}, body=None)
+    return out
 
 
 def _vals(hit, group, name):
@@ -153,37 +177,42 @@ def _common(hit, query):
     }
 
 
+def _split_search(http, requests, run, limit):
+    """One request per alternative of an OR group -> hits taken in turn, each page once. A request that fails ends the
+    series; what was found is kept and the alternatives not asked are named."""
+    lists = []
+    for n, params in enumerate(requests):
+        try:
+            lists.append(run(params))
+        except FetchError:
+            if not lists:
+                raise
+            http.note("not asked successfully: " + "; ".join(p["query"] for p in requests[n:]))
+            break
+    merged = {}
+    for i in range(max(map(len, lists), default=0)):
+        for hits in lists:
+            if i < len(hits):
+                merged.setdefault(hits[i].url, hits[i])
+    return list(merged.values())[:limit]
+
+
 def search(http, query, *, years=None, place=None, limit=20, mode="photo", q=None, types=None):
     """mode "photo" (metadata), "newspaper" or "library" (full text); types (shared vocabulary) means full text."""
     size = max(1, min(limit, 100))
     if mode in ("newspaper", "library") or types:
         if q is not None:       # advanced Query: send exactly what compile_query says
             c = compile_query(q, mode=mode, types=types)
+            if c.get("refused"):
+                raise FetchError(c["url"], c["refused"])
             body, params = c["body"], c["params"]
+            if c.get("requests"):
+                return _split_search(http, c["requests"], lambda p: _fulltext(http, body, p, limit, mode, types), limit)
         else:
             text = f"{query} {place}" if place and place.lower() not in query.lower() else query
             body = {"searchOperator": "AND", "filters": _filters(_categories(mode, types), years)}
             params = {"query": text, "sort": "RELEVANCE"}
-        q = params["query"]
-        data = http.post_json(f"{API}/fulltext/polona/fulltext/0/{size}", body, params=params)
-        hits = []
-        for h in data.get("hits", [])[:limit]:
-            c = _common(h, q)
-            pn = int(h.get("pageNumber") or 0)
-            kind, more = "newspaper-page", {}
-            if mode != "newspaper" or types:       # several categories: say what each hit is
-                cat = ((h.get("attributes", {}).get("documentTypes") or {}).get("stringArrValues") or [""])[0]
-                dt = CATEGORY_TYPE.get(cat, "other")
-                kind = {"newspaper": "newspaper-page", "periodical": "newspaper-page", "article": "article",
-                        "photo": "photo"}.get(dt, "other")
-                more = {"type": dt, "category": cat}
-            hits.append(Hit(
-                url=f"https://polona.pl/item-view/{h['objectId']}?page={pn}", kind=kind,
-                snippet=" … ".join(clean_html(x) for x in (h.get("highlights") or [])[:3]),
-                page=f"scan {pn + 1}",
-                extra={"objectId": h["objectId"], "contentId": h.get("contentId"), "pageIndex": pn,
-                       "total": data.get("totalElements"), **more}, **c))
-        return hits
+        return _fulltext(http, body, params, limit, mode, types)
     data = http.post_json(f"{API}/search/simple", _filters(PHOTO_CATEGORIES, years),
                           params={"query": query, "page": 0, "pageSize": size, "sort": "RELEVANCE"})
     hits = []
@@ -197,6 +226,28 @@ def search(http, query, *, years=None, place=None, limit=20, mode="photo", q=Non
                         snippet=" · ".join(x for x in desc if x),
                         extra={"objectId": h["objectId"], "genre": genre,
                                "total": data.get("totalElements")}, **c))
+    return hits
+
+
+def _fulltext(http, body, params, limit, mode, types):
+    """One full-text request -> hits, one per page."""
+    data = http.post_json(f"{API}/fulltext/polona/fulltext/0/{max(1, min(limit, 100))}", body, params=params)
+    hits = []
+    for h in data.get("hits", [])[:limit]:
+        pn = int(h.get("pageNumber") or 0)
+        kind, more = "newspaper-page", {}
+        if mode != "newspaper" or types:       # several categories: say what each hit is
+            cat = ((h.get("attributes", {}).get("documentTypes") or {}).get("stringArrValues") or [""])[0]
+            dt = CATEGORY_TYPE.get(cat, "other")
+            kind = {"newspaper": "newspaper-page", "periodical": "newspaper-page", "article": "article",
+                    "photo": "photo"}.get(dt, "other")
+            more = {"type": dt, "category": cat}
+        hits.append(Hit(
+            url=f"https://polona.pl/item-view/{h['objectId']}?page={pn}", kind=kind,
+            snippet=" … ".join(clean_html(x) for x in (h.get("highlights") or [])[:3]),
+            page=f"scan {pn + 1}",
+            extra={"objectId": h["objectId"], "contentId": h.get("contentId"), "pageIndex": pn,
+                   "total": data.get("totalElements"), **more}, **_common(h, params["query"])))
     return hits
 
 

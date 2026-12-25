@@ -319,8 +319,8 @@ class RunnerTest(unittest.TestCase):
                                 "--raw", "ddb_zeitungsportal=Wrobel~2", "--portals", "polona,ddb_zeitungsportal",
                                 "--explain")
         self.assertEqual(rc, 0)
-        self.assertIn("query:  Jan Wróbel -Nowak -Kowal", out)          # a/b: no shared stem -> post-filter
-        self.assertIn("post-filtered / not applied: group, near", out)
+        self.assertIn("query:  a Jan Wróbel -Nowak -Kowal | b Jan Wróbel -Nowak -Kowal", out)   # no shared stem: two requests
+        self.assertIn("post-filtered / not applied: near", out)
         self.assertIn("plainpagefulltext:(Wrobel~2)", out)
         self.assertIn("language:pol", out)
         self.assertIn('"sort": "OLDEST"', out)
