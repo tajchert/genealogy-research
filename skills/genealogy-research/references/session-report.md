@@ -12,6 +12,7 @@ Contents: communicating · report template. Verification jobs use the report and
   need from the user, deliverables updated. Detail lives in the workbook/report.
 - Every report has a **"Checks for you to run"** block: site, exact URL, query, what to look for,
   why it matters — produced early, not only when asked. Users run these in minutes.
+- A decision for the user comes with the crop, the quotation, who it is about and your recommendation, all in one message.
 - When the user supplies record images, ask for the archive reference (cote/sygnatura, image no., URL).
 
 ## Report template
@@ -37,6 +38,8 @@ Contents: communicating · report template. Verification jobs use the report and
 
 ## Searched with no result
 - <source, parameters> → nothing (index coverage checked: yes/no)
+- Hits not opened: <number, where> (not a negative)
+- Did not answer / not asked: <sites>
 
 ## Brick walls & offline sources
 - <what's missing, which archive holds it, how to request (email/kwerenda, cost if known)>

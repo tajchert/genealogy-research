@@ -49,7 +49,8 @@ In one project a blind re-read of 65 acts that had already been "read" changed 1
   writer's other letters and numerals on the page, and then rules. Fields still unresolved stay `[?]` with the
   alternatives.
 - Record every reading in the record's `read_by` (e.g. `"main; blind: gemini-low, gpt-medium; judge: main"`),
-  and check it before ordering another re-read of the same act.
+  and check it before ordering another re-read of the same act. Save each reader's literal output beside the scan
+  (`<scan>.<reader>.txt`): the session's log is gone later.
 
 ## Typical slips per model
 

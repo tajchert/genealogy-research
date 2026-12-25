@@ -1,7 +1,7 @@
 # Reading the records
 
 Contents: which file next · formats by partition and era · dates · why the tree differs · ages and names · transcription
-checklist · reading rules · indexes, margins, alegaty · places and denomination.
+checklist · reading rules · indexes, margins, alegaty · places and denomination · family papers.
 
 **Read next, only for the language on the page:** `reading-latin.md` · `reading-polish.md` · `reading-russian.md` ·
 `reading-german.md` (vocabulary, months, occupations, act templates, book layout).
@@ -51,6 +51,8 @@ children and young adults), surviving spouse.
 - Surnames copied from acts in the genitive plural must go back to the nominative: "z Nowakowskich" →
   Nowakowska, "z Kowalskich" → Kowalska, "z Wróblów" / Вробловна → Wróbel (Wróblówna). Trees often store the
   genitive as the surname.
+- "A alias B", "vel", "zwany": one family with two surnames. The second name is not the wife's maiden name unless the act
+  says so ("z domu", "z <genitive>"). Search both.
 
 ## Transcription checklist (per record)
 
@@ -73,7 +75,9 @@ English summary. Mark illegible parts instead of guessing.
   locator. Then transcribe literally; normalising spellings and matching to a person come afterwards.
 - **Full page as well as the crop.** Save both and cite the scan number. An age read as "40" on a crop was
   "49" on the full page. For a decisive letter or numeral, compare the same writer's hand elsewhere on the
-  page (his "l" vs "h", his 4 vs 9).
+  page (his "l" vs "h", his 4 vs 9). Open every saved crop before citing it: does it show the right name and act number?
+- **Quote as written**, slips and missing accents included; the normal form goes in brackets. Occupations and titles in the
+  tree or a book stay as close to the original words. "The same signature" counts only with both images side by side.
 - **Calibrate before reading an absence.** Before concluding anything from a missing word (no "deceased"
   beside a parent, no "widow"), check another act in the same register for whether this clerk wrote it at all.
 - **OCR is for print only.** Handwriting is read from the image; identity-critical fields get a blind second
@@ -94,7 +98,9 @@ English summary. Mark illegible parts instead of guessing.
   next years' indexes too.
 - **Alegaty** (marriage supporting documents) are separate archive units, often only for some years;
   they hold baptism extracts naming the parents of a groom or bride born elsewhere — the way past a
-  marriage that doesn't name a birthplace.
+  marriage that doesn't name a birthplace. Papers lie in order of the marriage act number written on them: jump around
+  and bisect by number and issue date. An extract is a copy and can have a wrong date, age or name: open the original act
+  before it sets an exact date, or where it disagrees with other evidence.
 
 ## Places and denomination
 
@@ -107,10 +113,25 @@ English summary. Mark illegible parts instead of guessing.
   not the town Piaski (Świdnik county). Check which parish wrote the act.
 - **A place that won't resolve** in any gazetteer is probably a misreading (S/B, M/N and r/z are easily confused
   in cursive). Compare the scribe's letter shapes in other words, check the neighbouring parishes' villages,
-  and keep it as "[?]" and a weak lead until a second record names it.
+  and keep it as "[?]" and a weak lead until a second record names it. Then search both parents' surnames as a couple in all
+  regions (Geneteka by hand-off): their marriage and other children's births give the real name.
 - **Denomination comes from the act's wording and the book's fonds, not from a surname**: костелъ vs кирка
   (Catholic church vs Lutheran church), a Catholic priest's title, the fonds name. A German surname married in
   a Catholic church is common.
 - Post-war **USC annotations** on archival birth acts give death (and marriage) dates with the USC act
   number ("zmarła dnia 14 maja 1998 r. w Radomiu. Akt zgonu nr 321/1998 USC Radom" — invented example). Transcribe
   them; they are official (primary for the date; the Proven conditions in `methodology.md` still apply) and give the reference for an odpis.
+
+## Family papers (photos of documents, letters, charts)
+
+1. Ask for the original files: chat apps shrink pictures.
+2. Write a manifest first: file, type, date, issuer, whom it is about. Take that from the document, not from the sender's
+   description (papers of a parent arrive as the child's).
+3. Write per claim what the paper can show. A CV is the person's own account; a diploma shows only what it prints, not when
+   studies began; a burial permit shows intent, not burial; an unlabelled mark on a family chart shows nothing. Never
+   complete a stamp or name without [?], and don't assume living or dead from someone else's age.
+4. Undated form: the printer's code gives the earliest year. Telegram and registry numbers are not years, and "mother died"
+   is the sender's mother. Check old street names for renamings.
+5. Handwriting gets a blind second reader.
+6. Scans show addresses, phone numbers and living relatives even when your text leaves them out: mark those files and don't
+   publish them.

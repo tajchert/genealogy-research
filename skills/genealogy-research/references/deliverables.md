@@ -24,6 +24,8 @@ album, a stories chapter. Verification report and change log: `verification.md`.
   renumbering happened three times in one project.
 - The records catalogue, "searched without result", "what to check next", timeline and ancestor table are
   generated from data, sorted by date — never typed into the build script.
+- Timelines: birth, dated events, undated events (marked "no date"), death, burial. An undated marriage or job never comes
+  after the death.
 - One build command produces every edition and figure; look at page images after each build.
 - **Second-language edition: ask whether it is needed before maintaining it.** A parallel edition nobody
   reads doubles every update.
@@ -56,13 +58,15 @@ relatives, a simple tree with the "to confirm" people marked worked better than 
   spellings, old/new style dates) → the story → one chapter per generation → other lines → assumptions →
   what to check next → records catalogue with clickable links → searched-without-result → glossary.
 - **Stories chapter** ("Rodzinne historie"): formal but engaging ("ciekawie, ale oficjalnie"); each story
-  ends with an italic confidence line; guesses only when labelled as guesses.
+  ends with an italic confidence line; guesses only when labelled as guesses. Several people of one name in a story: put a
+  three-generation strip beside it with them marked. Cite oral testimony as "from the recollections of <name>, <year>", without
+  calls, recordings or tools.
 - **Gallery of records** (rated the most interesting part): a tight crop of each key act or signature
   (below), archive reference, transliteration, translation of the key line; chronological; mark
   uncertain readings.
 - **Images for the gallery**: render the act with `V.view(src,{w:3000,x,y,filter:'grayscale(1) contrast(1.15)'})`
   (`scan-viewers.md`), take a screenshot at scale 1, copy the newest `/tmp/claude-tool-results/*/…blob-*.jpg`
-  (`ls -t | head -1`) into the working folder and crop with PIL (≈200–380 dpi on A4). Don't move images as base64 through
+  (`command ls -t | head -1`) into the working folder and crop with PIL (≈200–380 dpi on A4). Don't move images as base64 through
   javascript_tool output: large results get cut off. Building a gallery is also a re-read: check every name again.
 - **Family album** from the user's photos (`gedcom_photos.py`): people and date from captions, skip photos
   with living people, put an annotated reverse next to the front; if an annotation conflicts with what the

@@ -10,7 +10,7 @@ Contents: 1. First question: family papers · 2. How did they get there? (post-1
 Ask before searching, every time: evacuation/repatriation card (karta ewakuacyjna), birth and marriage
 certificates (odpisy), military booklets, settler land grants, Sybirak or combatant papers, emigration
 passports, prayer cards and grave photos. One document often names the pre-war village that no
-database will give you.
+database will give you. Papers arrived? `reading-records.md` → Family papers.
 
 ## 2. How did they get there? (families in western and northern Poland after 1945)
 
@@ -65,7 +65,11 @@ and in locators contain errors.
 
 - **grobonet.com** — national search plus local subdomains, e.g. `siedlce.grobonet.com/wyszukiwarka/wyniki?name=`;
   whole family graves with exact dates. Query: `record_sources.py --show pl-grobonet` (checked Dec 2026); CAPTCHA after bursts, then hand over to the user.
-- Municipal and parish grave locators (many cities run their own), Find a Grave, BillionGraves.
+- **Municipal and parish locators**: Warsaw by script (`record_sources.py --fetch pl-cmentarze-warszawa`, full dates); many
+  parishes have their own (`pl-polskie-cmentarze`, browser). Search the surname alone, male and female forms. Also Find a Grave,
+  BillionGraves.
+- **A "ważny do" (paid until) year** near or past: tell the user. The grave can be reused, and the cemetery or parish office
+  may know who pays.
 - War graves and victims: national war-graves registers, IPN databases (Katyń list, veterans' graves).
 - Surname distribution (nazwiska-polskie.pl) as a weak origin heuristic.
 - Coverage seen: grobonet Siedlce covers three cemeteries incl. Cmentarz Centralny with plaque photos; family
@@ -76,6 +80,10 @@ and in locators contain errors.
 
 - Indeks Represjonowanych (`indeksrepresjonowanych.pl`), straty.pl, zbrodniawolynska.pl, Arolsen,
   Pamyat Naroda / OBD Memorial — see `sources-east.md`, and `search-other-sites.md` for how to query them.
+- They also identify families: straty.pl gives parents incl. the mother's maiden name, IPN descriptions of Gestapo files
+  parents and sometimes siblings.
+- Cite what you read ("IPN inventory, description of <ref>", not "the file"). Don't turn the last known camp into the place
+  of death.
 - IPN: a request about a deceased relative's files needs a handwritten signature (send by post). Only
   "osoba najbliższa" qualifies; others add IPN's declaration form for that case. The IPN inventory often
   returns unrelated families with the same German-origin surname — a surname match alone is not kinship.
@@ -104,7 +112,10 @@ Under the threshold the person (or a relative) requests the copy; above it the r
   under privacy limits.
 - **Alegaty / pre-marriage papers** survive where the marriage register is not online; an extract annotated
   with the marriage act number proves the marriage indirectly.
-- **Oral history**: prepare 4–6 concrete questions for the oldest living relative (origin stories, where and
+- **First letter to newly found relatives**: how you are related and how sure that is, something you give them, a few concrete
+  questions, a request for phone photos or copies (not originals), a promise about publishing that you will keep. No private data
+  about others.
+- **Oral history**: first try to answer each question online; ask only what needs memory or private papers. Prepare 4–6 concrete questions for the oldest living relative (origin stories, where and
   when someone died, captioned photos, documents such as insurgent or railway papers, correct maiden names).
   Open questions, show photos, record if allowed. One answer in a real project fixed a garbled maiden name
   and opened a whole new line. For follow-ups, send a short numbered list of closed questions, each naming the

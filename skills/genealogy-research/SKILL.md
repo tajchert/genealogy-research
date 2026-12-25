@@ -66,7 +66,7 @@ identifies a person or changes the tree on evidence, the job is no longer small:
 | Before the first search on a Polish site or in Geneteka | `search-recipes.md` |
 | When you need Arolsen, IPN, GOV, MyHeritage photos, graves or an API | `search-other-sites.md` |
 | Before opening scans in the browser | `scan-viewers.md` |
-| Before reading a record | `reading-records.md`, then only the page's language: `reading-latin.md`, `reading-polish.md`, `reading-russian.md` or `reading-german.md` |
+| Before reading a record or family papers | `reading-records.md`, then only the page's language: `reading-latin.md`, `reading-polish.md`, `reading-russian.md` or `reading-german.md` |
 | Before planning a search, setting a label, merging identities or logging a negative | `methodology.md` |
 | When auditing a compiled tree, bracketing a date, testing a legend, interviewing, or studying a surname | `methodology-special-cases.md` |
 | Before writing `findings.json` | `findings-schema.md` |
@@ -156,8 +156,8 @@ label: no "almost certainly" or "z pewnością" for a Probable link.
 **6. Record** in `findings.json` after every result. At the end of each session regenerate and deliver the **workbook**
 (script or a Sheets artifact); the **GEDCOM** (the user's tree corrected in place, validated, with a change list, or a
 findings-only file); any **request letters**, unverified addresses flagged; and a **`research_bundle.zip`** (findings.json,
-workbook, GEDCOM, letters, briefs, notes), telling the user to attach it next time. With a Gramps MCP server, write
-additions only after the user confirms.
+workbook, GEDCOM, letters, briefs, notes), telling the user to attach it next time. Before that, review the
+new facts (`methodology.md` → Review before delivery).
 
 **7. Next generation, or stop.**
 - Each proven record yields a new couple for the queue: breadth-first unless the user wants one line. Keep open direct-line

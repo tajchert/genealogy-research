@@ -1,7 +1,7 @@
 # Methodology
 
 Contents: proof standard · classifying evidence · identity rules · confidence labels · when a fact is Proven · ambiguous
-readings · kinship links · citation · log and negatives · corrections · conflicts · stop conditions · privacy.
+readings · kinship links · review before delivery · citation · log and negatives · corrections · conflicts · stop conditions · privacy.
 
 Before auditing a compiled tree, bracketing an unknown date, testing a family story, interviewing, or a surname study:
 `methodology-special-cases.md`.
@@ -46,6 +46,12 @@ Red flags: two people of the same name in the parish (check deaths of infants: a
   parents, death with spouse).
 - **"The act is proven" and "this is my ancestor" are two separate facts.** Label each one separately: a perfectly read act
   stays Almost certain as an identification until a marriage act or margin note ties it to the line.
+- **Name and date alone are a lead.** Ask of every parent link: which document joins these two people (marriage act, margin
+  note, a later act naming the parents)? The same day and month in another year is a conflict, not support. Re-reading
+  the scan proves what the act says, never that it is about your person.
+- **Extend nothing through a link below Probable**: no grandparents, siblings or chapter.
+- **No circular support.** If a hit was used to find out which place or person is meant, that place or person can't then
+  confirm the hit. Each identifier needs a source that doesn't depend on the others.
 - **Write the identification test down**: do the names, ages, occupation, place, spouse, witnesses and godparents match?
   And is there a **second person of the same name** in that parish within the year window? Search for one before attaching
   a hit. A same-surname hit in the right region is a namesake until the parents or spouse match.
@@ -56,6 +62,7 @@ Red flags: two people of the same name in the parish (check deaths of infants: a
   still bear a child?
 - **Conflict first.** Resolve any conflicting attribute (a wife's age that doesn't fit, a different spouse) before
   extending the line another generation.
+- **New birth or death date read?** Compare it with graves and database hits logged earlier as unattached.
 
 ## Confidence labels — per FACT, not per person
 
@@ -67,6 +74,8 @@ Red flags: two people of the same name in the parish (check deaths of infants: a
   non-kin declarants in a death act; age at death); or a sound indirect (FAN-club) argument with no conflict.
 - **Lead**: name/place fit only. Compiled online trees and published genealogies without sources stay here until one of
   their facts is checked against a record; check one cheap fact first, and if it holds, raise the rest to Probable with a note.
+  They never replace a value read from a record: note the difference as a conflict. If only the compiled source ties an act
+  to your person, the act may be Proven but the link is Probable.
 - **User tree**: from the user's own tree, papers or stories; shown separately, never raised to Proven by repetition.
 - **Disproven**: keep it, so nobody re-adds it.
 
@@ -126,6 +135,17 @@ Probable link. GEDCOM QUAY mapping: Proven 3, Almost certain 2, Probable 2, Lead
   written, the signature and the age before using either.
 - Building a gallery of key records is a cheap re-verification: do it before a book goes out.
 
+- **Show a relationship as a table**, one row per link: claim · record and its words · label. The whole chain gets the
+  label of its weakest link. Say what the newest document proves by itself, usually only the parents.
+
+## Review before delivery
+
+Before new facts go into the tree, a book or to a relative, someone who did not do the research (a fresh helper, or you in
+a separate pass) checks each claim against its record:
+- Does the record say it, and in words this firm? Does it name this person, or only someone of that name?
+- Is the label no higher than the link? Does a new value overwrite a better-sourced one?
+- Do the report's statements about the work hold (who opened which scan)? Write "all" only if the list of scans shows it.
+
 ## Citation format
 
 Short and complete, original-language names of institutions:
@@ -146,7 +166,8 @@ Log fields: `findings-schema.md` → `log`; also note the conclusion and next st
   Only this is a negative.
 - `partial`: only part was seen (one index file, letters A–K, 3 of 5 years). Write down the coverage reached.
 - `non_informative`: the source can't answer the question (parish or years not indexed, book not online, the portal
-  searches only page text or is a catalogue rather than a name index).
+  searches only page text or is a catalogue rather than a name index). Test the coverage of a big index: search the
+  parish without a surname, or with a common local one. Next to nothing means the parish isn't indexed.
 - `retry`: timeout, HTTP 503/429. **Never a negative**: retry once with a longer timeout, then log "retry later" with the URL.
 - Blocked (geo-block, bot check) is not a zero at all: no retry; it goes to `todo` with `needs` (`search-recipes.md` →
   Automation modes).
@@ -161,7 +182,10 @@ FamilySearch). A Geneteka zero in a parish Geneteka doesn't index (e.g. Biała P
 ## Corrections
 
 When a conclusion is overturned, correct findings.json, regenerate every output, update helper briefs and drafted letters,
-tell the user, and keep the withdrawn version as Disproven.
+tell the user, and keep the withdrawn version as Disproven in findings.json and the change log only. A wrong parent link
+takes its whole branch with it: remove those people from the delivered tree, re-examine siblings attached through it,
+search prose, captions and letter drafts for the old names, and ask of every other direct-line link which document joins the
+two. Family books and pages show the corrected version, not the story of the mistake.
 
 ## Conflicts — common patterns
 
