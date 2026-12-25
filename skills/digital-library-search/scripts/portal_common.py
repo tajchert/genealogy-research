@@ -38,6 +38,7 @@ Adapter module:
   compile_query(q[, mode]) -> {"query": native query text, "params": dict | [(k, v)], "body": json (POST),
                                "unsupported": [feature, ...], "url": manual URL for the user (optional)}
       pure function (no network); features in "unsupported" are applied by post_filter in the runner.
+  A file can hold several portals: ADAPTERS = [objects with the PORTAL, search ... of an adapter module].
 
 Standard library only. Playwright is optional:
   pip install playwright && python -m playwright install chromium
@@ -718,13 +719,14 @@ def load_portals(kind=None, portals_dir=None):
         except Exception as e:  # a broken adapter must not break the run
             print(f"warning: portal {name} failed to import: {e}", file=sys.stderr)
             continue
-        meta = getattr(mod, "PORTAL", None)
-        if not meta or not hasattr(mod, "search"):
-            continue
-        if kind and kind not in meta.get("kinds", []):
-            continue
-        out[meta.get("id", name)] = mod
-    return out
+        for m in getattr(mod, "ADAPTERS", None) or [mod]:
+            meta = getattr(m, "PORTAL", None)
+            if not meta or not hasattr(m, "search"):
+                continue
+            if kind and kind not in meta.get("kinds", []):
+                continue
+            out[meta.get("id", name)] = m
+    return dict(sorted(out.items()))
 
 
 def _accepts(fn, name):
