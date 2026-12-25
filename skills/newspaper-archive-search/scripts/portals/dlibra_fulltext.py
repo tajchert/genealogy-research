@@ -130,7 +130,7 @@ def _date_filter(field, years):
     return f"{field}:{f'{lo}0101' if lo else ''}~{f'{hi}1231' if hi else ''}"
 
 
-def _with_date_filter(run, field, years, qf):
+def _with_date_filter(http, host, run, field, years, qf):
     """run(qf) -> hits. With a server date filter: its hits first, then those only the undated query finds
     (the filter drops objects without a date field; run() keeps the ones whose year fits)."""
     date = _date_filter(field, years)
@@ -139,16 +139,19 @@ def _with_date_filter(run, field, years, qf):
     out = run(list(qf) + [date])
     try:
         more = run(list(qf))
-    except (FetchError, WallError):
+    except (FetchError, WallError) as e:
         if not out:
             raise
+        if hasattr(http, "note"):
+            why = "bot wall" if isinstance(e, WallError) else "no answer"
+            http.note(f"{host}: results without a date may be missing (second query failed: {why})")
         return out
     seen = {h.url for h in out}
     return out + [h for h in more if h.url not in seen]
 
 
 def _search_gql(http, lib, query, years, size, qf=()):
-    return _with_date_filter(lambda f: _ask_gql(http, lib, query, years, size, f), "Date_range", years, qf)
+    return _with_date_filter(http, lib[2], lambda f: _ask_gql(http, lib, query, years, size, f), "Date_range", years, qf)
 
 
 def _ask_gql(http, lib, query, years, size, qf):
@@ -184,7 +187,7 @@ def _span(block, cls):
 
 
 def _search_html(http, lib, query, years, size, qf=()):
-    return _with_date_filter(lambda f: _ask_html(http, lib, query, years, size, f), DATE_FIELDS.get(lib[0]),
+    return _with_date_filter(http, lib[2], lambda f: _ask_html(http, lib, query, years, size, f), DATE_FIELDS.get(lib[0]),
                              years, qf)
 
 
@@ -193,6 +196,7 @@ def _ask_html(http, lib, query, years, size, qf):
     params.update({f"qf{i + 1}": v for i, v in enumerate(qf)})
     page = http.get_text(f"https://{lib[2]}/dlibra/results", params=params)
     if re.search(r"<title>[^<]*(High Load|Verifying Browser|Just a moment)", page[:3000], re.I):
+        http.forget(f"https://{lib[2]}/dlibra/results", params=params)
         raise WallError(f"https://{lib[2]}/dlibra/results?q={urllib.parse.quote(query)}")
     out = []
     for blk in _BOX.findall(page):

@@ -5,6 +5,22 @@ from harness import offline_http, pc, portal
 Q = pc.Query
 
 
+class WallTest(unittest.TestCase):
+    def test_wall_page_is_not_kept_in_the_cache(self):
+        dropped = []
+
+        class Walled:
+            def get_text(self, url, params=None, headers=None):
+                return "<html><title>High Load - Verifying Browser</title></html>"
+
+            def forget(self, url, params=None):
+                dropped.append(params)
+
+        with self.assertRaises(pc.WallError):
+            portal("fbc_index")._solr(Walled(), [("q", "x")])
+        self.assertEqual(dropped, [[("wt", "json"), ("q", "x")]])
+
+
 class Stub:
     """Answers every request with one body and remembers the parameters."""
 
@@ -16,6 +32,9 @@ class Stub:
         return self.body
 
     def note(self, msg):
+        pass
+
+    def forget(self, url, params=None):
         pass
 
 

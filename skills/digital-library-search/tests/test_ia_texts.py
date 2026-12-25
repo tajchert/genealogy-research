@@ -32,7 +32,9 @@ class IaTextsTest(unittest.TestCase):
             def get_json(self, url, params=None):
                 sizes.append(params["hits_per_page"])
                 if len(sizes) == 1:
-                    raise pc.FetchError(url, "HTTP 400", status=400)
+                    e = pc.FetchError(url, "HTTP 400", status=400)
+                    e.body = '{"error": "HTTP 502"}'
+                    raise e
                 if len(sizes) == 2:
                     return {"response": {"error": {"message": "HTTP 502"}}}
                 return {"response": {"body": {"hits": {"total": 0, "hits": []}}}}
@@ -42,6 +44,20 @@ class IaTextsTest(unittest.TestCase):
 
         self.assertEqual(self.mod.search(Stub(), "Radom", limit=2), [])
         self.assertEqual(sizes, [2, 3, 4])
+
+    def test_plain_400_is_not_retried(self):
+        asked = []
+
+        class Stub:
+            offline = True
+
+            def get_json(self, url, params=None):
+                asked.append(1)
+                raise pc.FetchError(url, "HTTP 400", status=400)
+
+        with self.assertRaises(pc.FetchError) as got:
+            self.mod.search(Stub(), "Radom", limit=2)
+        self.assertEqual((len(asked), got.exception.status), (1, 400))
 
     def test_find_copy(self):
         c = self.mod.find_copy(offline_http(), "https://jbc.bj.uj.edu.pl/dlibra/doccontent?id=533121")

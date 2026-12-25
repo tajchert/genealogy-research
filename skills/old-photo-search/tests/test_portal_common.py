@@ -5,6 +5,8 @@ import tempfile
 import threading
 import time
 import unittest
+import urllib.parse
+from unittest import mock
 
 import harness  # noqa: F401  (puts scripts/ on sys.path)
 import portal_common as pc
@@ -24,6 +26,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self._send(429, "slow down", {"Retry-After": "0"})
         if self.path.startswith("/wall"):
             return self._send(403, "<html><title>Just a moment...</title>cf_chl_opt</html>")
+        if self.path.startswith("/challenge"):
+            return self._send(int(self.path[10:13]), "<html><title>Just a moment...</title>cf_chl_opt</html>",
+                              {"Content-Type": "text/html"})
+        if self.path.startswith("/go?"):
+            return self._send(302, "", {"Location": urllib.parse.unquote(self.path[4:])})
         if self.path.startswith("/missing"):
             return self._send(404, "nope")
         if self.path.startswith("/slow"):
@@ -61,6 +68,45 @@ class HttpTest(unittest.TestCase):
         kw.setdefault("backoff", (0, 0, 0))
         kw.setdefault("timeout", 5)
         return pc.Http(**kw)
+
+    def test_get_bytes_challenge_is_a_wall_after_one_request(self):
+        for code in (403, 503):
+            h = self.http()
+            with self.assertRaises(pc.WallError):
+                h.get_bytes(f"{self.base}/challenge{code}")
+            self.assertEqual(h.stats["requests"], 1, code)
+
+    def test_only_web_addresses(self):
+        h = self.http()
+        for url in ("file:///etc/hosts", "ftp://127.0.0.1/x", "data:text/plain,x"):
+            for call in (h.get_text, h.get_bytes):
+                with self.assertRaises(pc.FetchError, msg=url) as got:
+                    call(url)
+                self.assertIn("only http", str(got.exception))
+            if not url.startswith("data"):
+                with self.assertRaises(pc.FetchError, msg=url):
+                    h.get_text(f"{self.base}/go?{urllib.parse.quote(url, safe='')}")
+
+    def test_redirect_to_another_host_is_checked_and_paced(self):
+        other = self.base.replace("127.0.0.1", "localhost") + "/target-a"
+        go = f"{self.base}/go?{urllib.parse.quote(other, safe='')}"
+        for call in ("get_text", "get_bytes"):
+            h, checked, paced = self.http(), [], []
+
+            def check(url, checked=checked):
+                checked.append(url)
+                if url.startswith("http://localhost"):
+                    raise pc.WallError(url, "robots.txt blocks this path")
+            h._robots_check, h._pace = check, paced.append
+            before = Handler.counts.get("/target-a", 0)
+            with self.assertRaises(pc.WallError):
+                getattr(h, call)(go)
+            self.assertEqual(Handler.counts.get("/target-a", 0), before, call)     # never fetched
+            self.assertIn(other, checked)
+        h, paced = self.http(), []
+        h._pace = paced.append
+        h.get_text(go)
+        self.assertEqual(paced, [go, other])
 
     def test_get_json_and_params(self):
         d = self.http().get_json(self.base + "/a", params={"q": "Siedlce", "x": 1})
@@ -132,6 +178,14 @@ class HelpersTest(unittest.TestCase):
         self.assertFalse(pc.detect_wall("<html><title>Polona</title><p>Siedlce</p></html>", {}))
         big = "<p>" + "Kronika " * 2000 + '</p><div class="g-recaptcha"></div>'
         self.assertFalse(pc.detect_wall(big, {}))  # a form CAPTCHA on a real content page
+
+    def test_detect_wall_fbc_proof_of_work(self):
+        page = ("<!DOCTYPE html><html><head>\n  <title>High Load - Verifying Browser</title></head><body>"
+                "<h2>Site is under high load</h2><p>Please wait while we verify your browser.</p></body></html>")
+        self.assertTrue(pc.detect_wall(page))
+        for ordinary in ("<title>Browser requirements</title><p>Use a current browser.</p>",
+                         "<title>FBC</title><p>Verifying browser support under high load.</p>"):
+            self.assertFalse(pc.detect_wall(ordinary), ordinary)
 
     def test_parse_years(self):
         self.assertEqual(pc.parse_years("1900-1939"), (1900, 1939))
@@ -398,6 +452,27 @@ class CacheAndCrawlDelayTest(unittest.TestCase):
             self.assertEqual(h.get_json(url, {"q": "x"}), {})
             h.forget(url, {"q": "x"})
             self.assertIsNone(h._cache_read(key))
+
+    def test_refused_robots_txt_stops_strict_only(self):
+        import io
+        import urllib.error
+
+        class Resp(io.BytesIO):
+            headers = {}
+        wall = b"<html><head><title>High Load - Verifying Browser</title></head></html>"
+        answers = [urllib.error.HTTPError("u", c, "no", {}, io.BytesIO(b"")) for c in (401, 403)]
+        for answer in answers + [wall]:
+            for mode, want in (("strict", False), ("explicit", True)):
+                h = pc.Http(robots=mode)
+                if isinstance(answer, bytes):
+                    fake = mock.patch("urllib.request.urlopen", return_value=Resp(answer))
+                else:
+                    fake = mock.patch("urllib.request.urlopen", side_effect=answer)
+                with fake:
+                    self.assertEqual(h._robots_ok("https://example.org/a"), want, (mode, answer))
+        h = pc.Http(robots="strict")
+        with mock.patch("urllib.request.urlopen", side_effect=urllib.error.HTTPError("u", 404, "no", {}, None)):
+            self.assertTrue(h._robots_ok("https://example.org/a"))
 
     def test_crawl_delay_read_and_capped(self):
         import io

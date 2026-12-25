@@ -12,8 +12,8 @@ All facts below were checked live in Dec 2026. Numbers are result counts from th
 | `bn_bibs` | National Library catalogue and bibliography | no, records only | articles inside periodicals, postcards, death notices | fine, 0.15 s |
 
 ## FBC index (`fbc_index`)
-Reachable by script: `https://fbc.pionier.net.pl/index/select` (Solr, JSON). The web pages, `/robots.txt` and
-`/index/schema` show a wall.
+Reachable by script: `https://fbc.pionier.net.pl/index/select` (Solr, JSON), without a check. The web pages and
+`/index/schema` show a browser check; `/robots.txt` shows it to a browser-like User-Agent only (checked Dec 2026).
 
 ```bash
 curl -G 'https://fbc.pionier.net.pl/index/select' --data-urlencode 'q="księga adresowa" AND (Siedlce OR Lublin)' \
@@ -111,9 +111,9 @@ curl -G 'https://data.bn.org.pl/api/institutions/bibs.json' -d limit=20 -d boole
 - Records only. For an article, the host periodical and page are in MARC 773; find that issue in Polona or FBC.
 - No total count; results come in record order. Weak for old newspaper titles.
 
-## Polona: books are missing from the current adapter
-`polona.py` searches photo categories, or "Czasopisma" and "Prasa". It never returns books, though the same open endpoint
-has them: for Siedlce, "Książki" 8,618 pages, periodicals and press 62,910, "Druki ulotne" 989, "Rękopisy" 122 (POST to
+## Polona: books and other printed material (`polona`)
+The adapter's library mode searches the scanned text of books too (checked Dec 2026). For Siedlce: "Książki" 8,618 pages,
+periodicals and press 62,910, "Druki ulotne" 989, "Rękopisy" 122 (POST to
 `https://polona.pl/api/search-service/fulltext/polona/fulltext/0/3?query=Siedlce&sort=RELEVANCE` with the category filter).
 Early printed books, maps and "dokumenty życia społecznego" gave 0 in full text: search those by metadata.
 

@@ -41,10 +41,41 @@ class EastPortalsTest(unittest.TestCase):
             sent.append(qf)
             urls = ["dated"] if any("Date_range" in f for f in qf) else ["dated", "undated"]
             return [pc.Hit("dlibra_fulltext", "x", u, u) for u in urls]
-        hits = mod._with_date_filter(run, "Date_range", Y, ["Language:pol"])
+        hits = mod._with_date_filter(None, "host", run, "Date_range", Y, ["Language:pol"])
         self.assertEqual([h.url for h in hits], ["dated", "undated"])
         self.assertEqual(sent, [["Language:pol", "Date_range:19000101~19391231"], ["Language:pol"]])
         self.assertIn("www.wbc.poznan.pl", [lib[2] for lib in mod.LIBRARIES])
+
+    def test_dlibra_failed_undated_query_is_noted(self):
+        mod = portal("dlibra_fulltext")
+        notes = []
+
+        class Noted:
+            def note(self, msg):
+                notes.append(msg)
+
+        def run(qf):
+            if not qf:
+                raise pc.FetchError("u", "timeout", slow=True)
+            return [pc.Hit("dlibra_fulltext", "x", "dated", "dated")]
+        self.assertEqual(len(mod._with_date_filter(Noted(), "host.example", run, "Date_range", Y, [])), 1)
+        self.assertEqual(len(notes), 1)
+        self.assertIn("host.example", notes[0])
+
+    def test_dlibra_wall_page_is_dropped_from_the_cache(self):
+        mod = portal("dlibra_fulltext")
+        dropped = []
+
+        class Walled:
+            def get_text(self, url, params=None, headers=None):
+                return "<title>Just a moment</title>"
+
+            def forget(self, url, params=None):
+                dropped.append(url)
+
+        with self.assertRaises(pc.WallError):
+            mod._ask_html(Walled(), ("x", "X", "host.example"), "q", None, 3, [])
+        self.assertEqual(dropped, ["https://host.example/dlibra/results"])
 
     def test_dlibra_wall_is_reported_not_fatal(self):
         # the wbc fixture is a "High Load - Verifying Browser" page: that library is skipped, others answer

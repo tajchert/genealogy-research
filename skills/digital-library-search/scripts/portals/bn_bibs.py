@@ -54,6 +54,8 @@ def compile_query(q):
         if any(" " in t for t in g):
             uns.add("phrase")
         parts.append("(" + "|".join(_clean(t) for t in g) + ")" if len(g) > 1 else _clean(g[0]))
+    if not q.raw and any(" " in t.strip() for t in q.exclude):
+        uns.add("not")              # the server cannot exclude several words together: post_filter() does
     text = q.raw or " ".join(p for p in parts if p) + "".join(f" -{_clean(t)}" for t in q.exclude if " " not in t)
     params = {"boolean": "true"}
     if q.place:

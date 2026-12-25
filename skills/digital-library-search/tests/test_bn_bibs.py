@@ -14,6 +14,15 @@ class BnBibsTest(unittest.TestCase):
         self.assertEqual(c["params"]["publicationYear"], "1918|1919|1920")
         self.assertEqual(c["unsupported"], [])
 
+    def test_multi_word_exclusion_is_not_dropped_silently(self):
+        c = self.mod.compile_query(pc.Query(all=["parafia"], exclude=["Biała Podlaska", "Lublin"]))
+        self.assertIn("not", c["unsupported"])
+        self.assertEqual(c["query"], "parafia -Lublin")
+        hit = pc.Hit(portal="bn_bibs", query="parafia", title="Parafia w Białej, Biała Podlaska", url="u",
+                     snippet="dzieje parafii")
+        q = pc.Query(all=["parafia"], exclude=["Biała Podlaska"])
+        self.assertEqual(pc.post_filter(q, [hit], features=c["unsupported"], strict=True), [])
+
     def test_search(self):
         hits = self.mod.search(offline_http(), "parafi*|kościół", place="Siedlce", years=(1910, 1920), limit=3)
         self.assertEqual(len(hits), 3)

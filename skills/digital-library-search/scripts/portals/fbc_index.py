@@ -4,8 +4,9 @@ One open Solr JSON endpoint, https://fbc.pionier.net.pl/index/select (checked De
 4 simultaneous requests answered normally). It holds METADATA ONLY, no OCR text: a person's name is found only when
 it stands in a title or description. Use it to learn which libraries and titles cover a place, then search the OCR in
 the host library (extra["library_url"], extra["edition_id"]) or in Polona / CRISPA.
-The FBC web pages (and /robots.txt, /index/schema) show a "High Load - Verifying Browser" proof-of-work wall:
-never solved here, a wall answer raises WallError.
+The FBC web pages (and /index/schema) show a "High Load - Verifying Browser" proof-of-work browser check; the Solr
+endpoint answers without one. The check is never solved here: such a page raises WallError. /robots.txt shows the check
+to a browser-like User-Agent and is served to the bare tool name the scripts use for it (checked 25 Dec 2026).
 
 Proved live Dec 2026 (numFound):
   default operator AND: Gazeta Świąteczna 30 343; OR 1 955 671; "Gazeta Świąteczna" 12 736; parentheses, NOT and - work;
@@ -151,8 +152,10 @@ def _simple(query, years, place):
 
 
 def _solr(http, params):
-    body = http.get_text(SOLR, params=[("wt", "json")] + params)
-    if re.search(r"Verifying Browser|High Load", body[:3000]):
+    params = [("wt", "json")] + params
+    body = http.get_text(SOLR, params=params)
+    if re.search(r"<title>[^<]*(High Load|Verifying Browser)", body[:3000]):
+        http.forget(SOLR, params=params)            # don't replay the wall from the cache for a week
         raise WallError(SOLR, "proof-of-work wall (High Load - Verifying Browser)")
     try:
         data = json.loads(body)

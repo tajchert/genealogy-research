@@ -100,7 +100,7 @@ def _ask(http, params):
             data = http.get_json(API, params=params)
             err = (data.get("response") or {}).get("error")
         except FetchError as e:
-            if e.status != 400:
+            if e.status != 400 or "502" not in e.body:     # any other 400 is our request's fault: say so once
                 raise
             data, err = {}, "HTTP 400 (backend 502)"
         if not err:

@@ -129,6 +129,7 @@ class FetchError(Exception):
     def __init__(self, url, msg, slow=False, status=None, tries=1):
         super().__init__(f"{msg}: {url}")
         self.url, self.slow, self.status, self.tries = url, slow, status, tries
+        self.body = ""          # start of the error reply, when there was one
 
 
 class OfflineMiss(FetchError):
@@ -146,6 +147,7 @@ _WALL_BODY = [
     r"geo\.captcha-delivery\.com", r"hcaptcha\.com/1/api\.js", r"Please verify you are a human",
     r"Pardon Our Interruption", r"/_sec/cp_challenge", r"perimeterx", r"px-captcha",
     r"Making sure you(?:&#39;|')re not a bot", r"anubis_challenge", r"within\.website/x/cmd/anubis",  # Anubis PoW
+    r"<title>\s*High Load - Verifying Browser",     # FBC proof of work, served with 200
 ]
 _WALL_RE = re.compile("|".join(_WALL_BODY), re.I)
 _RECAPTCHA_RE = re.compile(r"g-recaptcha|recaptcha/api\.js|recaptcha/enterprise\.js", re.I)
@@ -187,8 +189,14 @@ def request_key(method, url, body=None):
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
 
 
+ROBOTS_REFUSED = object()
+
+
 def robots_allows(rp, url, agents, mode="explicit"):
-    """robots.txt policy (see ROBOTS_MODES and Http._robots_ok). rp: a parsed RobotFileParser or None."""
+    """robots.txt policy (see ROBOTS_MODES and Http._robots_ok). rp: a parsed RobotFileParser, None (no rules)
+    or ROBOTS_REFUSED (robots.txt is behind a bot wall or answered 401/403: "strict" reads that as "no")."""
+    if rp is ROBOTS_REFUSED:
+        return mode != "strict"
     if rp is None or mode == "ignore":
         return True
     if mode == "strict":
@@ -202,6 +210,30 @@ def robots_allows(rp, url, agents, mode="explicit"):
         if "*" in names and not entry.allowance("/") and not entry.allowance(path):
             return False                                   # whole site closed to every agent
     return True
+
+
+def _check_scheme(url):
+    """Only web addresses are ever requested: no file:, ftp: or data: from a library's answer or a redirect."""
+    if urllib.parse.urlsplit(url).scheme.lower() not in ("http", "https"):
+        raise FetchError(url, "refused: only http and https addresses are requested")
+
+
+class _Redirects(urllib.request.HTTPRedirectHandler):
+    """A redirect to another host is checked against that host's robots.txt and paced before it is fetched."""
+
+    def __init__(self, http):
+        self.http = http
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        try:
+            _check_scheme(newurl)
+            if urllib.parse.urlsplit(newurl).netloc.lower() != urllib.parse.urlsplit(req.full_url).netloc.lower():
+                self.http._robots_check(newurl)
+                self.http._pace(newurl)
+        except Exception:
+            fp.close()
+            raise
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 class Http:
@@ -231,6 +263,7 @@ class Http:
         self._robots = {}
         self._crawl_delay = {}                   # host -> robots.txt Crawl-delay for us, capped at 10 s
         self.stats = {"requests": 0, "cache_hits": 0, "retries": 0}
+        self._opener = urllib.request.build_opener(_Redirects(self))
         if offline and not fixtures_dir:
             raise ValueError("offline=True needs fixtures_dir")
 
@@ -277,6 +310,7 @@ class Http:
         """GET a binary file (PDF, DjVu, image, zip) -> (bytes, content_type). Paced, robots-checked, retried,
         never cached; not recorded as a fixture (offline raises OfflineMiss). HTML answers are wall-checked."""
         url = _canon_url(url, params)
+        _check_scheme(url)
         if self.offline:
             raise OfflineMiss(url, "binary downloads have no fixtures")
         self._robots_check(url)
@@ -289,12 +323,20 @@ class Http:
             self._pace(url)
             self.stats["requests"] += 1
             try:
-                with urllib.request.urlopen(urllib.request.Request(url, headers=hdrs), timeout=self.timeout) as r:
+                with self._opener.open(urllib.request.Request(url, headers=hdrs), timeout=self.timeout) as r:
                     raw, ctype = r.read(max_bytes + 1), r.headers.get("Content-Type", "")
                     rh = dict(r.headers.items())
             except urllib.error.HTTPError as e:
                 err, status = f"HTTP {e.code}", e.code
-                e.close()
+                eh = dict(e.headers.items()) if e.headers else {}
+                try:
+                    page = e.read(200_000)
+                except Exception:
+                    page = b""
+                finally:
+                    e.close()
+                if detect_wall(_decode(page, eh), eh):     # a challenge is not a slow server: no retries
+                    raise WallError(url)
                 if status != 429 and status < 500:
                     raise FetchError(url, err, status=status, tries=attempt + 1)
                 continue
@@ -334,6 +376,7 @@ class Http:
             fx = self._fixture_read(key, url)
             return BrowserResult(fx["html"], fx["text"], [tuple(x) for x in fx.get("json_responses", [])],
                                  fx.get("url", url), fx.get("extra"))
+        _check_scheme(url)
         self._robots_check(url)
         self._pace(url)
         if self._browser is None:
@@ -399,15 +442,27 @@ class Http:
                     if r.headers.get("Content-Encoding") == "gzip":
                         raw = gzip.decompress(raw)
                     rp.parse(raw.decode("utf-8", "replace").splitlines())
+                    page = raw.decode("utf-8", "replace")
+                    if detect_wall(page, dict(r.headers.items())):
+                        rp = ROBOTS_REFUSED
+            except urllib.error.HTTPError as e:
+                try:
+                    page = e.read(200_000).decode("utf-8", "replace")
+                except Exception:
+                    page = ""
+                refused = e.code in (401, 403) or detect_wall(page, dict(e.headers.items()) if e.headers else {})
+                rp = ROBOTS_REFUSED if refused else None
+                e.close()
             except Exception:
-                rp = None        # no robots.txt, blocked fetch or unreachable: no rules (the request reports it)
-            delay = (rp.crawl_delay(self.ROBOTS_AGENTS[0]) or 0) if rp else 0
+                rp = None        # no robots.txt or unreachable: no rules (the request reports it)
+            delay = (rp.crawl_delay(self.ROBOTS_AGENTS[0]) or 0) if rp and rp is not ROBOTS_REFUSED else 0
             with self._host_lock:
                 self._robots[origin] = rp
                 self._crawl_delay[parts.netloc] = min(delay, 10)
         return robots_allows(rp, url, self.ROBOTS_AGENTS, self.robots)
 
     def _request(self, method, url, body, headers):
+        _check_scheme(url)
         key = request_key(method, url, body)
         if self.offline:
             fx = self._fixture_read(key, url)
@@ -438,7 +493,7 @@ class Http:
             self.stats["requests"] += 1
             req = urllib.request.Request(url, data=data, headers=hdrs, method=method)
             try:
-                with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                with self._opener.open(req, timeout=self.timeout) as r:
                     status, rh, raw = r.status, dict(r.headers.items()), r.read()
             except urllib.error.HTTPError as e:
                 status, rh = e.code, dict(e.headers.items()) if e.headers else {}
@@ -468,8 +523,10 @@ class Http:
                 last_err = _RetryAfter(f"HTTP {status}", ra) if ra else f"HTTP {status}"
                 slow = True
                 continue
-            if status >= 400:
-                raise FetchError(url, f"HTTP {status}", status=status, tries=attempt + 1)
+            if status >= 300:           # also a redirect that was not followed: never cache it as an answer
+                err = FetchError(url, f"HTTP {status}", status=status, tries=attempt + 1)
+                err.body = text[:2000]
+                raise err
             resp = {"status": status, "headers": {k: v for k, v in rh.items()
                                                   if k.lower() in ("content-type", "last-modified")},
                     "body": text}
