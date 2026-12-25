@@ -321,24 +321,19 @@ def _trusted(url, own):
         for r in registry.load() if r.get("url") and registry.is_usable(r))
 
 
-class _Redirects(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        if not _trusted(newurl, req.full_url):
-            fp.close()
-            raise FetchError(req.full_url, f"leads to another site, not followed ({newurl[:200]})")
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
-
-
 def _open(http, url, method="GET"):
     """(final URL, session cookie) of a small request. Http hides redirects and Set-Cookie, and dLibra needs both:
     the redirect names the file behind /Content/<id>/, and dLibra 5 search works only inside a session."""
     if http.offline:
         raise OfflineMiss(url, "redirects and sessions have no fixtures")
+    pc._check_scheme(url)
     http._robots_check(url)
     http._pace(url)
     req = urllib.request.Request(url, headers={"User-Agent": http.user_agent}, method=method)
     try:
-        with urllib.request.build_opener(_Redirects).open(req, timeout=min(http.timeout, 30)) as r:
+        with http._opener.open(req, timeout=min(http.timeout, 30)) as r:       # checks each redirect
+            if not _trusted(r.url, url):
+                raise FetchError(url, f"leads to another site, not used ({r.url[:200]})")
             cookies = r.headers.get_all("Set-Cookie") or []
             head = r.read(3000).decode("utf-8", "replace") if "html" in r.headers.get("Content-Type", "") else ""
             final = r.url

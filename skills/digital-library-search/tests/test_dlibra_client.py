@@ -1,8 +1,10 @@
 """Recorded answers (tests/fixtures/dlibra) for each generation, and made-up ones for the filter logic."""
+import io
 import json
 import os
 import struct
 import unittest
+from email.message import Message
 from unittest import mock
 
 from harness import FIXTURES, offline_http
@@ -298,9 +300,24 @@ class TextTest(unittest.TestCase):
         self.assertEqual((x["files"], x["external_link"]), ([], "https://evil.example/a.pdf"))
         x = item("file:///etc/passwd")
         self.assertEqual((x["files"], "external_link" in x), ([], False))
-        req = d.urllib.request.Request(own + "/Content/5/")
-        with self.assertRaisesRegex(pc.FetchError, "another site"):
-            d._Redirects().redirect_request(req, mock.Mock(), 302, "", {}, "https://evil.example/a.pdf")
+
+    def test_open_uses_the_shared_opener(self):
+        class Answer(io.BytesIO):
+            headers = Message()
+        http = Fake(None)
+        http._robots_check = lambda url: None
+        for final, ok in (("https://pbc.gda.pl/Content/5/a.pdf", True), ("https://evil.example/a.pdf", False)):
+            answer = Answer(b"")
+            answer.url = final
+            with mock.patch.object(http._opener, "open", return_value=answer) as o:
+                if ok:
+                    self.assertEqual(d._open(http, "https://pbc.gda.pl/Content/5/", "HEAD")[0], final)
+                else:
+                    with self.assertRaisesRegex(pc.FetchError, "another site"):
+                        d._open(http, "https://pbc.gda.pl/Content/5/", "HEAD")
+            self.assertEqual(o.call_count, 1)
+        with self.assertRaisesRegex(pc.FetchError, "only http"):
+            d._open(http, "file:///etc/passwd")
 
     def test_djvu_text_only(self):
         def chunk(name, data):
