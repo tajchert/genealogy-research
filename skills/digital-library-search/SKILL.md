@@ -112,7 +112,7 @@ without one: the scripts use only the API, the user opens the pages.
 | Command | Does |
 |---|---|
 | `search [QUERY] [--name "Given Surname"] [--place X] [--years A-B] [--region R] [--libraries ids] [--skip-libraries ids] [--portals p,q] [--metadata-only] [--fetch-text N] [--verify N] [--brief] [--per-library N] [--md out.md] [--findings findings.json]` | Many libraries at once; one numbered list with dates and links, name matches first, then what was not searched. |
-| `batch QUERIES.tsv OUTDIR [--retry-failed]` | Lines of `name<TAB>search arguments`: a file per query, `summary.tsv` (query x library). Same command continues a stopped run. |
+| `batch QUERIES.tsv OUTDIR [--retry-failed]` | Lines of `name<TAB>search arguments`: a file per query, `summary.tsv` (query x library). Same command continues a stopped run and repeats searches nobody answered; `--retry-failed` also repeats partly answered ones. |
 | `item <link> [<link> …]` or `item <library> <id>` | Title, date, files, citation. |
 | `text <link> [--find 'A\|B'] [--pages 2-4] [--max-pages N] [--max-mb N] [--out FILE]` | The scanned text with scan numbers. For a closed library, its Internet Archive copy when there is one. |
 | `page <link> N [--out FILE\|DIR]` | Page picture into `scans/`; warns when too small to read. |
