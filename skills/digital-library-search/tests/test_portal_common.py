@@ -1,11 +1,17 @@
 import argparse
 import http.server
+import io
 import json
 import os
+import ssl
+import subprocess
+import sys
 import tempfile
 import threading
 import time
+import types
 import unittest
+import urllib.error
 import urllib.parse
 from unittest import mock
 
@@ -503,6 +509,103 @@ class CacheAndCrawlDelayTest(unittest.TestCase):
             with mock.patch("urllib.request.urlopen", return_value=Resp(f"User-agent: *\n{txt}\n".encode())):
                 self.assertTrue(h._robots_ok("https://example.org/a"))
             self.assertEqual(h._crawl_delay["example.org"], want)
+
+
+
+HOLDER = """import sys, time
+sys.path.insert(0, sys.argv[1])
+import portal_common as pc
+h = pc.Http(lock_dir=sys.argv[2], min_interval=0)
+with h._turn(sys.argv[3]):
+    print("held", flush=True)
+    time.sleep(60)
+"""
+
+
+@unittest.skipUnless(pc.fcntl, "needs fcntl")
+class HostLockTest(unittest.TestCase):
+    """Two runs on one computer take turns at a site."""
+    URL = "https://biblioteka.example/x"
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = tmp.name
+
+    def other_run(self):
+        p = subprocess.Popen([sys.executable, "-c", HOLDER, pc.HERE, self.dir, self.URL], stdout=subprocess.PIPE, text=True)
+        self.addCleanup(p.stdout.close)
+        self.addCleanup(p.wait)
+        self.addCleanup(p.kill)
+        self.assertEqual(p.stdout.readline(), "held\n")
+        return p
+
+    def test_waits_says_so_and_goes_on_when_the_other_run_dies(self):
+        other, h = self.other_run(), pc.Http(lock_dir=self.dir, min_interval=0)
+        err = io.StringIO()
+        with mock.patch.object(pc, "LOCK_SAY", 0.1), mock.patch("sys.stderr", err):
+            threading.Timer(0.5, other.kill).start()          # a crash, no clean-up
+            t0 = time.monotonic()
+            with h._turn(self.URL):
+                pass
+        self.assertGreater(time.monotonic() - t0, 0.4)
+        self.assertIn("waiting for another run", err.getvalue())
+        self.assertEqual(h.busy, set())
+
+    def test_gives_up_with_its_own_reason_and_other_sites_go_on(self):
+        self.other_run()
+        h = pc.Http(lock_dir=self.dir, min_interval=0, robots="ignore")
+        with mock.patch.object(pc, "LOCK_WAIT", 0.3):
+            with self.assertRaisesRegex(pc.BusyError, "another run"):
+                h.get_text(self.URL)
+            with h._turn("https://inna.example/"):
+                pass
+
+    def test_pause_counts_the_other_runs_requests(self):
+        a, b = (pc.Http(lock_dir=self.dir, min_interval=0.4) for _ in range(2))
+        with a._turn(self.URL):
+            pass
+        t0 = time.monotonic()
+        with b._turn(self.URL):
+            with b._turn(self.URL):         # the same thread may nest (redirects)
+                pass
+        self.assertGreater(time.monotonic() - t0, 0.7)
+        with open(os.path.join(self.dir, "biblioteka.example"), "w") as f:
+            f.write(str(time.time() + 9999))       # the clock was set back
+        t0 = time.monotonic()
+        with b._turn(self.URL):
+            pass
+        self.assertLess(time.monotonic() - t0, 1)
+
+    def test_a_folder_that_cannot_be_used_does_not_stop_the_search(self):
+        bad = os.path.join(self.dir, "file")
+        open(bad, "w").close()
+        with pc.Http(lock_dir=bad, min_interval=0)._turn(self.URL):
+            pass
+
+    def test_command_line_runs_use_the_lock(self):
+        ap = argparse.ArgumentParser()
+        pc.add_common_args(ap)
+        self.assertEqual(pc.make_http(ap.parse_args([])).lock_dir, os.path.join(pc.CACHE_ROOT, "locks"))
+
+
+class CertificateTest(unittest.TestCase):
+    def test_not_retried_not_slow_and_hinted_once(self):
+        h = pc.Http(min_interval=0, retries=3, backoff=(0,), robots="ignore")
+        bad = urllib.error.URLError(ssl.SSLCertVerificationError(1, "[SSL: CERTIFICATE_VERIFY_FAILED] unable to get issuer"))
+        for ask in (h.get_text, h.get_bytes):
+            with mock.patch.object(h._opener, "open", side_effect=bad) as o:
+                with self.assertRaisesRegex(pc.FetchError, "certificate error") as cm:
+                    ask("https://biblioteka.example/")
+            self.assertEqual((o.call_count, cm.exception.slow), (1, False))
+        mods = {i: types.SimpleNamespace(PORTAL={"id": i, "kinds": ["photo"], "needs": "api", "manual_url": "https://x/{q}"},
+                                         search=lambda http, q, **kw: http.get_text("https://biblioteka.example/"))
+                for i in ("a", "b")}
+        said = []
+        with mock.patch.object(h._opener, "open", side_effect=bad):
+            pc.run_portals(h, mods, lambda m: ["Kowalski"], log=said.append)
+        self.assertIn("certificate error", said[0])
+        self.assertEqual(said.count(pc.CERT_HINT), 1)
 
 
 if __name__ == "__main__":
