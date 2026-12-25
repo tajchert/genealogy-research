@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/javascript;charset=UTF-8"
+ },
+ "body": "{\"responseHeader\":{\"status\":0,\"QTime\":0,\"params\":{\"facet\":\"true\",\"facet.mincount\":\"1\",\"q\":\"Siedlce\",\"facet.limit\":\"-1\",\"facet.field\":\"europeana_dataProvider\",\"wt\":\"json\",\"fq\":\"single_date:[1900-01-01T00:00:00Z TO 1939-12-31T23:59:59Z]\",\"rows\":\"0\"}},\"response\":{\"numFound\":1840,\"start\":0,\"maxScore\":10.70888,\"docs\":[]},\"facet_counts\":{\"facet_queries\":{},\"facet_fields\":{\"europeana_dataProvider\":[\"Bialska Biblioteka Cyfrowa\",652,\"Biblioteka Cyfrowa - Regionalia Ziemi Łódzkiej\",53,\"Biblioteka Cyfrowa KUL\",20,\"Biblioteka Cyfrowa Muzeum Narodowego w Krakowie\",4,\"Biblioteka Cyfrowa Ośrodka KARTA\",1,\"Biblioteka Cyfrowa Politechniki Warszawskiej\",4,\"Biblioteka Cyfrowa UMCS\",2,\"Biblioteka Cyfrowa Uniwersytetu Wrocławskiego\",3,\"Biblioteka Cyfrowa Wojewódzkiej Biblioteki Publicznej im. Hieronima Łopacińskiego w Lublinie\",38,\"Biblioteka Kolekcji Prywatnych\",2,\"CBN Polona\",616,\"CRISPA Biblioteka Uniwersytecka w Warszawie\",247,\"Chełmska Biblioteka Cyfrowa\",2,\"Cyfrowe Muzeum Narodowe w Warszawie\",1,\"Jagiellońska Biblioteka Cyfrowa\",2,\"Księgozbiór Wirtualny Federacji Bibliotek Kościelnych FIDES\",1,\"Kujawsko-Pomorska Biblioteka Cyfrowa\",4,\"Mazowiecka Biblioteka Cyfrowa\",153,\"Podlaska Biblioteka Cyfrowa\",3,\"Pomorska Biblioteka Cyfrowa\",2,\"Radomska Biblioteka Cyfrowa\",2,\"Repozytorium Cyfrowe Instytutów Naukowych\",9,\"Wielkopolska Biblioteka Cyfrowa\",10,\"Wirtualne Archiwum Polskich Ormian\",7,\"Śląska Biblioteka Cyfrowa\",2]},\"facet_dates\":{},\"facet_ranges\":{}}}\n",
+ "request": {
+  "method": "GET",
+  "url": "https://fbc.pionier.net.pl/index/select?facet=true&facet.field=europeana_dataProvider&facet.limit=-1&facet.mincount=1&fq=single_date%3A%5B1900-01-01T00%3A00%3A00Z+TO+1939-12-31T23%3A59%3A59Z%5D&q=Siedlce&rows=0&wt=json",
+  "body": null
+ }
+}

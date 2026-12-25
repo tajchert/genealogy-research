@@ -1,0 +1,12 @@
+{
+ "status": 200,
+ "headers": {
+  "Content-Type": "application/json"
+ },
+ "body": "{\"responseHeader\":{\"status\":0,\"QTime\":84,\"params\":{\"query\":\"original_url:&quot;https\\\\:\\\\/\\\\/jbc.bj.uj.edu.pl/dlibra/doccontent?id=533121&quot; OR original_url:&quot;http\\\\:\\\\/\\\\/jbc.bj.uj.edu.pl/dlibra/doccontent?id=533121&quot;\",\"qin\":\"original_url:&quot;https://jbc.bj.uj.edu.pl/dlibra/doccontent?id=533121&quot; OR original_url:&quot;http://jbc.bj.uj.edu.pl/dlibra/doccontent?id=533121&quot;\",\"fields\":\"date,identifier,title\",\"wt\":\"json\",\"rows\":1,\"start\":0}},\"response\":{\"numFound\":1,\"start\":0,\"docs\":[{\"date\":\"1935-11-30T00:00:00Z\",\"identifier\":\"jbc.bj.uj.edu.pl.NDIGCZAS027002_81063687\",\"title\":\"Lubelski Dziennik Wojew\\u00f3dzki. [R.16], nr 29 (30 listopada 1935)\"}]}}",
+ "request": {
+  "method": "GET",
+  "url": "https://archive.org/advancedsearch.php?fl%5B%5D=date&fl%5B%5D=identifier&fl%5B%5D=title&output=json&q=original_url%3A%22https%3A%2F%2Fjbc.bj.uj.edu.pl%2Fdlibra%2Fdoccontent%3Fid%3D533121%22+OR+original_url%3A%22http%3A%2F%2Fjbc.bj.uj.edu.pl%2Fdlibra%2Fdoccontent%3Fid%3D533121%22&rows=1",
+  "body": null
+ }
+}
