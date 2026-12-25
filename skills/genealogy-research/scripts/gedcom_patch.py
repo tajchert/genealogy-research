@@ -21,7 +21,8 @@ Library use (write one apply_<date>.py that always reads the ORIGINAL tree, so i
     g.mark_head("Update 2026-12-05b: see changes.txt", file="tree_b.ged")
     errors = g.validate(); g.write("tree_b.ged"); g.write_changelog("changes.tsv")
 
-CLI:  gedcom_patch.py tree.ged --validate      structural check + warnings (two BIRT/DEAT, empty families)
+CLI:  gedcom_patch.py tree.ged --validate      structural check + warnings (two BIRT/DEAT, empty families,
+                                              impossible chronology)
       gedcom_patch.py tree.ged --find Hofman  xref, name, birth, death for name fragments
       gedcom_patch.py tree.ged --apply findings.json -o tree_b.ged --changelog changes.tsv [--lang en]
           apply findings.json (schema: references/findings-schema.md) to the user's tree in place:
@@ -30,9 +31,12 @@ CLI:  gedcom_patch.py tree.ged --validate      structural check + warnings (two 
 Stdlib only.
 """
 import argparse
+import calendar
 import csv
+import datetime
 import re
 import sys
+from math import inf
 
 KEEP = object()          # "leave this field as it is" (None means "remove")
 LABELS = {"pl": ("Poprzednio w drzewie", "Pewność"), "en": ("Previously in tree", "Confidence")}
@@ -91,6 +95,87 @@ def unwrap(lines, i):
         elif lvl(l) == L + 1 and tag(l) == "CONT":
             s += "\n" + val(l)
     return s
+
+
+# ---------------------------------------------------------------------- chronology
+# A date is the (earliest, latest) day it can mean, as ordinals. A warning is given only when no reading of
+# both dates fits, so "1871", ABT, BEF, AFT and BET never raise one by being vague.
+MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
+YEAR = 365.25
+SLACK = round(5 * YEAR)          # ABT/EST/CAL: ages in records are often this far off
+ANY = (-inf, inf)
+LIFE_EVENTS = ("BIRT", "CHR", "BAPM", "DEAT", "BURI", "CREM", "ADOP", "CHRA", "CONF", "FCOM", "BARM", "BASM", "ORDN",
+               "OCCU", "RESI", "EDUC", "GRAD", "RETI", "EMIG", "IMMI", "NATU", "CENS", "EVEN", "TITL", "RELI",
+               "PROP", "NATI", "DSCR")                # not WILL/PROB: they may follow death
+FAMILY_EVENTS = ("ENGA", "MARB", "MARC", "MARL", "MARS", "MARR", "DIV")
+
+
+def _day(part):
+    """(first day, last day) of '13 MAR 1871', 'MAR 1871' or '1871' (dual '1699/00' too); None if unreadable."""
+    m = re.fullmatch(r"(?:(?:(\d{1,2}) )?([A-Z]{3}) )?(\d{3,4})(?:/\d\d)?", part.strip())
+    if not m or (m.group(2) and m.group(2) not in MONTHS):
+        return None
+    y = int(m.group(3))
+    first = MONTHS.index(m.group(2)) + 1 if m.group(2) else 1
+    last = first if m.group(2) else 12
+    try:
+        if m.group(1):
+            d = datetime.date(y, first, int(m.group(1))).toordinal()
+            return d, d
+        return (datetime.date(y, first, 1).toordinal(),
+                datetime.date(y, last, calendar.monthrange(y, last)[1]).toordinal())
+    except ValueError:
+        return None
+
+
+def date_span(text):
+    """(earliest, latest) day a GEDCOM DATE value can mean; None for phrases, B.C. and other calendars."""
+    t = re.sub(r"@#D(JULIAN|GREGORIAN)@", " ", str(text or "").upper())
+    t = re.sub(r"\s+", " ", re.sub(r"\(.*?\)", " ", t)).strip()
+    m = re.fullmatch(r"(?:BET (.+) AND (.+))|(?:FROM (.+) TO (.+))", t)
+    if m:
+        a, b = (_day(x) for x in m.groups() if x)
+        return (a[0], b[1]) if a and b else None
+    word, _, rest = t.partition(" ")
+    if word not in ("ABT", "EST", "CAL", "BEF", "AFT", "FROM", "TO", "INT"):
+        word, rest = "", t
+    d = _day(rest)
+    if not d:
+        return None
+    if word in ("ABT", "EST", "CAL"):
+        return d[0] - SLACK, d[1] + SLACK
+    if word in ("BEF", "TO"):
+        return -inf, d[1]
+    if word in ("AFT", "FROM"):
+        return d[0], inf
+    return d
+
+
+def _events(r, tags):
+    """(tag, DATE text, span) of every dated level-1 event of a record."""
+    cur = None
+    for l in r[1:]:
+        if lvl(l) == 1:
+            cur = tag(l) if tag(l) in tags else None
+        elif cur and lvl(l) == 2 and tag(l) == "DATE":
+            span = date_span(val(l))
+            if span:
+                yield cur, val(l), span
+            cur = None
+
+
+def _union(events, *tags):
+    """(span, text) of the first of these tags that is dated; alternative dates widen the span."""
+    for t in tags:
+        found = [(text, span) for tg, text, span in events if tg == t]
+        if found:
+            return (min(s[0] for _, s in found), max(s[1] for _, s in found)), " / ".join(x for x, _ in found)
+    return None, ""
+
+
+def _age(at, born):
+    """(youngest, oldest) age in years that two spans allow."""
+    return (at[0] - born[1]) / YEAR, (at[1] - born[0]) / YEAR
 
 
 class Ged:
@@ -512,6 +597,90 @@ class Ged:
                         out.append(f"{x} {self.name(x)}: {n}× {t} (alternative facts or a duplicate from a merge?)")
             if r[0].endswith(" FAM") and not any(tag(l) in ("HUSB", "WIFE", "CHIL") for l in r):
                 out.append(f"{x}: empty family")
+        return out + self.chronology()
+
+    def _lifetime(self, xref):
+        """Birth and death as spans with their text. A christening or burial alone only says "no later than"."""
+        ev = list(_events(self.idx.get(xref, []), LIFE_EVENTS))
+        born, btext = _union(ev, "BIRT")
+        if not born:
+            born, btext = _union(ev, "CHR", "BAPM")
+            born = born and (-inf, born[1])
+        died, dtext = _union(ev, "DEAT")
+        if not died:
+            died, dtext = _union(ev, "BURI", "CREM")
+            died = died and (-inf, died[1])
+        return born, btext, died, dtext, ev
+
+    def _not_birth_child(self, child, fam, role):
+        """Adopted, foster or step: the parent age checks do not apply."""
+        for rec, head, tags in ((child, f"1 FAMC {fam}", ("PEDI",)),
+                                (fam, f"1 CHIL {child}", ("_FREL",) if role == "HUSB" else ("_MREL",))):
+            r = self.idx.get(rec, [])
+            if head in r:
+                i = r.index(head)
+                if any(tag(l) in tags and val(l).lower() not in ("birth", "natural")
+                       for l in r[i + 1:self._end(r, i)]):
+                    return True
+        return False
+
+    def chronology(self):
+        """Dates that cannot all be true. Warnings only: the user decides, nothing is changed."""
+        out, life = [], {}
+        for x, r in self.idx.items():
+            if not r[0].endswith(" INDI"):
+                continue
+            born, btext, died, dtext, ev = life[x] = self._lifetime(x)
+            who = f"{x} {self.name(x)}"
+            deat = _union(ev, "DEAT")[0]
+            for tg, text, (lo, hi) in ev:
+                if born and tg != "BIRT" and hi < born[0]:
+                    out.append(f"{who}: {tg} {text} is before birth ({btext})")
+                if tg in ("BURI", "CREM"):
+                    if deat and hi < deat[0]:
+                        out.append(f"{who}: {tg} {text} is before death ({dtext})")
+                elif died and tg not in ("BIRT", "DEAT") and lo > died[1]:
+                    out.append(f"{who}: {tg} {text} is after death ({dtext})")
+            if born and died and _age(died, born)[0] > 105:
+                out.append(f"{who}: more than 105 years old at death ({btext} – {dtext})")
+        nobody = (None, "", None, "", [])
+        for fx, r in self.idx.items():
+            if not r[0].endswith(" FAM"):
+                continue
+            spouses = [(tag(l), val(l)) for l in r if lvl(l) == 1 and tag(l) in ("HUSB", "WIFE") and val(l) in life]
+            events = list(_events(r, FAMILY_EVENTS))
+            for _, x in spouses:
+                born, btext, died, dtext, _ev = life[x]
+                who = f"{x} {self.name(x)}"
+                for tg, text, span in events:
+                    if born and span[1] < born[0]:
+                        out.append(f"{who}: {tg} {text} ({fx}) is before birth ({btext})")
+                    elif born and tg == "MARR" and _age(span, born)[1] < 14:
+                        out.append(f"{who}: married under 14 (born {btext}, MARR {text}, {fx})")
+                    if died and span[0] > died[1]:
+                        out.append(f"{who}: {tg} {text} ({fx}) is after death ({dtext})")
+            for child in [val(l) for l in r if lvl(l) == 1 and tag(l) == "CHIL"]:
+                born, btext = life.get(child, nobody)[:2]
+                if not born:
+                    continue
+                for role, x in spouses:
+                    pborn, pbtext, pdied, pdtext, _ev = life[x]
+                    if self._not_birth_child(child, fx, role):
+                        continue
+                    mother = role == "WIFE"
+                    word = "mother" if mother else "father"
+                    who = f"{child} {self.name(child)}"
+                    parent = f"{word} {x} {self.name(x)}"
+                    if pborn:
+                        youngest, oldest = _age(born, pborn)
+                        if oldest < 14:
+                            out.append(f"{who}: born {btext} when {parent} (born {pbtext}) was under 14")
+                        elif youngest > (50 if mother else 75):
+                            out.append(f"{who}: born {btext} when {parent} (born {pbtext}) was over "
+                                       f"{50 if mother else 75}")
+                    if pdied and born[0] > pdied[1] + (0 if mother else round(10 * YEAR / 12)):
+                        out.append(f"{who}: born {btext}, {'' if mother else 'more than 10 months '}after the death "
+                                   f"of {parent} ({pdtext})")
         return out
 
     def write(self, path):
@@ -653,8 +822,13 @@ def main(argv=None):
         if a.changelog:
             g.write_changelog(a.changelog)
         print(f"Wrote {out}: {g.summary()} — {len(e)} problems")
-        for x in e[:30] + g.warnings()[:30]:
+        w = g.warnings()
+        for x in e[:30]:
             print("  ", x)
+        for x in w[:50]:
+            print("   warning:", x)
+        if len(w) > 50:
+            print(f"   … {len(w) - 50} more warnings: --validate")
         return 1 if e else 0
     if a.find:
         for x, n, b, d in g.find(*a.find):
@@ -669,7 +843,7 @@ def main(argv=None):
         print(f"{kinds} — {len(e)} problems, {len(w)} warnings")
         for x in e[:50]:
             print("  ", x)
-        for x in w[:50]:
+        for x in w:
             print("   warning:", x)
         return 1 if e else 0
     return 0

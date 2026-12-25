@@ -1,0 +1,116 @@
+import contextlib
+import io
+import json
+import os
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+
+import gedcom_patch as gp  # noqa: E402
+
+
+def indi(x, events=(), links=()):
+    out = [f"0 @{x}@ INDI", f"1 NAME Jan /{x}/"]
+    for tg, date in events:
+        out.append(f"1 {tg}")
+        if date:
+            out.append(f"2 DATE {date}")
+    return out + list(links)
+
+
+def tree(*records):
+    d = tempfile.mkdtemp()
+    path = os.path.join(d, "t.ged")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(["0 HEAD"] + [l for r in records for l in r] + ["0 TRLR"]) + "\n")
+    return path
+
+
+def family(husb=(), wife=(), marr=None, child=(), link=()):
+    fam = ["0 @F@ FAM", "1 HUSB @H@", "1 WIFE @W@"] + (["1 CHIL @C@"] if child else [])
+    if marr:
+        fam += ["1 MARR", f"2 DATE {marr}"]
+    records = [indi("H", husb, ["1 FAMS @F@"]), indi("W", wife, ["1 FAMS @F@"]), fam]
+    if child:
+        records.append(indi("C", child, ["1 FAMC @F@", *link]))
+    return tree(*records)
+
+
+def chronology(path):
+    return gp.Ged(path).chronology()
+
+
+class ChronologyTest(unittest.TestCase):
+    def assert_one(self, path, *words):
+        out = chronology(path)
+        self.assertEqual(len(out), 1, out)
+        for w in words:
+            self.assertIn(w, out[0])
+
+    def person(self, *events):
+        return tree(indi("P", events))
+
+    def test_events_after_death_and_before_birth(self):
+        self.assert_one(self.person(("BIRT", "1850"), ("DEAT", "1900"), ("OCCU", "1910")), "OCCU 1910 is after death")
+        self.assert_one(self.person(("BIRT", "1850"), ("BURI", "3 MAR 1900"), ("RESI", "1902")), "after death")
+        self.assert_one(self.person(("BIRT", "1850"), ("RESI", "1840")), "RESI 1840 is before birth")
+        self.assert_one(self.person(("BIRT", "1850"), ("DEAT", "1849")), "DEAT 1849 is before birth")
+        self.assert_one(self.person(("DEAT", "5 MAY 1900"), ("BURI", "1 MAY 1900")), "before death")
+        self.assert_one(self.person(("BIRT", "1800"), ("DEAT", "1910")), "more than 105")
+
+    def test_vague_dates_raise_nothing(self):
+        for events in (
+            [("BIRT", "1850"), ("CHR", "2 JAN 1850"), ("DEAT", "1900"), ("OCCU", "12 MAY 1900"), ("BURI", "1900")],
+            [("BIRT", "ABT 1850"), ("RESI", "1847"), ("DEAT", "ABT 1900"), ("OCCU", "1903")],
+            [("BIRT", "BEF 1850"), ("DEAT", "AFT 1900"), ("RESI", "1960")],
+            [("BIRT", "BET 1845 AND 1855"), ("RESI", "1846"), ("DEAT", "BET 1900 AND 1910"), ("OCCU", "1909")],
+            [("BIRT", "1850"), ("OCCU", "FROM 1880 TO 1910"), ("DEAT", "1900"), ("WILL", "1901"), ("PROB", "1902")],
+            [("BIRT", "1850"), ("BIRT", "1840"), ("RESI", "1845")],          # alternative birth facts
+            [("BIRT", "(spring)"), ("DEAT", "@#DHEBREW@ 1 TSH 5600"), ("RESI", "31 APR 1800")],
+            [("CHR", "1850"), ("RESI", "1849"), ("DEAT", "1900")],
+        ):
+            self.assertEqual(chronology(self.person(*events)), [], events)
+
+    def test_parent_ages(self):
+        born = [("BIRT", "1900")]
+        self.assert_one(family(wife=[("BIRT", "1890")], child=born), "mother", "under 14")
+        self.assert_one(family(wife=[("BIRT", "1845")], child=born), "mother", "over 50")
+        self.assert_one(family(husb=[("BIRT", "1890")], child=born), "father", "under 14")
+        self.assert_one(family(husb=[("BIRT", "1820")], child=born), "father", "over 75")
+        self.assertEqual(chronology(family(husb=[("BIRT", "1830")], wife=[("BIRT", "1852")], child=born)), [])
+        self.assertEqual(chronology(family(wife=[("BIRT", "ABT 1888")], child=born)), [])
+
+    def test_child_after_a_parents_death(self):
+        born = [("BIRT", "20 DEC 1900")]
+        self.assert_one(family(wife=[("DEAT", "1 DEC 1900")], child=born), "after the death of mother")
+        self.assert_one(family(husb=[("DEAT", "1 JAN 1900")], child=born), "more than 10 months", "father")
+        self.assertEqual(chronology(family(husb=[("DEAT", "1 JUN 1900")], wife=[("DEAT", "20 DEC 1900")],
+                                           child=born)), [])
+
+    def test_adopted_children_skip_parent_checks(self):
+        path = family(wife=[("BIRT", "1895")], child=[("BIRT", "1900")], link=["2 PEDI adopted"])
+        self.assertEqual(chronology(path), [])
+
+    def test_marriage(self):
+        self.assert_one(family(wife=[("BIRT", "1890")], marr="1900"), "married under 14")
+        self.assert_one(family(husb=[("DEAT", "1899")], marr="1900"), "MARR 1900", "after death")
+        self.assertEqual(chronology(family(wife=[("BIRT", "1886")], marr="1900")), [])
+
+    def test_warnings_do_not_block_or_change_the_tree(self):
+        path = self.person(("BIRT", "1850"), ("DEAT", "1900"), ("OCCU", "1910"))
+        findings = path + ".json"
+        with open(findings, "w", encoding="utf-8") as f:
+            json.dump({}, f)
+        for argv in (["--validate"], ["--apply", findings, "-o", path + ".out"]):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(gp.main([path, *argv]), 0)
+            self.assertIn("warning: @P@ Jan P: OCCU 1910 is after death (1900)", out.getvalue())
+        with open(path, encoding="utf-8") as a, open(path + ".out", encoding="utf-8") as b:
+            self.assertEqual(a.read(), b.read())
+
+
+if __name__ == "__main__":
+    unittest.main()
