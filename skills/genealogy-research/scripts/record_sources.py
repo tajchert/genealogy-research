@@ -4,6 +4,7 @@
 Data: ../assets/sources/<region>.json (one JSON list per region; fields: ../references/sources-catalogue.md).
 
   record_sources.py --list --country NL --type death            which sources, how they are reachable
+  record_sources.py --find "grave siedlce"                       search id, name and coverage (accents and case ignored)
   record_sources.py --show nl-openarchives                      full recipe (filters, wildcards, paging, limits)
   record_sources.py --urls --country NL,BE --surname Nowak --from 1920 --to 1940     ready query links
       --from/--to is a range, --year one exact year; what a source cannot use is reported as "ignored"
@@ -11,6 +12,8 @@ Data: ../assets/sources/<region>.json (one JSON list per region; fields: ../refe
                                                                 --out FILE saves long answers
   record_sources.py --check [id,id|all]                         live test: known name found, nonsense name not
   record_sources.py --validate                                  schema check, offline
+
+Geneteka is never requested by this tool, in any mode: not by --fetch, --check, a query step or a redirect.
 """
 import argparse
 import gzip
@@ -24,6 +27,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import unicodedata
 import urllib.robotparser
 import uuid
 import zlib
@@ -45,6 +49,7 @@ VARS = ("surname", "given", "place", "year", "from", "to", "page")
 SLOT = re.compile(r"\{(\w+)\}")                 # VARS, {uuid}, and names captured by query.steps
 OPTIONAL = re.compile(r"\[\[(.*?)\]\]")
 NONSENSE = "Zzyxqwvk"
+NEVER = ("geneteka.genealodzy.pl",)             # site rules: the user opens it by hand, no script request at all
 WALL = re.compile(r"just a moment\.\.\.|cf-challenge|challenge-platform/h/|Request unsuccessful\. "
                   r"Incapsula|anubis_challenge|Making sure you're not a bot|/_sec/verify|px-captcha|"
                   r"Attention Required! \| Cloudflare|awsWafCookieDomainList|captcha-delivery\.com", re.I)
@@ -143,10 +148,28 @@ def request_for(q, vals):
     return q.get("method", "POST" if body is not None else "GET"), url, body, headers
 
 
+def never(url):
+    """True for a host no request may reach, whatever the source entry or --robots says."""
+    try:
+        host = urllib.parse.unquote(urllib.parse.urlsplit(url.strip()).hostname or "").rstrip(".").lower()
+    except ValueError:
+        return False                                # not a URL urllib could open either
+    return any(host == n or host.endswith("." + n) for n in NEVER)
+
+
+class NoForbiddenRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if never(newurl):
+            raise urllib.error.URLError(f"redirect to a never-scripted site refused: {newurl}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 _robots = {}
 
 
 def robots_ok(url, mode):
+    if never(url):
+        return False
     if mode == "ignore":
         return True
     p = urllib.parse.urlsplit(url)
@@ -155,7 +178,7 @@ def robots_ok(url, mode):
         rp = urllib.robotparser.RobotFileParser()
         try:
             req = urllib.request.Request(origin + "/robots.txt", headers={"User-Agent": "genealogy-research-skill/1.0"})
-            with urllib.request.urlopen(req, timeout=20) as r:
+            with urllib.request.build_opener(NoForbiddenRedirect).open(req, timeout=20) as r:
                 rp.parse(_decode(r.read(500_000), r.headers).splitlines())
         except urllib.error.HTTPError as e:
             rp = "down" if e.code >= 500 else None
@@ -203,6 +226,8 @@ def _decode(raw, headers):
 
 def _send(opener, q, vals, mode, timeout):
     method, url, body, headers = request_for(q, vals)
+    if never(url):
+        return "manual", f"never scripted, open it by hand: {url}"
     if not robots_ok(url, mode):
         return "robots", url
     h = {"User-Agent": UA, "Accept-Encoding": "gzip, deflate", "Accept": "*/*", **headers}
@@ -236,7 +261,8 @@ def fetch(s, vals, mode, timeout=60):
     vals = merged(q, vals)
     if q.get("steps"):
         vals["uuid"] = str(uuid.uuid4())
-    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()),
+                                         NoForbiddenRedirect)
     for step in q.get("steps") or []:
         state, text = _send(opener, step, vals, mode, timeout)
         if state != "ok":
@@ -249,7 +275,14 @@ def fetch(s, vals, mode, timeout=60):
     return _send(opener, q, vals, mode, timeout)
 
 
+def forbidden(s):
+    q = s.get("query") or {}
+    return any(never(u) for u in [s.get("url"), *[p.get("url") for p in [q, *(q.get("steps") or [])]]] if u)
+
+
 def check(s, mode, timeout=30):
+    if forbidden(s):
+        return "skip", "never scripted: check by hand"
     t = s.get("test")
     if not t or s["automation"] not in ("api", "http"):
         return "skip", f"{s['automation']}: check by hand"
@@ -300,6 +333,8 @@ def validate(sources):
         if not isinstance(s.get("tricks") or [], list):
             bad("tricks must be a list")
         q = s.get("query")
+        if forbidden(s) and (s.get("automation") != "manual" or s.get("test") or (q or {}).get("steps")):
+            bad("never-scripted site: automation must be manual, without test or query.steps")
         if s.get("automation") in ("api", "http") and s.get("status") == "verified":
             if not q or not s.get("test"):
                 bad("verified api/http source needs query and test")
@@ -323,9 +358,23 @@ def validate(sources):
     return errs
 
 
+def fold(text):
+    """Lower case without accents: "Łódź" -> "lodz"."""
+    text = unicodedata.normalize("NFKD", text.casefold().translate(str.maketrans("łđø", "ldo")))
+    return "".join(c for c in text if not unicodedata.combining(c))
+
+
+def find(sources, text):
+    """Sources whose id, name or coverage holds every word of text."""
+    words = fold(text).split()
+    return [s for s in sources
+            if words and all(w in fold(" ".join((s["id"], s["name"], s["coverage"]))) for w in words)]
+
+
 def select(sources, a):
+    cs = {c.strip().upper() for c in (a.country or "").split(",") if c.strip()}
+
     def ok(s):
-        cs = {c.strip().upper() for c in (a.country or "").split(",") if c.strip()}
         ts = {t.strip() for t in (a.type or "").split(",") if t.strip()}
         if cs and not cs & set(s["countries"]) and "*" not in s["countries"]:
             return False
@@ -339,14 +388,17 @@ def select(sources, a):
         return True
     rank = {"api": 0, "http": 1, "browser": 2, "manual": 3}
     st = {"verified": 0, "partial": 1, "unverified": 2, "blocked": 3}
-    return sorted((s for s in sources if ok(s)), key=lambda s: ("*" in s["countries"], st[s["status"]],
-                                                              rank[s["automation"]], s["id"]))
+    # a source's first country is its home: with --country those sources come before the ones that only also cover it
+    return sorted((s for s in sources if ok(s)),
+                  key=lambda s: ("*" in s["countries"], bool(cs) and s["countries"][0] not in cs, st[s["status"]],
+                                 rank[s["automation"]], s["id"]))
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     act = ap.add_mutually_exclusive_group(required=True)
     act.add_argument("--list", action="store_true", help="matching sources, best reachable first")
+    act.add_argument("--find", metavar="TEXT", help="search id, name and coverage; accents and case ignored")
     act.add_argument("--show", metavar="ID", help="everything known about one source")
     act.add_argument("--urls", action="store_true", help="filled query links for every matching source")
     act.add_argument("--fetch", metavar="ID", help="run one query and print the response")
@@ -382,8 +434,9 @@ def main():
             return 0
         if not s.get("query"):
             ap.error(f"{s['id']} has no query template: {s['recipe']}")
-        if s["automation"] not in ("api", "http"):
-            ap.error(f"{s['id']} is {s['automation']}-only; open {s['url']}")
+        if s["automation"] not in ("api", "http") or forbidden(s):
+            ap.error(f"{s['id']} is manual-only; open {s['url']}" if forbidden(s)
+                     else f"{s['id']} is {s['automation']}-only; open {s['url']}")
         try:
             state, text = fetch(s, vals, a.robots)
         except KeyError as e:
@@ -431,6 +484,8 @@ def main():
         return 1 if any(r[0] not in ("ok", "skip") for r in res) else 0
 
     rows = []
+    if a.find is not None:
+        sources = find(sources, a.find)
     for s in select(sources, a):
         row = {k: s[k] for k in ("id", "name", "countries", "types", "content", "login", "automation", "status")}
         row["url"], row["coverage"] = s["url"], s["coverage"]
