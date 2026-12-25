@@ -14,7 +14,7 @@
 
 ## Commands
 ```bash
-./scripts/check.sh             # every offline check (~30 s): run before each commit
+./scripts/check.sh             # every offline check (~5 s): run before each commit
 python3 -m unittest discover -s skills/<skill>/tests                        # one skill's tests
 ./scripts/build-skill.sh       # bundles
 python3 skills/genealogy-research/scripts/record_sources.py --check [ids]   # live source test
