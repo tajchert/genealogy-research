@@ -918,6 +918,11 @@ def _http_defaults():
     return vars(p.parse_args([]))
 
 
+def _cache_args(p):
+    """--cache DIR and --no-cache, the same as in search; for subcommands that use _http_args."""
+    pc.add_cache_args(p)
+
+
 def _http_args(p, timeout, retries):
     """The connection options of portal_common.add_common_args for the subcommands that are not a portal search."""
     p.set_defaults(**{**_http_defaults(), "timeout": timeout, "retries": retries})

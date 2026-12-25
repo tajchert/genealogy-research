@@ -325,6 +325,12 @@ class HelpersTest(unittest.TestCase):
         self.assertIn("--patient", e["next"])
         self.assertEqual(http.take_notes("slowlib"), [])                              # drained
 
+    def test_default_cache_is_outside_the_project(self):
+        ap = argparse.ArgumentParser()
+        pc.add_common_args(ap)
+        self.assertTrue(os.path.isabs(ap.parse_args([]).cache))
+        self.assertEqual(pc.make_http(ap.parse_args([])).cache_dir, pc.CACHE_DIR)
+
     def test_patient_flag(self):
         import argparse
         ap = argparse.ArgumentParser()

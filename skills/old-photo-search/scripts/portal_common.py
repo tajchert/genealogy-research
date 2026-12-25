@@ -76,6 +76,9 @@ ROBOTS_MODES = ("strict", "explicit", "ignore")
 ROBOTS_MODE = "explicit"
 
 USER_AGENT = "Mozilla/5.0 (compatible; genealogy-research-skill/1.0; polite research tool)"
+# answers and host locks live outside the user's project, shared by every run on this computer
+CACHE_ROOT = os.environ.get("GENEALOGY_CACHE_DIR") or os.path.join(os.path.expanduser("~"), ".cache", "genealogy-research")
+CACHE_DIR = os.path.join(CACHE_ROOT, "portals")
 PATIENT_TIMEOUT = 300   # --patient: seconds per request / grace for slow sub-portals
 PLAYWRIGHT_HINT = "pip install playwright && python -m playwright install chromium"
 
@@ -912,6 +915,13 @@ OFFLINE_HELP = ("for developers: replay saved answers, no network. Needs the tes
                 "tests/fixtures), which an installed skill does not have")
 
 
+def add_cache_args(ap):
+    ap.add_argument("--cache", metavar="DIR", default=CACHE_DIR,
+                    help="folder of saved answers, kept 7 days: don't delete it between calls (default "
+                         "~/.cache/genealogy-research/portals)")
+    ap.add_argument("--no-cache", action="store_true", help="ask again, save nothing")
+
+
 def add_common_args(ap):
     """CLI options shared by photo_search.py and newspaper_search.py."""
     ap.add_argument("--years", help="date range, e.g. 1900-1939")
@@ -928,8 +938,7 @@ def add_common_args(ap):
                          "(default: stop where our/Claude's agents are named or the whole site is closed), "
                          "ignore (user's responsibility; bot walls still stop)")
     ap.add_argument("--record", metavar="DIR", help="save live responses as test fixtures under DIR/<portal>/")
-    ap.add_argument("--cache", default=".portal_cache", help="response cache dir (default .portal_cache)")
-    ap.add_argument("--no-cache", action="store_true")
+    add_cache_args(ap)
     ap.add_argument("--min-interval", type=float, default=1.0, help="seconds between requests per host")
     ap.add_argument("--timeout", type=int, default=90, help="seconds per request (default 90)")
     ap.add_argument("--retries", type=int, default=3, help="retries on timeout/5xx/429 (default 3)")
