@@ -22,12 +22,6 @@ EXCEPTIONS = {
     "szukajwarchiwach.gov.pl": "plain scripts get an Incapsula page (libraries.json); a headless browser is let in (nac)",
     "tidningar.kb.se": "se_kb asks the open API data.kb.se for papers before 1920; the site itself needs a browser",
 }
-# host: temporary, stream B corrects the record source; delete this dict after its merge
-TEMPORARY = {
-    "digi.kansalliskirjasto.fi": "nordics.json fi-digi says browser, but the open JSON search works from scripts",
-    "memoria.bn.gov.br": "latin-south.json br-hemeroteca says browser, but it asks for a CAPTCHA: by hand",
-    "www2.statsbiblioteket.dk": "nordics.json dk-mediestream says browser, but robots.txt closes it: by hand",
-}
 
 
 def host(url):
@@ -84,10 +78,9 @@ def conflicts():
 def main():
     argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
     found = conflicts()
-    known = {**EXCEPTIONS, **TEMPORARY}
     bad = 0
     for h, text in found.items():
-        if h not in known:
+        if h not in EXCEPTIONS:
             bad += 1
             print(f"{h}: {text}")
     for h in sorted(set(EXCEPTIONS) - set(found)):
@@ -96,8 +89,7 @@ def main():
     if bad:
         print("Correct the entry that is wrong, or explain the difference in EXCEPTIONS in scripts/check-stores.py")
     else:
-        print(f"stores agree ({len(set(found) & set(EXCEPTIONS))} explained exceptions, "
-              f"{len(set(found) & set(TEMPORARY))} temporary)")
+        print(f"stores agree ({len(set(found) & set(EXCEPTIONS))} explained exceptions)")
     return 1 if bad else 0
 
 
