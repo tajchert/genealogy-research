@@ -5,8 +5,9 @@ One open Solr JSON endpoint, https://fbc.pionier.net.pl/index/select (checked De
 it stands in a title or description. Use it to learn which libraries and titles cover a place, then search the OCR in
 the host library (extra["library_url"], extra["edition_id"]) or in Polona / CRISPA.
 The FBC web pages (and /index/schema) show a "High Load - Verifying Browser" proof-of-work browser check; the Solr
-endpoint answers without one. The check is never solved here: such a page raises WallError. /robots.txt shows the check
-to a browser-like User-Agent and is served to the bare tool name the scripts use for it (checked 25 Dec 2026).
+endpoint answers without one. The check is never solved here: such a page raises WallError. /robots.txt is served on some requests and
+replaced by the check on others (both seen 25 Dec 2026); it closes /dlibra/ paths and downloads, not /index/. With
+--robots strict a request that gets the check means FBC is not queried in that run.
 
 Proved live Dec 2026 (numFound):
   default operator AND: Gazeta Świąteczna 30 343; OR 1 955 671; "Gazeta Świąteczna" 12 736; parentheses, NOT and - work;

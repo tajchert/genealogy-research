@@ -2059,7 +2059,7 @@
    "robots": "paths",
    "fbc_provider": null,
    "query_url": null,
-   "notes": "checked Dec 2026. Web UI is behind a proof-of-work browser check (never solve); the Solr endpoint is open but the index stopped updating 2025-05-06. No query URL opens without the check. robots.txt (25 Dec 2026) is served to the scripts' bare agent name and leaves /index/select open; a browser-like agent gets the check."
+   "notes": "checked Dec 2026. Web UI is behind a proof-of-work browser check (never solve); the Solr endpoint is open but the index stopped updating 2025-05-06. No query URL opens without the check. robots.txt (read 25 Dec 2026) leaves /index/select open, but some requests for it get the browser check instead."
   },
   {
    "id": "fides",

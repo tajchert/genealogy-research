@@ -13,7 +13,7 @@ All facts below were checked live in Dec 2026. Numbers are result counts from th
 
 ## FBC index (`fbc_index`)
 Reachable by script: `https://fbc.pionier.net.pl/index/select` (Solr, JSON), without a check. The web pages and
-`/index/schema` show a browser check; `/robots.txt` shows it to a browser-like User-Agent only (checked Dec 2026).
+`/index/schema` show a browser check; `/robots.txt` sometimes does too, so `--robots strict` may leave FBC out (checked Dec 2026).
 
 ```bash
 curl -G 'https://fbc.pionier.net.pl/index/select' --data-urlencode 'q="księga adresowa" AND (Siedlce OR Lublin)' \
