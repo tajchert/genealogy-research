@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Every offline check (about 5 s): skill files, shared copies, generated tables, script smoke test, catalogue, unit tests.
+# Every offline check (about 5 s): skill files, shared copies, generated tables, stores that contradict each other, script smoke test, catalogue, unit tests.
 # The parts don't depend on each other and run at the same time; a failing part prints its whole output.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -12,6 +12,7 @@ part skill-files python3 scripts/check-skills.py
 part shared-copies ./scripts/check-shared.sh
 part smoke smoke
 part tables python3 scripts/gen-tables.py --check
+part stores python3 scripts/check-stores.py
 part catalogue python3 skills/genealogy-research/scripts/record_sources.py --validate
 for d in skills/*/tests; do part "tests-$(basename "$(dirname "$d")")" python3 -m unittest discover -s "$d"; done
 
