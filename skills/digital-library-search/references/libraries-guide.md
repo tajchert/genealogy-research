@@ -3,7 +3,7 @@
 Contents: 1 How to choose, 2 Libraries by region, 3 Document types and how to find them, 4 Limits and walls,
 5 Moved addresses, 6 Closed or unreachable libraries, 7 Open APIs without an adapter.
 
-The tables come from `assets/libraries.json` (205 rows, checked Dec 2026). For the current state run
+The tables come from `assets/libraries.json` (212 rows, checked Dec 2026). For the current state run
 `library_search.py check`, for rows of little use for genealogy `library_search.py libraries`.
 
 ## 1. How to choose
@@ -90,6 +90,7 @@ ask. What scripts can do is read its descriptions in the union index:
 | Library (id) | Use | Access | Holds | Address |
 |---|---|---|---|---|
 | Zielonogórska Biblioteka Cyfrowa (`zielonogorska_bc`) | 2 | script; bot wall at times | Zielona Gora library; latest additions include many 17th-century German prints. | https://zbc.uz.zgora.pl |
+| Gorzowska Biblioteka Cyfrowa (`gorzow`) | 2 | script | Postcards (most of it), photos, posters, maps and Polish and German periodicals on Gorzów and its region (FBC: 4889 objects). | https://dlibra.wimbp.gorzow.pl/dlibra |
 
 ### małopolskie
 
@@ -112,13 +113,14 @@ ask. What scripts can do is read its descriptions in the union index:
 | Płocka Biblioteka Cyfrowa (`plocka_bc`) | 2 | script | Plock: Korespondent Plocki, 1872 governorate service list, parish church descriptions, Smolenski and Maciesza legacies, old prints. | http://www.tnp.org.pl/biblioteka |
 | Biblioteka Cyfrowa Politechniki Warszawskiej (`pw`) | 2 | script | Warsaw address guides of the 1860s-70s, address book of Polytechnic alumni, technical journals, strike bulletins. | https://bcpw.bg.pw.edu.pl |
 | Cyfrowe Archiwum Woli (`wolskie_regionalia`) | 2 | script | Social digital archive of Warsaw's Wola district, run by the Wola public library. | https://wolskieregionalia.bpwola.waw.pl/dlibra |
+| Biblioteka Cyfrowa Uniwersytetu w Siedlcach (`uws_siedlce`) | 2 | by hand | Siedlce university library (formerly UPH): old law gazettes, books, regimental histories, émigré and other periodicals. | https://bc.uws.edu.pl/ |
 
 ### opolskie
 
 | Library (id) | Use | Access | Holds | Address |
 |---|---|---|---|---|
 | Opolska Biblioteka Cyfrowa (`opolska_bc`) | 3 | script | Upper Silesia: Oppeln address books (1937), Gymnasium Oppeln annual reports, Gazeta Gornoszlaska 1876, postcards. | https://obc.opole.pl |
-| Zbiory Cyfrowe Centralnego Muzeum Jeńców Wojennych w Opolu w Łambinowicach-Opolu (`cmjw`) | 2 | by hand: TLS certificate error | Online collections of the Central Museum of Prisoners of War in Lambinowice and Opole, on prisoner-of-war camps. | http://cyfrowezbiory.cmjw.pl/ |
+| Zbiory Cyfrowe Centralnego Muzeum Jeńców Wojennych w Opolu w Łambinowicach-Opolu (`cmjw`) | 2 | by hand | Online collections of the Central Museum of Prisoners of War in Lambinowice and Opole, on prisoner-of-war camps. | http://cyfrowezbiory.cmjw.pl/ |
 | Kędzierzyńsko-Kozielska Biblioteka Cyfrowa (`kedzierzyn`) | 2 | by hand: robots.txt excludes AI agents | Kedzierzyn-Kozle local papers (Glos Kedzierzyna-Kozla, Gazeta Slawiecicka, Trybuna Kedzierzynskich Azotow, 7 DNI). | https://dlibra.mbpkk.pl |
 
 ### podkarpackie

@@ -1508,7 +1508,7 @@
    "url": "http://cyfrowezbiory.cmjw.pl/",
    "old_url": null,
    "platform": "other",
-   "status": "tls_error",
+   "status": "ok",
    "successor": null,
    "region": "opolskie",
    "content": [
@@ -3304,7 +3304,7 @@
    "robots": "none",
    "fbc_provider": "Muzeum Narodowe w Krakowie",
    "query_url": "https://zbiory.mnk.pl/pl/wyniki-wyszukiwania?phrase={q}",
-   "notes": "checked Dec 2026."
+   "notes": "checked Dec 2026. Showed a bot wall to scripts in one of the checks: open it in a browser then."
   },
   {
    "id": "mnki",
@@ -4589,7 +4589,7 @@
    "url": "http://bilp.uw.edu.pl/prasa/",
    "old_url": "http://www.bilp.uw.edu.pl/prasa/",
    "platform": "none",
-   "status": "tls_error",
+   "status": "ok",
    "successor": null,
    "region": "pl",
    "content": [
@@ -5442,7 +5442,7 @@
    "url": "https://sbc.org.pl/dlibra",
    "old_url": null,
    "platform": "dlibra7",
-   "status": "ok",
+   "status": "slow",
    "successor": null,
    "region": "śląskie",
    "content": [
@@ -5465,7 +5465,7 @@
    "robots": "none",
    "fbc_provider": "Śląska Biblioteka Cyfrowa",
    "query_url": "https://sbc.org.pl/dlibra/results?q={q}",
-   "notes": "checked Dec 2026. dLibra 7. Stopped answering for about an hour after 4 parallel requests, then answered normally in 1.3 s: ask it one request at a time."
+   "notes": "checked Dec 2026. dLibra 7. Answers in 1-2 s at times and is silent for long periods (first seen after 4 parallel requests): ask it one request at a time, and open the link by hand when it is skipped."
   },
   {
    "id": "sieradz",

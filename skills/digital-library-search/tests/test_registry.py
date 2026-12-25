@@ -42,5 +42,28 @@ class RegistryTest(unittest.TestCase):
         self.assertNotEqual(registry.load()[0]["name"], "changed")
 
 
+class ShippedRegistryTest(unittest.TestCase):
+    """assets/libraries.json itself, and the guide written from it."""
+
+    def test_rows(self):
+        rows = registry.load()
+        by_id = {r["id"]: r for r in rows}
+        self.assertEqual(len(by_id), len(rows))
+        self.assertEqual({n for r in rows for n in r["list_no"]}, set(range(209)))   # every entry of the source list
+        for r in rows:
+            with self.subTest(r["id"]):
+                self.assertIn(r["status"], registry.USABLE + ("wall", "login", "robots_closed", "tls_error", "merged", "dead"))
+                self.assertTrue(r["url"] or r["status"] in ("dead", "merged"))
+                self.assertTrue(r["successor"] in by_id if r["status"] == "merged" else True)
+
+    def test_guide_in_step(self):
+        with open(os.path.join(os.path.dirname(registry.PATH), "..", "references", "libraries-guide.md"),
+                  encoding="utf-8") as f:
+            guide = f.read()
+        rows = registry.load()
+        self.assertIn(f"({len(rows)} rows", guide)
+        self.assertEqual([r["id"] for r in rows if (r["genealogy"] or 0) >= 2 and f"`{r['id']}`" not in guide], [])
+
+
 if __name__ == "__main__":
     unittest.main()

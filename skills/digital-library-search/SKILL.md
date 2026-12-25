@@ -92,7 +92,7 @@ Mazowiecka and Polonijna: link plus `fbc_index`), sites with a bot wall, museum 
 | `search [QUERY] [--name "Given Surname"] [--place X] [--years A-B] [--region R] [--libraries ids] [--portals p,q] [--metadata-only] [--fetch-text N] [--per-library N] [--md out.md] [--findings findings.json]` | Many libraries at once; one numbered list with dates and links, name matches first, then what was not searched. |
 | `item <link>` or `item <library> <id>` | Title, date, files, citation. |
 | `text <link> [--find WORD] [--pages 2-4] [--out FILE]` | The scanned text with page numbers. For a closed library, its Internet Archive copy when there is one. |
-| `libraries [ids] [--region R] [--content newspapers] [--platform P] [--json]` | The registry of 205 libraries: holdings, status, address. |
+| `libraries [ids] [--region R] [--content newspapers] [--platform P] [--json]` | The registry of 212 libraries: holdings, status, address. |
 | `check [ids] [--all]` | Asks each library now (about half a minute) and shows where the registry is out of date. |
 
 `search`, `item` and `text` exit 0 if anything could be asked, 1 if nothing could.
