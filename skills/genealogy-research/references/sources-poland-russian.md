@@ -14,7 +14,7 @@ National sources: `sources-poland.md`. Reading the acts: `reading-polish.md` (to
 | **świętokrzyskie** (13sk) | Russian (Kielce, Radom) | Geneteka; szukajwarchiwach (AP Kielce, Radom); metryki.genbaza.pl has much Kielce material. |
 | East **wielkopolskie** (Kalisz, Konin, Słupca) | Russian | Geneteka 15wp; szukajwarchiwach. The Posen side: `sources-poland-prussian.md`. |
 | **kujawsko-pomorskie** south of the Vistula (Kujawy) | Russian | Geneteka 02kp; szukajwarchiwach (AP Bydgoszcz, Toruń). |
-| **śląskie**: Zagłębie, Częstochowa | Russian | Geneteka 12sl; Częstochowa archdiocese: FamilySearch collection + genealodzy.czestochowa.pl indexes (login). |
+| **śląskie**: Zagłębie, Częstochowa | Russian | Geneteka 12sl; Częstochowa archdiocese: FamilySearch collection + genealodzy.czestochowa.pl indexes (search answered without login, checked Dec 2026: `pl-czestochowa`). |
 
 ## Administrative units and record systems
 

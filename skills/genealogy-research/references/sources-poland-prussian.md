@@ -15,7 +15,7 @@ National sources: `sources-poland.md`. Archion, Standesamt I Berlin, Meyers, GOV
 | **zachodniopomorskie** (16zp) | Prussian (Pomerania) | Pommerscher Greif e.V. source search (German society, index of where Pomeranian records survive); Archion; Koszalin-Kołobrzeg diocesan archive (holds some Protestant books too). |
 | **lubuskie** (04ls) | Prussian / Brandenburg / Silesia | Zielona Góra diocesan archive (publishes a list of its metrykalia, incl. Protestant and some Standesamt books from former German parishes); Archion; szukajwarchiwach (AP Zielona Góra, Gorzów). |
 | **dolnośląskie** (01ds), **opolskie** (08op) | Prussian Silesia (Habsburg before 1742) | szukajwarchiwach (AP Wrocław, Opole); Wrocław archdiocesan archive; Archion (Silesia Lutheran books at EZA Berlin); FamilySearch. |
-| **śląskie** (12sl) | Prussian Upper Silesia / Austrian Cieszyn Silesia / Russian (Zagłębie, Częstochowa) | Geneteka; szukajwarchiwach (AP Katowice); Czech Opava archive for Cieszyn Silesia neighbours; Częstochowa archdiocese — FamilySearch collection + genealodzy.czestochowa.pl indexes (login). |
+| **śląskie** (12sl) | Prussian Upper Silesia / Austrian Cieszyn Silesia / Russian (Zagłębie, Częstochowa) | Geneteka; szukajwarchiwach (AP Katowice); Czech Opava archive for Cieszyn Silesia neighbours; Częstochowa archdiocese — FamilySearch collection + genealodzy.czestochowa.pl indexes (no login needed to search, checked Dec 2026). |
 
 ## Where the books are
 

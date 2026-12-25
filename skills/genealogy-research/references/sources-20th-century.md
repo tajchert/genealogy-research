@@ -64,7 +64,7 @@ Often the only open source for deaths under 80 years; rate as derivative (Probab
 and in locators contain errors.
 
 - **grobonet.com** — national search plus local subdomains, e.g. `siedlce.grobonet.com/wyszukiwarka/wyniki?name=`;
-  whole family graves with exact dates. Browser only; CAPTCHA after bursts.
+  whole family graves with exact dates. Query: `record_sources.py --show pl-grobonet` (checked Dec 2026); CAPTCHA after bursts, then hand over to the user.
 - Municipal and parish grave locators (many cities run their own), Find a Grave, BillionGraves.
 - War graves and victims: national war-graves registers, IPN databases (Katyń list, veterans' graves).
 - Surname distribution (nazwiska-polskie.pl) as a weak origin heuristic.
@@ -75,7 +75,7 @@ and in locators contain errors.
 ## 6. War, repression and military
 
 - Indeks Represjonowanych (`indeksrepresjonowanych.pl`), straty.pl, zbrodniawolynska.pl, Arolsen,
-  Pamyat Naroda / OBD Memorial — see `sources-east.md`, and `search-other-sites.md` for browser recipes.
+  Pamyat Naroda / OBD Memorial — see `sources-east.md`, and `search-other-sites.md` for how to query them.
 - IPN: a request about a deceased relative's files needs a handwritten signature (send by post). Only
   "osoba najbliższa" qualifies; others add IPN's declaration form for that case. The IPN inventory often
   returns unrelated families with the same German-origin surname — a surname match alone is not kinship.

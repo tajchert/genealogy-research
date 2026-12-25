@@ -104,7 +104,7 @@ Skill folder: `S=$(dirname "$(find / -path '*/genealogy-research/SKILL.md' 2>/de
 - `gedcom_patch.py`: correct the user's tree in place, with a change list; validate a GEDCOM.
 - `geneteka_url.py`: numbered Geneteka links for the user.
 - `parse_geneteka_pdf.py`: the user's Geneteka PDFs → rows, reconciled with the links.
-- `record_sources.py`: catalogue of tested record sources; builds and runs queries.
+- `record_sources.py`: tested record sources, Poland included (`--find TEXT`); builds and runs queries.
 - `record_access.py`: archival or still at the registry, and who may order a copy.
 - `gedcom_photos.py`: photos attached in a GEDCOM export.
 - `findings_to_gedcom.py`: findings-only GEDCOM; `--check` validates the JSON.

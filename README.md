@@ -133,7 +133,7 @@ skills/genealogy-research/
 │   ├── sources-habsburg.md            # Czech lands, Austria, Slovakia, Hungary
 │   ├── sources-france.md              # France, incl. Polish emigrants
 │   ├── sources-benelux.md             # Belgium, Netherlands, Luxembourg, Monaco
-│   ├── sources-catalogue.md           # sources outside Poland: how to query them, which guide to open
+│   ├── sources-catalogue.md           # tested sources: how to query them, which guide to open
 │   ├── sources-<region>.md            # the other regional guides, from the Nordics to Oceania
 │   ├── search-recipes.md              # Polish core sites, Geneteka hand-off, name variants
 │   ├── search-other-sites.md          # 20th-century databases, MyHeritage photos, APIs
@@ -182,7 +182,7 @@ skills/digital-library-search/
 | `findings_to_xlsx.py` | Builds the findings workbook (People, Records, Research log, To-do, Assumptions) |
 | `geneteka_url.py` | Generates numbered Geneteka search links for you to open |
 | `parse_geneteka_pdf.py` | Parses your Geneteka print-to-PDFs back into rows |
-| `record_sources.py` | Finds and queries record sources outside Poland (births, marriages, deaths, cemeteries, migration, war and persecution), most without an account; `--check` re-tests them live |
+| `record_sources.py` | Finds and queries record sources in Poland and abroad (births, marriages, deaths, cemeteries, migration, war and persecution), most without an account; `--check` re-tests them live |
 | `record_access.py` | Says whether a record is archival or still at the civil registry, and who may order it |
 | `gedcom_photos.py` | Lists photos attached in a GEDCOM export, with the people on them |
 

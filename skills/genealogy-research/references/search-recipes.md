@@ -4,8 +4,8 @@ Contents: tool routing · Geneteka (hand-off, paced browser, decoys) · szukajwa
 regional indexes · automation modes, bot checks and politeness · name variants · logging.
 
 Status from real sessions, December 2026. If a recipe fails twice, stop, note it, and hand the step to the user with a link.
-Other sites (20th-century databases, Arolsen, IPN, GOV, MyHeritage, APIs): `search-other-sites.md`. Outside Poland:
-`sources-catalogue.md` first (tested sources that `record_sources.py` queries).
+Other sites (20th-century databases, Arolsen, IPN, GOV, MyHeritage, APIs): `search-other-sites.md`. Tested sources,
+Poland included: `sources-catalogue.md` (start there for other countries).
 
 ## Tool routing
 

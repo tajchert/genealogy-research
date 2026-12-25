@@ -33,7 +33,7 @@ Search first: `ua-pra`, `ua-wikisource`, `ua-commons-files`, `ua-reabit`, `ru-op
   The TsDIAK site (`ua-cdiak`) returned 403; the e-archives and Archium did not connect from here. Do not promise the
   user a script can read them.
 - **TsDIAL** (Lviv) holds Greek Catholic and Roman Catholic consistory copies — its catalogue PDFs
-  (fond 618 op. 2 Roman Catholic, fond 201 Greek Catholic) are fetchable; DATO (Ternopil) Greek Catholic
+  (fond 618 op. 2 Roman Catholic, fond 201 Greek Catholic) are for the user or a browser (403 to a script, checked Dec 2026); DATO (Ternopil) Greek Catholic
   books are probably fond 487.
 - **Alex Krakovsky's uploads**: millions of archive scans since 2017 on Wikimedia projects (uk.wikisource
   "Архів:" pages / Commons). The MediaWiki API answers an honest User-Agent
@@ -136,7 +136,7 @@ Search first: `ru-openlist`, `ua-reabit`, `ru-obd`, `ru-pamyat-naroda`, `ru-cgam
   consistory copies (Mogilev Archdiocese — whole Russian Empire's Catholics outside Congress Poland).
 - **Moscow Catholic parishes** (SS Peter & Paul, St Louis): Central State Archive of Moscow (ЦГА Москвы)
   fond 609 (op. 2: registers, pre-marriage inquiry books, marriage documents); many files are full-text
-  searchable in Yandex Archive (browser), inventories mirrored on nashipredki.com. Polish officers,
+  searchable in Yandex Archive (browser), inventories mirrored on nashipredki.com (CAPTCHA, user only; checked Dec 2026). Polish officers,
   railwaymen and workers in Moscow married there — baptism margin notes often point here. Glavarkhiv
   Moscow's portal "Моя семья" has about 100 Moscow Catholic and Lutheran registers online; it may not open
   from Poland.
@@ -156,7 +156,7 @@ Arolsen; FamilySearch may hold some church books (not checked).
 
 ## 20th-century repression & war databases (Kresy and beyond)
 
-- **Indeks Represjonowanych** (IPN; indeksrepresjonowanych.pl (search needs JavaScript — browser or user)): Polish citizens repressed by Soviet
+- **Indeks Represjonowanych** (IPN; indeksrepresjonowanych.pl; query: `pl-indeks-represjonowanych` in the catalogue): Polish citizens repressed by Soviet
   authorities 1939–1956 — ~1.2M records in the working base, 300k+ verified biographies online. Key for
   families deported to Siberia/Kazakhstan in 1940–41.
 - Indeks Represjonowanych detail pages give archive codes; decode them for the user and for letters:

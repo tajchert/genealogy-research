@@ -18,6 +18,8 @@ Jewish records are kept by civil district.
 
 ## National sources (try these for every place)
 
+Scripted queries: `record_sources.py --list --country PL`, `--find TEXT`.
+
 | Source | What | Access and notes |
 |---|---|---|
 | **Szukaj w Archiwach**, szukajwarchiwach.gov.pl (National Digital Archive, NAC) | Scans + catalogue of ~30 State Archives, 70M+ scans: parish duplicates and civil (USC) books | Free, no login, no documented API. Search place + "akta stanu cywilnego" / "parafia". The old PRADZIAD catalogue appears through it. |
@@ -27,14 +29,13 @@ Jewish records are kept by civil district.
 | **FamilySearch**, familysearch.org | "Poland, Church Books, 1568–1990" + catalogue of microfilmed registers, some indexes | Free login; API closed to individuals. The catalogue by place ("Poland, <województwo>, <town>") finds films of books kept in diocesan archives and otherwise offline. Some images only at FamilySearch centres. |
 | **JRI-Poland**, jri-poland.org | Jewish vital-record index for all Poland | Free |
 | **Diocesan archives** | Older Catholic books not transferred to the state, especially pre-1808 and outside the Russian partition | Mostly reading room or letter; some publish inventories, a few publish scans |
-| **Population registers** (księgi ludności stałej / niestałej, księgi meldunkowe; skorowidze = name indexes) | Households: relationships, birth dates and places, parents, moves; 20–30 years of a town or gmina | State Archives (town and gmina fonds), some on szukajwarchiwach; search "księga ludności" or "meldunk". The bridge when vital records are missing or a relationship is unclear (one register ruled out "brothers"). |
+| **Population registers** (księgi ludności stałej / niestałej, księgi meldunkowe; skorowidze = name indexes) | Households: relationships, birth dates and places, parents, moves; 20–30 years of a town or gmina | State Archives (town and gmina fonds), some on szukajwarchiwach; search "księga ludności" or "meldunk". The bridge when vital records are missing or a relationship is unclear. |
 
 **Route each record to the site that holds it** (availability notes in the partition file, the Geneteka row's scan link,
 the metryki collection list) before searching or assigning it.
 
 ## Where books physically are
 
-- Partition rules are in the partition files.
 - **Interwar gap**: books of 1925–1945 are the least online almost everywhere (often not transferred or scanned).
   Check *alegaty* units, sometimes online when the act books are not; otherwise plan a kwerenda early.
 - **Pre-1808 everywhere**: almost always church copies only → diocesan archives; FamilySearch films are the main

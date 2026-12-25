@@ -35,7 +35,7 @@ claude plugin validate .       # manifest
 - Every site status note says when it was checked (e.g. "checked Dec 2026") and how it is reachable
   (WebFetch / browser / user only).
 - Respect site terms: no scraping behind bot walls; hand the user one-click links instead.
-- Record sources outside Poland: `skills/genealogy-research/assets/sources/<region>.json` plus a guide
+- Record sources (Poland and abroad): `skills/genealogy-research/assets/sources/<region>.json` plus a guide
   `references/sources-<region>.md`; fields and rules in `references/sources-catalogue.md`. `verified` needs `--check` ok.
 - Portal adapters live in `skills/<skill>/scripts/portals/<id>.py` (auto-discovered); `portal_common.py` and shared
   adapters must stay byte-identical across the three side skills that have them. Never bypass bot walls.

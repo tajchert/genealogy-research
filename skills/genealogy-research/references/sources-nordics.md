@@ -85,7 +85,7 @@ Order: `fi-hiski` (robots closed, user only), `fi-sshy` and `fi-astia` (scans, u
 Fast queries:
 - `fi-warsampo`: labels are "Surname, Given", so `STRSTARTS(STR(?l),"Virtanen,")` is exact-surname search.
 - Older rural names are patronymics or farm names: search parish plus given name, not only surname.
-- `fi-digi`: 1821 onwards seen; use the browser.
+- `fi-digi`: 1821 onwards seen; it has an open JSON search (checked Dec 2026; `record_sources.py --show fi-digi`).
 
 ## Iceland
 
@@ -111,7 +111,7 @@ store or repeat them, and report deceased people only.
 ## Added in the second pass (Checked December 2026)
 - Poles who worked in Denmark: `dk-immibas` first (beet workers, residence books; origin country, birth date, farm).
 - Emigration through Copenhagen 1868-1920: `dk-emigrant-protocols` (birthplace and last residence filters).
-- Danish newspapers: `dk-mediestream` (browser). Stockholm graves: `se-hittagraven-stockholm` (browser).
+- Danish newspapers: `dk-mediestream` (user only: robots.txt closes it to scripts, checked Dec 2026). Stockholm graves: `se-hittagraven-stockholm` (browser).
 - Still down from the test machine: Link-Lives, DanishFamilySearch, sa.dk, Astia, DDSS, Rotemansarkivet.
 - Copenhagen City Archives pages are behind a bot check; their open API gives no name search that we found.
 
