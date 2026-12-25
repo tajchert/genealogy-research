@@ -1,4 +1,4 @@
-"""Polona (Biblioteka Narodowa) — reference adapter, shared by both skills (keep copies identical).
+"""Polona (Biblioteka Narodowa) — reference adapter, shared by the side skills (keep copies identical).
 
 photo mode:     metadata search (POST /api/search-service/search/simple) limited to postcards,
                 photographs and graphics that are online (copyright=false).
@@ -6,6 +6,10 @@ newspaper mode: full-text (OCR) search inside periodicals
                 (POST /api/search-service/fulltext/polona/fulltext/{page}/{size}); one hit = one page,
                 with OCR context; fetch_text() returns the page's OCR text
                 (GET /api/search-service/fulltext/polona/fulltext/content/single/{objectId}/{contentId}).
+library mode:   the same full-text search over books ("Książki"), periodicals, leaflets, articles and manuscripts,
+                or only the categories of `types` (shared vocabulary: book, periodical, newspaper, article,
+                manuscript, map, photo, archive, other). Checked Dec 2026: "Kowalski" 35 994 pages in books,
+                297 997 in periodicals. extra["type"] is the vocabulary word, extra["category"] Polona's own.
 Found by logging the SPA's XHR and its API client (checked Dec 2026). Full-text query syntax: words are
 ANDed (searchOperator), "quoted phrases" and trailing wildcards (Kowalsk*) work, no OR operator;
 matching is stemmed (Kowalskiego also finds Kowalski/Kowalska).
@@ -26,7 +30,7 @@ from portal_common import Hit, clean_html, common_stem, date_bounds, fold
 
 API = "https://polona.pl/api/search-service"
 PORTAL = {
-    "id": "polona", "name": "Polona (Biblioteka Narodowa)", "kinds": ["photo", "newspaper"],
+    "id": "polona", "name": "Polona (Biblioteka Narodowa)", "kinds": ["photo", "newspaper", "library"],
     "regions": ["pl"], "needs": "api", "key_env": None,
     "status": "checked Dec 2026: open JSON API (metadata + full-text OCR search, page text), ~1 s per call",
     "manual_url": "https://polona.pl/objects?searchLike={q}&copyright=false",
@@ -36,6 +40,14 @@ PORTAL = {
 }
 PHOTO_CATEGORIES = ["Pocztówki", "Fotografia", "Grafika i Rysunek"]
 NEWS_CATEGORIES = ["Czasopisma", "Prasa"]
+LIBRARY_CATEGORIES = ["Książki", "Czasopisma", "Prasa", "Druki ulotne", "Artykuły", "Rękopisy"]
+TYPE_CATEGORIES = {"book": ["Książki"], "newspaper": NEWS_CATEGORIES, "periodical": NEWS_CATEGORIES,
+                   "article": ["Artykuły"], "manuscript": ["Rękopisy"], "map": ["Mapy i Atlasy"],
+                   "photo": ["Fotografia", "Pocztówki", "Grafika i Rysunek"], "archive": ["Druki ulotne"],
+                   "other": ["Druki ulotne"]}
+CATEGORY_TYPE = {"Książki": "book", "Czasopisma": "periodical", "Prasa": "newspaper", "Artykuły": "article",
+                 "Rękopisy": "manuscript", "Mapy i Atlasy": "map", "Fotografia": "photo", "Pocztówki": "photo",
+                 "Grafika i Rysunek": "photo", "Druki ulotne": "other"}
 
 
 def _filters(categories, years):
@@ -53,8 +65,18 @@ LANGS = {"pl": "polski", "de": "niemiecki", "en": "angielski", "fr": "francuski"
          "sv": "szwedzki", "nl": "niderlandzki", "pt": "portugalski", "hu": "węgierski"}
 
 
-def compile_query(q, mode="newspaper"):
-    """Query -> full-text search request (newspaper mode): words ANDed, "phrases", -exclusions, Kowalsk*
+def _categories(mode, types=None):
+    """Polona categories of a full-text search: the types asked for, else what the mode covers."""
+    types = [t.strip() for t in types.split(",")] if isinstance(types, str) else list(types or [])
+    unknown = [t for t in types if t and t not in TYPE_CATEGORIES]
+    if unknown:
+        raise ValueError(f"unknown type(s): {', '.join(unknown)}; use {', '.join(TYPE_CATEGORIES)}")
+    cats = list(dict.fromkeys(c for t in types if t for c in TYPE_CATEGORIES[t]))
+    return cats or (LIBRARY_CATEGORIES if mode == "library" else NEWS_CATEGORIES)
+
+
+def compile_query(q, mode="newspaper", types=None):
+    """Query -> full-text search request (newspaper and library mode): words ANDed, "phrases", -exclusions, Kowalsk*
     wildcards; one any-group alone -> searchOperator OR; any-group next to other terms -> shared-stem
     wildcard (Wrób*) and post-filtered; near -> words ANDed and post-filtered; titles / place of
     publication -> fieldQueries; dates (day precision), language -> filters; sort RELEVANCE/OLDEST/NEWEST."""
@@ -80,7 +102,8 @@ def compile_query(q, mode="newspaper"):
         words.append(q.place)
     parts = [f'"{p}"' for p in q.phrases] + [f'"{w}"' if " " in w else w for w in words]
     text = q.raw or " ".join(list(dict.fromkeys(parts)) + [f"-{x}" for x in q.exclude])
-    kf = {"copyright": ["false"], "category": NEWS_CATEGORIES}
+    cats = _categories(mode, types)
+    kf = {"copyright": ["false"], "category": cats}
     if q.language:
         lang = LANGS.get(q.language.lower(), q.language if q.language in LANGS.values() else "")
         if lang:
@@ -100,7 +123,7 @@ def compile_query(q, mode="newspaper"):
     sort = SORTS.get(q.sort, "RELEVANCE")
     url = [("searchTab", "fulltext"), ("fulltextQuery", text), ("fulltextMode", op), ("copyright", "false"),
            ("sort", sort)] + [("dates.startRange", lo)] * bool(lo) + [("dates.endRange", hi)] * bool(hi)
-    url += [("language", v) for v in kf.get("language", [])] + [("category", c) for c in NEWS_CATEGORIES]
+    url += [("language", v) for v in kf.get("language", [])] + [("category", c) for c in cats]
     return {"query": text, "params": {"query": text, "sort": sort}, "body": body,
             "unsupported": sorted(uns), "url": "https://polona.pl/objects?" + urllib.parse.urlencode(url)}
 
@@ -130,15 +153,16 @@ def _common(hit, query):
     }
 
 
-def search(http, query, *, years=None, place=None, limit=20, mode="photo", q=None):
+def search(http, query, *, years=None, place=None, limit=20, mode="photo", q=None, types=None):
+    """mode "photo" (metadata), "newspaper" or "library" (full text); types (shared vocabulary) means full text."""
     size = max(1, min(limit, 100))
-    if mode == "newspaper":
+    if mode in ("newspaper", "library") or types:
         if q is not None:       # advanced Query: send exactly what compile_query says
-            c = compile_query(q)
+            c = compile_query(q, mode=mode, types=types)
             body, params = c["body"], c["params"]
         else:
             text = f"{query} {place}" if place and place.lower() not in query.lower() else query
-            body = {"searchOperator": "AND", "filters": _filters(NEWS_CATEGORIES, years)}
+            body = {"searchOperator": "AND", "filters": _filters(_categories(mode, types), years)}
             params = {"query": text, "sort": "RELEVANCE"}
         q = params["query"]
         data = http.post_json(f"{API}/fulltext/polona/fulltext/0/{size}", body, params=params)
@@ -146,12 +170,19 @@ def search(http, query, *, years=None, place=None, limit=20, mode="photo", q=Non
         for h in data.get("hits", [])[:limit]:
             c = _common(h, q)
             pn = int(h.get("pageNumber") or 0)
+            kind, more = "newspaper-page", {}
+            if mode != "newspaper" or types:       # several categories: say what each hit is
+                cat = ((h.get("attributes", {}).get("documentTypes") or {}).get("stringArrValues") or [""])[0]
+                dt = CATEGORY_TYPE.get(cat, "other")
+                kind = {"newspaper": "newspaper-page", "periodical": "newspaper-page", "article": "article",
+                        "photo": "photo"}.get(dt, "other")
+                more = {"type": dt, "category": cat}
             hits.append(Hit(
-                url=f"https://polona.pl/item-view/{h['objectId']}?page={pn}", kind="newspaper-page",
+                url=f"https://polona.pl/item-view/{h['objectId']}?page={pn}", kind=kind,
                 snippet=" … ".join(clean_html(x) for x in (h.get("highlights") or [])[:3]),
                 page=f"scan {pn + 1}",
                 extra={"objectId": h["objectId"], "contentId": h.get("contentId"), "pageIndex": pn,
-                       "total": data.get("totalElements")}, **c))
+                       "total": data.get("totalElements"), **more}, **c))
         return hits
     data = http.post_json(f"{API}/search/simple", _filters(PHOTO_CATEGORIES, years),
                           params={"query": query, "page": 0, "pageSize": size, "sort": "RELEVANCE"})
@@ -170,7 +201,7 @@ def search(http, query, *, years=None, place=None, limit=20, mode="photo", q=Non
 
 
 def fetch_text(http, hit):
-    """OCR text of the hit page (newspaper mode hits only)."""
+    """OCR text of the hit page (full-text hits only: newspaper and library mode)."""
     oid, cid = hit.extra.get("objectId"), hit.extra.get("contentId")
     if not (oid and cid):
         return ""
