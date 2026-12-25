@@ -39,6 +39,10 @@ DLIBRA = [  # regional digital libraries on dLibra: host, label (checked Dec 202
 ]
 
 
+ROBOTS_CLOSED = {"mbc.cyfrowemazowsze.pl"}
+ROBOTS = "robots.txt closes it to scripts and agents (checked Dec 2026)"
+
+
 def q(s):
     return urllib.parse.quote_plus(s)
 
@@ -62,7 +66,8 @@ def build_rows(names, extra, years, studio):
         add("PL", f"Polona postcards: {base}", f"https://polona.pl/search/?query={q('pocztówka ' + base)}&filters=public:1", "browser")
         add("PL", f"FBC (all Polish digital libraries): {withx}", f"https://fbc.pionier.net.pl/search#/results?q={q(withx)}", "browser", "federated, finds regional DL photos; JS")
         for host, lab in DLIBRA:
-            add("PL", f"{lab}: {withx}", f"https://{host}/dlibra/results?q={q(withx)}&action=SimpleSearchAction&type=-6&p=0", "browser")
+            add("PL", f"{lab}: {withx}", f"https://{host}/dlibra/results?q={q(withx)}&action=SimpleSearchAction&type=-6&p=0",
+                *(("user", ROBOTS) if host in ROBOTS_CLOSED else ("browser",)))
         add("PL", f"fotopolska.eu place page: {n}", "https://fotopolska.eu/" + urllib.parse.quote(n.replace(" ", "_")), "open", "place pages exist only for the modern Polish name")
         add("PL", f"polska-org.pl via Google: {n}", f"https://www.google.com/search?q={q('site:polska-org.pl ' + n)}", "user", "polska-org.pl blocks bots (403); user's browser only")
         add("PL", f"NAC photo archive via Google: {n}", f"https://www.google.com/search?q={q('site:audiovis.nac.gov.pl ' + n)}", "user", "audiovis.nac.gov.pl and szukajwarchiwach sit behind an Incapsula check for scripts")
@@ -70,13 +75,13 @@ def build_rows(names, extra, years, studio):
         add("EU", f"Europeana images: {withx}", f"https://www.europeana.eu/en/search?query={q(withx)}&qf=TYPE%3AIMAGE" + (f"&qf=YEAR%3A{y0}" if y0 and y0 == y1 else ""), "browser", "aggregates NAC, Polona, DDB, Gallica ...; rights filter in the side bar")
         add("EU", f"Wikimedia Commons files: {withx}", f"https://commons.wikimedia.org/w/index.php?search={q(withx)}&ns6=1&ns14=1", "browser", "licence and source on each file page")
         add("EU", f"Commons category: {n}", "https://commons.wikimedia.org/wiki/Category:" + urllib.parse.quote(n.replace(" ", "_")), "open", "category name may differ (e.g. Category:Siedlce)")
-        add("DE/AT", f"Deutsche Fotothek: {n}", f"https://www.deutschefotothek.de/cms/suche.xml?q={q(n)}", "browser", "Saxony-centred, also Silesia/Prussian views")
+        add("DE/AT", f"Deutsche Fotothek: {n}", f"https://www.deutschefotothek.de/cms/suche.xml?q={q(n)}", "user", f"Saxony-centred, also Silesia/Prussian views; {ROBOTS}")
         add("DE/AT", f"Deutsche Digitale Bibliothek (media): {withx}", f"https://www.deutsche-digitale-bibliothek.de/searchresults/media?query={q(withx)}&isThumbnailFiltered=true", "browser")
         add("DE/AT", f"Wien Museum Online Collection: {n}", f"https://sammlung.wienmuseum.at/suche/?q={q(n)}", "browser", "Vienna and Habsburg views")
         add("CZ/LT", f"Czech Digital Library (Kramerius): {n}", f"https://www.digitalniknihovna.cz/search?q={q(n)}", "browser")
         add("CZ/LT", f"Lithuanian epaveldas: {n}", f"https://www.epaveldas.lt/search?q={q(n)}", "browser", "use the Lithuanian name form")
         # --- Jewish / Holocaust
-        add("JW", f"USHMM collections: {n}", f"https://collections.ushmm.org/search/?q={q(n)}", "browser", "photo archive incl. pre-war community photos")
+        add("JW", f"USHMM collections: {n}", f"https://collections.ushmm.org/search/?q={q(n)}", "user", f"photo archive incl. pre-war community photos; {ROBOTS}")
         add("JW", f"Yad Vashem photo archive (home): {n}", "https://collections.yadvashem.org/en/photos", "browser", "enter the place in the search box; no stable query URL")
         # --- US
         add("US", f"NYPL Digital Collections: {n}", f"https://digitalcollections.nypl.org/search/index?keywords={q(n)}", "browser", "Incapsula check for scripts")

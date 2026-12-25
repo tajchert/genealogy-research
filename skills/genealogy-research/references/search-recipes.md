@@ -24,7 +24,7 @@ compressed PDF the fetch tool can't read: download it, run `pdftotext`, note the
 | FamilySearch catalogue page by ID | ✓ sometimes | ✓ | | Catalogue *search* fails via WebFetch; werelate.org mirrors catalogue entries (film numbers without login) |
 | FamilySearch images / records | ✗ (robots) | ✓ after login | login | Padlocked films = FamilySearch centre only |
 | BBC dLibra (Bialska Biblioteka Cyfrowa) | single PDFs ✓, search ✗ | ✓ | | Parish originals for Biała |
-| Polona, MBC, PBC, Lubelska BC and other digital libraries | ✗ | ✓ | | Search and page text by script: `digital-library-search` skill |
+| Polona, PBC, Lubelska BC and other digital libraries | ✗ | ✓ | | Search and page text by script: `digital-library-search` skill, which knows the closed ones (Mazowiecka BC: user only) |
 | Lubgens, SGGEE | ✗ | ✓ | | |
 
 ## Geneteka
@@ -122,8 +122,8 @@ indexed as a birth) — verify on the scan.
 
 ## Regional indexes
 
-BaSIA (basia.famula.pl, links to scans), Poznan Project (marriages 1800–1899), PTG Gdańsk, Lubgens,
-Geneo (JZI), Galicia Genealogy: each has its own form — browser, or give the user the link.
+BaSIA (basia.famula.pl, links to scans; robots.txt closes its search, so give the user the link), Poznan Project (marriages 1800–1899), PTG Gdańsk, Lubgens,
+Geneo (JZI), Galicia Genealogy: the others each have their own form: browser, or give the user the link.
 
 ## Automation modes, bot checks and politeness
 

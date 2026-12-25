@@ -25,7 +25,8 @@ built-in browser; **user** = bot wall, login or human-paced use. Re-test once pe
 | NYPL Digital Collections | ✗ Incapsula | ✓ | | |
 | Library of Congress (`loc.gov`) | ✗ 403 | ✓ | | even `fo=json` is blocked for curl |
 | Gallica, IWM, Mapire, TinEye, Virtual Shtetl, DPLA, Europeana pro site | ✗ 403 | ✓ / user | | |
-| USHMM, Yad Vashem, Czech, Lithuanian portals, Trove, NARA | 200 shell | ✓ | | JS apps; Trove API needs a key the user registers |
+| USHMM, Deutsche Fotothek, Mazowiecka BC | ✗ robots.txt closed | only in `ignore` mode | ✓ link | checked Dec 2026 |
+| Yad Vashem, Czech, Lithuanian portals, Trove, NARA | 200 shell | ✓ | | JS apps; Trove API needs a key the user registers |
 | Google Images/Lens, Bing, Yandex, TinEye | ✗ | user | ✓ | reverse image: §5 |
 
 Always check the **body**, not the status: a `200` of ~850 bytes with `Incapsula` in it is a wall.

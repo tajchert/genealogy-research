@@ -17,14 +17,14 @@ Give Claude a few names, a GEDCOM export from MyHeritage or Ancestry, or a photo
 Most AI genealogy help comes down to "try FamilySearch and Ancestry". This skill came out of long real research sessions and encodes what actually works for this region:
 
 - **Built for the hard part of Eastern European research.** The same village may have been in three countries, two dioceses and four languages within 150 years. The skill places each person in the right partition, parish, rite and archive before searching, and it knows the region's sources: Geneteka, Szukaj w Archiwach, metryki.genealodzy.pl, FamilySearch, Archion, Matricula, Czech, Lithuanian and Ukrainian portals, Arolsen, French *état civil* and more.
-- **Proof, not name matches.** Every fact gets a confidence label (Proven, Almost certain, Probable, Lead, Disproven) and a full citation: archive, fonds, unit, act number, scan link and who read it. An uncertain reading stays a hypothesis.
+- **Proof, not name matches.** Every fact gets a confidence label (Proven, Almost certain, Probable, Lead, User tree, Disproven) and a full citation: archive, fonds, unit, act number, scan link and who read it. An uncertain reading stays a hypothesis.
 - **It reads the scans.** It covers handwritten Latin, Polish, Russian (with Julian/Gregorian dates) and German records, with vocabulary lists, name equivalents (Adalbertus = Войцех = Wojciech) and rules for ambiguous place names.
 - **It never loses work between sessions.** Everything goes into one `findings.json`, including searches that found nothing. Next time you attach the research bundle and Claude picks up where it stopped.
 - **You get files you can use.** It corrects your own GEDCOM in place (same IDs, old values kept as notes, plus a change log) and also produces an Excel workbook, letters to archives and, if you want, a tree page, poster or family book.
 - **It respects the sites.** It never scripts Geneteka, which serves decoy rows to bots and throttles your IP. By default you get one-click links to run yourself, and Claude parses the PDFs you send back; with the `ignore` approach Claude may also search it slowly in your own browser, one tab at a time.
 - **Privacy is built in.** It researches deceased people only, and living relatives are reduced or left out of anything you share.
 
-**Coverage:** today's Poland (all three partitions, Upper Silesia, post-1945 resettlement), the former Kresy, Galicia, Ukraine, Belarus, Lithuania, Latvia, Estonia, Czech lands, Austria, Germany (including the former German East), and Polish emigrants to France, Belgium and Germany.
+**Coverage:** today's Poland (all three partitions, Upper Silesia, post-1945 resettlement), the former Kresy, Galicia, Ukraine, Belarus, Lithuania, Latvia, Estonia, Czech lands, Austria, Germany (including the former German East), and emigrants to Western Europe, the Nordics, the UK, the Americas, Australia and beyond.
 
 ## Side skills: old photos, newspapers and digital libraries
 
@@ -158,7 +158,7 @@ skills/genealogy-research/
 skills/old-photo-search/
 ├── SKILL.md
 ├── references/              # sources by region, search recipes, dating & identifying, handling & rights
-└── scripts/                 # photo_search_links.py, photo_catalog.py
+└── scripts/                 # photo_search.py, photo_search_links.py, photo_catalog.py, portals/
 
 skills/newspaper-archive-search/
 ├── SKILL.md

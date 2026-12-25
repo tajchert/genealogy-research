@@ -19,7 +19,7 @@ for maps), no archive or genealogy site did.
 | Indeks Represjonowanych | catalogue | ✓ | | `record_sources.py --show pl-indeks-represjonowanych` |
 | straty.pl | catalogue | ✓ | | `record_sources.py --show pl-straty`; POST form |
 | Arolsen | finding-aid pages `/en/archive/<sig>` ✓ | ✓ name index | accept terms for documents | |
-| OBD Memorial / Pamyat Naroda | ✗ | ✓ (may hang) | | |
+| OBD Memorial / Pamyat Naroda | ✗ | ✗ security page | ✓ link | `sources-east.md` |
 | grobonet (grave finders) | catalogue | ✓ | CAPTCHA after bursts | `record_sources.py --show pl-grobonet`; towns also at e.g. `siedlce.grobonet.com/wyszukiwarka/wyniki?name=` |
 | BillionGraves / Find a Grave | ✗ (robots names Claude-User) | only in `ignore` mode | ✓ link | |
 | bazhum.muzhp.pl, repozytorium.uwb.edu.pl | ✓ PDFs | | | Local history articles |
@@ -41,7 +41,8 @@ The Polish ones answer a plain request (checked Dec 2026). Take URL and paramete
 - **Indeks Represjonowanych** (`pl-indeks-represjonowanych`): search by surname; rows link to a detail page.
 - **Arolsen**: the name index is readable without accepting the terms; opening documents needs the user
   to accept them. No online hit ≠ no record (send an inquiry).
-- **OBD Memorial**: GET `obd-memorial.ru/html/search.htm?f=<surname>&n=<given>` (may hang).
+- **OBD Memorial**: give the user the link `obd-memorial.ru/html/search.htm?f=<surname>&n=<given>`; don't try to pass its
+  security page.
 - **Cemeteries**: grobonet national + local subdomains, parish/municipal locators — see
   `sources-20th-century.md`. Treat as derivative (Probable).
 

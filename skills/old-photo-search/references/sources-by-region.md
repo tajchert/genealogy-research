@@ -62,7 +62,7 @@ Search under the **German** name: Breslau, Danzig, Stettin, Königsberg, Posen, 
 | Source | URL | Observed | Use for |
 |---|---|---|---|
 | Bildindex der Kunst und Architektur (Foto Marburg) | https://www.bildindex.de/ | 200, home only (no stable query URL verified) | Architecture and art photos 1850s–1930s of German and ex-German towns. |
-| Deutsche Fotothek (SLUB) | https://www.deutschefotothek.de/cms/suche.xml?q=Breslau | 200 | Aerial and street photos 1920s–40s, Silesia/Saxony; reuse terms per item. |
+| Deutsche Fotothek (SLUB) | https://www.deutschefotothek.de/cms/suche.xml?q=Breslau | robots.txt closed: user only (checked Dec 2026) | Aerial and street photos 1920s–40s, Silesia/Saxony; reuse terms per item. |
 | Bundesarchiv Bild | https://www.bild.bundesarchiv.de/dba/de/ · https://invenio.bundesarchiv.de/ | 200 (invenio JS) | Press photos 1900–1945, wartime Poland incl. occupation scenes; many files were donated to Commons (CC BY-SA, credit "Bundesarchiv, Bild …"). |
 | Deutsche Digitale Bibliothek | https://www.deutsche-digitale-bibliothek.de/searchresults/media?query=Breslau&isThumbnailFiltered=true | 200 | Aggregator of German archives and museums; filters by rights. |
 | Bayerische Staatsbibliothek digital | https://www.digitale-sammlungen.de/en/search?query=Breslau | 200 | Postcards, ortsansichten. |
@@ -83,7 +83,7 @@ Search under the **German** name: Breslau, Danzig, Stettin, Königsberg, Posen, 
 
 | Source | URL | Observed | Use for |
 |---|---|---|---|
-| USHMM Collections | https://collections.ushmm.org/search/?q=Siedlce | 200, JS | Pre-war community and family photos donated by survivors; **also** the "photo archive" with names. Rights/credit on each record. |
+| USHMM Collections | https://collections.ushmm.org/search/?q=Siedlce | robots.txt closed: user only (checked Dec 2026) | Pre-war community and family photos donated by survivors; **also** the "photo archive" with names. Rights/credit on each record. |
 | Yad Vashem photo archive | https://collections.yadvashem.org/en/photos | 200, JS — no query URL, type the place | Pre-war and Holocaust photos; Pages of Testimony photos are separate. |
 | YIVO | https://www.yivo.org/ | 200 | Photo collections incl. Polish Jewish towns (search the collection guide). |
 | Center for Jewish History | https://digital.cjh.org/ → search.cjh.org | 200, JS | Leo Baeck, YIVO, AJHS photo holdings. |

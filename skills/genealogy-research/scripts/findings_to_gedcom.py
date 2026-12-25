@@ -16,7 +16,7 @@ Modes:
 Other options: --privacy family|public (default family: living people = name + birth year;
 public: living people omitted), --include-disproven (default: disproven facts are left out).
 
-Per-fact confidence -> citation QUAY: proven 3, probable 2, lead/user_tree 1, disproven 0.
+Per-fact confidence -> citation QUAY: proven 3, almost_certain/probable 2, lead/user_tree 1, disproven 0.
 Record participants with a person id become ASSO links (godparent, witness, declarant...).
 Stdlib only.
 """

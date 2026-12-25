@@ -122,8 +122,8 @@ existing keys — never add new top-level keys:
 - `todo[]`: follow-ups `{rank, question, where, site, needs, direct_line, status}` — e.g. "ask the OSP for the 1938 jubilee
   album", "reproduction order NAC sygn. …".
 - Confidence: caption/provenance-based ID → `probable`; face-/inscription-by-descendant only → `lead`; never
-  `proven` from resemblance. An item's date from a stamp/postmark can be `probable`; a photo's *existence* in an
-  archive record is `proven` for the record, not for who is in it.
+  `proven` from resemblance. An item's date from a stamp/postmark can be `probable`; that an archive
+  holds the photo says nothing about who is in it.
 
 Offer in the genealogy session to attach photos to the GEDCOM (OBJE) only with rights and living-person checks done.
 

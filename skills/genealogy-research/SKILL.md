@@ -136,9 +136,9 @@ helpers from earlier turns or old briefs.
 - In western/northern Poland after 1945, first decide *how they got there* (`sources-20th-century.md`).
 
 **3. Search indexes before scans.** For emigrants start in the destination country: its records usually name the birth
-village. Check the tool-routing table before trying a site. Log every search, including zeros.
+village. Check the tool routing in `search-recipes.md` before trying a site. Log every search, including zeros.
 1. Geneteka by hand-off, in the **first** turn (link table → the user's PDFs → parse).
-2. Regional indexes (BaSIA, Poznan Project, PTG, Lubgens, Geneo, Galicia Genealogy, JRI-Poland).
+2. Regional indexes (BaSIA by link, Poznan Project, PTG, Lubgens, Geneo, Galicia Genealogy, JRI-Poland).
 3. FamilySearch catalogue and records (the user signs in).
 4. Scans directly, using each year's index.
 5. 20th-century databases and USC requests; population registers when vital records run out.

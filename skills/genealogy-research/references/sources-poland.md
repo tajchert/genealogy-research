@@ -27,7 +27,7 @@ Scripted queries: `record_sources.py --list --country PL`, `--find TEXT`.
 | **Metryki**, metryki.genealodzy.pl (same society) | Scans of many parish and civil books, linked from Geneteka | Free (some need login) |
 | **Metryki.GenBaza**, metryki.genbaza.pl | Scans, strong for former German territories and parts of the Russian partition | Free registration. User must log in. |
 | **FamilySearch**, familysearch.org | "Poland, Church Books, 1568–1990" + catalogue of microfilmed registers, some indexes | Free login; API closed to individuals. The catalogue by place ("Poland, <województwo>, <town>") finds films of books kept in diocesan archives and otherwise offline. Some images only at FamilySearch centres. |
-| **JRI-Poland**, jri-poland.org | Jewish vital-record index for all Poland | Free |
+| **JRI-Poland**, jri-poland.org | Jewish vital-record index for all Poland | Free login |
 | **Diocesan archives** | Older Catholic books not transferred to the state, especially pre-1808 and outside the Russian partition | Mostly reading room or letter; some publish inventories, a few publish scans |
 | **Population registers** (księgi ludności stałej / niestałej, księgi meldunkowe; skorowidze = name indexes) | Households: relationships, birth dates and places, parents, moves; 20–30 years of a town or gmina | State Archives (town and gmina fonds), some on szukajwarchiwach; search "księga ludności" or "meldunk". The bridge when vital records are missing or a relationship is unclear. |
 

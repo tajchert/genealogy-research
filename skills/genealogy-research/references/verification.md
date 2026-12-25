@@ -19,7 +19,8 @@ sweep of the remaining "User tree" facts. Typical compiled-tree errors: `methodo
    Confidence of the act-based value: Proven / Almost certain / Probable / Lead.
 4. **Diagnose each discrepancy** before calling the tree wrong (`reading-records.md` → Why the tree differs). The main
    session re-reads every scan that *changes* a tree value first. A confirmation only a helper has read stays
-   Almost certain, with "read by helper" in the citation, until the main session has opened the scan.
+   Almost certain, with "read by helper" in the citation, until the main session has opened the scan. Overturning a tree
+   value is never risk-free: one agent's reading isn't enough for Proven (`methodology.md` → When a fact is Proven).
 5. **Don't restructure someone else's master tree on weak evidence.** Corrections and proven additions
    go into the GEDCOM; index-only leads go to the change log's "leads" section and a note, not as linked
    people. Never delete a suspected duplicate — flag it.
@@ -35,7 +36,7 @@ sweep of the remaining "User tree" facts. Typical compiled-tree errors: `methodo
 ## Verification brief (handing checks to a person, helper or another session)
 
 1. Goal and what happens to results (statuses change, hedges removed, GEDCOM updated).
-2. Rules: proof standard (scan or odpis read = proposed as Proven, the main session decides after opening it;
+2. Rules: proof standard (scan or odpis read = proposed as Proven, the main session decides after opening it, by `methodology.md` → When a fact is Proven;
    index/grave = Probable; identity needs ≥2 identifiers),
    Gregorian dates, list of living people (do not research), Geneteka by hand-off (paced browser only in `ignore` mode), negatives count.
 3. "Already established — don't search again" and "Open alternatives — don't pick one".
