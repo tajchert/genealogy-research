@@ -14,24 +14,25 @@ render. Sites change; if a recipe fails twice, stop, note it, and give the user 
   `401` = needs an API key.
 - **Route**: WebFetch (page text readable by the web tool), Browser (JS, built-in browser), User (the person
   runs it: login, CAPTCHA, bot wall, payment). Search pages of nearly all portals are JS apps: WebFetch sees an
-  empty shell, so the default route is Browser or User.
+  empty shell, so without an adapter the route is Browser or User.
+  **Script** = `newspaper_search.py` searches it (adapter id in brackets).
 
 ## 2. Tool-routing table
 
 | Portal | curl | Route | Notes |
 |---|---|---|---|
-| Polona `polona.pl` | 200 (JS app) | Browser/User | The old `/api/entities/` returns 404; the `search-service` endpoints answer 400 to every guessed body: no usable open API found. |
-| FBC `fbc.pionier.net.pl` | 200 (JS app) | Browser/User | One search over ~hundreds of Polish dLibra libraries; results link to the host library. |
-| dLibra hosts (JBC `jbc.bj.uj.edu.pl`, MBC Mazowsze `mbc.cyfrowemazowsze.pl`, ŚBC `sbc.org.pl`, WBC `www.wbc.poznan.pl`, Pomorska `pbc.gda.pl`, Lublin `bc.wbp.lublin.pl`, RCIN `rcin.org.pl`, Podkarpacka `pbc.rzeszow.pl`, Zielona Góra `zbc.uz.zgora.pl`, Szczecin `zbc.ksiaznica.szczecin.pl`, Academica `academica.edu.pl`, UW `pbc.uw.edu.pl`) | 200 | Browser/User | Same URL scheme everywhere (§3). Kujawsko-Pomorska `kpbc.umk.pl` answers (checked Dec 2026). Not reachable when checked in Dec 2026: `lbc.lodz.pl`, `wbc.lodz.pl` (timeouts: unverified, try in a browser). MBC Małopolska `mbc.malopolska.pl` answers 200 but the dLibra search path 404s: use its own search box. |
-| ANNO `anno.onb.ac.at` | 200 (JS app) | Browser/User | Austrian + Galician + Bukovinian press 1700s-1950; free. |
-| Deutsches Zeitungsportal (DDB) | 200 (page loads) | Browser/User | Search results are JS; the DDB API needs a free key (untested). |
+| Polona `polona.pl` | 200 (JS app) | **Script** (`polona`) | Open JSON API: metadata, full-text search and page text. |
+| FBC `fbc.pionier.net.pl` | browser check at times | Browser/User; index by script in `digital-library-search` | One search over ~hundreds of Polish dLibra libraries; results link to the host library. |
+| dLibra hosts (JBC `jbc.bj.uj.edu.pl`, MBC Mazowsze `mbc.cyfrowemazowsze.pl`, ŚBC `sbc.org.pl`, WBC `www.wbc.poznan.pl`, Pomorska `pbc.gda.pl`, Lublin `bc.wbp.lublin.pl`, RCIN `rcin.org.pl`, Podkarpacka `pbc.rzeszow.pl`, Zielona Góra `zbc.uz.zgora.pl`, Szczecin `zbc.ksiaznica.szczecin.pl`, Academica `academica.edu.pl`, UW `pbc.uw.edu.pl`) | 200 | **Script** (`dlibra_fulltext`: ten of them; the others in `digital-library-search`) | Same URL scheme everywhere (§3). Kujawsko-Pomorska `kpbc.umk.pl` answers (checked Dec 2026). Not reachable when checked in Dec 2026: `lbc.lodz.pl`, `wbc.lodz.pl` (timeouts: unverified, try in a browser). MBC Małopolska `mbc.malopolska.pl` answers 200 but the dLibra search path 404s: use its own search box. |
+| ANNO `anno.onb.ac.at` | 200 | **Script** (`anno`); reader pages in the browser | Austrian + Galician + Bukovinian press 1700s-1950; free. |
+| Deutsches Zeitungsportal (DDB) | bot check on the site | **Script** (`ddb_zeitungsportal`) | The Solr index is open without a key. |
 | ZEFYS `zefys.staatsbibliothek-berlin.de` | 200 root, subpages 404 | Browser | Folded into the DDB newspaper portal: start at DDB. |
 | Compact Memory (Frankfurt) | 200 | Browser/User | German-Jewish periodicals. |
-| Czech `digitalniknihovna.cz`, `ndk.cz`, Kramerius hosts | 200 (JS) | Browser/User | Open Solr API exists, see §3. Much post-1900 material is "reading room only" (DNNT labels). |
-| Lithuania `epaveldas.lt` | 200 (JS) | Browser/User | |
-| Latvia `periodika.lv` | 200 (JS) | Browser/User | |
+| Czech `digitalniknihovna.cz`, `ndk.cz`, Kramerius hosts | 200 (JS) | **Script** (`kramerius`) | Open Solr API, see §3. Much post-1900 material is "reading room only" (DNNT labels). |
+| Lithuania `epaveldas.lt` | 200 (JS) | **Script** (`epaveldas`) | |
+| Latvia `periodika.lv` | 200 (JS) | **Script** (`periodika`, needs Playwright) | |
 | Estonia `dea.digar.ee` | 403 | User/Browser | Veridian system; works in a normal browser. |
-| Ukraine `libraria.ua` | 200 | Browser/User | Periodicals browsable by title; weak full-text. |
+| Ukraine `libraria.ua` | 200 | **Script** (`libraria`) | Periodicals browsable by title; weak full-text. |
 | Russia: NLR catalogue `primo.nlr.ru`, Nekrasovka `electro.nekrasovka.ru` | 200 (Dec 2026) | **Script** (`nlr`, `nekrasovka`) | See `automation-ru.md`. NLR gives catalogue records (which titles/years exist), Nekrasovka gives OCR. |
 | Russia: `prlib.ru`, `rusneb.ru`, `gwar.mil.ru`, `pamyat-naroda.ru` | JS check / 403 VPN page / TLS stall / 403 (Dec 2026) | User | Geoblocked or challenged; one-click links only, never via proxy. |
 | CompGen Verlustlisten `des.genealogy.net` | 200 (Dec 2026) | **Script** (`compgen_verlustlisten`) | Prussian WWI loss lists. See `automation-de-at.md`. |

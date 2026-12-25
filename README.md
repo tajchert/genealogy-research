@@ -202,8 +202,7 @@ Optional extras: `openpyxl` for `.xlsx` output (without it the workbook is writt
 ```bash
 ./scripts/build-skill.sh       # builds dist/<skill>.skill (+ .zip) for every skill in skills/
 claude plugin validate .       # checks the plugin marketplace manifest
-./scripts/check-shared.sh      # shared portal files identical across the side skills
-python3 -m unittest discover -s skills/<skill>/tests   # offline tests for a side skill
+./scripts/check.sh             # every offline check, also run by CI
 ```
 
 Pushing a `v*` tag runs `.github/workflows/release.yml`, which smoke-tests the scripts, builds the bundles and attaches them to the GitHub release. The download links above point there.

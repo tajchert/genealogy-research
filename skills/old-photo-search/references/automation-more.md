@@ -34,7 +34,7 @@ do not copy (details per portal below).
 ## Herder-Institut Bildkatalog (`herder`) — manual
 - **Manual unless `--robots ignore` since Dec 2026**: robots.txt is `Disallow: /` for every agent and names Claude's user agents, so the
   adapter makes no request; `search()` raises `WallError` carrying the one-click link and the runner prints it.
-  The user searches in their own browser: `…/index/index?searchfield_parameter=<q>` (`--explain` shows the link).
+  The user searches in their own browser: `…/index/index?searchfield_parameter=<q>` (the runner prints the link).
 - Worth the click: strong on Danzig, East and West Prussia, Silesia, Pomerania, Posen, Baltic, Bohemia/Moravia;
   German names and historic terms work best. Mazovia and the Lublin region have only a few records (Lublin: ~620).
 - The search is fuzzy: a rare name like "Siedlce" returns "Siedlung", "Zedlitz" and similar. Read the Motiv before
@@ -63,7 +63,7 @@ do not copy (details per portal below).
 - `years` is applied server-side (record date range overlaps yours): Lemberg 55 → 31 with 1900–1939.
 - Good for Vienna and Austro-Hungarian material: Lemberg war postcards, Galician refugees, Vienna
   topography. Open-content records show `CC0 (open content)` in `rights` and are the safest to reuse;
-  `extra.full` is the full-size JPG; `--fetch-text` returns the museum's suggested citation.
+  `extra.full` is the full-size JPG; the item page gives the museum's suggested citation.
 
 ## Walls and limits
 - Herder is closed by robots.txt (manual unless `--robots ignore`); no wall was met on the other three.

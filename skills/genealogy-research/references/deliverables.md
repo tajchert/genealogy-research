@@ -89,7 +89,8 @@ relatives, a simple tree with the "to confirm" people marked worked better than 
 ### Verification brief (handing checks to a person, helper or another session)
 
 1. Goal and what happens to results (statuses change, hedges removed, GEDCOM updated).
-2. Rules: proof standard (scan or odpis = Proven; index/grave = Probable; identity needs ≥2 identifiers),
+2. Rules: proof standard (scan or odpis read = proposed as Proven, the main session decides after opening it;
+   index/grave = Probable; identity needs ≥2 identifiers),
    Gregorian dates, list of living people (do not research), Geneteka by hand-off (paced browser only in `ignore` mode), negatives count.
 3. "Already established — don't search again" and "Open alternatives — don't pick one".
 4. Return format, one row per fact: person (ID) | fact | in book/tree | per record | source (archive, fonds,

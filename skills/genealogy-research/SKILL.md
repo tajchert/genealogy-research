@@ -1,6 +1,6 @@
 ---
 name: genealogy-research
-description: End-to-end ancestor research for Poland and Central/Eastern Europe (Polish lands under all three partitions, Kresy/Galicia/Ukraine, Belarus, Lithuania, Latvia, Estonia, Czech lands, Germany incl. the former German East) and for Polish emigrants worldwide (Western Europe, Americas, Australia…). Starts from a few names, a GEDCOM/Gramps tree or a spreadsheet and finds parish & civil records (księgi metrykalne, akta stanu cywilnego, Kirchenbücher, matriky, метрические книги), reads the scans, extracts cited data points and extends the tree generation by generation. Use this skill whenever the user mentions genealogy, family tree, drzewo genealogiczne, ancestors/przodkowie, metryki, Geneteka, szukajwarchiwach, FamilySearch, Archion, Standesamt, état civil, Arolsen, GEDCOM, Gramps, MyHeritage export, a Polish or Central European surname or village they want to trace, a family chronicle or tree poster, or asks "where did my great-grandparents come from" — even if they don't name a source or say "research".
+description: Ancestor research from records, for Poland and Central/Eastern Europe (all three partitions, Kresy/Galicia, Ukraine, Belarus, Baltics, Czech lands, Germany incl. the former German East) and for emigrants and relatives in other countries (Western Europe, Nordics, UK, Americas, Australia…). Starts from a few names, a GEDCOM/Gramps tree or a spreadsheet, finds parish and civil records, reads the scans, cites every fact and extends or corrects the tree. Use whenever the user mentions genealogy, family tree, drzewo genealogiczne, przodkowie, metryki, księgi metrykalne, akta stanu cywilnego, Kirchenbücher, matriky, метрические книги, Geneteka, szukajwarchiwach, FamilySearch, Archion, Standesamt, état civil, Arolsen, GEDCOM, Gramps or MyHeritage; pastes an old handwritten record to read or translate ("co tu jest napisane?"); wants a relative, surname or village traced, a family chronicle or a tree poster; or asks "where did my great-grandparents come from", even if they never say "research".
 ---
 
 # Genealogy research (Poland, Central & Eastern Europe)
@@ -30,7 +30,7 @@ countries, two dioceses and four languages over 150 years, and records are filed
    merged identity — never build on it, never put it in a headline, and give helpers the alternatives, not
    your favourite. One misread county adjective (Бѣльскій: Biała *or* Bielsk) once sent a whole session and a
    helper to the wrong governorate. Ages, maiden names, number words and double dates get a **blind** second
-   reader from another model family (one provider: other model or effort, max Almost certain; `model-choice.md`).
+   reading, from another model family when you have one (`methodology.md` → When a fact is Proven).
 4. **Never script Geneteka** (decoy rows, IP throttling). Default: numbered links for the user, then parse
    their PDFs; only in `ignore` mode may you drive it in their browser at human pace (`search-recipes.md` §2).
 4a. **Ask the automation approach once** and keep it in `findings.json` → `meta.automation`: `strict` (respect
@@ -42,7 +42,7 @@ countries, two dioceses and four languages over 150 years, and records are filed
    logins, CAPTCHAs, payments and letters, each as one click (exact URL, what to look for, why) in `todo`.
 6. **Never end a turn silently when blocked** (CAPTCHA, login, rate limit). Say exactly what the
    user must do and where (which pane or tab), then continue as soon as they have.
-7. **Open the scan yourself** before a key fact from an index or a helper goes into the tree, and
+7. **Open the scan yourself** before a fact from an index or a helper is called Proven, and
    say who read it in the citation.
 8. **When a later record overturns a conclusion, correct it everywhere** (findings.json → all
    regenerated outputs, helper briefs, drafted letters), tell the user plainly, and log the old
@@ -76,15 +76,29 @@ countries, two dioceses and four languages over 150 years, and records are filed
 | `references/deliverables.md` | Building a tree page, poster, family book (architecture, gallery, album, stories, print rules), and the **verification brief, report and change-log templates**. |
 | `references/ai-tools.md` | Gramps Web / GEDCOM / WikiTree MCP integration, other genealogy skills. |
 
-**Side skills** (separate skills in the same plugin; use them when installed and they share `findings.json`):
-`old-photo-search` for photos of an ancestor's village, school, parish or unit, and for dating or identifying a
-family photo; `newspaper-archive-search` for obituaries, wedding, court and emigrant notices in digitised
-newspapers (name forms, OCR variants, portal routing);
-`digital-library-search` for books, directories, calendars, reports and periodicals in Polish digital libraries.
+<!-- routing: same text in all four skills (scripts/check-shared.sh) -->
+## Which skill does what
+
+| The user wants | Skill |
+|---|---|
+| Ancestors, a tree or GEDCOM, parish and civil records, an old record read or translated, a chronicle or poster, "anything about my great-uncle" | `genealogy-research` |
+| A person or event in the press of any country: obituary, wedding, court or emigrant notice | `newspaper-archive-search` |
+| A book, address book, clergy list, school report or calendar from Poland; a named Polish digital library; a dLibra link | `digital-library-search` |
+| A picture: old view or postcard, family photo to date or identify, reuse rights | `old-photo-search` |
+
+- **Polish press**: `newspaper-archive-search` first (`--country pl`). It covers ten regional libraries; for the rest run
+  `digital-library-search` with `search --name … --content newspapers --type newspaper --skip-libraries` and the ids
+  `jagiellonska,sbc,pomorska_bc,baltycka_bc,podkarpacka_bc,kpbc,dbc_wroc,wielkopolska_bc` (leave out any that did not
+  answer). Never run both at once: they ask the same hosts.
+- **Hand over** the name and place forms, date window, `meta.automation` and what was already searched. All four skills
+  share one `findings.json`.
+- **Skill not installed?** Do what this one can, give the user links for the rest, and say once that the missing skill
+  is at github.com/tajchert/genealogy-research.
+<!-- /routing -->
 
 ## Scripts (Python 3; run them, don't re-implement)
 
-Find the skill folder first: `S=$(dirname "$(find / -path '*genealogy-research/SKILL.md' 2>/dev/null | head -1)")`.
+Find the skill folder first: `S=$(dirname "$(find / -path '*/genealogy-research/SKILL.md' 2>/dev/null | head -1)")`.
 
 | Script | Does |
 |---|---|
@@ -196,8 +210,8 @@ point, not just the target:
 
 ## Step 5 — Correlate and decide
 
-Use `methodology.md`. Confidence is set **per fact**, not per person: Proven (original read, primary or
-corroborated information; identity-critical fields read blind twice), Probable (index only, secondary
+Use `methodology.md`. Confidence is set **per fact**, not per person: Proven (every
+condition in `methodology.md` → When a fact is Proven), Probable (index only, secondary
 information, or a sound FAN argument), Almost certain (several independent strands agree, nothing
 contradicts, but no record states it — users asked for this level), Lead (name fit; compiled online trees
 stay here until checked), User tree (from the user's own file), Disproven (kept so nobody re-adds it).
@@ -265,8 +279,8 @@ maintains) rather than an open question. Templates: `deliverables.md` §7.
    not online: archive + fonds + letter) · ∅ not found (where searched, per site) · – not checked.
    Confidence of the act-based value: Proven / Almost certain / Probable / Lead.
 4. **Diagnose each discrepancy** before calling the tree wrong (`reading-records.md` §5a). The main
-   session re-reads every scan that *changes* a tree value; confirmations read by a helper may be Proven
-   with "read by helper" in the citation.
+   session re-reads every scan that *changes* a tree value first. A confirmation only a helper has read stays
+   Almost certain, with "read by helper" in the citation, until the main session has opened the scan.
 5. **Don't restructure someone else's master tree on weak evidence.** Corrections and proven additions
    go into the GEDCOM; index-only leads go to the change log's "leads" section and a note, not as linked
    people. Never delete a suspected duplicate — flag it.

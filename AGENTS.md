@@ -9,16 +9,16 @@
   digital libraries; registry in `assets/libraries.json`).
 - `.claude-plugin/marketplace.json` — one plugin listing every skill.
 - `scripts/build-skill.sh` — builds `dist/<skill>.skill` (+ `.zip`) for every skill folder.
-- `.github/workflows/release.yml` — on `v*` tag: smoke-tests scripts, builds and attaches bundles.
+- `.github/workflows/` — `ci.yml` runs `scripts/check.sh` on pushes to `main` and pull requests; `release.yml` builds and
+  attaches the bundles on a `v*` tag.
 
 ## Commands
 ```bash
-for f in skills/*/scripts/*.py; do python3 "$f" --help > /dev/null || echo "FAIL $f"; done   # smoke test
-./scripts/build-skill.sh                                                                      # bundles
-python3 skills/genealogy-research/scripts/record_sources.py --check [ids]                     # live source test
-claude plugin validate .                                                                      # manifest
-./scripts/check-shared.sh  # shared portal files identical across the side skills
-for s in genealogy-research old-photo-search newspaper-archive-search digital-library-search; do python3 -m unittest discover -s skills/$s/tests; done  # offline tests
+./scripts/check.sh             # every offline check (~30 s): run before each commit
+python3 -m unittest discover -s skills/<skill>/tests                        # one skill's tests
+./scripts/build-skill.sh       # bundles
+python3 skills/genealogy-research/scripts/record_sources.py --check [ids]   # live source test
+claude plugin validate .       # manifest
 ```
 
 ## Conventions
@@ -27,6 +27,9 @@ for s in genealogy-research old-photo-search newspaper-archive-search digital-li
 - Confidence labels: proven, almost_certain, probable, lead, user_tree, disproven.
 - Privacy: deceased people only; living people reduced to name/birth year/relationship in family
   outputs, omitted from public ones.
+- `description` in `SKILL.md`: at most 1024 characters, no `: `; triggers of the four skills must not overlap.
+- The "Which skill does what" block is the same in all four `SKILL.md` files (`scripts/check-skills.py`).
+- What makes a fact Proven is defined once, in `genealogy-research/references/methodology.md`; other files point there.
 - Keep `SKILL.md` short; detail belongs in `references/`. Reference files over ~150 lines get a contents line.
 - Every site status note says when it was checked (e.g. "checked Dec 2026") and how it is reachable
   (WebFetch / browser / user only).

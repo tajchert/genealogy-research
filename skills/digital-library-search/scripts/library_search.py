@@ -151,8 +151,13 @@ def choose(a, robots):
     """(libraries for the dlibra portal, FBC provider names or None, portal ids, [(row, reason)] to open by hand)."""
     narrowed = bool(a.libraries not in (None, "", "all") or a.region or a.content)
     rows = registry.select(a.libraries, region=a.region, content=a.content, min_genealogy=1, usable=False)
+    skip = _csv([a.skip_libraries]) if a.skip_libraries else []
+    if skip:
+        registry.select(",".join(skip))  # an unknown id is an error, not a library searched twice
+        rows = [r for r in rows if r["id"] not in skip]
+        narrowed = True
     if narrowed and not rows:
-        raise ValueError("no library in the registry fits --libraries / --region / --content")
+        raise ValueError("no library in the registry fits --libraries / --skip-libraries / --region / --content")
     named = a.libraries not in (None, "", "all")
     dl, by_hand, own = [], [], []
     for r in rows:
@@ -341,7 +346,8 @@ def print_missed(missed, more=""):
 
 def log_entries(a, statuses, report, missed, words, more=""):
     params = "; ".join(f"{k} {v}" for k, v in (
-        ("years", a.years), ("place", a.place), ("type", a.type), ("libraries", a.libraries), ("region", a.region),
+        ("years", a.years), ("place", a.place), ("type", a.type), ("libraries", a.libraries),
+        ("without libraries", a.skip_libraries), ("region", a.region),
         ("content", a.content), ("title", "; ".join(a.title or [])), ("limit", a.limit)) if v) + ("; descriptions only" if a.metadata_only else "")
     out = pc.findings_log_entries(statuses, params, "library_search.py", question=f"digital libraries: {words}")
     gone = [f"{i} ({why})" for i, why, _ in missed] + ([more] if more else [])
@@ -772,6 +778,7 @@ def parser():
     p.add_argument("--place", help="a word that must occur too")
     p.add_argument("--type", metavar="T1,T2", help=", ".join(client.TYPES))
     p.add_argument("--libraries", metavar="IDS", help="comma list of library ids (default: all of use for genealogy)")
+    p.add_argument("--skip-libraries", metavar="IDS", help="leave these out, e.g. already asked by newspaper_search.py")
     p.add_argument("--region", help="only libraries of these voivodeships")
     p.add_argument("--content", help="only libraries holding this: newspapers, books, archives, ...")
     p.add_argument("--per-library", type=int, metavar="N", help="hits read from one dLibra library (default 5)")

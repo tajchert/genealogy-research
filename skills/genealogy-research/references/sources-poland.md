@@ -11,7 +11,7 @@ Status checked December 2026. Sites change — if a link fails, search for the s
 | Source | What | Access | Machine access | Notes |
 |---|---|---|---|---|
 | **Szukaj w Archiwach** – szukajwarchiwach.gov.pl (National Digital Archive, NAC) | Scans + catalogue from ~30 Polish State Archives; parish duplicates and civil (USC) books for the whole country | Free, no login | No documented API; page viewer, per-image download | The official backbone. 70M+ scans published. Legacy PRADZIAD catalogue now appears through it. Search by place name + "akta stanu cywilnego" / "parafia". |
-| **Geneteka** – geneteka.genealodzy.pl (Polish Genealogical Society, PTG) | Name index of births/baptisms, marriages, deaths; tens of millions of entries; sections for Ukraine, Belarus, Lithuania | Free | Undocumented JSON endpoint (see search-recipes.md) | Many rows link to scans. Volunteer transcriptions — verify against the scan. |
+| **Geneteka** – geneteka.genealodzy.pl (Polish Genealogical Society, PTG) | Name index of births/baptisms, marriages, deaths; tens of millions of entries; sections for Ukraine, Belarus, Lithuania | Free | **None: never script it.** Hand-off links, or the paced browser in `ignore` mode (`search-recipes.md` §2) | Many rows link to scans. Volunteer transcriptions — verify against the scan. |
 | **Metryki** – metryki.genealodzy.pl (PTG) | Scans of many parish/civil books, linked from Geneteka | Free (some need login) | None | |
 | **Metryki.GenBaza** – metryki.genbaza.pl | Scans, strong for former German territories and parts of Russian partition | Free registration | None | User must log in themselves. |
 | **FamilySearch** – familysearch.org | "Poland, Church Books, 1568–1990" images + catalogue of microfilmed Polish registers, some indexes | Free login | API closed to individuals | Catalogue search by place ("Poland, <województwo>, <town>") finds microfilms of books whose originals are in diocesan archives and are otherwise offline. Some images viewable only at FamilySearch centres/affiliate libraries. |
@@ -142,9 +142,10 @@ Partitions are approximate — borders moved; check the specific village.
 - **Słownik geograficzny Królestwa Polskiego** (dir.icm.edu.pl/Slownik_geograficzny) — 19th-c.
   gazetteer: which parish (par.) and gmina a village belonged to.
 - **Skorowidz miejscowości** (interwar) and Galician/Prussian gazetteers — digitised in
-  regional digital libraries (WBC Poznań, DBC Wrocław, MBC Małopolska) and in Polona.
+  regional digital libraries (WBC Poznań, DBC Wrocław, MBC Małopolska) and in Polona:
+  search them with the `digital-library-search` skill.
 - Geneteka's parish list per region (the "ladder" icon) shows which years are indexed.
-- Diocesan **schematyzmy** list villages per parish by year.
+- Diocesan **schematyzmy** list villages per parish by year: `digital-library-search`.
 - Historical maps: the Polish geoportal and WIG maps; German Messtischblätter for Prussian lands.
 
 ## 5. Access rules & offline requests

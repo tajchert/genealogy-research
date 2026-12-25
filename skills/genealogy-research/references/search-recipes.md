@@ -42,7 +42,7 @@ fonds, and use the portals for names. A compressed PDF the fetch tool can't read
 | BillionGraves / Find a Grave | ✗ (robots names Claude-User) | only in `ignore` mode | ✓ link | |
 | BBC dLibra (Bialska Biblioteka Cyfrowa) | single PDFs ✓, search ✗ | ✓ | | Parish originals for Biała |
 | bazhum.muzhp.pl, repozytorium.uwb.edu.pl | ✓ PDFs | | | Local history articles |
-| Polona, MBC, PBC, Lubelska BC | ✗ | ✓ | | |
+| Polona, MBC, PBC, Lubelska BC and other digital libraries | ✗ | ✓ | | Search and page text by script: `digital-library-search` skill |
 | MyHeritage, Geni, moikrewni, forebears | ✗ bot wall | ✓ partly | | Leads only |
 | WikiTree API | ✓ with an honest User-Agent | ✓ | | `record_sources.py --show int-wikitree`; a sandbox may refuse the host |
 | GOV / GenWiki / GEDBAS | GOV `/api/` and GEDBAS ✓; GOV pages and GenWiki ✗ | ✓ | | `record_sources.py --show de-gov`, `de-gedbas` |

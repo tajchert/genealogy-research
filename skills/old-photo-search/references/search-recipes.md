@@ -41,7 +41,7 @@ Always check the **body**, not the status: a `200` of ~850 bytes with `Incapsula
 5. **Then the object**: church, manor, school, railway station, bridge, factory, mill, synagogue, fire station —
    the building often has more photos than the street. Look up the Wikipedia/Zabytek.pl record for exact names.
 6. **Then people**: surname + place + occupation ("Hofman Siedlce zegarmistrz") against local-press photos and
-   *księgi adresowe* (see the newspaper skill); family-owned shops often appear on shop-front postcards.
+   *księgi adresowe* (`digital-library-search` skill); family-owned shops often appear on shop-front postcards.
 7. If still nothing: record the negative per site (§9) and propose a letter to the local library/museum.
 
 Use `scripts/photo_search_links.py` to generate steps 1–4 as one numbered table.

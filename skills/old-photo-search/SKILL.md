@@ -1,6 +1,6 @@
 ---
 name: old-photo-search
-description: Find, date and document old photographs of places, events and families in Poland and Central/Eastern Europe (all three partitions, Kresy/Galicia/Ukraine, Belarus, Lithuania, Latvia, Estonia, Czech lands, Austria, Germany incl. the former German East, Jewish towns) and of emigrant communities (France/Belgium, Germany, USA, Canada, Brazil/Argentina, UK, Australia). Searches Polona, FBC and regional digital libraries, NAC (Narodowe Archiwum Cyfrowe), fotopolska.eu, polska-org.pl, Europeana, Wikimedia Commons, Bundesarchiv Bild, Deutsche Fotothek, ÖNB Bildarchiv, USHMM, Yad Vashem, KARTA and more; uses postcards, aerial photos and reverse image search; helps date a photo (carte de visite, cabinet card, postcard back, studio stamp, uniform) and read inscriptions; catalogues the user's own scans (front and back) and checks reuse rights and credit lines. Use this skill whenever the user mentions old photos, stare zdjęcia, fotografie, zdjęcie rodzinne, pocztówki, stare widoki miejscowości, "what did my grandmother's village look like", a photo of an ancestor or house, a school, army-unit or fire-brigade (OSP) picture, a photographer's studio, dating or identifying a photograph, photos for a family book or tree poster — also inside a genealogy session, even if they say only "do you have a picture of …".
+description: Find, date and document old photographs and postcards of places, events and families in Poland, Central/Eastern Europe and emigrant communities abroad. Searches Polona, NAC, fotopolska.eu, Europeana, Wikimedia Commons, Bundesarchiv, Deutsche Fotothek, ÖNB, USHMM and more, with postcards, aerial photos and reverse image search; dates a photo (carte de visite, cabinet card, studio stamp, clothing, uniform) and reads the caption or writing on it; catalogues the user's own scans; checks reuse rights and credit lines. Use whenever the user mentions old photos, stare zdjęcia, fotografie, zdjęcie rodzinne, pocztówki, stare widoki miejscowości, "what did my grandmother's village look like", a photo of an ancestor, house, school, army unit or fire brigade (OSP), a photographer's studio, dating or identifying a photograph, or pictures for a family book, even if they say only "do you have a picture of …".
 ---
 
 # Old photo search (Poland, Central & Eastern Europe, emigrant lines)
@@ -58,8 +58,25 @@ Works standalone ("pictures of Siedlce before 1939") and inside a genealogy sess
 6. **Check rights and credit** (`references/handling-and-rights.md`); record.
 7. **Log and report**; hand the user checks and next steps.
 
-**Sibling skill:** for text in Polish digital libraries (books, directories, calendars, periodicals) rather than
-photos, use `digital-library-search` if it is installed.
+<!-- routing: same text in all four skills (scripts/check-shared.sh) -->
+## Which skill does what
+
+| The user wants | Skill |
+|---|---|
+| Ancestors, a tree or GEDCOM, parish and civil records, an old record read or translated, a chronicle or poster, "anything about my great-uncle" | `genealogy-research` |
+| A person or event in the press of any country: obituary, wedding, court or emigrant notice | `newspaper-archive-search` |
+| A book, address book, clergy list, school report or calendar from Poland; a named Polish digital library; a dLibra link | `digital-library-search` |
+| A picture: old view or postcard, family photo to date or identify, reuse rights | `old-photo-search` |
+
+- **Polish press**: `newspaper-archive-search` first (`--country pl`). It covers ten regional libraries; for the rest run
+  `digital-library-search` with `search --name … --content newspapers --type newspaper --skip-libraries` and the ids
+  `jagiellonska,sbc,pomorska_bc,baltycka_bc,podkarpacka_bc,kpbc,dbc_wroc,wielkopolska_bc` (leave out any that did not
+  answer). Never run both at once: they ask the same hosts.
+- **Hand over** the name and place forms, date window, `meta.automation` and what was already searched. All four skills
+  share one `findings.json`.
+- **Skill not installed?** Do what this one can, give the user links for the rest, and say once that the missing skill
+  is at github.com/tajchert/genealogy-research.
+<!-- /routing -->
 
 ## Reference files — read when needed
 
@@ -74,7 +91,7 @@ photos, use `digital-library-search` if it is installed.
 
 ## Scripts (Python 3 stdlib only; run them, don't re-implement)
 
-Find the skill folder first: `S=$(dirname "$(find / -path '*old-photo-search/SKILL.md' 2>/dev/null | head -1)")`;
+Find the skill folder first: `S=$(dirname "$(find / -path '*/old-photo-search/SKILL.md' 2>/dev/null | head -1)")`;
 scripts are in `$S/scripts/`.
 
 | Script | Does |

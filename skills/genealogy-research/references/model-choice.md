@@ -23,8 +23,8 @@ Users have different AI subscriptions, so use the best model the user actually h
 - If two providers are available, have a second model re-read every key fact (two independent readings
   catch different errors). The main session still re-opens the scan before marking it Proven
   (`parallel-work.md`). For identity-critical fields, follow the blind protocol below. With **one provider
-  only**, the blind second read uses a different model or effort from the same family; the value is capped at
-  Almost certain, or flagged in `read_by` as `same-family` (one family shares errors, see below).
+  only**, use a different model or effort from the same family for the blind second read, and apply the stricter
+  one-provider conditions in `methodology.md` → When a fact is Proven.
 
 ## Blind double reading (identity-critical fields)
 
@@ -34,7 +34,7 @@ year or ruled out the true father.
 
 - **Which fields**: mother's maiden name, ages, birth date and birthplace, parents' names, spelled-out
   numerals ("dwudziestego siódmego", "двадцать семь") and double Julian/Gregorian dates. These always get a
-  second reader, and one reading never makes them Proven (the Proven definition in `methodology.md`).
+  second reader, and one reading never makes them Proven (`methodology.md` → When a fact is Proven).
 - **Blind means blind**: neutral file names (`F01.jpg`, not `1871_Nowak_birth.jpg`), no tree values, no
   earlier reading, no helper brief and no expected surname or first words in the prompt. Give only the locator
   (act number, year, page) and the list of fields to copy. A reader who knows the family name "corrects" the scan toward
@@ -42,7 +42,7 @@ year or ruled out the true father.
 - **The reader confirms the act heading first** (number, year, page header) and reports any mismatch. One
   blind reader landed on the wrong frame and transcribed an act from another year with full confidence.
 - **Different model families.** Two readers from one family are not independent: two runs of the same model
-  shared 15 errors, so a 2-of-3 majority from one family settles nothing (single-provider fallback above). The best first pair was Gemini + GPT,
+  shared 15 errors, so a 2-of-3 majority from one family settles nothing (one-provider conditions: `methodology.md`). The best first pair was Gemini + GPT,
   with Sonnet as a cheap third reader that honestly marks `[?]`.
 - **Literal first**: letter-by-letter transcription with `[?]`, no normalising and no inference. Matching the
   reading to a person happens afterwards, in the main session.

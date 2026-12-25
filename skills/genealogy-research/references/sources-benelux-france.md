@@ -119,14 +119,6 @@ Back to Poland: marriage acts and foreigner police files should name birthplace 
 No Monaco source was searched or added. Civil registration is kept by the Mairie de Monaco and church registers
 by the diocese (general knowledge, not checked). Check `fr-matchid` for people who died in neighbouring France.
 
-## Corrections to sources-france.md
-
-- Mémoire des hommes: `memoiredeshommes.sga.defense.gouv.fr` no longer resolves; use
-  `www.memoiredeshommes.defense.gouv.fr`, which also answers a JSON search without a browser.
-- FranceArchives is more than finding aids: it has a name database (censuses, military registers, some civil
-  registration). It needs a browser.
-- `search.arch.be` now leads to AGATHA (`agatha.arch.be`).
-
 ## Not tested or blocked
 
 - Blocked: `nl-online-begraafplaatsen` (429), `fr-ad-moselle` (bot check).

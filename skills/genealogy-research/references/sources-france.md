@@ -9,8 +9,9 @@ Status checked December 2026. Tested search routes: `sources-benelux-france.md`.
   the mairie. Almost every département has put them online for free — FranceArchives keeps a map of which
   (francearchives.gouv.fr/map/223682/). Use the **tables décennales** (10-year name indexes) from 1792;
   before 1792 indexes are rare. Viewers are JavaScript-heavy → browser.
-- **FranceArchives** (francearchives.gouv.fr): national portal for finding aids of national, departmental and
-  municipal archives, with research guides (état civil, censuses, notarial, fiscal, judicial).
+- **FranceArchives** (francearchives.gouv.fr; browser): national portal for finding aids of national, departmental
+  and municipal archives, with research guides, and a name database (censuses, military registers, some civil
+  registration).
 - **Recensements** (censuses, every 5 years 1836–1936) on AD sites — households with birthplaces and
   nationality; essential for foreign workers.
 
@@ -34,7 +35,7 @@ Status checked December 2026. Tested search routes: `sources-benelux-france.md`.
 
 ## Military
 
-- **Mémoire des hommes** (memoiredeshommes.defense.gouv.fr): "Morts pour la France" WWI/WWII, incl.
+- **Mémoire des hommes** (www.memoiredeshommes.defense.gouv.fr; its JSON search needs no browser): "Morts pour la France" WWI/WWII, incl.
   foreign volunteers; also records of the **Polish Army in France (Haller's Army, 1917–19)** — many
   volunteers came from the US and Canada.
 

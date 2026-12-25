@@ -78,10 +78,7 @@ When two candidates fit, keep both as leads, list what distinguishes them, and l
 
 ## Confidence labels — per FACT, not per person
 
-- **Proven** — original record seen and read, and the information is primary or corroborated (a
-  father reporting his child's birth; two independent records agree). Identity-critical fields (ages,
-  maiden names, parents, spelled-out numbers, double dates) also need a blind second reading
-  (`model-choice.md`).
+- **Proven** — meets every condition under "When a fact is Proven" below.
 - **Almost certain (Prawie pewne)** — several independent records point the same way, nothing
   contradicts them, but no record states it outright (e.g. brother-in-law as godfather + matching age
   + same suburb). Users asked for this level to separate strong FAN conclusions from weak ones. Still
@@ -97,6 +94,31 @@ When two candidates fit, keep both as leads, list what distinguishes them, and l
   Proven by repetition.
 - **Disproven** — keep it (e.g. "Amalia Hoffmann 1844 is the daughter of an older Krzysztof, not
   ours") so nobody re-adds it.
+
+### When a fact is Proven
+
+This is the only definition; every other file points here. All of these must hold:
+
+1. **The main session has opened the scan** (or the official copy, odpis) and read the field itself. An index row
+   or a helper's report is not enough.
+2. **The information is primary** (a father reporting his child's birth) **or corroborated** by an independent record.
+3. **The identity is shown separately**: two identifiers and a same-name check.
+4. **No record contradicts it**, or the conflict is explained in writing.
+5. **Identity-critical fields** (mother's maiden name, parents, ages, birth date and place, spelled-out numbers,
+   double dates) **have a second, blind reading that agrees** (protocol: `model-choice.md`), from another model family.
+
+**Only one provider, or one agent working alone?** Two readings by the same model family share mistakes, so
+condition 5 is met only when the proof is strong without it:
+
+- the field is plainly legible, with no `[?]` and no letter or numeral that could be read another way;
+- a second reading agrees: a fresh helper reading blind or, with no helpers, your own new letter-by-letter
+  transcription from a fresh full-size crop, written down before you look at the first one;
+- something independent of your reading agrees too: another act, the duplicate book, a signature, an index made by
+  other people, or the act's own cross-check (age in words against the birth date). The user's tree and compiled
+  trees don't count.
+
+Record it in `read_by` as `same-family` or `single-agent`. If anything is missing or in doubt, the fact stays Almost
+certain, and a to-do says what would settle it.
 
 A person can be Proven while her birth date is a Lead. Store confidence on each event in
 findings.json. Prose must not outrun the label: no "almost certainly" / "z pewnością" for a
@@ -175,8 +197,7 @@ sent to a paid request for nothing.)
 
 ## Verification and corrections
 
-- Before a fact found by a helper or an index becomes Proven, the main researcher opens the scan
-  and confirms it; the citation says who read it.
+- A fact found by a helper or an index is Proven only under the conditions above; the citation says who read it.
 - When a conclusion is overturned, correct findings.json, regenerate every output, update helper
   briefs and drafted letters, tell the user, and keep the withdrawn version as Disproven.
 

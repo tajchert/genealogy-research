@@ -105,7 +105,7 @@ Contents: United States and Canada · Nordic countries, Britain, Luxembourg, Swi
 
 | Title | Place | Years | Where digitised | How to search |
 |---|---|---|---|---|
-| Gwiazda Zachodu / Western Star | Omaha NE | 1900-1945 | Nebraska Newspapers (free, OCR) | open_oni, --titles sn83045201 (430 Kowalski hits) |
+| Gwiazda Zachodu / Western Star | Omaha NE | 1900-1945 | Nebraska Newspapers (free, OCR) | open_oni, --title sn83045201 (430 Kowalski hits) |
 | Dziennik Chicagoski | Chicago IL | 1890-1971 | Chronicling America; Ancestry 1890-1922 (paid) | chronam in browser, LCCN sn83045747 |
 | Ameryka-Echo | Toledo OH | 1902-1971 | Chronicling America | chronam in browser, LCCN sn83045274 |
 | Zgoda | Chicago IL | run not checked (1902 issue seen) | Chronicling America | chronam in browser, LCCN 2017218621 |

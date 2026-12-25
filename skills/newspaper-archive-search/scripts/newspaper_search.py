@@ -18,7 +18,7 @@ stops and you get a one-click URL. Browser portals need Playwright
 (pip install playwright && python -m playwright install chromium) and are skipped without it.
 
 Examples:
-  newspaper_search.py --name "Jan Kowalski" --place Siedlce --years 1900-1939
+  newspaper_search.py --name "Jan Kowalski" --place Siedlce --years 1900-1939 --country pl
   newspaper_search.py --name "Anna Kowalska" --maiden "Anna Nowak" --fetch-text 3 --md hits.md
   newspaper_search.py --query '"Jana Kowalskiego"' --portals polona --findings findings.json
   newspaper_search.py --name "Jan Kowalski" --country us-mi,ca --years 1900-1939    # only portals for those places
@@ -322,7 +322,8 @@ def main(argv=None):
     adv.add_argument("--title", action="append", metavar="TITLE|ID", help="newspaper title or portal-native ID")
     adv.add_argument("--pub-place", help="place of publication")
     adv.add_argument("--lang", help="language, ISO 639-1 (pl, de, en, ...)")
-    adv.add_argument("--region", help="country / state code (us-ny, pl, ...)")
+    adv.add_argument("--region", help="where the paper was published, country / state code (us-ny, pl, ...): "
+                     "a filter on hits; --country chooses the portals")
     adv.add_argument("--sort", choices=pc.SORTS, default="relevance")
     adv.add_argument("--raw", action="append", metavar="PORTAL=QUERY",
                      help="native query for one portal (repeatable); replaces the compiled text there")

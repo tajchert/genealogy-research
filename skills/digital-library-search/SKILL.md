@@ -1,6 +1,6 @@
 ---
 name: digital-library-search
-description: Search Polish digital libraries (biblioteki cyfrowe) for family and local history - some 50 regional and university dLibra libraries at once, plus Polona, the FBC union index, CRISPA and Internet Archive copies. Finds old books, address books, calendars, clergy lists, school reports, armorials, local press, postcards and maps, reads the scanned text of a hit, cites it and records it in findings.json. Use whenever the user mentions "biblioteka cyfrowa", "biblioteki cyfrowe", dLibra, FBC, Polona, "stare gazety", "stare książki", kalendarze, schematyzmy, herbarze, "księgi adresowe", "spis abonentów", "sprawozdania szkolne", a regional library by name (Jagiellońska, Śląska, Mazowiecka, Podkarpacka…), pastes a dlibra link, asks which library holds something about a place, or wants a person or village looked up in old Polish printed sources - even if they never say "digital library".
+description: Search Polish digital libraries (biblioteki cyfrowe) for printed sources on family and local history - some 50 regional and university dLibra libraries at once, plus Polona, the FBC union index, CRISPA and Internet Archive copies. Finds old books, address and telephone books, calendars, clergy lists, school reports, armorials and maps, reads the scanned text of a hit and cites it. Use whenever the user mentions "biblioteka cyfrowa", dLibra, FBC, "stare książki", kalendarze, schematyzmy, herbarze, "księga adresowa", "spis abonentów", "sprawozdania szkolne" or a Polish digital library by name (Jagiellońska, Śląska, Mazowiecka, Podkarpacka…), pastes a link to one, asks which library holds something about a place, or wants a person or village looked up in old Polish books and directories, even if they never say "digital library".
 ---
 
 # Digital library search
@@ -9,10 +9,25 @@ You find what printed and scanned sources in Polish digital libraries say about 
 page, and cite it. The work is a loop: **choose libraries → search → read the text → check the scan → cite → record
 (also what was not found and not searched) → next query.**
 
-**This skill or another?** Books, address books, calendars, school reports, regional libraries, "who holds what about this
-village": here. Mentions in the press, obituaries, foreign portals, name-form lists: `newspaper-archive-search`
-(use both for Polish local papers: the regional libraries here hold many). Photos of people and places:
-`old-photo-search`. Parish and civil registers, trees: `genealogy-research`.
+<!-- routing: same text in all four skills (scripts/check-shared.sh) -->
+## Which skill does what
+
+| The user wants | Skill |
+|---|---|
+| Ancestors, a tree or GEDCOM, parish and civil records, an old record read or translated, a chronicle or poster, "anything about my great-uncle" | `genealogy-research` |
+| A person or event in the press of any country: obituary, wedding, court or emigrant notice | `newspaper-archive-search` |
+| A book, address book, clergy list, school report or calendar from Poland; a named Polish digital library; a dLibra link | `digital-library-search` |
+| A picture: old view or postcard, family photo to date or identify, reuse rights | `old-photo-search` |
+
+- **Polish press**: `newspaper-archive-search` first (`--country pl`). It covers ten regional libraries; for the rest run
+  `digital-library-search` with `search --name … --content newspapers --type newspaper --skip-libraries` and the ids
+  `jagiellonska,sbc,pomorska_bc,baltycka_bc,podkarpacka_bc,kpbc,dbc_wroc,wielkopolska_bc` (leave out any that did not
+  answer). Never run both at once: they ask the same hosts.
+- **Hand over** the name and place forms, date window, `meta.automation` and what was already searched. All four skills
+  share one `findings.json`.
+- **Skill not installed?** Do what this one can, give the user links for the rest, and say once that the missing skill
+  is at github.com/tajchert/genealogy-research.
+<!-- /routing -->
 
 ## Ground rules
 
@@ -87,11 +102,11 @@ without one: the scripts use only the API, the user opens the pages.
 
 ## Scripts (Python 3 standard library; run them, don't re-implement)
 
-`S=$(dirname "$(find / -path '*digital-library-search/SKILL.md' 2>/dev/null | head -1)")`, then `python3 $S/scripts/library_search.py`:
+`S=$(dirname "$(find / -path '*/digital-library-search/SKILL.md' 2>/dev/null | head -1)")`, then `python3 $S/scripts/library_search.py`:
 
 | Command | Does |
 |---|---|
-| `search [QUERY] [--name "Given Surname"] [--place X] [--years A-B] [--region R] [--libraries ids] [--portals p,q] [--metadata-only] [--fetch-text N] [--per-library N] [--md out.md] [--findings findings.json]` | Many libraries at once; one numbered list with dates and links, name matches first, then what was not searched. |
+| `search [QUERY] [--name "Given Surname"] [--place X] [--years A-B] [--region R] [--libraries ids] [--skip-libraries ids] [--portals p,q] [--metadata-only] [--fetch-text N] [--per-library N] [--md out.md] [--findings findings.json]` | Many libraries at once; one numbered list with dates and links, name matches first, then what was not searched. |
 | `item <link>` or `item <library> <id>` | Title, date, files, citation. |
 | `text <link> [--find WORD] [--pages 2-4] [--out FILE]` | The scanned text with page numbers. For a closed library, its Internet Archive copy when there is one. |
 | `libraries [ids] [--region R] [--content newspapers] [--platform P] [--by-hand] [--json]` | The registry of 212 libraries: holdings, status, address. `--by-hand`: only those no script searches. |

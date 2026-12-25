@@ -17,7 +17,7 @@ Registration-history lines below are general background, not re-verified in this
 
 ## Corrections to sources-east.md (tested now)
 - uk.wikisource and Commons MediaWiki APIs do answer a script with an honest User-Agent (`ua-wikisource`,
-  `ua-commons-files`). The "refused" rows in `search-recipes.md` are outdated for these two.
+  `ua-commons-files`).
 - The Memorial victims database (`ru-memorial`) is not usable: its hosts did not resolve, and news reports say it
   went offline after an April 2026 court ruling. Use `ru-openlist` and national databases instead.
 - The TsDIAK site (`ua-cdiak`) returned 403; e-archives of the Ukrainian State Archives Service and Archium

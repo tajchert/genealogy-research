@@ -1,6 +1,6 @@
 ---
 name: newspaper-archive-search
-description: Find ancestors and events in digitised historical newspapers and periodicals for Poland, Central/Eastern Europe, Polish emigrants and some 40 other countries (USA by state, Canada, UK, Nordics, Italy, Spain, Greece, Balkans, Mexico, South Africa, Australia, NZ…). Builds name variants (Polish declension, pre-1936 spelling, German/Cyrillic/French/English forms, OCR misreads), routes searches to the right portal (Polona, regional digital libraries, ANNO, Deutsches Zeitungsportal, Kramerius, Gallica, Chronicling America, Trove, Delpher and more), reads the full page, cites it and records it in findings.json. Use whenever the user asks about newspapers, obituaries or death notices (nekrolog, klepsydra, Todesanzeige), wedding or court notices, "stara gazeta", "prasa archiwalna", "gazety z epoki", "czy był w gazecie", emigrant press (Narodowiec, Dziennik Związkowy), or wants to find a great-uncle, a village event, an emigration, or any person's mentions in old press — even if they never say "newspaper".
+description: Find people and events in digitised historical newspapers and periodicals of Poland, Central/Eastern Europe, the Polish diaspora and some 40 other countries (USA by state, Canada, UK, Nordics, Italy, Spain, Greece, Balkans, Latin America, Australia, NZ…). Builds name variants (Polish declension, old spelling, German/Cyrillic/French/English forms, OCR misreads), searches the right portals (Polona, ANNO, Deutsches Zeitungsportal, Kramerius, Gallica, Chronicling America, Trove, Delpher…), reads the page and cites it. Use whenever the user asks about newspapers, an obituary or death notice (nekrolog, klepsydra, Todesanzeige), a wedding, court or emigration notice, an accident or village event in the press, WWI loss lists, "stara gazeta", "stare gazety", "prasa archiwalna", "gazety z epoki", "czy był w gazecie", or emigrant press (Narodowiec, Dziennik Związkowy), even if they never say "newspaper".
 ---
 
 # Newspaper archive search
@@ -60,7 +60,8 @@ cite → record (including negatives) → next variant or portal.**
 3. **Name forms.** `name_forms.py "Jan Kowalski" --lang pl,de --ocr [--maiden "Anna Wróbel"]`. Pick a short
    stem (`Kowalsk*`), the genitive and the oblique forms for notices, and one OCR variant per portal.
 4. **Run `newspaper_search.py` first** (§Scripts): `--name "Jan Kowalski" [--maiden …] --place Siedlce --years 1900-1939
-   --fetch-text 3`. It searches each name form in every portal's own syntax and marks each hit's `match`
+   --country pl --fetch-text 3`. **Always give `--country`** (every country the person lived in or whose press may name
+   them, e.g. `pl,at,ua`): without it all 60-odd portals are planned. It searches each name form in every portal's own syntax and marks each hit's `match`
    (name / surname only / place only). Name matches are listed first, and the OCR text of the top pages is
    saved to `texts/` with the passage around the name printed. Read those passages before you cite them: a
    `place only` hit is not about the person. Walled and robots-closed portals (chronam, gallica, paperspast, digar, jpress, prlib, rusneb, gwar, lehmann,
@@ -86,8 +87,25 @@ cite → record (including negatives) → next variant or portal.**
 8. **Stop** when the portals that hold the paper and period are exhausted, the notice is read and cited, or
    the OCR limits are the only blocker (say which issues to read page by page and where).
 
-**Sibling skill:** for books, directories, calendars and reports, or a sweep of the Polish digital libraries
-beyond newspapers, use `digital-library-search` if it is installed.
+<!-- routing: same text in all four skills (scripts/check-shared.sh) -->
+## Which skill does what
+
+| The user wants | Skill |
+|---|---|
+| Ancestors, a tree or GEDCOM, parish and civil records, an old record read or translated, a chronicle or poster, "anything about my great-uncle" | `genealogy-research` |
+| A person or event in the press of any country: obituary, wedding, court or emigrant notice | `newspaper-archive-search` |
+| A book, address book, clergy list, school report or calendar from Poland; a named Polish digital library; a dLibra link | `digital-library-search` |
+| A picture: old view or postcard, family photo to date or identify, reuse rights | `old-photo-search` |
+
+- **Polish press**: `newspaper-archive-search` first (`--country pl`). It covers ten regional libraries; for the rest run
+  `digital-library-search` with `search --name … --content newspapers --type newspaper --skip-libraries` and the ids
+  `jagiellonska,sbc,pomorska_bc,baltycka_bc,podkarpacka_bc,kpbc,dbc_wroc,wielkopolska_bc` (leave out any that did not
+  answer). Never run both at once: they ask the same hosts.
+- **Hand over** the name and place forms, date window, `meta.automation` and what was already searched. All four skills
+  share one `findings.json`.
+- **Skill not installed?** Do what this one can, give the user links for the rest, and say once that the missing skill
+  is at github.com/tajchert/genealogy-research.
+<!-- /routing -->
 
 ## Reference files, read when needed
 
@@ -108,11 +126,11 @@ beyond newspapers, use `digital-library-search` if it is installed.
 
 ## Scripts (Python 3 stdlib only; run them, don't re-implement)
 
-Find the skill folder first: `S=$(dirname "$(find / -path '*newspaper-archive-search/SKILL.md' 2>/dev/null | head -1)")`.
+Find the skill folder first: `S=$(dirname "$(find / -path '*/newspaper-archive-search/SKILL.md' 2>/dev/null | head -1)")`.
 
 | Script | Does |
 |---|---|
-| `newspaper_search.py --name "Given Surname" [--maiden "Given Surname"] [--place X] [--years A-B] [--fetch-text N] [--portals a,b] [--md hits.md] [--findings findings.json] [--patient] [--list]` | Runs the automatable portals in parallel, politely paced, and prints one numbered, cited hit list with `match` marks, name matches first. `--fetch-text N` saves OCR of the top N hits to `texts/` and prints the context. Walled portals print a one-click URL, never a bypass. Slow portals are retried; `--patient` waits longer. Every query is logged to `findings.json`. Playwright is optional for browser portals (`pip install playwright && python -m playwright install chromium`). See `references/automation-east.md` and `automation-west.md`. |
+| `newspaper_search.py --name "Given Surname" [--maiden "Given Surname"] [--place X] [--years A-B] [--country pl,at] [--fetch-text N] [--portals a,b] [--md hits.md] [--findings findings.json] [--patient] [--list]` | Runs the automatable portals in parallel, politely paced, and prints one numbered, cited hit list with `match` marks, name matches first. `--fetch-text N` saves OCR of the top N hits to `texts/` and prints the context. Walled portals print a one-click URL, never a bypass. Slow portals are retried; `--patient` waits longer. Every query is logged to `findings.json`. Playwright is optional for browser portals (`pip install playwright && python -m playwright install chromium`). See `references/automation-east.md` and `automation-west.md`. |
 | `name_forms.py "Jan Kowalski" --lang pl,de,ru,en --ocr [--maiden "Anna Wróbel"] [--json]` | Declined and gender forms, wildcard stems, pre-1936 and German/French/English/Russian respellings, given-name equivalents (Latin, German, Russian), OCR misreads, paste-ready OR-queries. |
 | `newspaper_links.py -q '<query>' [-q …] --place X --years 1900-1939 --regions pl,at,us [--portals a,b] [--markdown] [--fetch] [--start-no N] [--list-portals]` | Numbered link table across portals with reach status (ok / bot wall); `--fetch` queries the Europeana newspaper API and prints hits. |
 

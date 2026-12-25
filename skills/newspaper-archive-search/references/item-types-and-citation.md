@@ -65,7 +65,7 @@ Gallica `ark:/12148/...`). Say who read the page: "read by main" or "read by use
 
 ## 5. Mapping a hit to findings.json
 
-Append to the existing file (schema in `skills/genealogy-research/references/findings-schema.md`); do not invent
+Append to the existing file (schema: `references/findings-schema.md` of the `genealogy-research` skill, if installed; the fields below are enough); do not invent
 top-level keys.
 
 - `sources[]`: `{"id":"S_IKC","title":"Ilustrowany Kuryer Codzienny, 1927-03-14, nr 72, p. 9",

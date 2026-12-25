@@ -77,7 +77,7 @@ Template:
 - Browser: load all browser tools in ONE ToolSearch call (e.g. query "mcp__remote-devices__Claude_Browser__",
   max_results 64, or the claude-in-chrome equivalent); open your OWN tab (preview_start / tabs_create) and
   pass its tabId to every call; never touch other tabs.
-- Helpers: S=$(dirname "$(find / -path '*genealogy-research/SKILL.md' 2>/dev/null | head -1)");
+- Helpers: S=$(dirname "$(find / -path '*/genealogy-research/SKILL.md' 2>/dev/null | head -1)");
   paste `cat $S/assets/browser/viewer.js $S/assets/browser/szukaj.js` (or metryki.js / familysearch.js)
   into the javascript tool; re-paste after every navigation (check `typeof SZ`). Don't copy JS from old
   session briefs.
@@ -112,10 +112,9 @@ Template:
 - **Check a helper's "finished" claim against its files** before it goes into the log. A journal said a book
   was done while about 60 images (five years of baptisms) were unread. Negatives that quietly list gaps
   need the same check.
-- Before a helper's key fact becomes Proven, the main session re-opens at least one cited scan
+- Before a helper's fact becomes Proven, the main session opens the cited scan of that fact
   (re-using the helper's tab if its helpers are still loaded) and the citation says who read it. Helpers
-  drop mothers' names and "deceased" flags, and misplace dates. Identity-critical fields also get the blind
-  second reading (`model-choice.md`).
+  drop mothers' names and "deceased" flags, and misplace dates. All conditions: `methodology.md` → When a fact is Proven.
 - Successor helpers in a later round read their predecessors' notes first (the brief lists the files).
 - **Results from another person or chat** (a verification commission, a relative, a paid researcher): before
   merging, re-open at least the scans behind any *changed* date or name, and import each fact with its
