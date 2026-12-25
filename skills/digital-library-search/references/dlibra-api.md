@@ -17,7 +17,9 @@ text, OAI-PMH, load and walls.
 | Title filter | yes | yes | no |
 | Page of the hit | no: read the file | no: read the file | no: read the file |
 
-Matching is stemmed: Kowalski also finds Kowalskiego and Kowalska. A filter the library lacks is checked by the client
+Matching is stemmed on dLibra 7 and 6: Kowalski also finds Kowalskiego and Kowalska. **dLibra 5 does not stem** (four hosts:
+Kowalski 1,821, Kowalskiego without Kowalski another 249 in `stalowa_wola`): write `(Kowalski OR Kowalskiego)`. The client
+does this itself only for a name searched close together (`"Jan Kowalski"~3`, which `--name` uses). A filter the library lacks is checked by the client
 on the hits; `not_checked` in a hit names what could not be decided.
 
 ## dLibra 7: GraphQL

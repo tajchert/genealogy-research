@@ -116,7 +116,7 @@ def _choose(http, libraries):
     def ok(r):       # a site closed by robots.txt is searched only when the user chose --robots ignore
         return registry.is_usable(r) or (getattr(http, "robots", "") == "ignore"
                                          and r.get("status") in registry.USABLE + ("robots_closed",))
-    gone = ("dead", "merged", "moved")
+    gone = ("dead", "merged")
     return [r for r in rows if ok(r)], [r for r in rows if not ok(r) and (libraries or r.get("status") not in gone)]
 
 
@@ -127,12 +127,17 @@ def _why(e):
 
 
 def search(http, query, *, years=None, place=None, limit=20, mode=None, q=None, libraries=None, types=None,
-           fulltext=True, per_library=None):
+           fulltext=True, per_library=None, report=None):
     """libraries: registry ids (comma list); default every usable dLibra library of some use for genealogy.
-    types: comma list of dlibra_client.TYPES; the runner's mode "newspaper" / "photo" sets it when it is not given."""
+    types: comma list of dlibra_client.TYPES; the runner's mode "newspaper" / "photo" sets it when it is not given.
+    report: a dict to fill with {"rows", "closed", "hits", "totals", "errors", "slow"} for a caller that prints the
+    per-library outcome itself; nothing is printed here then."""
     if q is None and place and place.lower() not in query.lower():
         query = f"{query} {place}"
     rows, closed = _choose(http, libraries)
+    say = (lambda msg: None) if report is not None else (lambda msg: print(msg, file=sys.stderr))
+    if report is not None:
+        report.update(rows=rows, closed=closed, hits={}, totals={}, errors={}, slow=[])
     if q is not None and any(t.isdigit() for t in q.titles) and len(rows) != 1:
         raise ValueError("a numeric title id belongs to one library: name that library, or use the title's words")
     if not rows:
@@ -142,10 +147,11 @@ def search(http, query, *, years=None, place=None, limit=20, mode=None, q=None, 
     cap = per_library or (limit if len(rows) == 1 else min(limit, PER_LIBRARY))
     res = run(http, rows, query, years=years, types=types or MODE_TYPES.get(mode), fulltext=fulltext, per_library=cap,
               q=q)
+    if report is not None:
+        report.update(res)
     names = {r["id"]: r for r in rows}
     for i, e in res["errors"].items():
-        print(f"  dlibra: {i} skipped: {type(e).__name__}: {str(e)[:120]} → {registry_link(names[i], query)}",
-              file=sys.stderr)
+        say(f"  dlibra: {i} skipped: {type(e).__name__}: {str(e)[:120]} → {registry_link(names[i], query)}")
     if not res["hits"]:
         errors = list(res["errors"].values())
         walls = [e for e in errors if isinstance(e, WallError)]
@@ -156,11 +162,10 @@ def search(http, query, *, years=None, place=None, limit=20, mode=None, q=None, 
     if closed:
         http.note("search by hand: " + ", ".join(f"{r['id']} ({registry.why_unusable(r)})" for r in closed))
         for r in closed:
-            print(f"  dlibra: {r['id']} needs you ({registry.why_unusable(r)}) → {registry_link(r, query)}",
-                  file=sys.stderr)
+            say(f"  dlibra: {r['id']} needs you ({registry.why_unusable(r)}) → {registry_link(r, query)}")
     found = {i: n for i, n in res["totals"].items() if n}
-    print(f"  dlibra: {len(res['hits'])} of {len(rows)} libraries answered; matches: "
-          + (", ".join(f"{i} {n}" for i, n in sorted(found.items(), key=lambda x: -x[1])) or "none"), file=sys.stderr)
+    say(f"  dlibra: {len(res['hits'])} of {len(rows)} libraries answered; matches: "
+        + (", ".join(f"{i} {n}" for i, n in sorted(found.items(), key=lambda x: -x[1])) or "none"))
     out = interleave(res["hits"], [r["id"] for r in rows], limit)
     if out:
         out[0].extra["library_totals"] = res["totals"]

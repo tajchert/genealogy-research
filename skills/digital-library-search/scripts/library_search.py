@@ -1,0 +1,797 @@
+#!/usr/bin/env python3
+"""Search Polish digital libraries (biblioteki cyfrowe): old books, newspapers, address books, yearbooks, archives.
+
+Subcommands (each has --help):
+  libraries   which libraries exist, what they hold, how they can be searched
+  search      one query in many libraries at once: descriptions and scanned text
+  item        title, date and files of one object
+  text        the text of one object with page numbers, or only the passages with a word
+  check       is each library reachable now, and does the registry still say the truth
+
+Examples:
+  library_search.py libraries --region śląskie --min-genealogy 2
+  library_search.py search Kowalski --years 1900-1939
+  library_search.py search --name "Jan Kowalski" --place Siedlce --type newspaper --fetch-text 3
+  library_search.py search '"księga adresowa" (Radom OR Kielce)' --type book --metadata-only
+  library_search.py search Kowalski --libraries jagiellonska,kpbc --findings findings.json
+  library_search.py item jagiellonska 171316
+  library_search.py text jagiellonska 171316 --find Kowalski
+  library_search.py check sbc,kpbc
+
+QUERY takes words (all must occur), "phrases", (a OR b), -word, Kowalsk* and "a b"~5 (words close together).
+Libraries closed by robots.txt, a bot wall, a login or a broken certificate are never forced: you get the link.
+What could not be searched is always listed, so "no hits" is never mistaken for "nothing exists".
+Exit code 0 if anything ran, 1 if nothing could. Standard library only.
+"""
+import argparse
+import collections
+import datetime
+import json
+import os
+import queue
+import re
+import sys
+import threading
+import time
+import urllib.parse
+from types import SimpleNamespace
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+import dlibra_client as client  # noqa: E402
+import portal_common as pc  # noqa: E402
+import registry  # noqa: E402
+
+PORTALS = ("dlibra", "fbc_index", "polona", "ia_texts", "crispa", "bibliotekanauki", "bn_bibs")
+DEFAULT_PORTALS = ("dlibra", "fbc_index", "polona")
+OWN_PORTAL = {"polona": "polona", "crispa": "crispa", "bibliotekanauki": "bibliotekanauki", "fbc": "fbc_index"}
+TEXT_ONLY = {"ia_texts": "searches scanned text only", "crispa": "searches scanned text only"}
+UNSTEMMED = ("ia_texts",)        # needs the declined forms spelled out
+PRESS = {"newspaper", "periodical"}
+CHECKED = 45                     # hits every dLibra version has checked itself for year and type when the library cannot
+CHECK_WORKERS, CHECK_DEADLINE = 40, 55
+
+
+# ------------------------------------------------------------------ query
+
+def parse_query(text):
+    """'"Jan Kowalski" (Radom OR Kielce) -Nowak "a b"~5' -> dict of portal_common.Query fields."""
+    out = {"all": [], "any": [], "phrases": [], "exclude": [], "near": []}
+    tokens = re.findall(r'-?"[^"]*"(?:~\d+)?|\(|\)|[^\s()"]+', text or "")
+    group, depth, neg, join = [], 0, False, False
+
+    def flush():
+        if len(group) > 1:
+            out["any"].append(list(group))
+        elif group:
+            _put(out, group[0])
+        group.clear()
+    for t in tokens:
+        if t == "(":
+            flush()
+            depth += 1
+        elif t == ")":
+            flush()
+            depth, join = max(0, depth - 1), False
+        elif t in ("OR", "|"):
+            join = True
+        elif t in ("AND", "+"):
+            join = False
+        elif t == "NOT":
+            neg = True
+        elif neg or (t.startswith("-") and len(t) > 1):
+            out["exclude"].append(t.lstrip("-").strip('"'))
+            neg = False
+        else:
+            if not join:
+                flush()
+            group.append(t)
+            join = False
+    flush()
+    if depth or join:
+        raise ValueError(f"unfinished group or OR in the query {text!r}")
+    out["any"] = [[re.sub(r'^"|"(~\d+)?$', "", t) for t in g] for g in out["any"]]
+    return out
+
+
+def _put(out, t):
+    m = re.fullmatch(r'"([^"]*)"(?:~(\d+))?', t)
+    if not m:
+        out["all"].append(t)
+    elif m.group(2):
+        out["near"].append((m.group(1).split(), int(m.group(2))))
+    elif m.group(1).strip():
+        out["phrases"].append(m.group(1).strip())
+
+
+def _csv(values):
+    return [x.strip() for v in values or [] for x in v.split(",") if x.strip()]
+
+
+def build_query(a, portal=None):
+    """The search as a portal_common.Query. A name is written the way this portal matches best."""
+    f = parse_query(a.query)
+    f["all"] += _csv(a.all)
+    f["any"] += [_csv([g]) for g in a.any or [] if _csv([g])]
+    f["phrases"] += a.phrase or []
+    f["exclude"] += _csv(getattr(a, "not"))
+    if a.near:
+        f["near"].append((a.near.split(), a.distance))
+    if a.name:
+        parts = a.name.split()
+        if len(parts) < 2:
+            f["all"].append(a.name)
+        elif portal in UNSTEMMED:
+            surs, givens = client.name_forms(a.name)
+            f["any"].append(list(dict.fromkeys(x for g, s in zip(givens, surs) for x in (f"{g} {s}", f"{s} {g}"))))
+        elif portal in (None, "dlibra", "fbc_index"):        # either order, middle names allowed; endings are stemmed
+            f["near"].append(([parts[0], parts[-1]], 3))
+        else:
+            f["phrases"].append(f"{parts[0]} {parts[-1]}")
+    lo, hi = pc.parse_years(a.years) or (None, None)
+    return pc.Query(**f, fuzzy=a.fuzzy, date_from=a.date_from or str(lo or ""), date_to=a.date_to or str(hi or ""),
+                    titles=a.title or [], pub_place=a.pub_place or "", language=a.lang or "", sort=a.sort,
+                    place=a.place or "")
+
+
+def plain_words(a, near=False):
+    """Short text for the log, and with near=True for the links a person opens: the name's words close together."""
+    name = a.name and (f'"{a.name.split()[0]} {a.name.split()[-1]}"~3' if near and " " in a.name.strip() else a.name)
+    words = name or a.query or " ".join(_csv(a.all) + (a.phrase or []) + _csv(a.any)[:1] + ([a.near] if a.near else []))
+    if a.place and a.place.lower() not in words.lower():
+        words += " " + a.place
+    return words.strip()
+
+
+# ------------------------------------------------------------------ which libraries, which portals
+
+def choose(a, robots):
+    """(libraries for the dlibra portal, FBC provider names or None, portal ids, [(row, reason)] to open by hand)."""
+    narrowed = bool(a.libraries not in (None, "", "all") or a.region or a.content)
+    rows = registry.select(a.libraries, region=a.region, content=a.content, min_genealogy=1, usable=False)
+    if narrowed and not rows:
+        raise ValueError("no library in the registry fits --libraries / --region / --content")
+    named = a.libraries not in (None, "", "all")
+    dl, by_hand, own = [], [], []
+    for r in rows:
+        ok = registry.is_usable(r) or (robots == "ignore" and r.get("status") in registry.USABLE + ("robots_closed",))
+        if OWN_PORTAL.get(r["id"]):
+            own.append(OWN_PORTAL[r["id"]])
+        elif r.get("platform", "").startswith("dlibra") and ok:
+            dl.append(r)
+        elif named or r.get("status") not in ("dead", "merged"):
+            why = "" if ok else registry.why_unusable(r)
+            if named or (r.get("genealogy") or 0) >= 2:
+                by_hand.append((r, why or "no script for this site"))
+    if a.portals:
+        want = list(PORTALS) if a.portals == "all" else [p.strip() for p in a.portals.split(",") if p.strip()]
+        bad = [p for p in want if p not in PORTALS]
+        if bad:
+            raise ValueError(f"unknown portal(s) {', '.join(bad)}; use {', '.join(PORTALS)}")
+    elif narrowed:
+        want = ["dlibra", "fbc_index"] + (own if named else [])
+    else:
+        want = list(DEFAULT_PORTALS)
+    providers = list(dict.fromkeys(r["fbc_provider"] for r in rows if r.get("fbc_provider"))) if narrowed else None
+    if narrowed and not dl and "dlibra" in want:
+        want.remove("dlibra")
+    if providers == [] and "fbc_index" in want and not a.portals and "fbc_index" not in own:
+        want.remove("fbc_index")
+    if "fbc_index" in own and named:
+        providers = None
+    return dl, providers, list(dict.fromkeys(want)), by_hand
+
+
+def _types(a):
+    ts = _csv([a.type]) if a.type else []
+    bad = [t for t in ts if t not in client.TYPES]
+    if bad:
+        raise ValueError(f"unknown type(s) {', '.join(bad)}; use {', '.join(client.TYPES)}")
+    return ts
+
+
+def wrap(mod, a, types, dl, providers, report):
+    """The adapter as run_portals() expects it, with this run's libraries, types and limits filled in."""
+    pid = mod.PORTAL["id"]
+
+    def call(http, query, mode=None, **kw):
+        extra = {}
+        if types and pc._accepts(mod.search, "types"):
+            extra["types"] = types
+        elif types:
+            http.note("type filter not applied")
+        if pid == "dlibra":
+            extra.update(libraries=[r["id"] for r in dl], fulltext=not a.metadata_only, report=report,
+                         per_library=a.per_library or (a.limit if len(dl) == 1 else 5))
+        elif pid == "fbc_index" and providers:
+            extra["providers"] = providers
+        if mode and pc._accepts(mod.search, "mode"):
+            extra["mode"] = mode
+        return mod.search(http, query, **kw, **extra)
+
+    def polona(http, query, **kw):
+        """Two searches: the text of periodicals, and the descriptions of books and everything else."""
+        library = "library" in mod.PORTAL.get("kinds", [])
+        lists, press = [], [t for t in types if t in PRESS]
+        if (press or not types) and not a.metadata_only:
+            lists.append(mod.search(http, query, mode="newspaper", **kw))
+        rest = types if a.metadata_only else [t for t in types if t not in PRESS]
+        if rest or not types or a.metadata_only:
+            if library:
+                lists.append(mod.search(http, query, mode="library", types=rest or None, **kw))
+            else:
+                http.note("books, maps and other non-periodicals were not searched")
+        return [x[n] for n in range(max(map(len, lists), default=0)) for x in lists if n < len(x)]
+
+    def search(http, query, *, years=None, place=None, limit=20, q=None):
+        kw = {"years": years, "place": place, "limit": limit}
+        if q is not None:
+            kw["q"] = q
+        return polona(http, query, **kw) if pid == "polona" else call(http, query, **kw)
+    return SimpleNamespace(PORTAL=mod.PORTAL, compile_query=mod.compile_query, search=search,
+                           fetch_text=getattr(mod, "fetch_text", None))
+
+
+# ------------------------------------------------------------------ search
+
+def _reason(e):
+    if isinstance(e, pc.WallError):
+        return "robots.txt" if "robots.txt" in str(e) else "bot wall"
+    if "CERTIFICATE_VERIFY" in str(e):
+        return "certificate error"
+    if getattr(e, "slow", False):
+        return "no answer in time"
+    return re.sub(r":? https?://\S+", "", str(e))[:80] or type(e).__name__
+
+
+def link(row, words):
+    if row.get("query_url") or row.get("platform", "").startswith("dlibra"):
+        url = row.get("query_url") or client.base_url(row) + "/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0"
+        if not row.get("platform", "").startswith("dlibra"):
+            words = re.sub(r'"([^"]*)"~\d+', r"\1", words)         # other sites don't know "a b"~3
+        return url.replace("{q}", urllib.parse.quote(words))
+    return row.get("url") or "(no address)"
+
+
+def outcome(report, statuses, by_hand, words, hits=(), filtered=False):
+    """(lines to print, [(what, why, link)] not searched)."""
+    lines, missed = [], []
+    if report:
+        rows = {r["id"]: r for r in report["rows"]}
+        totals = report["totals"]
+        lines.append(f"dLibra libraries: {len(report['hits'])} of {len(rows)} answered")
+        listed = collections.Counter(h.extra.get("library") for h in hits)
+        first = [i for i, n in totals.items() if filtered and (n or 0) > CHECKED and not report["hits"][i]]
+        for i, n in sorted(totals.items(), key=lambda x: (-(x[1] or 0), x[0])):
+            if report["hits"][i]:
+                loose = " before the filters" if any(h.extra.get("total_unfiltered") for h in report["hits"][i]) else ""
+                if any(h.extra.get("date_from_title") for h in report["hits"][i]):
+                    loose += " + some dated only by the title"
+                count = "no count given" if n is None else f"{n} matches{loose}"
+                lines.append(f"  {i:22} {count}, {listed[i]} listed → {link(rows[i], words)}")
+        none = sorted(i for i, n in totals.items() if not report["hits"][i] and i not in first)
+        if none:
+            lines.append("  no matches: " + ", ".join(none))
+        missed += [(i, f"it can't filter by year or type: {totals[i]} matches, none of the first ones fits",
+                    link(rows[i], words)) for i in first]
+        missed += [(i, _reason(e), link(rows[i], words)) for i, e in report["errors"].items()]
+        missed += [(i, "no answer in time", link(rows[i], words)) for i in report["slow"]]
+        missed += [(r["id"], registry.why_unusable(r), link(r, words)) for r in report["closed"]]
+    for pid, st in statuses.items():
+        if pid == "dlibra" and report and report["rows"]:
+            continue
+        if st["state"] in ("ok", "none"):
+            lines.append(f"{pid}: {st['msg']}")
+        else:
+            why = {"wall": "wall", "skipped": st["msg"].split(" → ")[0]}.get(st["state"], st["msg"].split(" → ")[0])
+            missed.append((pid, why, st["msg"].split(" → ")[-1] if " → " in st["msg"] else st["url"]))
+    missed += [(r["id"], why, link(r, words)) for r, why in by_hand]
+    return lines, missed
+
+
+def print_missed(missed):
+    print(f"not searched: {f'{len(missed)} (open these yourself)' if missed else 'none of the chosen ones'}")
+    for i, why, url in missed:
+        if url:
+            print(f"  {i:22} {why} → {url}")
+
+
+def log_entries(a, statuses, report, missed, words):
+    params = "; ".join(f"{k} {v}" for k, v in (
+        ("years", a.years), ("place", a.place), ("type", a.type), ("libraries", a.libraries), ("region", a.region),
+        ("content", a.content), ("limit", a.limit)) if v) + ("; descriptions only" if a.metadata_only else "")
+    out = pc.findings_log_entries(statuses, params, "library_search.py", question=f"digital libraries: {words}")
+    gone = "not searched: " + ", ".join(f"{i} ({why})" for i, why, _ in missed) if missed else ""
+    main = next((e for e in out if e["source"] == "dlibra"), out[-1] if out else None)
+    if main is None:
+        main = pc.log_entry("digital libraries", words, params, "not searched", "library_search.py")
+        out.append(main)
+    if main["source"] == "dlibra" and report:
+        n = sum(map(len, report["hits"].values()))
+        main["params"] += "; matches: " + ", ".join(f"{i} {'?' if t is None else t}" for i, t in
+                                                    sorted(report["totals"].items()))
+        if main["result"].startswith("partial"):
+            main["result"] = f"partial: {n} hits"
+    if gone:
+        main["result"] += "; " + gone
+        main["next"] = "open by hand: " + " ".join(u for _, _, u in missed[:12] if u)
+    return out
+
+
+def excerpts(text, forms, width=220, most=3):
+    folded, idx = pc.fold_map(text)
+    out, end = [], -1
+    for a, b in pc.find_forms(folded, forms):
+        lo, hi = max(0, idx[a] - width), min(len(text), idx[b - 1] + width)
+        if lo > end:
+            out.append(re.sub(r"\s+", " ", text[lo:hi]).strip())
+            end = hi
+        if len(out) == most:
+            break
+    return out
+
+
+def fetch_texts(http, a, portals, hits, forms):
+    os.makedirs(a.texts_dir, exist_ok=True)
+    done = 0
+    for n, h in enumerate(hits, 1):
+        if done == a.fetch_text:
+            break
+        fn = getattr(portals.get(h.portal), "fetch_text", None)
+        if not fn:
+            continue
+        done += 1
+        http.set_portal(h.portal)
+        try:
+            text = fn(http, h)
+        except (pc.WallError, pc.FetchError) as e:
+            print(f"\n#{n} text not read ({_reason(e)}) → {h.url}")
+            continue
+        if not text:
+            print(f"\n#{n} no text layer → {h.url}")
+            continue
+        path = os.path.join(a.texts_dir, f"{h.extra.get('library') or h.portal}_{n}.txt")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(f"# {h.title} | {h.date} | {h.holder} | {h.url}\n\n{text}\n")
+        print(f"\n#{n} {h.title} ({h.date}, {h.holder}) → {path}")
+        for s in excerpts(text, forms) or [re.sub(r"\s+", " ", text[:400])]:
+            print(f"   … {s} …")
+
+
+def cmd_search(a, ap):
+    try:
+        types, q0 = _types(a), build_query(a)
+        dl, providers, want, by_hand = choose(a, a.robots)
+    except ValueError as e:
+        ap.error(str(e))
+    if not (q0.all or q0.any or q0.phrases or q0.near or q0.place or q0.titles):
+        ap.error('give QUERY, --name "Given Surname" or search terms (--all, --any, --phrase, --near)')
+    if any(t.isdigit() for t in q0.titles) and len(dl) != 1:
+        ap.error("a numeric --title id belongs to one library: add --libraries ID, or use the title's words")
+    mods, report, words, near = pc.load_portals(None), {}, plain_words(a), plain_words(a, near=True)
+    skipped = [(p, "missing adapter", "") for p in want if p not in mods]
+    if a.metadata_only:
+        skipped += [(p, TEXT_ONLY[p], "") for p in want if p in TEXT_ONLY]
+        want = [p for p in want if p not in TEXT_ONLY]
+    portals = {p: wrap(mods[p], a, types, dl, providers, report) for p in want if p in mods}
+
+    def queries_for(mod):
+        return [build_query(a, mod.PORTAL["id"])]
+    if a.explain:
+        for pid, mod in portals.items():
+            c = pc.compile_for(mod, queries_for(mod)[0], "newspaper")
+            print(f"== {pid}\n   query:  {c['query']}")
+            for k in ("params", "body"):
+                if c.get(k):
+                    print(f"   {k + ':':7} {json.dumps(c[k], ensure_ascii=False)}")
+            if c["unsupported"]:
+                print(f"   checked on the hits or not applied: {', '.join(c['unsupported'])}")
+            print(f"   manual: {c['url']}")
+            if pid == "dlibra":
+                print(f"   {len(dl)} libraries: {', '.join(r['id'] for r in dl)}")
+            if pid == "fbc_index" and providers:
+                print(f"   only: {'; '.join(providers)}")
+        print_missed(skipped + [(r["id"], why, link(r, near)) for r, why in by_hand])
+        return 0 if portals else 1
+
+    surs, givens = client.name_forms(a.name) if a.name else ([], [])
+    forms = surs or [t for t in q0.all + q0.phrases + [x for g in q0.any for x in g] + [x for t, _ in q0.near for x in t]]
+    with pc.make_http(a) as http:
+        hits, statuses = pc.run_portals(http, portals, queries_for, limit=a.limit, mode="newspaper", strict=a.strict,
+                                        log=lambda m: None)
+        if a.name:
+            places = [a.place, a.place[:-1] + "*"] if a.place else []
+            for h in hits:
+                h.extra["match"] = pc.match_spans(f"{h.title} {h.snippet}", [(surs, givens)], places)[0]
+            hits = pc.sort_by_match(hits)
+        hits = pc.sort_by_post_filter(hits)
+        lines, missed = outcome(report, statuses, by_hand, near, hits, bool(types or q0.date_from or q0.date_to))
+        missed = skipped + missed
+        print("\n".join(lines) + "\n")
+        print(pc.write_outputs(hits, a.json, a.md) if hits else "No hits in the libraries that answered.")
+        unsure = sum(bool(h.extra.get("not_checked")) for h in hits)
+        if unsure:
+            print(f"{unsure} hit(s) give no date or type to check against your filters: look before you use them.")
+        ran = [s for s in statuses.values() if s["state"] in ("ok", "none")]
+        if not hits and missed:
+            print(f"This is not proof of absence: {len(missed)} librar{'y was' if len(missed) == 1 else 'ies were'} not "
+                  "searched, and scanned text is full of reading errors.")
+        print_missed(missed)
+        limit = datetime.date.today().year - 100
+        recent = sum(int(m.group(1)) > limit for m in (re.search(r"\b(1[5-9]\d\d|20\d\d)\b", h.date or "") for h in hits) if m)
+        if recent:
+            print(f"Privacy: {recent} hit(s) are from the last 100 years and may name living people. Use only what "
+                  "concerns people known to be dead.")
+        if a.fetch_text and hits:
+            fetch_texts(http, a, portals, hits, forms)
+        if a.findings:
+            entries = log_entries(a, statuses, report, missed, words)
+            pc.append_findings(a.findings, entries)
+            print(f"Logged {len(entries)} queries to {a.findings}")
+    return 0 if ran else 1
+
+
+# ------------------------------------------------------------------ libraries
+
+def cmd_libraries(a, ap):
+    rows = registry.select(a.ids, region=a.region, content=a.content, platform=a.platform,
+                           min_genealogy=a.min_genealogy, usable=False)
+    if a.status:
+        rows = [r for r in rows if r.get("status") in _csv([a.status])]
+    if a.json:
+        print(json.dumps(rows, ensure_ascii=False, indent=1))
+        return 0 if rows else 1
+    print("| id | name | status | platform | API | parallel | genealogy | holds | url |\n|" + "---|" * 9)
+    for r in rows:
+        api = r.get("api") or {}
+        apis = " + ".join(x for x in (api.get("search") if api.get("search") != "none" else "", "OAI" if api.get("oai") else "")
+                          if x) or "-"
+        why = registry.why_unusable(r)
+        status = r["status"] + (f" ({why})" if why and r["status"] in registry.USABLE else "")
+        if r.get("successor"):
+            status += f" → {r['successor']}"
+        print("| " + " | ".join(pc._cell(x) for x in (
+            r["id"], r["name"], status, r.get("platform"), apis, r.get("parallel"), r.get("genealogy"), r.get("holds"),
+            r.get("url") or "-")) + " |")
+    print(f"\n{len(rows)} libraries, {sum(map(registry.is_usable, rows))} open to scripts (checked Dec 2026)")
+    return 0 if rows else 1
+
+
+# ------------------------------------------------------------------ item and text
+
+def _row(a, ap):
+    """The registry row; a link alone is enough, the library is then found by its address."""
+    lib = a.library
+    if lib.startswith("http"):
+        def key(u):
+            return re.sub(r"^https?://(www\.)?", "", u or "").rstrip("/").removesuffix("/dlibra") + "/"
+        a.id, link_ = lib, key(lib)
+        fits = [(len(key(u)), r["id"]) for r in registry.select(usable=False) for u in (r.get("url"), r.get("old_url"))
+                if u and link_.startswith(key(u))]
+        if not fits:
+            ap.error(f"no library in the registry has this address: {lib}")
+        lib = max(fits)[1]
+    elif not a.id:
+        ap.error("give LIBRARY and ID, or the link of the object")
+    try:
+        return registry.get(lib)
+    except ValueError as e:
+        ap.error(f"{e} (see: library_search.py libraries)")
+
+
+def _may_ask(row, robots):
+    return row.get("platform", "").startswith("dlibra") and (
+        registry.is_usable(row) or (robots == "ignore" and row.get("status") in registry.USABLE + ("robots_closed",)))
+
+
+def _object_url(row, eid):
+    """Address of an object, also for a library whose software the registry does not know (closed when checked)."""
+    if str(eid).startswith("http"):
+        return str(eid)
+    try:
+        return client.item_url(row, client._eid(eid))
+    except pc.FetchError:
+        return f"{client.base_url(row)}/dlibra/publication/edition/{client._eid(eid)}" if row.get("url") else ""
+
+
+def _closed_reason(row):
+    return registry.why_unusable(row) or f"no script for its software ({row.get('platform')})"
+
+
+def cmd_item(a, ap):
+    row = _row(a, ap)
+    if not _may_ask(row, a.robots):
+        print(f"{row['id']}: not asked ({_closed_reason(row)}) → {_object_url(row, a.id) or link(row, '')}")
+        return 1
+    with pc.make_http(a) as http:
+        http.set_portal("dlibra")
+        try:
+            it = client.item(http, row, a.id)
+        except (pc.WallError, pc.FetchError) as e:
+            print(f"{row['id']}: not read ({_reason(e)}) → {_object_url(row, a.id)}")
+            return 1
+    if a.json:
+        print(json.dumps(it, ensure_ascii=False, indent=1))
+        return 0
+    for k in ("title", "group_title", "creator", "date", "type", "description", "pages", "url"):
+        if it.get(k):
+            print(f"{k + ':':13} {it[k]}")
+    if it.get("text_layer") is False:
+        print("text layer:   none (pictures only)")
+    for f in it["files"][:a.files]:
+        print(f"file:         {f['url']}" + (f"  ({f['label']})" if f["label"] else ""))
+    if len(it["files"]) > a.files:
+        print(f"              … {len(it['files']) - a.files} more (--files N)")
+    print(f"cite:         {it['title']}, {it['date'] or 'no date'}, {row['name']}, {it['url']}")
+    return 0
+
+
+def archive_copy(http, row, eid, find):
+    """(copy, [{"page", "text", "url"}]) from the Internet Archive; a copy without text has no "text_url"."""
+    mod = pc.load_portals(None).get("ia_texts")
+    if not mod:
+        return None, []
+    http.set_portal("ia_texts")
+    number, urls = client._eid(eid), [_object_url(row, eid)]
+    for base in (row.get("old_url"), row.get("url")):       # copies keep the address the library had when copied
+        if base:
+            urls.append(f"http://{urllib.parse.urlsplit(base).netloc}/dlibra/doccontent?id={number}")
+    for host, name in mod.MIRRORS.items():
+        if name in (row.get("name"), row.get("fbc_provider")):
+            urls.append(f"http://{host}/dlibra/doccontent?id={number}")
+    bare = None
+    for u in dict.fromkeys(x for x in urls if x):
+        copy = mod.find_copy(http, u)
+        bare = bare or copy
+        if copy and copy.get("text_url"):
+            text = http.get_text(copy["text_url"])
+            pages = text.split("\f")
+            numbered = len(pages) > 1
+            parts = []
+            for n, t in enumerate(pages, 1):
+                if find:
+                    f = pc.fold(t)
+                    rx = [r for alt in client._find_rx(find) if all(x.search(f) for x in alt) for r in alt]
+                    t = client._passages(t, rx) if rx else ""
+                if t.strip():
+                    parts.append({"page": n if numbered else "", "text": client._tidy(t), "url": copy["url"]})
+            return copy, parts
+    return bare, []
+
+
+def cmd_text(a, ap):
+    row, parts, why, origin = _row(a, ap), [], "", ""
+    with pc.make_http(a) as http:
+        http.set_portal("dlibra")
+        if _may_ask(row, a.robots):
+            try:
+                parts = client.text(http, row, a.id, find=a.find, pages=a.pages)
+            except (pc.WallError, pc.FetchError) as e:
+                why = _reason(e)
+            except ValueError as e:
+                ap.error(str(e))
+            for note in http.take_notes("dlibra"):
+                print(note, file=sys.stderr)
+        else:
+            why = _closed_reason(row)
+        url = _object_url(row, a.id) or link(row, "")
+        if why:
+            print(f"{row['id']}: not read ({why}) → {url}", file=sys.stderr)
+            try:
+                copy, parts = archive_copy(http, row, a.id, a.find)
+            except (pc.WallError, pc.FetchError, ValueError) as e:
+                copy = None
+                print(f"Internet Archive: not asked successfully ({_reason(e)})", file=sys.stderr)
+            if copy and copy.get("text_url"):
+                origin = f" | read from the Internet Archive's copy {copy['url']}"
+                print(f"Text from the Internet Archive's copy, not from the library: \"{copy['title']}\" {copy['url']}"
+                      + ("; --pages does not apply to it" if a.pages else ""), file=sys.stderr)
+            else:
+                print(f"The Internet Archive has a copy without text: \"{copy['title']}\" {copy['url']}" if copy else
+                      "No copy found in the Internet Archive. Open the link by hand.", file=sys.stderr)
+                return 1
+    if not parts:
+        print(f"{'Not found in' if a.find else 'No text layer in'} this object → {url}\n"
+              "Text recognition makes mistakes: look at the page pictures before you call it a negative.")
+        return 0
+    body = "\n\n".join((f"[page {p['page']}]\n" if p["page"] != "" else "[page unknown]\n" if a.find else "") + p["text"]
+                       for p in parts)
+    if a.out:
+        with open(a.out, "w", encoding="utf-8") as f:
+            f.write(f"# {row['name']} | {url}{origin}\n\n{body}\n")
+        print(f"{len(parts)} page(s), {len(body)} characters → {a.out}")
+    else:
+        print(f"# {row['name']} | {url}{origin}\n\n{body}")
+    return 0
+
+
+# ------------------------------------------------------------------ check
+
+def probe(http, row):
+    """(observed state, detail): ok | wall | robots | tls_error | refused | unreachable. One or two small requests."""
+    http.set_portal("check")
+    try:
+        if (row.get("platform") or "") in ("dlibra7", "dlibra6", "dlibra5"):
+            _hits, total = client.search(http, row, "Kowalski", limit=1)
+            return "ok", f"search works, Kowalski: {'?' if total is None else total}"
+        client._get_text(http, row["url"])
+        return "ok", "page opens"
+    except pc.WallError as e:
+        return ("robots", "robots.txt") if "robots.txt" in str(e) else ("wall", "bot wall")
+    except pc.FetchError as e:
+        if re.search("CERTIFICATE_VERIFY|certificate|SSL|TLS", str(e)):
+            return "tls_error", _reason(e)
+        if e.status in (401, 403):
+            return "refused", f"HTTP {e.status}"
+        m = re.search(r"HTTP \d+|not JSON|unexpected results page|GraphQL error|timeout|[Tt]imed out|Name or service|nodename", str(e))
+        return "unreachable", m.group(0) if m else _reason(e)
+    except Exception as e:  # noqa: BLE001 - one odd site must not end the check
+        return "unreachable", f"{type(e).__name__}: {str(e)[:60]}"
+
+
+SAME = {"ok": ("ok",), "slow": ("ok", "unreachable"), "moved": ("ok",), "wall": ("wall", "refused"), "login": ("ok", "refused"),
+        "tls_error": ("tls_error",), "dead": ("unreachable", "refused", "wall", "ok"), "robots_closed": ("robots",)}
+
+
+def cmd_check(a, ap):
+    try:
+        rows = registry.select(a.ids, usable=False) if a.ids else registry.select(
+            usable=False, min_genealogy=0 if a.all else 2)
+    except ValueError as e:
+        ap.error(str(e))
+    closed = [r for r in rows if r.get("robots") in ("closed", "names_ai") and not (a.ids and a.robots == "ignore")]
+    skip = {r["id"] for r in closed}
+    todo = [r for r in rows if r["id"] not in skip and r.get("url") and r.get("status") != "merged"]
+    a.no_cache, results, jobs, done = True, {}, queue.Queue(), queue.Queue()
+    if not todo:
+        for r in closed:
+            print(f"{r['id']}: not asked ({registry._ROBOTS[r['robots']]}) → {r['url']}")
+        print("nothing to check")
+        return 1
+    for r in todo:
+        jobs.put(r)
+    http = pc.make_http(a)
+
+    def work():
+        while True:
+            try:
+                r = jobs.get_nowait()
+            except queue.Empty:
+                return
+            done.put((r["id"], probe(http, r)))
+    for _ in range(min(CHECK_WORKERS, len(todo))):
+        threading.Thread(target=work, daemon=True).start()
+    end = time.monotonic() + CHECK_DEADLINE
+    while len(results) < len(todo) and time.monotonic() < end:
+        try:
+            i, res = done.get(timeout=0.3)
+            results[i] = res
+        except queue.Empty:
+            pass
+    differ = 0
+    for r in todo:
+        state, detail = results.get(r["id"], ("unreachable", f"no answer within {CHECK_DEADLINE} s"))
+        same = state in SAME.get(r["status"], ())
+        if r["status"] == "dead" and detail.startswith("search works"):     # an open page alone may be a parked domain
+            same = False
+        differ += not same
+        if a.ids or a.verbose or not same:
+            print(f"{'same   ' if same else 'DIFFERS'} {r['id']:22} registry: {r['status']}; now: {state} ({detail}) → {r['url']}")
+    if closed:
+        print("not asked (robots.txt): " + ", ".join(r["id"] for r in closed))
+    ok = sum(s == "ok" for s, _ in results.values())
+    print(f"{len(todo)} checked, {ok} reachable, {differ} differ from the registry (assets/libraries.json, Dec 2026)")
+    return 0 if results else 1
+
+
+# ------------------------------------------------------------------ command line
+
+def _http_defaults():
+    p = argparse.ArgumentParser()
+    pc.add_common_args(p)
+    return vars(p.parse_args([]))
+
+
+def _http_args(p, timeout, retries):
+    """The connection options of portal_common.add_common_args for the subcommands that are not a portal search."""
+    p.set_defaults(**{**_http_defaults(), "timeout": timeout, "retries": retries})
+    p.add_argument("--robots", choices=pc.ROBOTS_MODES, default="explicit",
+                   help="ignore: also ask libraries closed by robots.txt (your responsibility)")
+    p.add_argument("--timeout", type=int, default=timeout, help=f"seconds per request (default {timeout})")
+    p.add_argument("--retries", type=int, default=retries)
+    p.add_argument("--offline", nargs="?", const="", metavar="FIXTURES", help="replay saved fixtures, no network")
+    p.add_argument("-v", "--verbose", action="store_true")
+
+
+def parser():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    def add(name, fn, text):
+        p = sub.add_parser(name, help=text, description=text)
+        p.set_defaults(fn=fn, sub=p)
+        return p
+
+    p = add("libraries", cmd_libraries, "List the libraries of the registry.")
+    p.add_argument("ids", nargs="?", help="comma list of ids (default: all)")
+    p.add_argument("--region", help="voivodeship(s), e.g. śląskie or slaskie; pl = nationwide")
+    p.add_argument("--content", help="newspapers, periodicals, books, archives, manuscripts, photos, maps, ...")
+    p.add_argument("--platform", help="dlibra7, dlibra6, dlibra5, dspace, other, ...")
+    p.add_argument("--min-genealogy", type=int, default=0, choices=range(4), help="usefulness for genealogy, 0-3")
+    p.add_argument("--status", help="ok, slow, moved, wall, tls_error, robots_closed, merged, dead")
+    p.add_argument("--json", action="store_true", help="print the full rows as JSON")
+
+    p = add("search", cmd_search, "Search many libraries at once.")
+    p.add_argument("query", nargs="?", metavar="QUERY", help='words, "phrases", (a OR b), -word, Kowalsk*, "a b"~5')
+    p.add_argument("--name", help='"Given Surname", in either order in the text; declined forms are found too')
+    p.add_argument("--place", help="a word that must occur too")
+    p.add_argument("--type", metavar="T1,T2", help=", ".join(client.TYPES))
+    p.add_argument("--libraries", metavar="IDS", help="comma list of library ids (default: all of use for genealogy)")
+    p.add_argument("--region", help="only libraries of these voivodeships")
+    p.add_argument("--content", help="only libraries holding this: newspapers, books, archives, ...")
+    p.add_argument("--per-library", type=int, metavar="N", help="hits read from one dLibra library (default 5)")
+    p.add_argument("--metadata-only", action="store_true", help="search titles and descriptions, not the scanned text")
+    p.add_argument("--fetch-text", type=int, default=0, metavar="N", help="save and print the text around the first N hits")
+    p.add_argument("--texts-dir", default="texts")
+    g = p.add_argument_group("advanced query")
+    g.add_argument("--all", action="append", metavar="T1,T2", help="terms that must all occur")
+    g.add_argument("--any", action="append", metavar="T1,T2", help="at least one of these (repeatable: one group per flag)")
+    g.add_argument("--phrase", action="append", metavar="TEXT", help="exact phrase (repeatable)")
+    g.add_argument("--not", action="append", metavar="T1,T2", help="terms that must not occur")
+    g.add_argument("--near", metavar='"T1 T2"', help="terms within --distance words of each other")
+    g.add_argument("--distance", type=int, default=10)
+    g.add_argument("--fuzzy", action="store_true", help="allow one wrong letter where the library can")
+    g.add_argument("--date-from", metavar="YYYY[-MM[-DD]]")
+    g.add_argument("--date-to", metavar="YYYY[-MM[-DD]]")
+    g.add_argument("--title", action="append", metavar="WORDS|ID", help="words of the newspaper's or book's title")
+    g.add_argument("--pub-place", help="place of publication")
+    g.add_argument("--lang", help="language, ISO 639-1 (pl, de, ru, la, ...)")
+    g.add_argument("--sort", choices=pc.SORTS, default="relevance")
+    g.add_argument("--strict", action="store_true", help="drop hits that fail a check the library could not apply")
+    g.add_argument("--explain", action="store_true", help="show the native queries and links, without searching")
+    pc.add_common_args(p)
+    p.set_defaults(portals=None, limit=40, timeout=30, retries=1)
+    for act in p._actions:                # say what differs from the shared defaults
+        act.help = {"portals": f"comma list or all; default {','.join(DEFAULT_PORTALS)}; also {', '.join(PORTALS[3:])}",
+                    "limit": "max hits per portal (default 40)", "timeout": "seconds per request (default 30)",
+                    "retries": "retries on timeout/5xx/429 (default 1)"}.get(act.dest, act.help)
+
+    p = add("item", cmd_item, "Show title, date, files and citation of one object of a dLibra library.")
+    p.add_argument("library", metavar="LIBRARY|LINK", help="library id, or just the object's link")
+    p.add_argument("id", metavar="ID", nargs="?", help="edition id, item link or oai: identifier")
+    _http_args(p, 30, 1)
+    p.add_argument("--files", type=int, default=5, metavar="N", help="files to list (default 5)")
+    p.add_argument("--json", action="store_true")
+
+    p = add("text", cmd_text, "Read the text of one object; if the library is closed, of its Internet Archive copy.")
+    p.add_argument("library", metavar="LIBRARY|LINK", help="library id, or just the object's link")
+    p.add_argument("id", metavar="ID", nargs="?", help="edition id, item link or oai: identifier")
+    p.add_argument("--find", metavar="WORD", help="only the passages with this word or \"phrase\"")
+    p.add_argument("--pages", help="3, 2-4 or 1,5")
+    p.add_argument("--out", metavar="FILE", help="write the text to a file")
+    _http_args(p, 60, 1)
+
+    p = add("check", cmd_check, "Ask each library now (at most a few small requests, about a minute in all) and show "
+                                "where the registry is out of date. Default: libraries useful for genealogy.")
+    p.add_argument("ids", nargs="?", help="comma list of ids")
+    p.add_argument("--all", action="store_true", help="every library with an address, except those closed by robots.txt")
+    _http_args(p, 15, 0)
+    return ap
+
+
+def main(argv=None):
+    a = parser().parse_args(argv)
+    if a.cmd == "search" and a.list:
+        mods = pc.load_portals(None)
+        pc.print_portal_list({p: mods[p] for p in PORTALS if p in mods})
+        return 0
+    try:
+        return a.fn(a, a.sub)
+    except ValueError as e:
+        a.sub.error(str(e))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

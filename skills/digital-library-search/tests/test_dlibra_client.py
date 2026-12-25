@@ -266,5 +266,13 @@ class OaiTest(unittest.TestCase):
             list(d.oai(Fake(lambda k, u, p: "<html>"), LIB["sacz"], "Identify"))
 
 
+class Declined5(unittest.TestCase):
+    def test_names_close_together_get_the_genitive(self):
+        self.assertEqual(d._declined5('"Jan Kowalski"~3 AND Radom'),
+                         '("Jan Kowalski"~3 OR "Jana Kowalskiego"~3) AND Radom')
+        for same in ('Kowalski', '"Jan Kowalski"', '"księga adresowa"~2'):
+            self.assertEqual(d._declined5(same), same)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -96,11 +96,14 @@ def _date_span(s):
 
 def _date_ok(date, title, lo, hi):
     """True / False; None when neither the date nor the title has a year."""
-    span = _date_span(date) or _date_span(title)
-    if not span:
+    spans = [_date_span(date)] if _date_span(date) else []
+    if not spans:       # a title may hold several unrelated numbers: only "1915-1917" is a range there
+        rest = re.sub(r"(?<!\d)((?:1[4-9]|20)\d\d)\s*[-–−/]\s*((?:1[4-9]|20)\d\d)(?!\d)",
+                      lambda m: spans.append(tuple(sorted(m.groups()))) or " ", title or "")
+        spans += [(v, v) for v in re.findall(r"(?<!\d)(?:1[4-9]|20)\d\d(?!\d)", rest)]
+    if not spans:
         return None
-    a, b = span
-    return (not lo or b >= lo[:len(b)]) and (not hi or a <= hi[:len(a)])
+    return any((not lo or b >= lo[:len(b)]) and (not hi or a <= hi[:len(a)]) for a, b in spans)
 
 
 # ------------------------------------------------------------------ query
@@ -205,6 +208,7 @@ def _undated(rows, spec, taken, total):
            and _keep(h, spec, left)]
     for h in out:
         h.extra.update(total=total, date_from_title=True)
+        h.extra.pop("total_unfiltered", None)
     return out
 
 
@@ -224,8 +228,11 @@ def _mix(dated, undated, limit):
 
 
 def _keep(hit, spec, left):
-    """Client-side check of the filters the library could not apply. Undecidable hits stay, marked."""
+    """Client-side check of the filters the library could not apply. Undecidable hits stay, marked.
+    extra["total_unfiltered"]: the library's count is for all years / types, and only its first hits were checked."""
     undecided = []
+    if left:
+        hit.extra["total_unfiltered"] = True
     if "date" in left:
         ok = _date_ok(hit.date, hit.title, spec.lo, spec.hi)
         if ok is False:
@@ -511,7 +518,7 @@ def _search6(http, lib, spec):
     if spec.types or spec.dated or spec.lang:
         page, total, base = _page6(http, lib, spec, [], BASE_ROWS if spec.dated or spec.types else 1)
         facets = _facets6(page)
-        if not total:
+        if not total and not base:      # some libraries give no count
             return [], total
     qf, left = _filters(spec, facets, {h.extra["type"] for h in base if h.extra["type"]})
     if qf is None:
@@ -559,8 +566,40 @@ def _rows5(lib, spec, page):
     return out, total
 
 
+def _genitive(word, surname=False):
+    """Rough Polish genitive for one name; a wrong form only adds a harmless alternative."""
+    for end, new in (("ski", "skiego"), ("cki", "ckiego"), ("dzki", "dzkiego"), ("ska", "skiej"), ("cka", "ckiej")):
+        if surname and word.endswith(end):
+            return word[:-len(end)] + new
+    if word.endswith("a"):
+        return word[:-1] + ("i" if word[-2:-1] in "kgilj" else "y")
+    if word.endswith("ek"):
+        return word[:-2] + "ka"
+    if word[-1:] in "iyeouó":
+        return word + "ego" if word[-1:] in "iy" else word
+    return word + "a"
+
+
+def name_forms(name):
+    """(surname forms, given-name forms) in the nominative and the genitive."""
+    *given, sur = name.split()
+    g = given[:1]
+    return list(dict.fromkeys([sur, _genitive(sur, True)])), list(dict.fromkeys(g + [_genitive(x) for x in g]))
+
+
+_NEAR = re.compile(r'"([^\W\d_a-ząćęłńóśźż]\w+) ([^\W\d_a-ząćęłńóśźż][\w-]+)"~(\d+)')
+
+
+def _declined5(text):
+    """dLibra 5 does not stem: "Jan Kowalski"~3 becomes ("Jan Kowalski"~3 OR "Jana Kowalskiego"~3)."""
+    def both(m):
+        forms = dict.fromkeys([(m[1], m[2]), (_genitive(m[1]), _genitive(m[2], True))])
+        return "(" + " OR ".join(f'"{g} {s}"~{m[3]}' for g, s in forms) + ")" if len(forms) > 1 else m[0]
+    return _NEAR.sub(both, text)
+
+
 def _search5(http, lib, spec):
-    text = spec.text or "; ".join(spec.titles)
+    text = _declined5(spec.text or "") or "; ".join(spec.titles)
     if not text:
         raise FetchError(lib["url"], "dLibra 5 needs search words")
     left = [n for n, on in (("date", spec.dated), ("type", spec.types), ("title", spec.titles or spec.title_ids),

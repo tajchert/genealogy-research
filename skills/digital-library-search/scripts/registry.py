@@ -4,7 +4,9 @@
   load()                       every row (a list of dicts), sorted by id
   select(spec, ...)            rows for a run: spec "all"/None, or a comma list (or a list) of library ids
   get(id)                      one row; follows "merged" rows to their successor
-  is_usable(row)               can the scripts query it (status ok|slow, robots.txt closed neither to all nor to AI agents)
+  is_usable(row)               can the scripts query it (status ok, slow or moved = its url is the new address; robots.txt
+                               closed neither to all nor to AI agents). A dLibra library with status wall counts too:
+                               these walls come and go, so it is asked, and left alone when the wall shows
   why_unusable(row)            short reason for the user, "" when usable
 
 Naming a library by id returns its row even when it is not usable, so the caller can show the reason and the link.
@@ -22,9 +24,9 @@ if HERE not in sys.path:
 from portal_common import fold  # noqa: E402
 
 PATH = os.path.join(os.path.dirname(HERE), "assets", "libraries.json")
-USABLE = ("ok", "slow")
+USABLE = ("ok", "slow", "moved")       # moved: "url" already holds the new, working address
 _REASONS = {"wall": "bot wall", "login": "login needed", "robots_closed": "robots.txt closes the site",
-            "tls_error": "TLS certificate error", "moved": "moved", "merged": "merged into another library",
+            "tls_error": "TLS certificate error", "merged": "merged into another library",
             "dead": "dead"}
 _ROBOTS = {"closed": _REASONS["robots_closed"], "names_ai": "robots.txt excludes AI agents"}
 _cache = {}
@@ -43,12 +45,16 @@ def load(path=None):
     return [dict(r) for r in _cache[key]]
 
 
+def _asked(row):
+    return row.get("status") in USABLE or (row.get("status") == "wall" and (row.get("platform") or "").startswith("dlibra"))
+
+
 def is_usable(row):
-    return row.get("status") in USABLE and row.get("robots") not in _ROBOTS
+    return _asked(row) and row.get("robots") not in _ROBOTS
 
 
 def why_unusable(row):
-    if row.get("status") in USABLE:
+    if _asked(row):
         return _ROBOTS.get(row.get("robots"), "")
     return _REASONS.get(row.get("status"), str(row.get("status") or "unknown status"))
 

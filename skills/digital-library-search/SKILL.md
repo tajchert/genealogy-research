@@ -1,0 +1,129 @@
+---
+name: digital-library-search
+description: Search Polish digital libraries (biblioteki cyfrowe) for family and local history - some 50 regional and university dLibra libraries at once, plus Polona, the FBC union index, CRISPA and Internet Archive copies. Finds old books, address books, calendars, clergy lists, school reports, armorials, local press, postcards and maps, reads the scanned text of a hit, cites it and records it in findings.json. Use whenever the user mentions "biblioteka cyfrowa", "biblioteki cyfrowe", dLibra, FBC, Polona, "stare gazety", "stare książki", kalendarze, schematyzmy, herbarze, "księgi adresowe", "spis abonentów", "sprawozdania szkolne", a regional library by name (Jagiellońska, Śląska, Mazowiecka, Podkarpacka…), pastes a dlibra link, asks which library holds something about a place, or wants a person or village looked up in old Polish printed sources - even if they never say "digital library".
+---
+
+# Digital library search
+
+You find what printed and scanned sources in Polish digital libraries say about a person, family or place, read the
+page, and cite it. The work is a loop: **choose libraries → search → read the text → check the scan → cite → record
+(also what was not found and not searched) → next query.**
+
+**This skill or another?** Books, address books, calendars, school reports, regional libraries, "who holds what about this
+village": here. Mentions in the press, obituaries, foreign portals, name-form lists: `newspaper-archive-search`
+(use both for Polish local papers: the regional libraries here hold many). Photos of people and places:
+`old-photo-search`. Parish and civil registers, trees: `genealogy-research`.
+
+## Ground rules
+
+1. **The scanned text is machine-read.** Names are misread, columns run together. Zero hits is not absence, and a snippet is
+   not a source. Open the scan before a fact goes anywhere.
+2. **Say what was not searched.** Every `search` ends with the libraries that did not answer, are closed to scripts, or could
+   not apply a filter, with a link each. Pass these on to the user; never write "not in any library".
+3. **Never get round a wall.** A bot check, CAPTCHA, login or certificate error stops the script: give the link and ask for a
+   screenshot or a page number.
+4. **Automation approach:** read `meta.automation` in `findings.json`; if missing, ask the user once and save it there:
+   `strict` (honour every robots.txt rule: mostly links), `explicit` (default: skip sites that close themselves or name AI
+   agents) or `ignore` (automate anyway, the user's responsibility). Pass it as `--robots <mode>`.
+5. **One run at a time.** The script asks libraries in parallel but each host about once a second. Two runs at once
+   don't know of each other, and some libraries (Śląska above all) stop answering.
+6. **Two identifiers before a hit is your person** (place, occupation, spouse, age). A surname in an address book is a lead.
+7. **A compilation is not a record.** Armorials, local histories and calendars copy others: note what they cite and look for that.
+
+## Workflow
+
+1. **Intake.** Names and spellings, places (then and now, Polish/German), years, occupation, religion, and what the user wants. With a
+   `findings.json`, read its `log` and `todo` first.
+2. **Choose libraries.** Start with the region, then all. `libraries --region mazowieckie` shows what they hold;
+   `references/libraries-guide.md` has the same by region with access notes. A library's region is where it is, not all it covers:
+   Kresy and emigrant material sits everywhere.
+3. **Pick the publication for the period**: address and telephone books, clergy lists (schematyzmy), official calendars, school
+   reports, trade lists, local weeklies. Queries for each: guide, section 3.
+4. **Search**, twice for most questions:
+   - in the scanned text: `search --name "Jan Kowalski" --place Radom --years 1900-1939 --fetch-text 3`
+   - in the descriptions, to find the book itself: `search '"księga adresowa" (Radom OR Radomia)' --metadata-only`
+5. **Read.** `text <link> --find Kowalski` prints the passages with page numbers; `--pages 12-14` reads around them.
+   `item <link>` gives title, date, files and a ready citation.
+6. **Check the scan** at the link: surname, neighbours in the list, title page with year. Transcribe verbatim, doubtful letters [?].
+7. **Cite and record** (below), then follow what the hit gives: street, trade, parish, spouse → next query or `genealogy-research`.
+8. **Stop** when the libraries for the region and period are searched and the rest is a link list for the user.
+
+## Query tips
+
+- Words, `"exact phrase"`, `(a OR b)`, `-word`, `Kowalsk*`, `"Jan Kowalski"~5` (within 5 words). Quote the whole query in the shell.
+- Most libraries match word stems: Kowalski also finds Kowalskiego and Kowalska. The small ones on dLibra 5 (Inowrocław,
+  Zamość, Stalowa Wola, Płock…) don't: write `(Kowalski OR Kowalskiego)`, or use `--name`, which adds the genitive. Place names
+  and old spellings: add the forms yourself (`(Radom OR Radomia OR Radomiu)`, `szematyzm`, `gimnazyum`, `Breslau`).
+- Plain words only have to occur somewhere in the same volume. `--name` wants given name and surname close together, in either
+  order. "unknown" in the `match` column means the name was not seen yet: check with `text … --find`. A common surname needs a place, a trade or a title.
+- With `--years`, the count may be marked "before the filters": the library can't filter and only its first hits were checked.
+  Narrow with a word (place, title) and raise `--per-library`, or use the link.
+- Drop `--type` when nothing comes back: address books and calendars are often filed under "other".
+- `--explain` shows the native queries and links without searching.
+
+## What is searched
+
+| Portal | What | Default |
+|---|---|---|
+| `dlibra` | about 50 dLibra libraries useful for genealogy, text and descriptions (`--libraries`, `--region` to narrow) | yes |
+| `fbc_index` | descriptions of 8.7 million objects from 160 libraries, up to May 2025; also covers libraries closed to scripts | yes |
+| `polona` | National Library, text and descriptions | yes |
+| `ia_texts` | Internet Archive copies, also of walled or closed Polish libraries, with text; slow | `--portals` |
+| `crispa` | University of Warsaw Library, text; up to 30 s for common words | `--portals` |
+| `bibliotekanauki` | modern scholarly articles on places, families, parishes | `--portals` |
+| `bn_bibs` | National Library catalogue: articles in periodicals, postcards; no scans | `--portals` |
+
+Checked Dec 2026. A default search takes about half a minute. **Not searched**: libraries whose robots.txt closes them (for example
+Mazowiecka and Polonijna: link plus `fbc_index`), sites with a bot wall, museum and archive portals without an adapter
+(guide, sections 2 and 7), scans without machine-read text (only their descriptions), anything behind a login.
+
+## What needs the user
+
+- Links under "not searched", numbered, with the query and what to look for. No answer from the user means not searched, not zero.
+- Szukaj w Archiwach, Genealogia w Archiwach and other archive portals: by hand, see the guide.
+- Copies readable only on the library's own terminals: the library or an interlibrary request.
+
+## Scripts (Python 3 standard library; run them, don't re-implement)
+
+`S=$(dirname "$(find / -path '*digital-library-search/SKILL.md' 2>/dev/null | head -1)")`, then `python3 $S/scripts/library_search.py`:
+
+| Command | Does |
+|---|---|
+| `search [QUERY] [--name "Given Surname"] [--place X] [--years A-B] [--region R] [--libraries ids] [--portals p,q] [--metadata-only] [--fetch-text N] [--per-library N] [--md out.md] [--findings findings.json]` | Many libraries at once; one numbered list with dates and links, name matches first, then what was not searched. |
+| `item <link>` or `item <library> <id>` | Title, date, files, citation. |
+| `text <link> [--find WORD] [--pages 2-4] [--out FILE]` | The scanned text with page numbers. For a closed library, its Internet Archive copy when there is one. |
+| `libraries [ids] [--region R] [--content newspapers] [--platform P] [--json]` | The registry of 205 libraries: holdings, status, address. |
+| `check [ids] [--all]` | Asks each library now (about half a minute) and shows where the registry is out of date. |
+
+`search`, `item` and `text` exit 0 if anything could be asked, 1 if nothing could.
+
+| Reference | Read it when |
+|---|---|
+| `references/libraries-guide.md` | Choosing libraries and document types; moved and closed addresses; limits; open APIs without an adapter. |
+| `references/dlibra-api.md` | A dLibra library stops answering, or you need a search the script lacks. |
+| `references/index-and-article-apis.md` | Working with FBC, Internet Archive, CRISPA, Biblioteka Nauki or the National Library catalogue. |
+
+## findings.json (do not invent top-level keys)
+
+`--findings` appends one `log` entry per portal with the query and what was not searched. Add yourself (schema:
+`references/findings-schema.md` of `genealogy-research`; without the file, keep the same fields in `library_log.md`):
+- `sources[]`: publication, year, page; `repository` = the digitising library, `citation`, `url` (the object's link).
+- `records[]`: `people[]` with roles, `transcription`, `summary`, `quote`, `read_by`.
+- `todo[]`: links for the user, volumes to page through.
+
+Confidence: **lead** for a snippet, a description or unchecked machine-read text, and for a namesake with one identifier;
+**probable** for a read page with two identifiers; **almost_certain** only when an independent source agrees; **proven** needs a
+record of the event, not a printed list. **user_tree** and **disproven** as in the main skill.
+
+Citation: `Author, Title, place year, p. N; <library>, <link> (accessed <date>)`. Page N is the printed page; if you
+only have the scan's number, write "scan N". Check the item's rights before a scan goes into a book or public page.
+
+## Report
+
+Found (page read) → leads (snippet or description only) → searched without result (portal, words, years) → not searched, with
+numbered links → next steps. Keep the three "nothing" cases apart: no hits, did not answer, not asked.
+
+## Privacy
+
+Deceased people only. Address and telephone books after about 1925 and any press of the last 100 years can name living
+people: don't search for them, and keep them out of outputs beyond name, birth year and relationship (nothing at all in public ones).
