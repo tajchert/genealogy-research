@@ -1,11 +1,10 @@
 # findings.json — the single source of truth
 
-Create it at the first new fact; update it after every result (including negatives); regenerate every
-output from it (`findings_to_xlsx.py`, `findings_to_gedcom.py`, tree page, book). Validate with
-`findings_to_gedcom.py findings.json --check`.
+Create it at the first new fact; update it after every result (including negatives); regenerate every output from it.
+Validate with `findings_to_gedcom.py findings.json --check`.
 
-`meta.automation` — the user's choice of automation approach (`strict` | `explicit` | `ignore`), asked once
-and used by all skills; see the genealogy-research SKILL.md rule 4a.
+`meta.automation`: the user's choice (`strict` | `explicit` | `ignore`), asked once and used by all skills
+(`search-recipes.md` → Automation modes).
 
 ```json
 {

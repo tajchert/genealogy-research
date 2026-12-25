@@ -1,6 +1,6 @@
 # Working in parallel (subagents)
 
-What worked and what failed in real multi-helper sessions.
+Contents: split and ownership · the brief file (template) · merging and verification.
 
 ## Split and ownership
 
@@ -8,7 +8,7 @@ What worked and what failed in real multi-helper sessions.
   Łomża Lutheran films" helper work; a "find everything about Adam" helper duplicates others.
 - **One owner per rate-limited resource**, per session (all helpers share one IP):
   - Geneteka: never a helper. The main session prepares the link table for the user, or in `ignore` mode
-    searches it itself at human pace (search-recipes.md §2).
+    searches it itself at human pace (`search-recipes.md`).
   - szukajwarchiwach, grobonet: one owner each, serial, with gaps.
   - The user's browser: a single shared resource. Each browser helper opens **its own tab** and touches
     no other tab; at most two browser helpers at once; never use the user's tab to get round throttling.
@@ -16,8 +16,7 @@ What worked and what failed in real multi-helper sessions.
   surname distribution, request letters — never scan reading (they read zero scans in a real session:
   unit pages, metbox images and FamilySearch are browser-only). Give them a "needs browser" output list
   instead of letting them prove sites are blocked. **Check each helper's tools before assigning portal
-  work**: subagents, other providers' agents and other harnesses may lack the browser. A whole wave once came
-  back "BLOCKED" because the delegated agents had no browser. Say in the brief whether the helper has one.
+  work**: subagents, other providers' agents and other harnesses may lack the browser. Say in the brief whether the helper has one.
 - **Big unindexed books**: fix an image → year map first, then split into chunks of about 30 images per
   reader (helpers hit their turn limit after about 35), with a blind second reader on the key acts.
 - **Blind readers are not briefed helpers.** A blind second reader never gets the brief, the tree or earlier
@@ -26,16 +25,14 @@ What worked and what failed in real multi-helper sessions.
 - **Pick the reading model per helper** (`model-choice.md`): Gemini 4 Hydrogen low, Sonnet 5.5 medium or
   GPT-6.1 Terra medium, depending on the user's subscription; set the model and effort explicitly on every
   helper. Cheap models (Haiku, GPT-6 Luna) may do link tables and catalogue work, never scan reading.
-- **Route each record to the site that holds it before assigning it** (sources-poland.md §2d, the Geneteka
+- **Route each record to the site that holds it before assigning it** (availability notes in the partition file, the Geneteka
   row's scan link, the metryki collection list). A record given to the wrong site's helper comes back as a
-  false "not online" — a 1907 birth was reported "not online" by the metryki helper while it sat on
-  szukajwarchiwach. Check what is online first: one round-2 helper spent 4 of 5 tasks on books that aren't.
+  false "not online". Check what is online first.
 - **Own books, not people**: when a line needs one archive's records for several people (e.g. Standesamt
-  births *and* marriages in one Kreis), give that archive to ONE helper with all the people. A "father's
-  birth" helper and a "mother's birth + marriage" helper would both open the same fonds and films.
-- **Confirm the place before committing a helper.** A helper launched on one ambiguous reading
-  (Бѣльскій → Bielsk) produced a holdings table and letters for the wrong governorate. First task for
+  births *and* marriages in one Kreis), give that archive to ONE helper with all the people.
+- **Confirm the place before committing a helper.** First task for
   any place-based helper: confirm the place in a second record — or give it all alternatives.
+- **Redirect helpers with a message as soon as a place hypothesis changes.**
 - Take places from the person's own vital records, never from a relative's burial or later address.
 
 ## The brief file
@@ -45,9 +42,7 @@ when the plan changes, and also message running helpers.
 
 **Verify the brief before handing it out.** Helpers copy brief mistakes faithfully. Check every unit id, year,
 film/DGS number, start image and archive addressee against the live portal or catalogue. Generate the
-"already searched" list from `findings.json` → `log`, not from memory. Real briefs named the wrong parish for
-three film numbers, the wrong start image, a wedding year off by more than a decade and a year → unit table
-off by one.
+"already searched" list from `findings.json` → `log`, not from memory.
 
 Template:
 
@@ -107,10 +102,8 @@ Template:
   went stale.
 - **No global counters across parallel sessions or helpers.** Ids for records, negatives, briefs and versions
   get a date or topic prefix (`NEG_20261210_<topic>`, `brief_<topic>_<date>.md`). Any running number (tree
-  version, change-log number) is assigned at merge. Parallel sessions grabbed the same version number several
-  times and had to renumber scripts and change logs.
-- **Check a helper's "finished" claim against its files** before it goes into the log. A journal said a book
-  was done while about 60 images (five years of baptisms) were unread. Negatives that quietly list gaps
+  version, change-log number) is assigned at merge.
+- **Check a helper's "finished" claim against its files** before it goes into the log. Negatives that quietly list gaps
   need the same check.
 - Before a helper's fact becomes Proven, the main session opens the cited scan of that fact
   (re-using the helper's tab if its helpers are still loaded) and the citation says who read it. Helpers

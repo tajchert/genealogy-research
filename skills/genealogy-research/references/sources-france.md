@@ -1,6 +1,52 @@
 # France (and Polish emigrants there)
 
-Status checked December 2026. Tested search routes: `sources-benelux-france.md`.
+Contents: routine for a Polish emigrant · registration and search order · tricks and traps · core records · indexes &
+platforms · machine-readable · military · Polish emigration to France · back to Poland · not tested or blocked.
+Checked December 2026. Ids refer to `assets/sources/benelux-france.json` (URLs, parameters, access). Belgium,
+Netherlands, Luxembourg, Monaco: `sources-benelux.md`.
+
+## Routine for a Polish emigrant
+
+1. Search the surname in several spellings. Clerks dropped diacritics and wrote what they heard
+   (Wojciechowski / Woyciechowski, Kowalski / Kowalsky, feminine -ska kept or changed).
+2. Death index first (`fr-matchid`): it gives a birth date.
+3. Open the underlying act (marriage best, then death): birthplace and parents.
+4. War, census and naturalisation sources fill gaps (`fr-memoire-des-hommes`, `fr-francearchives-names`).
+5. Take village + birth year + parents to the Polish sources; do not attach a namesake on the name alone.
+
+## Registration and search order
+
+Registration: civil registers from 1792 (commune; duplicate at the court clerk), parish registers before.
+French throughout; Alsace and Moselle registered in German 1871-1918. Births and marriages open after 75 years,
+deaths at once; younger acts are requested from the mairie. Paris registers before 1860 burnt in 1871 and were
+only partly reconstructed.
+
+Search first:
+1. `fr-matchid` - anyone who died 1970 to now; filter `birthCountry=Pologne`.
+2. `fr-francearchives-names` - census and military entries with Polish birth village.
+3. `fr-memoire-des-hommes` - war dead, foreign volunteers, victims of repression, military registers.
+4. `fr-geneanet` - trees as leads, then the act.
+5. Departmental archives: `fr-ad-nord`, `fr-ad-pas-de-calais`, `fr-ad-moselle`, `fr-archives-paris`, `fr-ad-other`.
+6. `fr-francearchives-search` - naturalisation, expulsion and police file inventories.
+7. `fr-maitron` (down on the check date), `fr-bddm` (plain POST by surname), `fr-memorial-shoah`, `fr-memorialgenweb` - persecution,
+   resistance, war memorials.
+8. Press: the gallica entry of the newspaper skill; RetroNews is partly paid (not tested).
+
+## Tricks and traps
+
+- matchID reverse search works without a surname: `birthCity=Gniezno&birthCountry=Pologne&deathDepartment=62`
+  returned 12 people. Use it to find fellow villagers and possible relatives.
+- matchID is fuzzy by default. Set `fuzzy=false` to cut noise; sorting lifts loose matches to the top.
+- Old German names are used for some Poles (`birthCity=Posen`); some Westphalian-born Poles show
+  `birthCountry=Allemagne` (born Herne, Oberhausen), because families moved from the Ruhr to the French mines.
+- Mémoire des hommes: `--given` and `--year` (birth year) narrow; an HTTP 503 means retry later.
+- FranceArchives census base: `Kowalsk*` works; coverage is still small, so no hit proves nothing.
+- A FranceArchives census record shows birth year and village, nationality, occupation, employer and household.
+
+Traps:
+- Act number and place in matchID are of the death, not the birth.
+- The INSEE file starts in 1970; earlier deaths need tables décennales or the margin note on a birth act.
+- Geneanet and Filae index entries are not evidence; read the image.
 
 ## Core records
 
@@ -66,7 +112,20 @@ Status checked December 2026. Tested search routes: `sources-benelux-france.md`.
 - Strategy: the French marriage/death act, naturalisation file or mine record usually names the Polish birth
   village and parents → switch to Geneteka/szukajwarchiwach for the next generation.
 
-## Belgium & Netherlands (often on the same migration path)
+## Back to Poland
 
-- Belgian State Archives (agatha.arch.be) and **Open Archives** (openarchieven.nl — free REST API) for
-  Poles in Limburg/Liège mines and Dutch Limburg.
+The marriage act names birthplace and parents (both spouses); death acts often do, less reliably;
+a child's birth act gives parents' ages and sometimes birthplaces; censuses 1926-1936 give year and village;
+naturalisation dossiers (Archives nationales, found through the decrees) are the richest, ordered or read on
+site (not tested here). The mairie can send a full copy of a younger act to direct descendants.
+
+## Not tested or blocked
+
+- Blocked: `fr-ad-moselle` (bot check).
+- `fr-anom` shows an anti-bot page to scripts (user opens it in a browser); the old ANOM host fails.
+- `fr-maitron` answered HTTP 503 on the check date (worked earlier): open it in a browser or retry.
+- `fr-ad-pas-de-calais`: online registers withdrawn since the October 2026 PHP security flaws.
+- Not searched (user link or browser): departmental archives, Paris, Geneanet cemeteries, FamilySearch, Filae, Moselle, Meurthe-et-Moselle.
+- `fr-ad-nord`: forms for civil registers and tables decennales found; pick the commune from the list.
+- Closed to robots: `fr-memorial-shoah`. CAPTCHA: `fr-memorialgenweb`.
+- Legal opening periods and mining company file locations above are background knowledge; confirm before relying.

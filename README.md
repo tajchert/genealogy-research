@@ -117,7 +117,7 @@ your subscription has, at low or medium effort, which is faster and cheaper than
 | OpenAI | GPT-6.1 Terra · medium | 72% | 34 s |
 
 Haiku 5.5 and GPT-6 Luna invent names and records, so don't use them for reading. Full ranking:
-[`model-choice.md`](skills/genealogy-research/references/model-choice.md).
+[`scan-model-benchmark.md`](docs/scan-model-benchmark.md).
 
 ## What's inside
 
@@ -125,22 +125,32 @@ Haiku 5.5 and GPT-6 Luna invent names and records, so don't use them for reading
 skills/genealogy-research/
 ├── SKILL.md                 # the workflow and ground rules
 ├── references/              # loaded only when needed
-│   ├── sources-poland.md            # by voivodeship, partition, religion; Upper Silesia
-│   ├── sources-20th-century.md      # post-1900, resettlement, USC requests, cemeteries
-│   ├── sources-east.md              # Ukraine, Belarus, Baltics, Russia, Jewish lines
-│   ├── sources-germany-central.md   # German, Czech, Austrian, Slovak/Hungarian lines
-│   ├── sources-france.md            # Polish emigrants to France and Belgium
-│   ├── sources-catalogue.md         # sources outside Poland: how to query them, which guide to open
-│   ├── sources-<region>.md          # ten tested regional guides, from Czech lands to Oceania
-│   ├── search-recipes.md            # tool routing, Geneteka hand-off, name variants
-│   ├── scan-viewers.md              # reading scans in the browser
-│   ├── reading-records.md           # formats by era, vocabulary, place-name ambiguity
-│   ├── methodology.md               # identity, confidence labels, conflicts, citations
-│   ├── findings-schema.md           # the findings.json format
-│   ├── deliverables.md              # tree page, poster, book, report templates
-│   ├── parallel-work.md             # running research with subagents
-│   ├── model-choice.md              # which model/effort reads scans best (ranking, run times)
-│   └── ai-tools.md                  # Gramps/GEDCOM/WikiTree MCP servers
+│   ├── sources-poland.md              # national sources, which partition file to open
+│   ├── sources-poland-<partition>.md  # russian, prussian (with Upper Silesia), galicia
+│   ├── sources-20th-century.md        # post-1900, resettlement, USC requests, cemeteries
+│   ├── sources-east.md                # Ukraine, Belarus, Baltics, Russia, Jewish lines
+│   ├── sources-germany.md             # Germany and Switzerland
+│   ├── sources-habsburg.md            # Czech lands, Austria, Slovakia, Hungary
+│   ├── sources-france.md              # France, incl. Polish emigrants
+│   ├── sources-benelux.md             # Belgium, Netherlands, Luxembourg, Monaco
+│   ├── sources-catalogue.md           # sources outside Poland: how to query them, which guide to open
+│   ├── sources-<region>.md            # the other regional guides, from the Nordics to Oceania
+│   ├── search-recipes.md              # Polish core sites, Geneteka hand-off, name variants
+│   ├── search-other-sites.md          # 20th-century databases, MyHeritage photos, APIs
+│   ├── archive-requests.md            # letters that get answered
+│   ├── scan-viewers.md                # reading scans in the browser
+│   ├── reading-records.md             # formats by era, checklist, reading rules
+│   ├── reading-<language>.md          # latin, polish, russian, german: vocabulary, templates
+│   ├── methodology.md                 # identity, confidence labels, conflicts, citations
+│   ├── methodology-special-cases.md   # compiled trees, legends, surname studies
+│   ├── findings-schema.md             # the findings.json format
+│   ├── verification.md                # checking a tree: workflow and templates
+│   ├── session-report.md              # report format
+│   ├── deliverables.md                # tree page, poster, book
+│   ├── parallel-work.md               # running research with subagents
+│   ├── model-choice.md                # which model/effort reads scans best
+│   ├── scripts.md                     # script options
+│   └── ai-tools.md                    # Gramps/GEDCOM/WikiTree MCP servers
 ├── scripts/                 # Python 3, standard library only (extras optional)
 ├── assets/sources/          # catalogue of record sources worldwide (JSON, one file per region)
 └── assets/browser/          # JS helpers for archive scan viewers

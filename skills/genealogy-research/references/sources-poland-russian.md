@@ -1,0 +1,47 @@
+# Poland: former Russian partition (Congress Poland, Łomża, Białystok)
+
+Contents: by voivodeship · administrative units and record systems · availability notes. Status checked December 2026.
+National sources: `sources-poland.md`. Reading the acts: `reading-polish.md` (to 1867), `reading-russian.md` (1868–1917).
+
+## By voivodeship
+
+| Voivodeship | Historical | Best online sources beyond the national ones |
+|---|---|---|
+| **mazowieckie** (07mz), **Warszawa** (71wa) | Russian (Congress Poland) | Geneteka (very dense coverage); szukajwarchiwach (AP Warszawa and branches, AP Płock, Siedlce); Warsaw is its own Geneteka region. Civil-religious duplicates from 1808/1826 widely online. |
+| **łódzkie** (05ld) | Russian | Geneteka; szukajwarchiwach (AP Łódź); Łódź archdiocesan microfilm scans viewable only in AP Łódź reading rooms. Large Lutheran (German) and Jewish populations in Łódź. |
+| **lubelskie** (03lb) | Russian (Lublin, Chełm; Greek Catholic/Orthodox in the east) | **Lubgens** lubgens.eu; Geneteka; szukajwarchiwach (AP Lublin, Zamość, Chełm). **Biała Podlaska** RC parish (św. Anna) is *not* in Geneteka: state duplicates AP Lublin fonds 35/1645 (szukajwarchiwach, 1810–1923); parish originals in Bialska Biblioteka Cyfrowa (BBC dLibra). The Lublin Lutheran parish covered the whole province; its 1810–67 baptism index is online (lublin.luteranie.pl). |
+| **podlaskie** (10pl) | Russian (Łomża, Suwałki, Białystok – Grodno gov.) | **Geneo / JZI** jzi.org.pl (Suwałki–Łomża indexes); Geneteka; Łomża diocesan archive; Łomża **Lutheran** register transcripts 1839–1899 on FamilySearch (catalogue koha:55003, "filmed backwards", index per year) — the Kolno–Łomża border zone had Masurian Lutheran migrants from Johannisburg (Pisz), so check East Prussian books (Archion) for the generation before; Węgrów Lutheran books were destroyed in WWI; Sadoleś filial on metryki (id2284, incl. alegaty). Białystok/Bielsk side = Grodno governorate, a different record system (`sources-east.md`). |
+| **świętokrzyskie** (13sk) | Russian (Kielce, Radom) | Geneteka; szukajwarchiwach (AP Kielce, Radom); metryki.genbaza.pl has much Kielce material. |
+| East **wielkopolskie** (Kalisz, Konin, Słupca) | Russian | Geneteka 15wp; szukajwarchiwach. The Posen side: `sources-poland-prussian.md`. |
+| **kujawsko-pomorskie** south of the Vistula (Kujawy) | Russian | Geneteka 02kp; szukajwarchiwach (AP Bydgoszcz, Toruń). |
+| **śląskie**: Zagłębie, Częstochowa | Russian | Geneteka 12sl; Częstochowa archdiocese: FamilySearch collection + genealodzy.czestochowa.pl indexes (login). |
+
+## Administrative units and record systems
+
+- **Civil-religious acts 1808–~1940 exist in two copies**: the parish copy (still in the parish or diocesan archive)
+  and the duplicate (now in the State Archive) → usually online.
+- Congress Poland governorates after 1867: Warsaw, Kalisz, Kielce, Łomża, Lublin, Piotrków, Płock,
+  Radom, Siedlce, Suwałki. **Siedlce governorate** counties: Siedlce, Biała, Garwolin, Konstantynów,
+  Łuków, Radzyń, Sokołów, Węgrów, Włodawa. Before 1867 Biała and Radzyń belonged to Lublin gubernia
+  (from 1845), and to Podlasie voivodeship/gubernia before that. In 1912 eastern counties (incl. Biała,
+  Konstantynów, Włodawa) passed to the new Chełm governorate — check per county. Archives follow
+  today's borders: Biała books are at AP Lublin, not AP Siedlce.
+- Places just outside the Kingdom — Bielsk Podlaski, Białystok, Grodno — were in **Grodno governorate**
+  (Russian Empire proper): metrical books with consistory duplicates (LVIA Vilnius, NIAB Grodno,
+  AP Białystok microfilms), not Polish-model civil acts. Treat them as a different record system, and
+  remember Бѣльскій can mean Biała as well as Bielsk (`reading-russian.md`).
+- 1808–1825: the Catholic parish priest was civil registrar for all Christians (Lutheran births of these
+  years are in the Catholic civil register); separate Lutheran civil registers from c. 1826.
+
+## Availability notes (checked in real sessions, Dec 2026)
+
+- **Siedlce** RC św. Stanisław: metryki.genealodzy.pl **id2135** (AP Siedlce zesp. 220), 1826–1924 and
+  1938–1944 (1925–37 and 1945+ missing); well indexed in Geneteka. Act files are named by act range and an
+  act can continue in the next file.
+- **Lublin** cathedral (św. Jan): AP Lublin 35/1859 on szukajwarchiwach (1841–1907 checked). Lublin św. Paweł
+  35/1860: books 1884–1924 and alegaty 1936–38 online; 1937 marriages and 1944 deaths not (FamilySearch DGS
+  004431036 / 004431060, padlocked; index collection 1867931). Biskupice 35/1647; Wąwolnica 35/1950 (1914
+  yes, 1929/1940 no); Zagłoba 1924–25 only; Biała parishes on szukajwarchiwach end 1923. Lublin parishes are
+  not on metryki.genealodzy.pl.
+- **Łódź region**: Gałków Duży and Brzeziny (1909 checked) on metryki.genealodzy.pl, not szukajwarchiwach;
+  Skierniewice 1930s marriages not online.

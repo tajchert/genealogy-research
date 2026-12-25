@@ -1,11 +1,11 @@
-# Deliverables: workbook, GEDCOM, tree page, posters, family book, verification outputs
+# Deliverables: workbook, GEDCOM, tree page, posters, family book
 
 Contents: 1. Always · 2. Generate, don't patch (book architecture) · 3. Tree page · 4. Posters & figures ·
-5. Family book (chronicle) · 6. Print rules · 7. Verification: brief, report, change log
+5. Family book (chronicle) · 6. Print rules
 
 Users of this skill have asked for: an interactive tree page, a GEDCOM to re-import, PDF family books in
 Polish (and English), posters (fan chart, classic tree, ancestor list), a gallery of records, a family photo
-album, a stories chapter, a verification report and a change log for whoever keeps the tree.
+album, a stories chapter. Verification report and change log: `verification.md`.
 
 ## 1. Always (every session)
 
@@ -58,8 +58,12 @@ relatives, a simple tree with the "to confirm" people marked worked better than 
 - **Stories chapter** ("Rodzinne historie"): formal but engaging ("ciekawie, ale oficjalnie"); each story
   ends with an italic confidence line; guesses only when labelled as guesses.
 - **Gallery of records** (rated the most interesting part): a tight crop of each key act or signature
-  (scan-viewers.md), archive reference, transliteration, translation of the key line; chronological; mark
+  (below), archive reference, transliteration, translation of the key line; chronological; mark
   uncertain readings.
+- **Images for the gallery**: render the act with `V.view(src,{w:3000,x,y,filter:'grayscale(1) contrast(1.15)'})`
+  (`scan-viewers.md`), take a screenshot at scale 1, copy the newest `/tmp/claude-tool-results/*/…blob-*.jpg`
+  (`ls -t | head -1`) into the working folder and crop with PIL (≈200–380 dpi on A4). Don't move images as base64 through
+  javascript_tool output: large results get cut off. Building a gallery is also a re-read: check every name again.
 - **Family album** from the user's photos (`gedcom_photos.py`): people and date from captions, skip photos
   with living people, put an annotated reverse next to the front; if an annotation conflicts with what the
   photo shows, caption neutrally and say why.
@@ -83,64 +87,3 @@ relatives, a simple tree with the "to confirm" people marked worked better than 
 - Design figures at final print size (A4 text block ≈170 × 257 mm; a wide fan chart rotated on its own page;
   text ≥ 8 pt).
 - Glyph check covers every character used in text and captions.
-
-## 7. Verification: brief, report, change log
-
-### Verification brief (handing checks to a person, helper or another session)
-
-1. Goal and what happens to results (statuses change, hedges removed, GEDCOM updated).
-2. Rules: proof standard (scan or odpis read = proposed as Proven, the main session decides after opening it;
-   index/grave = Probable; identity needs ≥2 identifiers),
-   Gregorian dates, list of living people (do not research), Geneteka by hand-off (paced browser only in `ignore` mode), negatives count.
-3. "Already established — don't search again" and "Open alternatives — don't pick one".
-4. Return format, one row per fact: person (ID) | fact | in book/tree | per record | source (archive, fonds,
-   unit, year, act, scan, URL) | quoted key line | verdict | confidence | notes; plus "searched without
-   result (per site)" and optional record extracts for the gallery.
-5. Part A: each hedge in the book; Part B: tree-only ancestors by branch; Part C: tree-only dates on
-   otherwise proven people; Part D: USC copies the user must order (person, date, office, who may order it).
-6. Attach the current book, the GEDCOM (`--dump` of every person into one file), and the last change log.
-
-### Verification report (Markdown; use the commission's own format if it gives one)
-
-```
-# Weryfikacja danych z drzewa – <rodzina> – <data> (runda <n>)
-Legenda: werdykt ✔ zgodne · ✎ poprawione · ✗ obalone · ⚠ tożsamość/duplikat · ⌂ offline – kwerenda
-· ∅ nie znaleziono · – nie sprawdzono. Pewność: Udowodnione (skan przeczytany; kto czytał) / Prawie pewne /
-Prawdopodobne (indeks, nagrobek, baza) / Trop. Daty gregoriańskie, juliańskie w nawiasie (jul.).
-Skróty źródeł: SSt = <parafia, AP, zespół, wzór URL> …
-
-## Najważniejsze zmiany (max 10, jedno zdanie każda)
-1. ✎ <Osoba> ur. 13 III 1871, nie 30 III – <akt>; przyczyna: „тринадцатаго” odczytane jako „тридцатаго”.
-
-## Tabela
-| Poz. | Osoba (ID) | Fakt | W drzewie | Według aktu | Werdykt | Pewność | Źródło (akt, sygn., skan, URL) | Fragment aktu | Uwagi |
-
-## Sprawdzono bez rezultatu (per serwis – nie „brak online”)
-- <serwis> · <parafia> · <lata> · <typ> · <nazwiska/warianty> · <co obejrzano>
-
-## Wymaga Ciebie / kwerendy
-1. <link lub wzór listu> – co rozstrzygnie – kto może zamówić
-
-## Zmiany w GEDCOM (plik <nazwa>)
-Prywatność: …
-```
-
-### Change log for whoever keeps the tree (`Zmiany_od_poprzedniego_raportu.txt`)
-
-Build it from `gedcom_patch.py --changelog changes.tsv`; take every count from the summary, never from grep.
-
-```
-AKTUALIZACJA WERYFIKACJI – <rodzina>
-Data / runda: …   Dotyczy: uzupełnienie raportu <plik> z <data>
-Nowy plik drzewa: <…b.ged> – zastępuje <…ged>; identyfikatory zachowane; przy każdej zmianie cytat źródła,
-„Pewność: …” i „Poprzednio w drzewie: …”.
-Skąd nowe dane: …   Skróty źródeł: …
-A. KOREKTY WOBEC POPRZEDNIEJ RUNDY
-B. NOWE FAKTY – UDOWODNIONE (skan odczytany) – osoba (ID), zdarzenie, źródło, co akt podaje
-C. USTALENIA Z POPRZEDNIEJ RUNDY, KTÓRE TERAZ WESZŁY DO GEDCOM-u (tylko lista)
-D. NOWE TROPY (tylko indeks – nie dodane jako powiązania)
-E. NEGATYWY (sprawdzono – nie powtarzać)
-F. NADAL OTWARTE (co rozstrzygnie, gdzie)
-Duplikaty: oznaczone notatką, nie usunięte – decyzja należy do Ciebie.
-Prywatność: …
-```

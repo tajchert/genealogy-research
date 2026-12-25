@@ -7,6 +7,7 @@
 - Skills: `genealogy-research` (main: parish/civil records, findings.json, GEDCOM), `old-photo-search`
   (historical photos of people and places), `newspaper-archive-search` (digitised newspapers and periodicals), `digital-library-search` (Polish
   digital libraries; registry in `assets/libraries.json`).
+- `docs/` — maintainer notes that no skill loads (scan-model benchmark).
 - `.claude-plugin/marketplace.json` — one plugin listing every skill.
 - `scripts/build-skill.sh` — builds `dist/<skill>.skill` (+ `.zip`) for every skill folder.
 - `.github/workflows/` — `ci.yml` runs `scripts/check.sh` on pushes to `main` and pull requests; `release.yml` builds and

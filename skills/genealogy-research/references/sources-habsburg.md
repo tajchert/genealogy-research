@@ -13,10 +13,15 @@ Newspapers are covered by the newspaper-archive-search skill (anno, kramerius, h
 - Historic names differ by language (German, Czech, Hungarian, Latin). Try each form of the village.
 - Registration history below is background knowledge, not checked in this run. Confirm dates on the register itself.
 
-## Czech lands
+## Czech lands (Bohemia, Moravia, Czech Silesia)
 Registration: church registers (Latin, German, Czech) from the 16th-17th century, official state records from 1784;
 Jewish registers kept separately; civil registers at district offices for non-church cases from 19th century;
 state registry offices from 1950. Closure stated by SOA Praha: 100 years after the last birth entry, 75 for others.
+
+Almost all pre-1900 parish registers (matriky) are online, one portal per regional archive: SOA Praha
+(ebadatelna.soapraha.cz), SOA Zámrsk (East Bohemia), SOA Třeboň (South Bohemia, "Digi"), SOA Litoměřice (North), SOA Plzeň
+(Porta fontium, portafontium.eu), MZA Brno (mza.cz/actapublica), ZA Opava (Czech Silesia — useful for the Cieszyn area).
+Jewish registers for the whole country at the National Archives (badatelna.eu). Often with indexes.
 
 Search this first:
 1. Region decides the portal. West: `cz-portafontium`. East: `cz-zamrsk-aron`. South Moravia: `cz-mza-matriky`.
@@ -34,7 +39,6 @@ Fast queries:
 
 Traps:
 - actapublica.eu (still cited as the MZA address) returned a Cloudflare block; use mza.cz/actapublica.
-- Porta fontium is portafontium.eu.
 - Ebadatelna (Central Bohemia): browser only. Type the village in the keyword box and press Enter; each
   book is `/pages/MatrikaPage/matrikaId/<id>`. A village without its own parish returns nothing.
 - `at-matricula` parish and book lists answer a plain request; images need the browser.
@@ -46,7 +50,8 @@ Registration: Catholic registers generally from the 17th century; the church sta
 until 1938/1939, when civil registry offices (Standesamt) began. Burgenland was Hungarian until 1921.
 
 Search this first:
-1. `at-matricula` for the parish books (no name index).
+1. `at-matricula` for the parish books (most Austrian dioceses; no name index). Vienna's records matter for Galician
+   migrants to the capital.
 2. `at-friedhoefe-wien` for anyone buried in Vienna.
 3. `at-doew-victims` for 1938-1945 victims.
 4. `at-genteam` (login) for Vienna marriage, birth and death indexes.
@@ -63,7 +68,7 @@ Registration: Hungarian kingdom. Church registers (Latin, Hungarian, Slovak) unt
 1 October 1895; scans of older books mainly through FamilySearch and the Slovak state archives.
 
 Search this first:
-1. `int-familysearch-habsburg` (free account) for registers.
+1. `int-familysearch-habsburg` (free account) for registers: Slovakia church books 1592–1935.
 2. `sk-cintoriny` for graves: add given name or town when the surname is common. Only the first 50 people are returned.
 3. `hu-katonahoseink-ww1` for soldiers born there under Hungary.
 4. `sk-minv-war-graves`, `sk-vhu-ww1`.
@@ -71,14 +76,15 @@ Search this first:
 Tricks and traps:
 - cintoriny.sk ignores diacritics (Kováč Ján = Kovac Jan, 750) and also returns Kovács.
 - A surname alone is answered; the count stops at 5000. Recent burials are included: use deceased people only.
-- Spiš and Orava were partly Polish-speaking; villages there may appear under Hungarian names before 1918.
+- Spiš and Orava were partly Polish-speaking; villages there may appear under Hungarian names before 1918. Spisz and
+  Orawa parishes that are Polish since 1920 have older books in Slovak archives (Spišská Kapitula, Levoča).
 
 ## Hungary
 Registration: church registers until civil registration on 1 October 1895; Latin and Hungarian, civil forms
 Hungarian.
 
 Search this first:
-1. `int-familysearch-habsburg` for registers.
+1. `int-familysearch-habsburg` for registers: Hungary church registers 1624–1950 (expanding in 2026).
 2. `hu-mnl-adatbazisok` for a name across about 148 archive databases.
 3. `hu-katonahoseink-ww1`, `hu-katonahoseink-ww2`.
 4. `hu-arcanum-maps` to locate places. Newspapers and books: hungaricana (newspaper skill).

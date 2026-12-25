@@ -2,7 +2,8 @@
 
 Contents: 1. First question: family papers · 2. How did they get there? (post-1945 decision tree) ·
 3. Records under 100/80 years (USC) · 4. Church records after 1945 · 5. Cemetery and grave sources ·
-6. War, repression and military · 7. Access rules by country
+6. War, repression and military · 7. Access rules by country ·
+8. Tactics for 20th-century gaps
 
 ## 1. First question: family papers
 
@@ -74,7 +75,7 @@ and in locators contain errors.
 ## 6. War, repression and military
 
 - Indeks Represjonowanych (`indeksrepresjonowanych.pl`), straty.pl, zbrodniawolynska.pl, Arolsen,
-  Pamyat Naroda / OBD Memorial — see sources-east.md and search-recipes.md §7 for browser recipes.
+  Pamyat Naroda / OBD Memorial — see `sources-east.md`, and `search-other-sites.md` for browser recipes.
 - IPN: a request about a deceased relative's files needs a handwritten signature (send by post). Only
   "osoba najbliższa" qualifies; others add IPN's declaration form for that case. The IPN inventory often
   returns unrelated families with the same German-origin surname — a surname match alone is not kinship.
@@ -110,4 +111,4 @@ Under the threshold the person (or a relative) requests the copy; above it the r
   answer sought ("Was X's mother née Y or Z?", "What does the back of the photo say?"), and keep unanswered ones
   in `todo`. Papers a relative digs out (a death notice, a grave photo) beat memories: one bundle settled a
   death that family accounts put in three different years. Handling accounts and legends:
-  `methodology.md` → family legends.
+  `methodology-special-cases.md` → family legends.
