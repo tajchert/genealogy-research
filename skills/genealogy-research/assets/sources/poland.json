@@ -76,8 +76,8 @@
  },
  {
   "id": "pl-genbaza",
-  "name": "Metryki.GenBaza",
-  "url": "https://metryki.genbaza.pl/",
+  "name": "GenBaza (metryki)",
+  "url": "https://genbaza.pl/metryki",
   "countries": [
    "PL"
   ],
@@ -88,12 +88,13 @@
   ],
   "content": "scans",
   "coverage": "Scans, strong for former German territories and parts of the Russian partition; much Kielce material.",
-  "login": "free",
+  "login": "partial",
   "automation": "browser",
   "status": "unverified",
   "checked": "2026-12",
-  "recipe": "The user signs in; browse archive, fonds, year.",
-  "access_note": "A script gets a bot check (Dec 2026)."
+  "recipe": "Browser: voivodeship, then state archive (one page lists all its parishes), parish (table of years, folder per year), folder. '/<n>' after a folder address opens scan n. Rules, limits and navigation: search-recipes.md.",
+  "access_note": "robots.txt read Dec 2026: pages may be read, also by AI tools, one request every 10 s; scan images (/obraz/), downloads (/pobierz/) and search results are closed to automated tools. Scripts got a bot check. Reported Dec 2026, not re-checked: terms section 7 forbids serial downloading; without login about 25 scans a day open.",
+  "limits": "The daily-limit page is not a negative: ask the user to sign in."
  },
  {
   "id": "pl-familysearch-church-books",
@@ -429,6 +430,66 @@
   "robots": "robots.txt disallows nothing (checked 2026-12)"
  },
  {
+  "id": "pl-cmentarze-warszawa",
+  "name": "Warsaw municipal cemeteries: grave search",
+  "url": "https://cmentarzekomunalne.com.pl/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "death",
+   "burial",
+   "cemetery"
+  ],
+  "content": "index",
+  "coverage": "Graves in Warsaw's municipal cemeteries (Północny, Południowy, Wojskowy and others), with full birth and death dates.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2026-12",
+  "recipe": "GET with the surname, given name optional. Search the male and the female form.",
+  "query": {
+   "url": "https://cmentarzekomunalne.com.pl/mapa/wyniki.php?imie=[[{given}]]&nazwisko={surname}&check_nazwisko=on&cmentarz=&send=Szukaj"
+  },
+  "response": "HTML table: given name, surname, birth surname, birth date, death date, cemetery, section, row, grave. No hits: BRAK WYNIKÓW.",
+  "limits": "A common surname alone gives a page of 2 MB: add the given name.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski",
+    "given": "Kazimierz"
+   },
+   "expect": "\\d\\d-\\d\\d-\\d{4}"
+  },
+  "robots": "robots.txt does not close /mapa/ (checked 2026-12)",
+  "tricks": [
+   "The page answering who else lies in the grave refuses scripts (403, reported Dec 2026): the user opens the grave on the map."
+  ]
+ },
+ {
+  "id": "pl-polskie-cmentarze",
+  "name": "Parish cemetery locators (<parish>.polskie-cmentarze.info)",
+  "url": "https://polskie-cmentarze.info/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "death",
+   "burial",
+   "cemetery"
+  ],
+  "content": "index",
+  "coverage": "Single parish cemeteries, one subdomain each; not every parish.",
+  "login": "unknown",
+  "automation": "browser",
+  "status": "unverified",
+  "checked": "2026-12",
+  "recipe": "Find the parish's own address with a web search, then search the surname alone in a browser.",
+  "access_note": "Reported Dec 2026, not re-checked; the main address shows no content to a script.",
+  "tricks": [
+   "'ważny do <year>' is the date the grave is paid to."
+  ]
+ },
+ {
   "id": "pl-straty",
   "name": "straty.pl: victims of the German occupation (IPN)",
   "url": "https://straty.pl/",
@@ -464,7 +525,10 @@
    },
    "expect": "tekst_szukaj_wynik_lista\"[^>]*value=\"Kowalsk"
   },
-  "robots": "no robots.txt (404) (checked 2026-12)"
+  "robots": "no robots.txt (404) (checked 2026-12)",
+  "tricks": [
+   "Birthplace alone (ur_miejsce, no surname) lists people repressed from one village, with parents: a way to siblings (reported Dec 2026, not re-checked)."
+  ]
  },
  {
   "id": "pl-indeks-represjonowanych",
@@ -537,12 +601,26 @@
   "content": "finding-aid",
   "coverage": "Catalogue of files of the Institute of National Remembrance.",
   "login": "none",
-  "automation": "browser",
-  "status": "unverified",
+  "automation": "http",
+  "status": "verified",
   "checked": "2026-12",
-  "recipe": "Open the inventory in a browser and search it.",
+  "recipe": "GET /szukaj?fraza=<words>: 'Wyniki wyszukiwania 1 - 10 z N', rows link to /node/<id>, which describes the file. Prefer that HTML page: /print/pdf/node/<id> is a compressed PDF (save it, then pdftotext).",
   "limits": "A surname match alone is not kinship.",
-  "access_note": "search-recipes.md also gives a web search limited to site:inwentarz.ipn.gov.pl and then /print/pdf/node/<id>; the tool does not query this site."
+  "access_note": "Use the parameter fraza. Another one, search_api_fulltext, was seen to be ignored and to list the whole inventory (reported Dec 2026).",
+  "query": {
+   "url": "https://inwentarz.ipn.gov.pl/szukaj?fraza={surname}[[+{given}]]"
+  },
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "Wyniki wyszukiwania 1 - \\d+ z \\d+"
+  },
+  "response": "HTML list, 10 rows a page, with title, dates and reference (IPN ...).",
+  "tricks": [
+   "Descriptions of Gestapo and court files can give parents, birth date, arrest and camp. Cite the description, not the file, unless the file was read."
+  ],
+  "robots": "robots.txt closes /search/, not /szukaj (checked 2026-12)"
  },
  {
   "id": "pl-usc-records",

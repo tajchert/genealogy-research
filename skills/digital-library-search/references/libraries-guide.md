@@ -87,7 +87,7 @@ ask. What scripts can do is read its descriptions in the union index:
 | Biblioteka Cyfrowa Wojewódzkiej Biblioteki Publicznej w Lublinie (`bc_lublin`) | 3 | script | Lublin press from 1831 (Kurier Lubelski, dailies to 1939), journals, statistical office publications, school chronicles, leaflets, postcards. | https://bc.wbp.lublin.pl |
 | Biblioteka Cyfrowa Uniwersytetu Marii Curie Skłodowskiej (`bc_umcs`) | 3 | by hand: TLS certificate error | Maria Curie-Sklodowska University digital library (FBC: 41963 objects, last indexed 2021). | https://bc.umcs.pl/dlibra |
 | Bialska Biblioteka Cyfrowa (`bialska_bc`) | 3 | script | Biala Podlaska and Radzyn press, parish and metrical books, school chronicles from 1926, gymnasium reports. | https://bbc.mbp.org.pl |
-| Biblioteka Cyfrowa Katolickiego Uniwersytetu Lubelskiego (`kul`) | 2 | script | Catholic University of Lublin: books to 1945 and after, journals, social life documents, special collections. | https://dlibra.kul.pl |
+| Biblioteka Cyfrowa Katolickiego Uniwersytetu Lubelskiego (`kul`) | 2 | script, slow | Catholic University of Lublin: books to 1945 and after, journals, social life documents, special collections. | https://dlibra.kul.pl |
 | Biblioteka Cyfrowa Książnicy Zamojskiej (`zamosc`) | 2 | script | Zamoyski family book collection, regional journals 1893-1945, Kroniki Wolynskie, old prints, photos, postcards. | http://cyfrowa.biblioteka.zamosc.pl |
 
 ### lubuskie

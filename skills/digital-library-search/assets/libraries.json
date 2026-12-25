@@ -2833,7 +2833,7 @@
    "url": "https://dlibra.kul.pl",
    "old_url": null,
    "platform": "dlibra6",
-   "status": "ok",
+   "status": "slow",
    "successor": null,
    "region": "lubelskie",
    "content": [
@@ -2855,7 +2855,7 @@
    "robots": "paths",
    "fbc_provider": "Biblioteka Cyfrowa KUL",
    "query_url": "https://dlibra.kul.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
-   "notes": "robots: Crawl-delay 10 and disallows SimpleSearchAction URLs, so open query_url by hand or harvest OAI; checked Dec 2026"
+   "notes": "answered searches at times on 25 Dec 2026, gave no answer or refused item pages at others: try later. robots: Crawl-delay 10 and disallows SimpleSearchAction URLs, so open query_url by hand or harvest OAI; checked Dec 2026"
   },
   {
    "id": "lac_lublin",
@@ -4472,7 +4472,7 @@
    "robots": "open",
    "fbc_provider": "CBN Polona",
    "query_url": "https://polona.pl/objects?searchLike={q}&copyright=false",
-   "notes": "checked Dec 2026. Full-text search of scanned pages works for books and periodicals (polona adapter, library mode). Query URL taken from the repo adapter; headless Chrome renders only the app shell."
+   "notes": "checked Dec 2026. Full-text search of scanned pages works for books and periodicals (polona adapter, library mode). Query URL taken from the repo adapter; headless Chrome renders only the app shell. There is no robots.txt: that address returns the web app's HTML."
   },
   {
    "id": "polsl",
@@ -5465,7 +5465,7 @@
    "robots": "none",
    "fbc_provider": "Śląska Biblioteka Cyfrowa",
    "query_url": "https://sbc.org.pl/dlibra/results?q={q}",
-   "notes": "checked Dec 2026. dLibra 7. Answers in 1-2 s at times and is silent for long periods (first seen after 4 parallel requests): ask it one request at a time, and open the link by hand when it is skipped."
+   "notes": "checked Dec 2026. dLibra 7. Answers in 1-2 s at times and is silent for long periods (first seen after 4 parallel requests): ask it one request at a time, and open the link by hand when it is skipped. Old links with www. may not connect: drop the www. Some post-war newspapers show text in the search but ask for a login on the page (reported Dec 2026)."
   },
   {
    "id": "sieradz",

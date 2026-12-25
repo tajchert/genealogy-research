@@ -958,7 +958,11 @@
   "checked": "2026-12",
   "recipe": "Open the German URL in a browser and fill Vorname, Nachname, Geburtsdatum or Geburtsort (* wildcard); the submitted result list was not seen in testing.",
   "access_note": "Scripts get a bot check (HTTP 401); a normal browser loads the form. The /en/ path was 'page not found'.",
-  "poland_tip": "Geburtsort field: search war dead born in a town now in Poland."
+  "poland_tip": "Geburtsort field: search war dead born in a town now in Poland.",
+  "tricks": [
+   "The first search asks for the searcher's contact details: the user fills them in, usually once per browser session (reported Dec 2026).",
+   "Search the birthplace alone too, in its German forms incl. names given after 1936: it finds misspelt surnames."
+  ]
  },
  {
   "id": "de-gedenkbuch",
