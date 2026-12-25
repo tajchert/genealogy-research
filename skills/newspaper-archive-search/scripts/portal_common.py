@@ -272,6 +272,41 @@ class Http:
             self.forget(full_url, body=body, method=method)
             raise
 
+    def get_bytes(self, url, params=None, headers=None, max_bytes=60_000_000):
+        """GET a binary file (PDF, DjVu, image, zip) -> (bytes, content_type). Paced, robots-checked, retried,
+        never cached; not recorded as a fixture (offline raises OfflineMiss). HTML answers are wall-checked."""
+        url = _canon_url(url, params)
+        if self.offline:
+            raise OfflineMiss(url, "binary downloads have no fixtures")
+        self._robots_check(url)
+        hdrs = {"User-Agent": self.user_agent, "Accept": "*/*", **(headers or {})}
+        err, status = "failed", None
+        for attempt in range(self.retries + 1):
+            if attempt:
+                self.stats["retries"] += 1
+                time.sleep(self.backoff[min(attempt - 1, len(self.backoff) - 1)] if self.backoff else 0)
+            self._pace(url)
+            self.stats["requests"] += 1
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, headers=hdrs), timeout=self.timeout) as r:
+                    raw, ctype = r.read(max_bytes + 1), r.headers.get("Content-Type", "")
+                    rh = dict(r.headers.items())
+            except urllib.error.HTTPError as e:
+                err, status = f"HTTP {e.code}", e.code
+                e.close()
+                if status != 429 and status < 500:
+                    raise FetchError(url, err, status=status, tries=attempt + 1)
+                continue
+            except (urllib.error.URLError, OSError) as e:
+                err, status = f"network error: {e}", None
+                continue
+            if len(raw) > max_bytes:
+                raise FetchError(url, f"file larger than {max_bytes // 1_000_000} MB, open it in a browser")
+            if "html" in ctype and detect_wall(_decode(raw, rh), rh):
+                raise WallError(url)
+            return raw, ctype
+        raise FetchError(url, f"{err} (slow - retried {self.retries}x)", slow=True, status=status, tries=self.retries + 1)
+
     def forget(self, url, params=None, body=None, method="GET"):
         """Drop the cached reply of a request, so a broken 200 answer isn't replayed for a week."""
         if self.cache_dir:

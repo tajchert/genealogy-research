@@ -1,26 +1,27 @@
 #!/usr/bin/env bash
-# Fail if files shared by the side skills have drifted apart. Edit one copy, then copy it to the other.
-#   shared: scripts/portal_common.py, tests/harness.py, tests/test_portal_common.py,
-#           and every scripts/portals/*.py (and its tests/test_<id>.py) present in both skills.
+# Fail if files shared by the side skills have drifted apart. Edit one copy, then copy it to the others.
+#   shared by every side skill: scripts/portal_common.py, tests/harness.py, tests/test_portal_common.py;
+#   shared where present: any scripts/portals/*.py (and its tests/test_<id>.py) that two or more skills have.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-A=skills/old-photo-search
-B=skills/newspaper-archive-search
-files=(scripts/portal_common.py tests/harness.py tests/test_portal_common.py)
-for p in "$A"/scripts/portals/*.py; do
-  f=scripts/portals/$(basename "$p")
-  [ -f "$B/$f" ] || continue
-  files+=("$f")
-  t=tests/test_$(basename "$p")
-  [ -f "$A/$t" ] && [ -f "$B/$t" ] && files+=("$t")
+SKILLS=(skills/newspaper-archive-search skills/old-photo-search skills/digital-library-search)
+rc=0; n=0
+same() {  # same <file> <required: 1|0>: compare every copy with the first one found
+  local ref="" s
+  for s in "${SKILLS[@]}"; do
+    if [ ! -f "$s/$1" ]; then
+      if [ "$2" = 1 ]; then echo "MISSING $s/$1"; rc=1; fi
+      continue
+    fi
+    if [ -z "$ref" ]; then ref="$s/$1"; continue; fi
+    n=$((n + 1))
+    if ! cmp -s "$ref" "$s/$1"; then echo "DIFFERS $1:"; diff -u "$ref" "$s/$1" | head -20 || true; rc=1; fi
+  done
+}
+for f in scripts/portal_common.py tests/harness.py tests/test_portal_common.py; do same "$f" 1; done
+for f in $(for s in "${SKILLS[@]}"; do (cd "$s" && ls scripts/portals/*.py 2>/dev/null || true); done | sort -u); do
+  same "$f" 0
+  same "tests/test_$(basename "$f")" 0
 done
-rc=0
-for f in "${files[@]}"; do
-  if [ ! -f "$A/$f" ] || [ ! -f "$B/$f" ]; then
-    echo "MISSING $f (must exist in both $A and $B)"; rc=1
-  elif ! cmp -s "$A/$f" "$B/$f"; then
-    echo "DIFFERS $f:"; diff -u "$A/$f" "$B/$f" | head -20; rc=1
-  fi
-done
-[ $rc -eq 0 ] && echo "shared files identical (${#files[@]})"
+[ $rc -eq 0 ] && echo "shared files identical ($n copies compared)"
 exit $rc
