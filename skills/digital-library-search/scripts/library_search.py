@@ -4,8 +4,9 @@
 Subcommands (each has --help):
   libraries   which libraries exist, what they hold, how they can be searched
   search      one query in many libraries at once: descriptions and scanned text
-  item        title, date and files of one object
-  text        the text of one object with page numbers, or only the passages with a word
+  item        title, date and files of one or more objects
+  text        the text of one object with scan numbers, or only the passages with a word
+  page        a full-size picture of a page
   check       is each library reachable now, and does the registry still say the truth
 
 Examples:
@@ -15,7 +16,8 @@ Examples:
   library_search.py search '"księga adresowa" (Radom OR Kielce)' --type book --metadata-only
   library_search.py search Kowalski --libraries jagiellonska,kpbc --findings findings.json
   library_search.py item jagiellonska 171316
-  library_search.py text jagiellonska 171316 --find Kowalski
+  library_search.py text jagiellonska 171316 --find 'Kowalski|Kowalska'
+  library_search.py page jagiellonska 171316 2
   library_search.py check sbc,kpbc
 
 QUERY takes words (all must occur), "phrases", (a OR b), -word, Kowalsk* and "a b"~5 (words close together).
@@ -41,6 +43,7 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 import dlibra_client as client  # noqa: E402
+import object_pages  # noqa: E402
 import portal_common as pc  # noqa: E402
 import registry  # noqa: E402
 
@@ -559,24 +562,83 @@ def _closed_reason(row):
     return registry.why_unusable(row) or f"no script for its software ({row.get('platform')})"
 
 
-def cmd_item(a, ap):
+def _objects(a, ap, tokens):
+    """[(library or link, id or None)] from the words of the command line: LINK LINK ... or LIBRARY ID [LIBRARY ID ...]."""
+    out, lib, fresh = [], None, False
+    for t in tokens:
+        if t.isdigit() or t.startswith("oai:") or (fresh and t.startswith("http")):
+            if not lib:
+                ap.error(f"{t}: give LIBRARY and ID, or the link of the object")
+            out.append((lib, t))
+            fresh = False
+        elif t.startswith("http"):
+            out.append((t, None))
+        else:
+            if fresh:
+                break
+            lib, fresh = t, True
+    if fresh or not out:
+        ap.error("give LIBRARY and ID, or the link of the object")
+    return out
+
+
+def _polona(a, ap):
+    """(object id, scan number) when the object is Polona's; a Polona link never goes to the dLibra code."""
+    link_ = a.library if a.library.startswith("http") else a.id if a.library == "polona" else None
+    if link_ and a.library == "polona" and re.fullmatch(r"[0-9a-fA-F-]{36}", link_):
+        return link_.lower(), None
+    if link_ and a.library == "polona" and not link_.startswith("http"):
+        ap.error("for Polona give the link of the object: https://polona.pl/item-view/<id>?page=N")
+    try:
+        return object_pages.polona_id(link_) if link_ else None
+    except ValueError as e:
+        ap.error(str(e))
+
+
+def _read_item(http, a, ap):
+    """(item, library name), or None after saying why not."""
+    here = _polona(a, ap)
+    if here:
+        http.set_portal("polona")
+        try:
+            return object_pages.polona_item(http, here[0]), "Polona (Biblioteka Narodowa)"
+        except (pc.WallError, pc.FetchError) as e:
+            print(f"polona: not read ({_reason(e)}) → {object_pages.polona_url(here[0], here[1] or 1)}")
+            return None
     row = _row(a, ap)
     if not _may_ask(row, a.robots):
         print(f"{row['id']}: not asked ({_closed_reason(row)}) → {_object_url(row, a.id) or link(row, '')}")
-        return 1
+        return None
+    http.set_portal("dlibra")
+    try:
+        return client.item(http, row, a.id), row["name"]
+    except (pc.WallError, pc.FetchError) as e:
+        print(f"{row['id']}: not read ({_reason(e)}) → {_object_url(row, a.id)}")
+        return None
+
+
+def cmd_item(a, ap):
+    objects, found = _objects(a, ap, a.object), []
     with pc.make_http(a) as http:
-        http.set_portal("dlibra")
-        try:
-            it = client.item(http, row, a.id)
-        except (pc.WallError, pc.FetchError) as e:
-            print(f"{row['id']}: not read ({_reason(e)}) → {_object_url(row, a.id)}")
-            return 1
-    if a.json:
-        print(json.dumps(it, ensure_ascii=False, indent=1))
-        return 0
-    for k in ("title", "group_title", "creator", "date", "type", "description", "pages", "url"):
+        for n, (a.library, a.id) in enumerate(objects):
+            if n and not a.json:
+                print()
+            got = _read_item(http, a, ap)
+            if got:
+                found.append(got[0])
+                if not a.json:
+                    _print_item(a, *got)
+    if a.json and found:
+        print(json.dumps(found if len(objects) > 1 else found[0], ensure_ascii=False, indent=1))
+    return 0 if found else 1
+
+
+def _print_item(a, it, holder):
+    for k in ("title", "group_title", "creator", "date", "type", "description", "pages", "rights", "url"):
         if it.get(k):
             print(f"{k + ':':13} {it[k]}")
+    if client.restricted(it):
+        print(f"access:       limited by the library ({it['access']}): the file may open only there or after login")
     if it.get("external_link"):
         print(f"file:         on another site, open it by hand: {it['external_link']}")
     if it.get("text_layer") is False:
@@ -585,8 +647,7 @@ def cmd_item(a, ap):
         print(f"file:         {f['url']}" + (f"  ({f['label']})" if f["label"] else ""))
     if len(it["files"]) > a.files:
         print(f"              … {len(it['files']) - a.files} more (--files N)")
-    print(f"cite:         {it['title']}, {it['date'] or 'no date'}, {row['name']}, {it['url']}")
-    return 0
+    print(f"cite:         {it['title']}, {it['date'] or 'no date'}, {holder}, {it['url']}")
 
 
 def archive_copy(http, row, eid, find):
@@ -623,25 +684,49 @@ def archive_copy(http, row, eid, find):
 
 
 def cmd_text(a, ap):
-    row, parts, why, origin = _row(a, ap), [], "", ""
+    find, here = client.find_query(a.find), _polona(a, ap)
+    if a.find and not find:
+        ap.error("--find needs a word")
+    if a.max_pages < 1 or a.max_mb < 1:
+        ap.error("--max-pages and --max-mb start at 1")
+    parts, why, origin, notes = [], "", "", []
+    row = {"id": "polona", "name": "Polona (Biblioteka Narodowa)"} if here else _row(a, ap)
     with pc.make_http(a) as http:
-        http.set_portal("dlibra")
-        if _may_ask(row, a.robots):
+        if here:
+            http.set_portal("polona")
+            oid, scan = here
+            url = object_pages.polona_url(oid, scan or 1)
+            if scan and not a.pages and not find:
+                a.pages = str(scan)
+                print(f"Only scan {scan}, the one in the link; use --pages for others.", file=sys.stderr)
             try:
-                parts = client.text(http, row, a.id, find=a.find, pages=a.pages)
+                parts = object_pages.polona_text(http, oid, find=find, pages=a.pages, max_pages=a.max_pages)
             except (pc.WallError, pc.FetchError) as e:
-                why = _reason(e)
-            except ValueError as e:
-                ap.error(str(e))
-            for note in http.take_notes("dlibra"):
-                print(note, file=sys.stderr)
+                print(f"polona: not read ({_reason(e)}) → {url}", file=sys.stderr)
+                return 1
         else:
-            why = _closed_reason(row)
-        url = _object_url(row, a.id) or link(row, "")
+            http.set_portal("dlibra")
+            if _may_ask(row, a.robots):
+                try:
+                    parts = client.text(http, row, a.id, find=find, pages=a.pages, max_pages=a.max_pages, max_mb=a.max_mb)
+                except (pc.WallError, pc.FetchError) as e:
+                    why = _reason(e)
+                except ValueError as e:
+                    ap.error(str(e))
+                notes = http.take_notes("dlibra")
+            else:
+                why = _closed_reason(row)
+            url = _object_url(row, a.id) or link(row, "")
+        gap = parts.gap() if isinstance(parts, client.Pages) else ""
+        for note in notes:
+            if note != gap:
+                print(note, file=sys.stderr)
         if why:
             print(f"{row['id']}: not read ({why}) → {url}", file=sys.stderr)
+            if not str(row.get("platform")).startswith("dlibra"):       # the Archive's copies are found by dLibra numbers
+                return 1
             try:
-                copy, parts = archive_copy(http, row, a.id, a.find)
+                copy, parts = archive_copy(http, row, a.id, find)
             except (pc.WallError, pc.FetchError, ValueError) as e:
                 copy = None
                 print(f"Internet Archive: not asked successfully ({_reason(e)})", file=sys.stderr)
@@ -653,19 +738,97 @@ def cmd_text(a, ap):
                 print(f"The Internet Archive has a copy without text: \"{copy['title']}\" {copy['url']}" if copy else
                       "No copy found in the Internet Archive. Open the link by hand.", file=sys.stderr)
                 return 1
+    head = f"# {row['name']} | {url}{origin}\n" + (gap + "\n" if gap else "")
     if not parts:
-        print(f"{'Not found in' if a.find else 'No text layer in'} this object → {url}\n"
-              "Text recognition makes mistakes: look at the page pictures before you call it a negative.")
-        return 0
-    body = "\n\n".join((f"[page {p['page']}]\n" if p["page"] != "" else "[page unknown]\n" if a.find else "") + p["text"]
-                       for p in parts)
+        body = _nothing(a, parts, find, gap)
+    else:
+        body = "\n\n".join((f"[scan {p['page']}]\n" if p["page"] != "" else "[scan unknown]\n" if find else "") + p["text"]
+                           for p in parts)
     if a.out:
         with open(a.out, "w", encoding="utf-8") as f:
-            f.write(f"# {row['name']} | {url}{origin}\n\n{body}\n")
-        print(f"{len(parts)} page(s), {len(body)} characters → {a.out}")
+            f.write(f"{head}\n{body}\n")
+        print((f"{len(parts)} page(s), {len(body)} characters" if parts else body) + f" → {a.out}" + (f"\n{gap}" if gap else ""))
     else:
-        print(f"# {row['name']} | {url}{origin}\n\n{body}")
+        print(f"{head}\n{body}")
     return 0
+
+
+def _nothing(a, parts, find, gap):
+    """What an empty answer means: not found, not all read, or no text to search."""
+    seen, total = getattr(parts, "searched", ()), getattr(parts, "total", None)
+    if a.pages and total and not seen and not gap:
+        return f"No scan {a.pages}: the object has {total}."
+    if seen and parts.blank == len(seen):
+        out = f"No text layer on the {len(seen)} page(s) read" + (", so nothing could be searched." if find else ".")
+    elif not find:
+        out = "No text layer in this object."
+    elif gap:
+        out = "Not found on the pages that were searched; others were not."
+    else:
+        out = f"Not found on scan(s) {a.pages} (of {total or '?'})." if a.pages else "Not found in this object."
+    return out + " Text recognition makes mistakes: look at the page pictures (page <link> N) before you call it a negative."
+
+
+# ------------------------------------------------------------------ page pictures
+
+MAX_PICTURES = 20
+
+
+def cmd_page(a, ap):
+    words, pages = list(a.object), None
+    if len(words) > (1 if words[0].startswith("http") else 2):
+        pages = words.pop()
+    if len(words) != (1 if words[0].startswith("http") else 2):
+        ap.error("give one LINK (or LIBRARY ID) and the scan's number, e.g. page <link> 12")
+    a.library, a.id = words[0], words[1] if len(words) > 1 else None
+    here = _polona(a, ap)
+    if not pages and not (here and here[1]):
+        ap.error("which page? Give the scan's number: page <link> 12 (or 3-5)")
+    nums = sorted(client._pages_arg(pages) if pages else {here[1]})
+    if nums[0] < 1 or a.max_mb < 1 or not 30 <= a.dpi <= 1200:
+        ap.error("scans and --max-mb start at 1, --dpi takes 30 to 1200")
+    if len(nums) > MAX_PICTURES:
+        ap.error(f"at most {MAX_PICTURES} pages at a time")
+    single = a.out and re.search(r"\.(png|jpe?g|tiff?)$", a.out, re.I)
+    if single and len(nums) > 1:
+        ap.error("--out names one file, but several pages were asked for: give a folder")
+    row = {"id": "polona", "name": "Polona (Biblioteka Narodowa)"} if here else _row(a, ap)
+    url = object_pages.polona_url(here[0], nums[0]) if here else _object_url(row, a.id) or link(row, "")
+    if not here and not _may_ask(row, a.robots):
+        print(f"{row['id']}: not asked ({_closed_reason(row)}) → {url}")
+        return 1
+    with pc.make_http(a) as http:
+        http.set_portal("polona" if here else "dlibra")
+        try:
+            if here:
+                eid, got = here[0], object_pages.polona_images(http, here[0], nums, a.max_mb)
+            else:
+                eid = client.resolve(http, row, a.id)
+                got = object_pages.dlibra_images(http, row, eid, nums, a.max_mb, a.dpi)
+        except (pc.WallError, pc.FetchError) as e:
+            file = f"\nfile: {e.url}" if isinstance(e, client.ToolMissing) and e.url != url else ""
+            print(f"{row['id']}: no picture ({_reason(e)}) → {url}{file}")
+            return 1
+    saved = 0
+    for p in got:
+        if "error" in p:
+            print(f"scan {p['page']}: no picture ({p['error']})")
+            continue
+        folder = (os.path.dirname(a.out) or ".") if single else a.out or "scans"
+        os.makedirs(folder, exist_ok=True)
+        path = a.out if single else os.path.join(folder, f"{row['id']}-{eid}-scan-{p['page']:04d}.{p['ext']}")
+        if single and p["ext"] != re.sub("jpeg", "jpg", path.rsplit(".", 1)[1].lower()).replace("tiff", "tif"):
+            path = f"{path.rsplit('.', 1)[0]}.{p['ext']}"           # the name must say what the file is
+        with open(path, "wb") as f:
+            f.write(p["data"])
+        saved += 1
+        w, h = p["size"] or (0, 0)
+        print(f"{path}  {f'{w} x {h} px' if w else 'size unknown'}, scan {p['page']}"
+              + (f", printed page {p['label']}" if p["label"] else "") + f" → {p['url']}")
+        real = min(x for x in (w, p["scan_width"]) if x) if w or p["scan_width"] else 0
+        if real and real < object_pages.SMALL:
+            print(f"  WARNING: only {real} px across, too small to read a name with certainty; look for a better scan.")
+    return 0 if saved else 1
 
 
 # ------------------------------------------------------------------ check
@@ -766,6 +929,12 @@ def _http_args(p, timeout, retries):
     p.add_argument("-v", "--verbose", action="store_true")
 
 
+def _cache_args(p):
+    """--cache / --no-cache for a subcommand that is not a portal search."""
+    p.add_argument("--cache", default=".portal_cache", help="folder for answers and files (default .portal_cache)")
+    p.add_argument("--no-cache", action="store_true", help="ask again, keep nothing")
+
+
 def parser():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -821,20 +990,35 @@ def parser():
                     "limit": "max hits per portal (default 40)", "timeout": "seconds per request (default 30)",
                     "retries": "retries on timeout/5xx/429 (default 1)"}.get(act.dest, act.help)
 
-    p = add("item", cmd_item, "Show title, date, files and citation of one object of a dLibra library.")
-    p.add_argument("library", metavar="LIBRARY|LINK", help="library id, or just the object's link")
-    p.add_argument("id", metavar="ID", nargs="?", help="edition id, item link or oai: identifier")
+    p = add("item", cmd_item, "Show title, date, files and citation of objects of a dLibra library or Polona.")
+    p.add_argument("object", metavar="LINK | LIBRARY ID", nargs="+", help="one or more links (quote those with a ?), or a "
+                   "library id and edition ids")
     _http_args(p, 30, 1)
+    _cache_args(p)
     p.add_argument("--files", type=int, default=5, metavar="N", help="files to list (default 5)")
     p.add_argument("--json", action="store_true")
 
     p = add("text", cmd_text, "Read the text of one object; if the library is closed, of its Internet Archive copy.")
-    p.add_argument("library", metavar="LIBRARY|LINK", help="library id, or just the object's link")
+    p.add_argument("library", metavar="LIBRARY|LINK", help="library id, or just the object's link (dLibra or Polona)")
     p.add_argument("id", metavar="ID", nargs="?", help="edition id, item link or oai: identifier")
-    p.add_argument("--find", metavar="WORD", help="only the passages with this word or \"phrase\"")
-    p.add_argument("--pages", help="3, 2-4 or 1,5")
+    p.add_argument("--find", metavar="WORD", action="append",
+                   help="only the passages with this word or \"phrase\"; for several names repeat it or write 'A|B'")
+    p.add_argument("--pages", help="scan numbers, not printed page numbers: 3, 2-4 or 1,5")
+    p.add_argument("--max-pages", type=int, default=client.MAX_PAGE_FILES, metavar="N",
+                   help=f"where each page is a file of its own: pages read in one run, 1 s each (default {client.MAX_PAGE_FILES})")
+    p.add_argument("--max-mb", type=int, default=client.MAX_MB, metavar="N", help=f"largest file to fetch (default {client.MAX_MB})")
     p.add_argument("--out", metavar="FILE", help="write the text to a file")
     _http_args(p, 60, 1)
+    _cache_args(p)
+
+    p = add("page", cmd_page, "Save a full-size picture of a page (Polona, dLibra), to check a name or keep as evidence.")
+    p.add_argument("object", metavar="LINK N | LIBRARY ID N", nargs="+", help="the object and the scan's number as in "
+                   "[scan N], counted from 1: 12, 3-5 or 1,4; a Polona link with ?page= needs no number")
+    p.add_argument("--out", metavar="FILE|DIR", help="file for one page, or a folder (default: scans)")
+    p.add_argument("--dpi", type=int, default=object_pages.DPI, help="for PDF pages (default 300)")
+    p.add_argument("--max-mb", type=int, default=client.MAX_MB, metavar="N", help=f"largest file to fetch (default {client.MAX_MB})")
+    _http_args(p, 60, 1)
+    _cache_args(p)
 
     p = add("check", cmd_check, "Ask each library now (at most a few small requests, under a minute in all) and show "
                                 "where the registry is out of date. Default: libraries useful for genealogy.")

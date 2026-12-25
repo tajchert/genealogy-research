@@ -305,7 +305,7 @@ class LibrariesTest(Base):
         self.assertEqual(self.run_cli("libraries", "--region", "nosuch")[0], 1)
 
     def test_help_of_every_subcommand(self):
-        for c in ("libraries", "search", "item", "text", "check"):
+        for c in ("libraries", "search", "item", "text", "page", "check"):
             with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as e:
                 ls.main([c, "--help"])
             self.assertEqual(e.exception.code, 0)
@@ -320,7 +320,7 @@ class ObjectTest(Base):
 
     def test_text(self):
         self.patch(client, "text", lambda http, lib, eid, **kw: [{"page": 3, "text": f"{lib['id']} {eid}", "url": "u"}])
-        self.assertIn("[page 3]\njbc 77", self.run_cli("text", "jbc", "77")[1])
+        self.assertIn("[scan 3]\njbc 77", self.run_cli("text", "jbc", "77")[1])
         self.assertIn("jbc https://", self.run_cli("text", "https://jbc.bj.uj.edu.pl/dlibra/publication/1/edition/77")[1])
         self.assertIn("no library in the registry has this address", self.fails("text", "https://other.example/1"))
         self.assertIn("give LIBRARY and ID", self.fails("text", "jbc"))
@@ -339,7 +339,7 @@ class ObjectTest(Base):
         code, out = self.run_cli("text", "tls", "77", "--find", "Kowalski")
         self.assertEqual(code, 0)
         self.assertIn("read from the Internet Archive's copy https://archive.org/details/x", out)
-        self.assertIn("[page unknown]", out)
+        self.assertIn("[scan unknown]", out)
         self.assertIn("not read (TLS certificate error)", self.err)
 
     def test_archive_is_asked_with_the_old_address_too(self):
