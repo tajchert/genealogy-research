@@ -139,7 +139,8 @@ class OfflineMiss(FetchError):
 
 _WALL_BODY = [
     r"_Incapsula_Resource", r"Incapsula incident ID", r"Request unsuccessful\. Incapsula",
-    r"<title>\s*Just a moment\.\.\.\s*</title>", r"cf-browser-verification", r"challenge-platform",
+    r"<title>\s*Just a moment\.\.\.\s*</title>", r"cf-browser-verification", r"challenge-platform/(?!(?:h/\w+/)?scripts/jsd)",
+    # (Cloudflare adds challenge-platform/scripts/jsd to normal pages too: not a wall)
     r"cf_chl_opt", r"Attention Required! \| Cloudflare", r"cf-error-details",
     r"<title>\s*Access denied", r"<title>\s*Access Denied", r"<title>[^<]*captcha", r"datadome",
     r"geo\.captcha-delivery\.com", r"hcaptcha\.com/1/api\.js", r"Please verify you are a human",

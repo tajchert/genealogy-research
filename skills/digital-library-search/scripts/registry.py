@@ -4,7 +4,7 @@
   load()                       every row (a list of dicts), sorted by id
   select(spec, ...)            rows for a run: spec "all"/None, or a comma list (or a list) of library ids
   get(id)                      one row; follows "merged" rows to their successor
-  is_usable(row)               can the scripts query it (status ok|slow and robots.txt does not close the site)
+  is_usable(row)               can the scripts query it (status ok|slow, robots.txt closed neither to all nor to AI agents)
   why_unusable(row)            short reason for the user, "" when usable
 
 Naming a library by id returns its row even when it is not usable, so the caller can show the reason and the link.
@@ -26,6 +26,7 @@ USABLE = ("ok", "slow")
 _REASONS = {"wall": "bot wall", "login": "login needed", "robots_closed": "robots.txt closes the site",
             "tls_error": "TLS certificate error", "moved": "moved", "merged": "merged into another library",
             "dead": "dead"}
+_ROBOTS = {"closed": _REASONS["robots_closed"], "names_ai": "robots.txt excludes AI agents"}
 _cache = {}
 
 
@@ -43,12 +44,12 @@ def load(path=None):
 
 
 def is_usable(row):
-    return row.get("status") in USABLE and row.get("robots") != "closed"
+    return row.get("status") in USABLE and row.get("robots") not in _ROBOTS
 
 
 def why_unusable(row):
     if row.get("status") in USABLE:
-        return _REASONS["robots_closed"] if row.get("robots") == "closed" else ""
+        return _ROBOTS.get(row.get("robots"), "")
     return _REASONS.get(row.get("status"), str(row.get("status") or "unknown status"))
 
 

@@ -1,0 +1,6678 @@
+{
+ "checked": "2026-12",
+ "source": "https://lustrobiblioteki.pl/biblioteki-cyfrowe-polsce/",
+ "libraries": [
+  {
+   "id": "aan_galeria",
+   "list_no": [
+    3
+   ],
+   "name": "Archiwum Akt Nowych",
+   "url": "https://www.szukajwarchiwach.gov.pl/",
+   "old_url": "http://www.aan.gov.pl/galeria",
+   "platform": "none",
+   "status": "merged",
+   "successor": "szukajwarchiwach",
+   "region": "mazowieckie",
+   "content": [
+    "archives"
+   ],
+   "genealogy": 3,
+   "holds": null,
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": "https://www.szukajwarchiwach.gov.pl/",
+   "notes": "checked Dec 2026. Scans are in Szukaj w Archiwach (browser only: Incapsula block). Reachable: user only. Old /galeria gives 404; homepage links szukajwarchiwach.gov.pl/web/archiwum-akt-nowych and scan ordering."
+  },
+  {
+   "id": "abc_uw",
+   "list_no": [
+    0
+   ],
+   "name": "ABC – Akademicka Biblioteka Cyfrowa",
+   "url": "https://abc.uw.edu.pl/",
+   "old_url": "https://www.abc.uw.edu.pl/",
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "books"
+   ],
+   "genealogy": 0,
+   "holds": "Academic accessibility library of the University of Warsaw, mostly modern textbooks.",
+   "size": null,
+   "api": {
+    "search": "html",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "none",
+   "fbc_provider": null,
+   "query_url": "https://abc.uw.edu.pl/katalog?type=books&r=all&s={q}",
+   "notes": "checked Dec 2026. Reading probably needs login (not verified)."
+  },
+  {
+   "id": "agad",
+   "list_no": [
+    4
+   ],
+   "name": "Archiwum Główne Akt Dawnych w Warszawie",
+   "url": "http://agad.gov.pl/?page_id=2216",
+   "old_url": null,
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "archives",
+    "manuscripts"
+   ],
+   "genealogy": 3,
+   "holds": "Crown Metrica scans and scanned parish and civil registers from the former eastern lands (Greek Catholic, Evangelical, Jewish, Roman Catholic Lwow archdiocese, Orthodox, roughly 1604-1945), plus place indexes, nobility and Jewish community lists.",
+   "size": null,
+   "api": {
+    "search": "html",
+    "oai": null,
+    "other": "XML inventories, e.g. https://agad.gov.pl/inwentarze/KLwo301new.xml"
+   },
+   "fulltext": null,
+   "text_access": "image scans and XML inventories online; no OCR seen",
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": "http://agad.gov.pl/?s={q}",
+   "notes": "checked Dec 2026. Register list http://www.agad.gov.pl/inwentarze/testy.html; place index https://agad.gov.pl/inwentarze/indemetr.html; q searches site pages, not records. More scans on szukajwarchiwach."
+  },
+  {
+   "id": "amw",
+   "list_no": [
+    6
+   ],
+   "name": "Archiwum Muzyki Wiejskiej",
+   "url": "http://archiwummuzykiwiejskiej.pl/",
+   "old_url": null,
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "mazowieckie",
+   "content": [
+    "audio",
+    "photos"
+   ],
+   "genealogy": 1,
+   "holds": "Recordings and photos of rural musicians from central and eastern Poland.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": "Archiwum Muzyki Wiejskiej",
+   "query_url": null,
+   "notes": "checked Dec 2026. robots.txt has only Cloudflare content-signal comments."
+  },
+  {
+   "id": "ap_bialystok_galeria",
+   "list_no": [
+    7
+   ],
+   "name": "Archiwum Państwowe w Białymstoku",
+   "url": "https://www.szukajwarchiwach.gov.pl/",
+   "old_url": "http://www.bialystok.ap.gov.pl/galeria",
+   "platform": "none",
+   "status": "merged",
+   "successor": "szukajwarchiwach",
+   "region": "podlaskie",
+   "content": [
+    "archives"
+   ],
+   "genealogy": 3,
+   "holds": null,
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": "https://www.szukajwarchiwach.gov.pl/",
+   "notes": "checked Dec 2026. Scans are in Szukaj w Archiwach (browser only: Incapsula block). Reachable: user only. Old /galeria gives 404; homepage works but showed no gallery link."
+  },
+  {
+   "id": "ap_olsztyn_baza",
+   "list_no": [
+    8
+   ],
+   "name": "Archiwum Państwowe w Olsztynie",
+   "url": "https://www.szukajwarchiwach.gov.pl/",
+   "old_url": "http://olsztyn.ap.gov.pl/baza/szukaj.php",
+   "platform": "none",
+   "status": "merged",
+   "successor": "szukajwarchiwach",
+   "region": "warmińsko-mazurskie",
+   "content": [
+    "archives"
+   ],
+   "genealogy": 3,
+   "holds": null,
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": "https://www.szukajwarchiwach.gov.pl/",
+   "notes": "checked Dec 2026. Scans are in Szukaj w Archiwach (browser only: Incapsula block). Reachable: user only. Old database script gives 404; homepage links szukajwarchiwach."
+  },
+  {
+   "id": "ap_przemysl_skany",
+   "list_no": [
+    9
+   ],
+   "name": "Archiwum Państwowe w Przemyślu",
+   "url": "https://www.szukajwarchiwach.gov.pl/",
+   "old_url": "http://www.przemysl.ap.gov.pl/skany/",
+   "platform": "none",
+   "status": "merged",
+   "successor": "szukajwarchiwach",
+   "region": "podkarpackie",
+   "content": [
+    "archives"
+   ],
+   "genealogy": 3,
+   "holds": null,
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": "https://www.szukajwarchiwach.gov.pl/",
+   "notes": "checked Dec 2026. Scans are in Szukaj w Archiwach (browser only: Incapsula block). Old /skany/ gives 404. The archive site (WebFetch) still has /galeria (photos), /p,121,skany-z-archiwow-ukrainskich (only menu text seen) and the education blog przemyskiearchiwalia.pl."
+  },
+  {
+   "id": "ap_szczecin",
+   "list_no": [
+    10
+   ],
+   "name": "Archiwum Państwowe w Szczecinie",
+   "url": "https://www.szczecin.ap.gov.pl/pl/materialy-zdigitalizowane",
+   "old_url": null,
+   "platform": "none",
+   "status": "ok",
+   "successor": null,
+   "region": "zachodniopomorskie",
+   "content": [
+    "archives"
+   ],
+   "genealogy": 2,
+   "holds": "Page of the State Archive in Szczecin that only points to its digitised materials on szukajwarchiwach.gov.pl.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026. szukajwarchiwach.gov.pl shows an Incapsula wall to scripts; open it by hand."
+  },
+  {
+   "id": "apcz",
+   "list_no": [
+    2
+   ],
+   "name": "Akademicka Platforma Czasopism",
+   "url": "https://apcz.umk.pl/",
+   "old_url": null,
+   "platform": "ojs",
+   "status": "ok",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "periodicals",
+    "articles"
+   ],
+   "genealogy": 1,
+   "holds": "Modern academic journals hosted by the university in Torun.",
+   "size": null,
+   "api": {
+    "search": "html",
+    "oai": "https://apcz.umk.pl/index/oai",
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Akademicka Platforma Czasopism",
+   "query_url": "https://apcz.umk.pl/index/search/search?query={q}",
+   "notes": "checked Dec 2026. OJS 3.3."
+  },
+  {
+   "id": "archeoportal",
+   "list_no": [
+    113
+   ],
+   "name": "Muzeum Archeologiczne w Gdańsku",
+   "url": "https://archeoportal.pl/",
+   "old_url": null,
+   "platform": "other",
+   "status": "tls_error",
+   "successor": null,
+   "region": "pomorskie",
+   "content": [
+    "museum",
+    "photos"
+   ],
+   "genealogy": 0,
+   "holds": "Archaeological Museum in Gdansk portal: finds, sites, photographs.",
+   "size": null,
+   "api": {
+    "search": "html",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": "https://archeoportal.pl/fotografie?q={q}",
+   "notes": "checked Dec 2026. Reachable: browser and system curl; incomplete certificate chain (ZeroSSL)."
+  },
+  {
+   "id": "archiwum_osieckiej",
+   "list_no": [
+    140
+   ],
+   "name": "Publiczne Archiwum Cyfrowe Agnieszki Osieckiej",
+   "url": "https://polona.pl/public-collections",
+   "old_url": "http://archiwumagnieszkiosieckiej.pl/",
+   "platform": "polona",
+   "status": "merged",
+   "successor": "polona",
+   "region": "pl",
+   "content": [
+    "archives",
+    "manuscripts",
+    "photos"
+   ],
+   "genealogy": 1,
+   "holds": "Agnieszka Osiecka archive, redirected to Polona public collections.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "open",
+   "fbc_provider": "Publiczne Archiwum Cyfrowe Agnieszki Osieckiej",
+   "query_url": null,
+   "notes": "checked Dec 2026."
+  },
+  {
+   "id": "archiwum_pamiatek",
+   "list_no": [
+    63
+   ],
+   "name": "Cyfrowe Archiwum Pamiątek",
+   "url": "https://fbc.pionier.net.pl/zbiorki",
+   "old_url": null,
+   "platform": "dlibra6",
+   "status": "ok",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "photos",
+    "archives"
+   ],
+   "genealogy": 1,
+   "holds": "Family keepsakes gathered at '1989' collection days in Poland and seven other countries.",
+   "size": 1925,
+   "api": {
+    "search": "html",
+    "oai": "https://fbc.pionier.net.pl/zbiorki/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Cyfrowe Archiwum Pamiątek",
+   "query_url": "https://fbc.pionier.net.pl/zbiorki/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "do not use /graphql on this host: it returns the whole FBC, not this collection; checked Dec 2026"
+  },
+  {
+   "id": "arsenal_zamosc",
+   "list_no": [
+    200
+   ],
+   "name": "Zbiory Muzeum Fortyfikacji i Broni Arsenał – Oddziału Muzeum Zamojskiego w Zamościu",
+   "url": "https://muzeumarsenal.pl/zbiory/",
+   "old_url": "https://muzeumarsenal.pl/katalog/index.html",
+   "platform": "other",
+   "status": "moved",
+   "successor": null,
+   "region": "lubelskie",
+   "content": [
+    "museum"
+   ],
+   "genealogy": 1,
+   "holds": "Catalogue of the Arsenal museum (fortifications and arms) in Zamosc, 2034 records.",
+   "size": 2034,
+   "api": {
+    "search": "html",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": null,
+   "query_url": "https://muzeumarsenal.pl/zbiory/?q={q}",
+   "notes": "checked Dec 2026. Reachable: WebFetch."
+  },
+  {
+   "id": "art_msn",
+   "list_no": [
+    11
+   ],
+   "name": "Archiwa Sztuki Współczesnej – Muzeum Sztuki Nowoczesnej w Warszawie",
+   "url": "https://archiwum.artmuseum.pl/pl/",
+   "old_url": "https://artmuseum.pl/pl/archiwum/o-archiwum",
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "mazowieckie",
+   "content": [
+    "archives",
+    "photos"
+   ],
+   "genealogy": 0,
+   "holds": "Contemporary art archives of the Museum of Modern Art in Warsaw.",
+   "size": null,
+   "api": {
+    "search": "html",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": "https://archiwum.artmuseum.pl/pl/search/?q={q}",
+   "notes": "checked Dec 2026."
+  },
+  {
+   "id": "baltycka_bc",
+   "list_no": [
+    12
+   ],
+   "name": "Bałtycka Biblioteka Cyfrowa",
+   "url": "https://bibliotekacyfrowa.eu",
+   "old_url": null,
+   "platform": "dlibra7",
+   "status": "ok",
+   "successor": null,
+   "region": "pomorskie",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books",
+    "photos"
+   ],
+   "genealogy": 3,
+   "holds": "Slupsk and Middle Pomerania press (Powiatowy Kurier Slupski, Kurier Slupski 1947), Gdynia and Stolp address books, school chronicles.",
+   "size": 78505,
+   "api": {
+    "search": "graphql",
+    "oai": "https://bibliotekacyfrowa.eu/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "GraphQL contentHighlight gives OCR snippets for hits; full document at /dlibra/doccontent?id=<edition id> (not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Bałtycka Biblioteka Cyfrowa",
+   "query_url": "https://bibliotekacyfrowa.eu/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026"
+  },
+  {
+   "id": "bbc_uw",
+   "list_no": [
+    14
+   ],
+   "name": "Bibliologiczna Biblioteka Cyfrowa",
+   "url": null,
+   "old_url": "http://bbc.uw.edu.pl/dlibra",
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "books",
+    "periodicals"
+   ],
+   "genealogy": 1,
+   "holds": "Library-science digital library known from FBC (4101 objects, last indexed 2019).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Bibliologiczna Biblioteka Cyfrowa",
+   "query_url": null,
+   "notes": "checked Dec 2026. Reachable: not reachable. Timed out several times at different times (curl, WebFetch); web search found no successor."
+  },
+  {
+   "id": "bc_gbpizs",
+   "list_no": [
+    17
+   ],
+   "name": "Biblioteka Cyfrowa Głównej Biblioteki Pracy i Zabezpieczenia Społecznego",
+   "url": "https://bc.gbpizs.gov.pl/dlibra",
+   "old_url": null,
+   "platform": "dlibra6",
+   "status": "tls_error",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "books",
+    "periodicals"
+   ],
+   "genealogy": 1,
+   "holds": "Digital library of the Main Library of Labour and Social Security.",
+   "size": 14960,
+   "api": {
+    "search": "html",
+    "oai": "https://bc.gbpizs.gov.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": null,
+   "query_url": "https://bc.gbpizs.gov.pl/dlibra/results?q={q}",
+   "notes": "checked Dec 2026. Reachable: browser and system curl; Python/WebFetch may fail: incomplete certificate chain (Certum). dLibra 6.3.22."
+  },
+  {
+   "id": "bc_ietu",
+   "list_no": [
+    19
+   ],
+   "name": "Biblioteka Cyfrowa Instytutu Ekologii Terenów Uprzemysłowionych",
+   "url": "https://bc.ietu.pl/",
+   "old_url": "http://bc.ietu.katowice.pl/",
+   "platform": "other",
+   "status": "tls_error",
+   "successor": null,
+   "region": "śląskie",
+   "content": [
+    "books",
+    "articles"
+   ],
+   "genealogy": 0,
+   "holds": null,
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Biblioteka Cyfrowa Instytutu Ekologii Terenów Uprzemysłowionych",
+   "query_url": null,
+   "notes": "checked Dec 2026. Old host redirects to bc.ietu.pl; HTTPS chain fails verification and HTTP returns 403 firewall Access Denied."
+  },
+  {
+   "id": "bc_inig",
+   "list_no": [
+    22
+   ],
+   "name": "Biblioteka Cyfrowa Instytutu Nafty i Gazu",
+   "url": null,
+   "old_url": "http://bc.inig.pl:8080/dlibra",
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "małopolskie",
+   "content": [
+    "books"
+   ],
+   "genealogy": 0,
+   "holds": "Oil and Gas Institute digital library (technical).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026. Reachable: not reachable. bc.inig.pl does not resolve; inig.pl/biblioteka/katalogi-biblioteki still links it and search engines still index old pages."
+  },
+  {
+   "id": "bc_iod",
+   "list_no": [
+    23
+   ],
+   "name": "Biblioteka Cyfrowa Instytutu Odlewnictwa",
+   "url": null,
+   "old_url": "http://bc.iod.krakow.pl/dlibra",
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "małopolskie",
+   "content": [
+    "books"
+   ],
+   "genealogy": 0,
+   "holds": "Foundry Research Institute digital library (technical).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Biblioteka Cyfrowa IOd",
+   "query_url": null,
+   "notes": "checked Dec 2026. Reachable: not reachable. bc.iod.krakow.pl does not resolve; web search found no successor."
+  },
+  {
+   "id": "bc_itl",
+   "list_no": [
+    21
+   ],
+   "name": "Biblioteka Cyfrowa Instytutu Łączności",
+   "url": "https://bc.itl.waw.pl/dlibra",
+   "old_url": "http://dlibra.itl.waw.pl/dlibra-webapp/dlibra",
+   "platform": "dlibra6",
+   "status": "moved",
+   "successor": null,
+   "region": "mazowieckie",
+   "content": [
+    "books",
+    "articles"
+   ],
+   "genealogy": 0,
+   "holds": "Digital library of the National Institute of Telecommunications (2401 objects).",
+   "size": 2401,
+   "api": {
+    "search": "html",
+    "oai": "https://bc.itl.waw.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Biblioteka Cyfrowa Instytutu Łączności",
+   "query_url": "https://bc.itl.waw.pl/dlibra/results?q={q}",
+   "notes": "checked Dec 2026. Reachable: WebFetch. dLibra 6.3.22; /graphql answers 502."
+  },
+  {
+   "id": "bc_klf_uw",
+   "list_no": [
+    24
+   ],
+   "name": "Biblioteka Cyfrowa Katedry Lingwistyki Formalnej Uniwersytetu Warszawskiego",
+   "url": null,
+   "old_url": "http://bc.klf.uw.edu.pl/",
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "mazowieckie",
+   "content": [
+    "books"
+   ],
+   "genealogy": 0,
+   "holds": "Digital library of the UW Department of Formal Linguistics (FBC: 247 objects).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Biblioteka Cyfrowa Katedry Lingwistyki Formalnej Uniwersytetu Warszawskiego",
+   "query_url": null,
+   "notes": "checked Dec 2026. Reachable: not reachable. Timed out on repeated attempts. szukajwslownikach.uw.edu.pl is a related dictionary search, not the same library."
+  },
+  {
+   "id": "bc_lublin",
+   "list_no": [
+    47
+   ],
+   "name": "Biblioteka Cyfrowa Wojewódzkiej Biblioteki Publicznej w Lublinie",
+   "url": "https://bc.wbp.lublin.pl",
+   "old_url": null,
+   "platform": "dlibra7",
+   "status": "ok",
+   "successor": null,
+   "region": "lubelskie",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books",
+    "photos",
+    "manuscripts",
+    "archives"
+   ],
+   "genealogy": 3,
+   "holds": "Lublin press from 1831 (Kurier Lubelski, dailies to 1939), journals, statistical office publications, school chronicles, leaflets, postcards.",
+   "size": 47487,
+   "api": {
+    "search": "graphql",
+    "oai": "https://bc.wbp.lublin.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "GraphQL contentHighlight gives OCR snippets for hits; full document at /dlibra/doccontent?id=<edition id> (not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Biblioteka Cyfrowa Wojewódzkiej Biblioteki Publicznej im. Hieronima Łopacińskiego w Lublinie",
+   "query_url": "https://bc.wbp.lublin.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026"
+  },
+  {
+   "id": "bc_ore",
+   "list_no": [
+    31
+   ],
+   "name": "Biblioteka Cyfrowa Ośrodka Rozwoju Edukacji",
+   "url": null,
+   "old_url": "http://bc.ore.edu.pl/dlibra",
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "books"
+   ],
+   "genealogy": 0,
+   "holds": "Education Development Centre digital library (FBC: 957 objects, 2019).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Biblioteka Cyfrowa ORE",
+   "query_url": null,
+   "notes": "checked Dec 2026. Reachable: not reachable. bc.ore.edu.pl does not resolve; ore.edu.pl works but its search shows no successor."
+  },
+  {
+   "id": "bc_ormianska",
+   "list_no": [
+    62
+   ],
+   "name": "Cyfrowa Biblioteka Ormiańska",
+   "url": null,
+   "old_url": "http://fundacjaormianska.pl/biblioteka",
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "books"
+   ],
+   "genealogy": 2,
+   "holds": "Armenian Foundation digital library (FBC: 214 objects).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Biblioteka Cyfrowa Fundacji Ormiańskiej KZKO",
+   "query_url": null,
+   "notes": "checked Dec 2026. Reachable: not reachable. biblioteka.fundacjaormianska.pl says 'Coming Soon'; bibliotekaormianska.pl is taken over by spam (do not visit). Related, different owner: archiwum.ormianie.pl (Polish Armenians virtual archive with parish register search; OAI https://ormianie.pl/oai/)."
+  },
+  {
+   "id": "bc_pollub",
+   "list_no": [
+    33
+   ],
+   "name": "Biblioteka Cyfrowa Politechniki Lubelskiej",
+   "url": null,
+   "old_url": "http://bc.pollub.pl/dlibra",
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "lubelskie",
+   "content": [
+    "books",
+    "articles"
+   ],
+   "genealogy": 0,
+   "holds": "Lublin University of Technology digital library (FBC: 13506 objects).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Biblioteka Cyfrowa Politechniki Lubelskiej",
+   "query_url": null,
+   "notes": "checked Dec 2026. Reachable: not reachable. bc.pollub.pl connection failed several times. rock.pollub.pl (university DSpace, 18763 items, REST works) is not shown to hold this collection."
+  },
+  {
+   "id": "bc_pther",
+   "list_no": [
+    37
+   ],
+   "name": "Biblioteka Cyfrowa Polskiego Towarzystwa Heraldycznego",
+   "url": "http://pther.org/PDF/biblioteka.html",
+   "old_url": "http://pther.net/PDF/biblioteka.html",
+   "platform": "other",
+   "status": "moved",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "books",
+    "periodicals"
+   ],
+   "genealogy": 3,
+   "holds": "Heraldic society's digital library: a static page with about 154 PDF/DjVu links to publications, made with PTH and TMH.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": "download the linked PDF/DjVu",
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": null,
+   "query_url": "http://pther.org/PDF/biblioteka.html",
+   "notes": "checked Dec 2026. Reachable: WebFetch over plain http only (https fails with TLS 'unrecognized name'; the root redirects to https). Page is UTF-16. No search: read the link list."
+  },
+  {
+   "id": "bc_pti",
+   "list_no": [
+    18
+   ],
+   "name": "Biblioteka Cyfrowa Informatyki",
+   "url": "http://informatyka.locloud.pl/",
+   "old_url": null,
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "pl",
+   "content": [],
+   "genealogy": 0,
+   "holds": null,
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Biblioteka Cyfrowa Informatyki - BC PTI",
+   "query_url": null,
+   "notes": "checked Dec 2026. Every path returns the same saved generic LoCloud Collections page with a maintenance notice."
+  },
+  {
+   "id": "bc_ujd",
+   "list_no": [
+    15
+   ],
+   "name": "Biblioteka Cyfrowa AJD",
+   "url": "https://cyfrowa.bu.ujd.edu.pl/",
+   "old_url": "http://dlibra.bg.ajd.czest.pl:8080/dlibra?action=ChangeLanguageAction&language=pl",
+   "platform": "other",
+   "status": "wall",
+   "successor": null,
+   "region": "śląskie",
+   "content": [
+    "books",
+    "periodicals"
+   ],
+   "genealogy": 2,
+   "holds": null,
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Biblioteka Cyfrowa AJD",
+   "query_url": "https://cyfrowa.bu.ujd.edu.pl/",
+   "notes": "checked Dec 2026. Reachable: browser only ('Checking...' bot check). Old :8080 dLibra times out; university page bu.ujd.edu.pl/pl/artykul/154/1792 redirects here."
+  },
+  {
+   "id": "bc_umcs",
+   "list_no": [
+    41
+   ],
+   "name": "Biblioteka Cyfrowa Uniwersytetu Marii Curie Skłodowskiej",
+   "url": "https://bc.umcs.pl/dlibra",
+   "old_url": "http://dlibra.umcs.lublin.pl/dlibra.html",
+   "platform": "other",
+   "status": "tls_error",
+   "successor": null,
+   "region": "lubelskie",
+   "content": [
+    "books",
+    "periodicals",
+    "newspapers"
+   ],
+   "genealogy": 3,
+   "holds": "Maria Curie-Sklodowska University digital library (FBC: 41963 objects, last indexed 2021).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Biblioteka Cyfrowa UMCS",
+   "query_url": "https://bc.umcs.pl/dlibra",
+   "notes": "checked Dec 2026. Reachable: browser after a certificate warning. Certificate of dlibra.umcs.lublin.pl expired 2026-12-25 15:43 UTC, bc.umcs.pl also expired; http redirects to https. May be renewed soon: recheck."
+  },
+  {
+   "id": "bc_upjp2",
+   "list_no": [
+    42
+   ],
+   "name": "Biblioteka Cyfrowa Uniwersytetu Papieskiego",
+   "url": null,
+   "old_url": "http://bc.upjp2.edu.pl/dlibra",
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "małopolskie",
+   "content": [
+    "books",
+    "periodicals"
+   ],
+   "genealogy": 2,
+   "holds": "Pontifical University of John Paul II digital library (FBC: 5549 objects, 2021).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Biblioteka Cyfrowa Uniwersytetu Papieskiego Jana Pawła II w Krakowie",
+   "query_url": null,
+   "notes": "checked Dec 2026. Reachable: not reachable. bc.upjp2.edu.pl timed out twice or more. Not the same: repozytorium.upjp2.edu.pl (DSpace 7.5, 995 items) and caak.upjp2.edu.pl (Krakow archdiocese digital archive, worth trying)."
+  },
+  {
+   "id": "bc_us",
+   "list_no": [
+    43
+   ],
+   "name": "Biblioteka Cyfrowa Uniwersytetu Śląskiego",
+   "url": "https://www.bc.us.edu.pl/dlibra",
+   "old_url": "https://www.ciniba.edu.pl/biblioteki-cyfrowe-1",
+   "platform": "dlibra6",
+   "status": "moved",
+   "successor": null,
+   "region": "śląskie",
+   "content": [
+    "books",
+    "periodicals"
+   ],
+   "genealogy": 2,
+   "holds": "University of Silesia digital library (29737 objects).",
+   "size": 29737,
+   "api": {
+    "search": "html",
+    "oai": "https://www.bc.us.edu.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": null,
+   "query_url": "https://www.bc.us.edu.pl/dlibra/results?q={q}",
+   "notes": "checked Dec 2026. Reachable: WebFetch. dLibra 6.3.21. Linked from ciniba.edu.pl."
+  },
+  {
+   "id": "bc_wbp_lodz",
+   "list_no": [
+    143
+   ],
+   "name": "Regionalia Ziemi Łódzkiej",
+   "url": "https://bc.wbp.lodz.pl/dlibra",
+   "old_url": "http://bc.wimbp.lodz.pl/",
+   "platform": "other",
+   "status": "slow",
+   "successor": null,
+   "region": "łódzkie",
+   "content": [
+    "books",
+    "periodicals",
+    "newspapers"
+   ],
+   "genealogy": 3,
+   "holds": "Regional digital library of Lodz land (FBC: 115699 objects).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Biblioteka Cyfrowa - Regionalia Ziemi Łódzkiej",
+   "query_url": "https://bc.wbp.lodz.pl/dlibra",
+   "notes": "checked Dec 2026. Reachable: not from this machine (timed out every time). Address taken from FBC harvest of 2025-03; old host does not resolve. Try in a browser; FBC search meanwhile."
+  },
+  {
+   "id": "bc_wspol",
+   "list_no": [
+    48
+   ],
+   "name": "Biblioteka Cyfrowa Wyższej Szkoły Policji w Szczytnie",
+   "url": null,
+   "old_url": "https://dlibra.wspol.edu.pl:8443/dlibra",
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "warmińsko-mazurskie",
+   "content": [
+    "books"
+   ],
+   "genealogy": 0,
+   "holds": "Police Academy in Szczytno digital library (FBC: 320 objects).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Biblioteka Wyższej Szkoły Policji w Szczytnie",
+   "query_url": null,
+   "notes": "checked Dec 2026. Reachable: not reachable. :8443 times out, 443 has a wrong-host certificate, http root is a placeholder for the academy, /dlibra 404."
+  },
+  {
+   "id": "bc_wzornictwa",
+   "list_no": [
+    92
+   ],
+   "name": "Internetowa Biblioteka Wzornictwa",
+   "url": null,
+   "old_url": "http://biblioteka.zsz.com.pl/",
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "books"
+   ],
+   "genealogy": 0,
+   "holds": "Design digital library (FBC: 2464 objects).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Internetowa Biblioteka Wzornictwa",
+   "query_url": null,
+   "notes": "checked Dec 2026. Reachable: not reachable. biblioteka.zsz.com.pl timed out repeatedly; web search found nothing."
+  },
+  {
+   "id": "bialska_bc",
+   "list_no": [
+    13
+   ],
+   "name": "Bialska Biblioteka Cyfrowa",
+   "url": "https://bbc.mbp.org.pl",
+   "old_url": null,
+   "platform": "dlibra7",
+   "status": "ok",
+   "successor": null,
+   "region": "lubelskie",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books",
+    "archives"
+   ],
+   "genealogy": 3,
+   "holds": "Biala Podlaska and Radzyn press, parish and metrical books, school chronicles from 1926, gymnasium reports.",
+   "size": 24280,
+   "api": {
+    "search": "graphql",
+    "oai": "https://bbc.mbp.org.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "GraphQL contentHighlight gives OCR snippets for hits; full document at /dlibra/doccontent?id=<edition id> (not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Bialska Biblioteka Cyfrowa",
+   "query_url": "https://bbc.mbp.org.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026"
+  },
+  {
+   "id": "bibliotekanauki",
+   "list_no": [
+    128
+   ],
+   "name": "Biblioteka Nauki (formerly Otwórz książkę)",
+   "url": "https://bibliotekanauki.pl/",
+   "old_url": "http://otworzksiazke.pl/",
+   "platform": "other",
+   "status": "moved",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "books",
+    "articles",
+    "periodicals"
+   ],
+   "genealogy": 0,
+   "holds": "Aggregator of modern Polish scholarly articles and books, which replaced Otworz ksiazke.",
+   "size": null,
+   "api": {
+    "search": "rest",
+    "oai": "https://bibliotekanauki.pl/api/oai/articles",
+    "other": "POST https://bibliotekanauki.pl/api/search"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Otwórz książkę",
+   "query_url": "https://bibliotekanauki.pl/search?q={q}",
+   "notes": "checked Dec 2026."
+  },
+  {
+   "id": "bikop",
+   "list_no": [
+    52
+   ],
+   "name": "Biblioteka Kolekcji Prywatnych",
+   "url": "http://www.bikop.eu",
+   "old_url": null,
+   "platform": "dlibra5",
+   "status": "ok",
+   "successor": null,
+   "region": "kujawsko-pomorskie",
+   "content": [
+    "photos",
+    "museum"
+   ],
+   "genealogy": 1,
+   "holds": "Private collections: old postcards and photos of Chelmza, Grudziadz, Brodnica, Torun; banknotes, ornaments.",
+   "size": 17063,
+   "api": {
+    "search": "none",
+    "oai": "http://www.bikop.eu/dlibra/oai-pmh-repository.xml",
+    "other": "OpenSearch description at /DL_en.xml (its results need a browser session)"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": "Biblioteka Kolekcji Prywatnych",
+   "query_url": "http://www.bikop.eu/dlibra/results?action=SearchAction&queryType=-3&query={q}&dirids=1&isExpandable=off&isRemote=off",
+   "notes": "dLibra 5: no permitted scripted search (results load via /dlibra/ajax.xml, disallowed by robots); harvest OAI-PMH or open query_url in a browser; checked Dec 2026"
+  },
+  {
+   "id": "bon",
+   "list_no": [
+    54
+   ],
+   "name": "Biblioteka Otwartej Nauki",
+   "url": "http://bon.edu.pl/",
+   "old_url": null,
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "pl",
+   "content": [],
+   "genealogy": 0,
+   "holds": null,
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026. Domain now serves an unrelated education and lifestyle blog; the open-science library is gone."
+  },
+  {
+   "id": "buwr",
+   "list_no": [
+    45
+   ],
+   "name": "Biblioteka Cyfrowa Uniwersytetu Wrocławskiego",
+   "url": "https://bibliotekacyfrowa.pl",
+   "old_url": null,
+   "platform": "dlibra7",
+   "status": "ok",
+   "successor": null,
+   "region": "dolnośląskie",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books",
+    "manuscripts",
+    "maps",
+    "archives"
+   ],
+   "genealogy": 3,
+   "holds": "Silesian address and telephone books (Wohlau Adressbuch, Amtliches Fernsprechbuch), Wroclaw diocese clergy catalogues, village chronicles.",
+   "size": 131127,
+   "api": {
+    "search": "graphql",
+    "oai": "https://bibliotekacyfrowa.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "GraphQL contentHighlight gives OCR snippets for hits; full document at /dlibra/doccontent?id=<edition id> (not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Biblioteka Cyfrowa Uniwersytetu Wrocławskiego",
+   "query_url": "https://bibliotekacyfrowa.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026"
+  },
+  {
+   "id": "catl",
+   "list_no": [
+    68
+   ],
+   "name": "Cyfrowe Archiwum Tradycji Lokalnej",
+   "url": "https://dlibra.karta.org.pl/catl/dlibra",
+   "old_url": "https://catl.archiwa.org/",
+   "platform": "dlibra6",
+   "status": "moved",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "archives",
+    "photos"
+   ],
+   "genealogy": 3,
+   "holds": "Local tradition digital archives collected through the KARTA Centre programme (1362 objects, including parish indexes).",
+   "size": 1362,
+   "api": {
+    "search": "html",
+    "oai": "https://dlibra.karta.org.pl/catl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Biblioteka Cyfrowych Archiwów Tradycji Lokalnej",
+   "query_url": "https://dlibra.karta.org.pl/catl/dlibra/results?q={q}",
+   "notes": "checked Dec 2026. Reachable: WebFetch. dLibra 6.3.15. robots.txt also bans TokenFoundryBot and SpiceHarvester."
+  },
+  {
+   "id": "cbdu",
+   "list_no": [
+    60
+   ],
+   "name": "Cyfrowa Biblioteka Druków Ulotnych Polskich i Polski Dotyczących z XVI, XVII i XVIII wieku",
+   "url": "https://cbdu.ijppan.pl/",
+   "old_url": "https://cbdu.ijp.pan.pl/",
+   "platform": "eprints",
+   "status": "ok",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "newspapers",
+    "books"
+   ],
+   "genealogy": 1,
+   "holds": "Polish and Poland-related printed news broadsides of the 16th to 18th centuries.",
+   "size": 2012,
+   "api": {
+    "search": "html",
+    "oai": "https://cbdu.ijppan.pl/cgi/oai2",
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": "Cyfrowa Biblioteka Druków Ulotnych Polskich i Polski Dotyczących z XVI, XVII i XVIII Wieku",
+   "query_url": "https://cbdu.ijppan.pl/cgi/search/archive/simple?q={q}&_action_search=Szukaj&basic_srchtype=ALL&_satisfyall=ALL",
+   "notes": "checked Dec 2026."
+  },
+  {
+   "id": "cbj",
+   "list_no": [
+    56
+   ],
+   "name": "Centralna Biblioteka Judaistyczna",
+   "url": "https://www.jhi.pl/tymczasowe-wstrzymanie-dostepu-do-zasobow",
+   "old_url": "http://cbj.jhi.pl/about/",
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "pl",
+   "content": [],
+   "genealogy": 0,
+   "holds": null,
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "paths",
+   "fbc_provider": "Żydowski Instytut Historyczny",
+   "query_url": null,
+   "notes": "checked Dec 2026. Jewish Historical Institute: access to digital resources temporarily suspended; recheck later. robots disallows /ajax/ and /api/."
+  },
+  {
+   "id": "ceon_depot",
+   "list_no": [
+    146
+   ],
+   "name": "Repozytorium Centrum Otwartej Nauki",
+   "url": "https://open.icm.edu.pl/",
+   "old_url": "http://depot.ceon.pl/",
+   "platform": "other",
+   "status": "wall",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "articles"
+   ],
+   "genealogy": 0,
+   "holds": "Open-science publication repository, now behind open.icm.edu.pl.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "names_ai",
+   "fbc_provider": "Repozytorium Centrum Otwartej Nauki",
+   "query_url": "https://open.icm.edu.pl/",
+   "notes": "checked Dec 2026. Reachable: user only. Bot check; robots.txt has 'User-agent: ClaudeBot Disallow: /'."
+  },
+  {
+   "id": "ceta",
+   "list_no": [
+    57
+   ],
+   "name": "Centrum Technologii Audiowizualnych",
+   "url": null,
+   "old_url": "https://filmstudioceta.pl/vod/",
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "audio"
+   ],
+   "genealogy": 0,
+   "holds": "Audiovisual technology centre video archive (films).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026. Reachable: not reachable. filmstudioceta.pl unreachable on repeated attempts."
+  },
+  {
+   "id": "chbc",
+   "list_no": [
+    58
+   ],
+   "name": "Chełmska Biblioteka Cyfrowa",
+   "url": null,
+   "old_url": "http://cyfrowa.chbp.chelm.pl/dlibra",
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "lubelskie",
+   "content": [
+    "books",
+    "periodicals",
+    "newspapers"
+   ],
+   "genealogy": 3,
+   "holds": "Chelm regional digital library (FBC: 11731 objects, 2019).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Chełmska Biblioteka Cyfrowa",
+   "query_url": null,
+   "notes": "checked Dec 2026. Reachable: not reachable. cyfrowa.chbp.chelm.pl, chbp.chelm.pl and chbp.pl do not resolve (also via 8.8.8.8). cyfrowa.bpchelm.pl is a different (pedagogical) library. Try FBC records."
+  },
+  {
+   "id": "chelm_pbp",
+   "list_no": [
+    64
+   ],
+   "name": "Cyfrowa Biblioteka Pedagogiczna w Chełmie",
+   "url": "https://cyfrowa.bpchelm.pl",
+   "old_url": null,
+   "platform": "dlibra5",
+   "status": "ok",
+   "successor": null,
+   "region": "lubelskie",
+   "content": [
+    "periodicals",
+    "books",
+    "photos"
+   ],
+   "genealogy": 1,
+   "holds": "Chelm teachers personal collections, education ministry journals, 1980s underground press.",
+   "size": 1110,
+   "api": {
+    "search": "none",
+    "oai": "https://cyfrowa.bpchelm.pl/dlibra/oai-pmh-repository.xml",
+    "other": "OpenSearch description at /DL_en.xml (its results need a browser session)"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": "Cyfrowa Biblioteka Pedagogiczna w Chełmie",
+   "query_url": "https://cyfrowa.bpchelm.pl/dlibra/results?action=SearchAction&queryType=-3&query={q}&dirids=1&isExpandable=off&isRemote=off",
+   "notes": "dLibra 5: no permitted scripted search (results load via /dlibra/ajax.xml, disallowed by robots); harvest OAI-PMH or open query_url in a browser; checked Dec 2026"
+  },
+  {
+   "id": "cmjw",
+   "list_no": [
+    198
+   ],
+   "name": "Zbiory Cyfrowe Centralnego Muzeum Jeńców Wojennych w Opolu w Łambinowicach-Opolu",
+   "url": "http://cyfrowezbiory.cmjw.pl/",
+   "old_url": null,
+   "platform": "other",
+   "status": "tls_error",
+   "successor": null,
+   "region": "opolskie",
+   "content": [
+    "archives",
+    "photos",
+    "museum"
+   ],
+   "genealogy": 2,
+   "holds": "Online collections of the Central Museum of Prisoners of War in Lambinowice and Opole, on prisoner-of-war camps.",
+   "size": null,
+   "api": {
+    "search": "html",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026. HTTPS certificate does not match the host; plain HTTP works. Advanced search /navigartsearch/advanced, no GET query URL verified. robots Crawl-delay: 10."
+  },
+  {
+   "id": "crispa",
+   "list_no": [
+    79
+   ],
+   "name": "e-biblioteka Uniwersytetu Warszawskiego",
+   "url": "https://crispa.uw.edu.pl/",
+   "old_url": "http://ebuw.uw.edu.pl/",
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "books",
+    "periodicals",
+    "manuscripts",
+    "maps",
+    "photos"
+   ],
+   "genealogy": 3,
+   "holds": "University of Warsaw digital library with OCR text of its digitised collection.",
+   "size": 534303,
+   "api": {
+    "search": "rest",
+    "oai": "https://crispa.uw.edu.pl/oai-pmh/v2",
+    "other": "https://crispa.uw.edu.pl/api/search/object/text?phrase={q}&page=0&size=20; /api/object/{id}"
+   },
+   "fulltext": true,
+   "text_access": "OCR snippets in search API; ALTO and JPEG via linkedFiles; viewer /object/files/{id}/display/Default",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "CRISPA Biblioteka Uniwersytecka w Warszawie",
+   "query_url": null,
+   "notes": "checked Dec 2026. No query URL: the app keeps search state in memory. OAI base taken from FBC, not tested. FBC also lists \"e-biblioteka Uniwersytetu Warszawskiego\". robots disallows file PDF and data download paths."
+  },
+  {
+   "id": "cybra",
+   "list_no": [
+    108
+   ],
+   "name": "Łódzka Regionalna Biblioteka Cyfrowa CYBRA",
+   "url": "https://cybra.lodz.pl",
+   "old_url": null,
+   "platform": "dlibra6",
+   "status": "ok",
+   "successor": null,
+   "region": "łódzkie",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books",
+    "articles",
+    "theses"
+   ],
+   "genealogy": 1,
+   "holds": "Lodz universities: old technical and health periodicals, theses, population studies of Uniejow deanery.",
+   "size": 25050,
+   "api": {
+    "search": "html",
+    "oai": "https://cybra.lodz.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "OCR text is searchable; document at /dlibra/doccontent?id=<edition id> (FBC link pattern, not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Łódzka Regionalna Biblioteka Cyfrowa",
+   "query_url": "https://cybra.lodz.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026"
+  },
+  {
+   "id": "cyfrowa_etnografia",
+   "list_no": [
+    36
+   ],
+   "name": "Biblioteka Cyfrowa Polskiego Instytutu Antropologii",
+   "url": "https://cyfrowaetnografia.pl",
+   "old_url": "http://cyfrowaetnografia.pl/dlibra.html",
+   "platform": "omeka",
+   "status": "moved",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "books",
+    "periodicals",
+    "photos",
+    "audio",
+    "manuscripts"
+   ],
+   "genealogy": 1,
+   "holds": "Polish Institute of Anthropology ethnography library.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "names_ai",
+   "fbc_provider": "Biblioteka Cyfrowa Polskiego Instytutu Antropologii",
+   "query_url": null,
+   "notes": "now Omeka S, search not tested; robots: ClaudeBot, anthropic-ai and others 'Disallow: /'; for * disallows /s/cyfrowa-etnografia/item? and /item/browse, Crawl-delay 5; checked Dec 2026"
+  },
+  {
+   "id": "czasopisma_pan",
+   "list_no": [
+    74
+   ],
+   "name": "Czasopism PAN",
+   "url": "https://journals.pan.pl",
+   "old_url": null,
+   "platform": "dlibra6",
+   "status": "wall",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "periodicals",
+    "articles"
+   ],
+   "genealogy": 0,
+   "holds": "Current Polish Academy of Sciences journals.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": "https://journals.pan.pl/dlibra/oai-pmh-repository.xml",
+    "other": "https://journals.pan.pl/dlibra/latest_pl.rss"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "paths",
+   "fbc_provider": "Czasopisma PAN",
+   "query_url": "https://journals.pan.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "behind a 'Verifying Browser' proof-of-work wall; GraphQL times out; generation and query_url not verified; checked Dec 2026"
+  },
+  {
+   "id": "dawna_grafika",
+   "list_no": [
+    75
+   ],
+   "name": "Dawna Grafika Muzeum Narodowego w Szczecinie",
+   "url": "https://dawnagrafika.muzeum.szczecin.pl/",
+   "old_url": null,
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "zachodniopomorskie",
+   "content": [
+    "museum"
+   ],
+   "genealogy": 0,
+   "holds": "Gallery of old views of Szczecin.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026. No search."
+  },
+  {
+   "id": "dbc_wroc",
+   "list_no": [
+    77
+   ],
+   "name": "Dolnośląska Biblioteka Cyfrowa",
+   "url": "https://dbc.wroc.pl",
+   "old_url": null,
+   "platform": "dlibra6",
+   "status": "slow",
+   "successor": null,
+   "region": "dolnośląskie",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books",
+    "manuscripts",
+    "archives"
+   ],
+   "genealogy": 3,
+   "holds": "Lower Silesia: telephone subscriber lists, Gueter-Adressbuch, Wroclaw diocese schematisms, a parish metrical book (Wielgie), Lubomirski archive, Gazeta Tarnopolska.",
+   "size": 124989,
+   "api": {
+    "search": "html",
+    "oai": "https://dbc.wroc.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Dolnośląska Biblioteka Cyfrowa",
+   "query_url": "https://dbc.wroc.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "2-4 s answers, some requests time out or give 503; checked Dec 2026"
+  },
+  {
+   "id": "dir_icm",
+   "list_no": [
+    76
+   ],
+   "name": "DIR – Zasoby Polskie",
+   "url": "https://dir.icm.edu.pl/",
+   "old_url": null,
+   "platform": "other",
+   "status": "wall",
+   "successor": null,
+   "region": "pl",
+   "content": [],
+   "genealogy": 1,
+   "holds": "ICM digital resources ('Zasoby Polskie'); content not seen.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "ICM - DIR - Zasoby Polskie",
+   "query_url": "https://dir.icm.edu.pl/",
+   "notes": "checked Dec 2026. Reachable: browser only ('Making sure you're not a bot!')."
+  },
+  {
+   "id": "dominikanie",
+   "list_no": [
+    1
+   ],
+   "name": "Armarium – Dominikańska Biblioteka Cyfrowa",
+   "url": "https://bc.dominikanie.pl",
+   "old_url": null,
+   "platform": "dlibra6",
+   "status": "ok",
+   "successor": null,
+   "region": "małopolskie",
+   "content": [
+    "archives",
+    "manuscripts",
+    "books",
+    "periodicals"
+   ],
+   "genealogy": 1,
+   "holds": "Polish Dominican archives, old prints, manuscripts and periodicals (W drodze).",
+   "size": 965,
+   "api": {
+    "search": "html",
+    "oai": "https://bc.dominikanie.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "OCR text is searchable; document at /dlibra/doccontent?id=<edition id> (FBC link pattern, not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Armarium. dominikańska biblioteka cyfrowa",
+   "query_url": "https://bc.dominikanie.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026"
+  },
+  {
+   "id": "drawsko",
+   "list_no": [
+    78
+   ],
+   "name": "Drawsko-Pomorska Biblioteka Cyfrowa",
+   "url": null,
+   "old_url": "https://dlibra.kulturadrawsko.pl/dlibra",
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "zachodniopomorskie",
+   "content": [
+    "books"
+   ],
+   "genealogy": 2,
+   "holds": null,
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026. Reachable: not reachable. dlibra.kulturadrawsko.pl timed out twice; kulturadrawsko.pl works but links no digital library (archived 'zasoby on-line' page gives 403)."
+  },
+  {
+   "id": "du_uchodzstwo",
+   "list_no": [
+    151
+   ],
+   "name": "Repozytorium Dziennik Ustaw RP na Uchodźstwie",
+   "url": null,
+   "old_url": "https://www.ecs.gda.pl/title,Jezyk,pid,506,lang,1.html",
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "periodicals"
+   ],
+   "genealogy": 1,
+   "holds": "Journal of Laws of the Polish government in exile (FBC: 298 objects).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Dziennik Ustaw RP na Uchodźstwie",
+   "query_url": null,
+   "notes": "checked Dec 2026. Reachable: not reachable. ECS page gives 404; eprints.hist.pl does not resolve. Web search suggests the Sejm/government legal databases publish exile gazettes (not verified)."
+  },
+  {
+   "id": "ecs",
+   "list_no": [
+    82
+   ],
+   "name": "Europejskie Centrum Solidarności",
+   "url": "https://ecs.gda.pl/zbiory/",
+   "old_url": "https://nowezbiory.ecs.gda.pl/collections/browse?sort_field=Dublin+Core%2CTitle",
+   "platform": "other",
+   "status": "moved",
+   "successor": null,
+   "region": "pomorskie",
+   "content": [
+    "archives",
+    "photos"
+   ],
+   "genealogy": 1,
+   "holds": "European Solidarity Centre collections; descriptions also in Szukaj w Archiwach.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "open",
+   "fbc_provider": "Europejskie Centrum Solidarności",
+   "query_url": "https://ecs.gda.pl/zbiory/",
+   "notes": "checked Dec 2026. Reachable: WebFetch. Old subdomains 404 or wrong certificate; the linked katalog.ecs.gda.pl search returned an Alma 404 error."
+  },
+  {
+   "id": "ekczp",
+   "list_no": [
+    80
+   ],
+   "name": "e-kolekcja Czasopism Polskich",
+   "url": "https://buwcd.buw.uw.edu.pl/e_zbiory/ckcp/",
+   "old_url": "http://buwcd.buw.uw.edu.pl/e_zbiory/ckcp/CKCP.html",
+   "platform": "none",
+   "status": "moved",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "periodicals",
+    "newspapers"
+   ],
+   "genealogy": 2,
+   "holds": "e-KCzP: static list of digitised old Polish periodicals (for example Ateneum, Dziennik Lubelski 1932, Glos Podlasia 1910-1915).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "none",
+   "fbc_provider": null,
+   "query_url": "https://buwcd.buw.uw.edu.pl/e_zbiory/ckcp/",
+   "notes": "checked Dec 2026. Reachable: WebFetch. No search; the list is being moved to e-bUW (ebuw.uw.edu.pl)."
+  },
+  {
+   "id": "elblag",
+   "list_no": [
+    81
+   ],
+   "name": "Elbląska Biblioteka Cyfrowa",
+   "url": "https://dlibra.bibliotekaelblaska.pl",
+   "old_url": null,
+   "platform": "dlibra7",
+   "status": "ok",
+   "successor": null,
+   "region": "warmińsko-mazurskie",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books",
+    "photos"
+   ],
+   "genealogy": 3,
+   "holds": "Elblag periodicals, telephone subscriber lists, catalogues of East Prussian and Danzig parish registers, pre-1939 dailies.",
+   "size": 72430,
+   "api": {
+    "search": "graphql",
+    "oai": "https://dlibra.bibliotekaelblaska.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "GraphQL contentHighlight gives OCR snippets for hits; full document at /dlibra/doccontent?id=<edition id> (not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Elbląska Biblioteka Cyfrowa",
+   "query_url": "https://dlibra.bibliotekaelblaska.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026"
+  },
+  {
+   "id": "eny_pwr",
+   "list_no": [
+    152
+   ],
+   "name": "Repozytorium Eny Politechnika Wrocławska",
+   "url": null,
+   "old_url": "http://zet10.ipee.pwr.wroc.pl/",
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "dolnośląskie",
+   "content": [
+    "articles"
+   ],
+   "genealogy": 0,
+   "holds": "Wroclaw University of Technology technical repository.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026. Reachable: not reachable. zet10.ipee.pwr.wroc.pl timed out, including /oai2d/."
+  },
+  {
+   "id": "erika_uafm",
+   "list_no": [
+    153
+   ],
+   "name": "Repozytorium Instytucjonalne Krakowskiej Akademii eRIKA",
+   "url": "https://repozytorium.uafm.edu.pl/",
+   "old_url": "http://repozytorium.ka.edu.pl/",
+   "platform": "dspace",
+   "status": "ok",
+   "successor": null,
+   "region": "małopolskie",
+   "content": [
+    "articles",
+    "theses",
+    "books"
+   ],
+   "genealogy": 0,
+   "holds": "Institutional repository of publications and theses of the university.",
+   "size": 5408,
+   "api": {
+    "search": "rest",
+    "oai": "https://repozytorium.uafm.edu.pl/server/oai/request",
+    "other": "https://repozytorium.uafm.edu.pl/server/api/discover/search/objects?query={q}"
+   },
+   "fulltext": true,
+   "text_access": "TEXT bundle downloadable anonymously",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Repozytorium eRIKA",
+   "query_url": "https://repozytorium.uafm.edu.pl/search?query={q}",
+   "notes": "checked Dec 2026. DSpace 10. FBC also lists the Krakowska Akademia repository name."
+  },
+  {
+   "id": "fbc",
+   "list_no": [
+    83
+   ],
+   "name": "Federacja Bibliotek Cyfrowych",
+   "url": "https://fbc.pionier.net.pl/",
+   "old_url": null,
+   "platform": "other",
+   "status": "wall",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books",
+    "articles",
+    "manuscripts",
+    "archives",
+    "photos",
+    "maps",
+    "museum"
+   ],
+   "genealogy": 3,
+   "holds": "Aggregated metadata of Polish digital libraries.",
+   "size": 8692552,
+   "api": {
+    "search": "solr",
+    "oai": null,
+    "other": "https://fbc.pionier.net.pl/index/select?q={q}&wt=json"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026. Web UI is behind a proof-of-work browser check (never solve); the Solr endpoint is open but the index stopped updating 2025-05-06. No query URL opens without the check."
+  },
+  {
+   "id": "fides",
+   "list_no": [
+    103
+   ],
+   "name": "Księgozbiór Wirtualny Federacji Bibliotek Kościelnych FIDES",
+   "url": "https://digital.fides.org.pl",
+   "old_url": null,
+   "platform": "dlibra6",
+   "status": "ok",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "books",
+    "periodicals",
+    "articles"
+   ],
+   "genealogy": 2,
+   "holds": "Church libraries: diocesan schematisms (Legnica), diocese and parish histories.",
+   "size": 3880,
+   "api": {
+    "search": "html",
+    "oai": "https://digital.fides.org.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "OCR text is searchable; document at /dlibra/doccontent?id=<edition id> (FBC link pattern, not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Księgozbiór Wirtualny Federacji Bibliotek Kościelnych FIDES",
+   "query_url": "https://digital.fides.org.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026"
+  },
+  {
+   "id": "fototeka",
+   "list_no": [
+    85
+   ],
+   "name": "Fototeka",
+   "url": "https://fototeka.fn.org.pl/",
+   "old_url": null,
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "photos"
+   ],
+   "genealogy": 0,
+   "holds": "Film stills and photos of the National Film Archive.",
+   "size": null,
+   "api": {
+    "search": "html",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "none",
+   "fbc_provider": null,
+   "query_url": "https://fototeka.fn.org.pl/pl/strona/wyszukiwarka.html?key={q}&search_type_in=osoba",
+   "notes": "checked Dec 2026."
+  },
+  {
+   "id": "gbc",
+   "list_no": [
+    88
+   ],
+   "name": "Gdańska Biblioteka Cyfrowa",
+   "url": "http://gbc.org.pl/",
+   "old_url": null,
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "pomorskie",
+   "content": [],
+   "genealogy": 0,
+   "holds": null,
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Gdańska Biblioteka Cyfrowa",
+   "query_url": null,
+   "notes": "checked Dec 2026. Domain now serves an unrelated business blog, HTTPS certificate does not match. FBC metadata remains."
+  },
+  {
+   "id": "genealogia_w_archiwach",
+   "list_no": [
+    87
+   ],
+   "name": "Genealogia w Archiwach",
+   "url": "https://www.genealogiawarchiwach.pl/",
+   "old_url": null,
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "archives"
+   ],
+   "genealogy": 3,
+   "holds": "Indexed scans of parish and civil registers from state archives, searchable by person.",
+   "size": null,
+   "api": {
+    "search": "html",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "none",
+   "fbc_provider": null,
+   "query_url": "https://www.genealogiawarchiwach.pl/#query.query={q}",
+   "notes": "checked Dec 2026. 7091 scans for Kowalski; robots.txt returns the app shell."
+  },
+  {
+   "id": "histmed",
+   "list_no": [
+    61
+   ],
+   "name": "Cyfrowa Biblioteka Historii Medycyny i Farmacji",
+   "url": "https://olive.ump.edu.pl/",
+   "old_url": "http://histmed.ump.edu.pl/",
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "wielkopolskie",
+   "content": [],
+   "genealogy": 0,
+   "holds": null,
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "closed",
+   "fbc_provider": "Cyfrowa Biblioteka Historii Medycyny",
+   "query_url": null,
+   "notes": "checked Dec 2026. Redirects to a placeholder host, /Olive/ is 404, robots \"Disallow: /\"."
+  },
+  {
+   "id": "igik",
+   "list_no": [
+    20
+   ],
+   "name": "Biblioteka Cyfrowa Instytutu Geodezji i Kartografii",
+   "url": "http://bc.igik.edu.pl",
+   "old_url": null,
+   "platform": "dlibra6",
+   "status": "ok",
+   "successor": null,
+   "region": "mazowieckie",
+   "content": [
+    "articles",
+    "books",
+    "periodicals"
+   ],
+   "genealogy": 0,
+   "holds": "Geodesy and cartography research publications.",
+   "size": 1103,
+   "api": {
+    "search": "html",
+    "oai": "http://bc.igik.edu.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "OCR text is searchable; document at /dlibra/doccontent?id=<edition id> (FBC link pattern, not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Biblioteka Cyfrowa Instytutu Geodezji i Kartografii",
+   "query_url": "http://bc.igik.edu.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026"
+  },
+  {
+   "id": "ilawska",
+   "list_no": [
+    90
+   ],
+   "name": "Iławska Biblioteka Cyfrowa",
+   "url": "https://ibc.ilawa.pl/dlibra",
+   "old_url": "http://ibc.ilawa.pl/",
+   "platform": "other",
+   "status": "tls_error",
+   "successor": null,
+   "region": "warmińsko-mazurskie",
+   "content": [
+    "books",
+    "periodicals"
+   ],
+   "genealogy": 2,
+   "holds": "Ilawa regional digital library (FBC: 3257 objects).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Iławska Biblioteka Cyfrowa",
+   "query_url": "https://ibc.ilawa.pl/dlibra",
+   "notes": "checked Dec 2026. Reachable: browser after a certificate warning at best. Certificate expired 2026-10-24; http /dlibra gives 404 and the http root timed out."
+  },
+  {
+   "id": "inowroclaw",
+   "list_no": [
+    91
+   ],
+   "name": "Inowrocławska Biblioteka Cyfrowa",
+   "url": "https://dlibra.bmino.pl",
+   "old_url": null,
+   "platform": "dlibra5",
+   "status": "ok",
+   "successor": null,
+   "region": "kujawsko-pomorskie",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books",
+    "photos",
+    "archives"
+   ],
+   "genealogy": 3,
+   "holds": "Inowroclaw: Dziennik Kujawski newspaper (most sampled records), Czapla family archive, postcards, leaflets.",
+   "size": 10330,
+   "api": {
+    "search": "none",
+    "oai": "https://dlibra.bmino.pl/dlibra/oai-pmh-repository.xml",
+    "other": "OpenSearch description at /DL_en.xml (its results need a browser session)"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": "Inowrocławska Biblioteka Cyfrowa",
+   "query_url": "https://dlibra.bmino.pl/dlibra/results?action=SearchAction&queryType=-3&query={q}&dirids=1&isExpandable=off&isRemote=off",
+   "notes": "dLibra 5: no permitted scripted search (results load via /dlibra/ajax.xml, disallowed by robots); harvest OAI-PMH or open query_url in a browser; checked Dec 2026"
+  },
+  {
+   "id": "jagiellonska",
+   "list_no": [
+    93
+   ],
+   "name": "Jagiellońska Biblioteka Cyfrowa",
+   "url": "https://jbc.bj.uj.edu.pl",
+   "old_url": null,
+   "platform": "dlibra7",
+   "status": "ok",
+   "successor": null,
+   "region": "małopolskie",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books",
+    "manuscripts",
+    "maps",
+    "archives"
+   ],
+   "genealogy": 3,
+   "holds": "Krakow and Galician press, Krakow address books, c.k. gymnasium annual reports, school chronicles.",
+   "size": 981653,
+   "api": {
+    "search": "graphql",
+    "oai": "https://jbc.bj.uj.edu.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "GraphQL contentHighlight gives OCR snippets for hits; full document at /dlibra/doccontent?id=<edition id> (not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Jagiellońska Biblioteka Cyfrowa",
+   "query_url": "https://jbc.bj.uj.edu.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026"
+  },
+  {
+   "id": "jbc_jelenia",
+   "list_no": [
+    73
+   ],
+   "name": "Cyfrowy Dolny Śląsk",
+   "url": "https://jbc.jelenia-gora.pl",
+   "old_url": null,
+   "platform": "dlibra7",
+   "status": "ok",
+   "successor": null,
+   "region": "dolnośląskie",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books",
+    "photos",
+    "archives"
+   ],
+   "genealogy": 3,
+   "holds": "Jelenia Gora region: local bulletins, Hirschberg address books, Schreiberhau marriage register 1875-1900, metrical extracts, school reports.",
+   "size": 74822,
+   "api": {
+    "search": "graphql",
+    "oai": "https://jbc.jelenia-gora.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "GraphQL contentHighlight gives OCR snippets for hits; full document at /dlibra/doccontent?id=<edition id> (not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Cyfrowy Dolny Śląsk",
+   "query_url": "https://jbc.jelenia-gora.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "HTML pages and OAI ListIdentifiers are behind a 'Verifying Browser' proof-of-work wall; GraphQL answers; checked Dec 2026"
+  },
+  {
+   "id": "judaika_polin",
+   "list_no": [
+    55
+   ],
+   "name": "Centralna Baza Judaików",
+   "url": "https://kolekcje.polin.pl/",
+   "old_url": "http://judaika.polin.pl/dmuseion",
+   "platform": "other",
+   "status": "wall",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "photos",
+    "archives",
+    "museum"
+   ],
+   "genealogy": 2,
+   "holds": "POLIN Museum online collections (successor of the Central Judaica Database).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": "https://kolekcje.polin.pl/",
+   "notes": "checked Dec 2026. Reachable: browser only (Cloudflare challenge, 403). judaika.polin.pl does not resolve."
+  },
+  {
+   "id": "karta",
+   "list_no": [
+    30,
+    111
+   ],
+   "name": "Biblioteka Cyfrowa Ośrodka KARTA (incl. former Międzynarodowe Archiwum Białoruskie)",
+   "url": "https://dlibra.karta.org.pl",
+   "old_url": null,
+   "platform": "dlibra6",
+   "status": "ok",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "archives",
+    "photos",
+    "books",
+    "manuscripts",
+    "periodicals"
+   ],
+   "genealogy": 2,
+   "holds": "KARTA Centre: testimonies and family documents, lists of deportees, metrical certificates, underground press.",
+   "size": 54879,
+   "api": {
+    "search": "html",
+    "oai": "https://dlibra.karta.org.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "OCR text is searchable; document at /dlibra/doccontent?id=<edition id> (FBC link pattern, not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Biblioteka Cyfrowa Ośrodka KARTA",
+   "query_url": "https://dlibra.karta.org.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "list entry 111 (/mab/dlibra) returns \"Resource not found\"; robots bans only two named bots; checked Dec 2026"
+  },
+  {
+   "id": "kbc_krosno",
+   "list_no": [
+    102
+   ],
+   "name": "Krośnieńska Biblioteka Cyfrowa",
+   "url": "https://kbc.krosno.pl/dlibra",
+   "old_url": "http://kbc.krosno.pl/",
+   "platform": "dlibra6",
+   "status": "tls_error",
+   "successor": null,
+   "region": "podkarpackie",
+   "content": [
+    "books",
+    "periodicals",
+    "newspapers"
+   ],
+   "genealogy": 3,
+   "holds": "Krosno regional digital library (8920 objects).",
+   "size": 8920,
+   "api": {
+    "search": "html",
+    "oai": "https://kbc.krosno.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Krośnieńska Biblioteka Cyfrowa",
+   "query_url": "https://kbc.krosno.pl/dlibra/results?q={q}",
+   "notes": "checked Dec 2026. Reachable: browser and system curl; incomplete certificate chain (Let's Encrypt YR2). dLibra 6.2.9; 'Kowalski' gave 757 results."
+  },
+  {
+   "id": "kedzierzyn",
+   "list_no": [
+    95
+   ],
+   "name": "Kędzierzyńsko-Kozielska Biblioteka Cyfrowa",
+   "url": "https://dlibra.mbpkk.pl",
+   "old_url": null,
+   "platform": "dlibra5",
+   "status": "ok",
+   "successor": null,
+   "region": "opolskie",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books"
+   ],
+   "genealogy": 2,
+   "holds": "Kedzierzyn-Kozle local papers (Glos Kedzierzyna-Kozla, Gazeta Slawiecicka, Trybuna Kedzierzynskich Azotow, 7 DNI).",
+   "size": 2720,
+   "api": {
+    "search": "none",
+    "oai": "https://dlibra.mbpkk.pl/dlibra/oai-pmh-repository.xml",
+    "other": "OpenSearch description at /DL_en.xml (its results need a browser session)"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "names_ai",
+   "fbc_provider": "Kędzierzyńsko-Kozielska Biblioteka Cyfrowa",
+   "query_url": "https://dlibra.mbpkk.pl/dlibra/results?action=SearchAction&queryType=-3&query={q}&dirids=1&isExpandable=off&isRemote=off",
+   "notes": "dLibra 5: no permitted scripted search (results load via /dlibra/ajax.xml, disallowed by robots); harvest OAI-PMH or open query_url in a browser; robots: 'Content-Signal: search=yes,ai-train=no,use=reference', ClaudeBot, Claude-Web, anthropic-ai 'Disallow: /'; checked Dec 2026"
+  },
+  {
+   "id": "kk_solidarnosc",
+   "list_no": [
+    67
+   ],
+   "name": "Cyfrowe Archiwum KK NSZZ Solidarność",
+   "url": null,
+   "old_url": "http://solidarnosc.org.pl:8080/",
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "archives",
+    "photos"
+   ],
+   "genealogy": 1,
+   "holds": "Solidarity National Commission digital archive (FBC: 1357 objects, 2017).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Cyfrowe archiwum KK NSZZ Solidarność",
+   "query_url": null,
+   "notes": "checked Dec 2026. Reachable: not reachable. :8080 times out on repeated attempts; main solidarnosc.org.pl works."
+  },
+  {
+   "id": "kolbuszowa",
+   "list_no": [
+    96
+   ],
+   "name": "Kolbuszowska Biblioteka Cyfrowa",
+   "url": "http://cyfrowa.bibliotekakolbuszowa.pl",
+   "old_url": null,
+   "platform": "dlibra5",
+   "status": "ok",
+   "successor": null,
+   "region": "podkarpackie",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books",
+    "photos"
+   ],
+   "genealogy": 2,
+   "holds": "Kolbuszowa: Przeglad Kolbuszowski, Ziemia Kolbuszowska, Wiesci Ranizowskie, Wiadomosci Kolbuszowskie (1938), parish histories.",
+   "size": 1103,
+   "api": {
+    "search": "none",
+    "oai": "http://cyfrowa.bibliotekakolbuszowa.pl/dlibra/oai-pmh-repository.xml",
+    "other": "OpenSearch description at /DL_en.xml (its results need a browser session)"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": "Kolbuszowska Biblioteka Cyfrowa",
+   "query_url": "http://cyfrowa.bibliotekakolbuszowa.pl/dlibra/results?action=SearchAction&queryType=-3&query={q}&dirids=1&isExpandable=off&isRemote=off",
+   "notes": "dLibra 5: no permitted scripted search (results load via /dlibra/ajax.xml, disallowed by robots); harvest OAI-PMH or open query_url in a browser; checked Dec 2026"
+  },
+  {
+   "id": "koszalin_tu",
+   "list_no": [
+    32
+   ],
+   "name": "Biblioteka Cyfrowa Politechniki Koszalińskiej",
+   "url": "https://dlibra.tu.koszalin.pl",
+   "old_url": null,
+   "platform": "dlibra6",
+   "status": "ok",
+   "successor": null,
+   "region": "zachodniopomorskie",
+   "content": [
+    "articles",
+    "books",
+    "periodicals",
+    "theses"
+   ],
+   "genealogy": 0,
+   "holds": "Koszalin University of Technology publications and theses.",
+   "size": 2155,
+   "api": {
+    "search": "html",
+    "oai": "https://dlibra.tu.koszalin.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "OCR text is searchable; document at /dlibra/doccontent?id=<edition id> (FBC link pattern, not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Biblioteka Cyfrowa Politechniki Koszalińskiej",
+   "query_url": "https://dlibra.tu.koszalin.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026"
+  },
+  {
+   "id": "kpbc",
+   "list_no": [
+    104
+   ],
+   "name": "Kujawsko-Pomorska Biblioteka Cyfrowa",
+   "url": "https://kpbc.umk.pl",
+   "old_url": null,
+   "platform": "dlibra7",
+   "status": "ok",
+   "successor": null,
+   "region": "kujawsko-pomorskie",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books",
+    "manuscripts",
+    "maps",
+    "photos",
+    "archives"
+   ],
+   "genealogy": 3,
+   "holds": "Kujawy-Pomerania press, telephone subscriber lists, school reports and chronicles, Vilnensia and Polish emigration collections.",
+   "size": 279771,
+   "api": {
+    "search": "graphql",
+    "oai": "https://kpbc.umk.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "GraphQL contentHighlight gives OCR snippets for hits; full document at /dlibra/doccontent?id=<edition id> (not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Kujawsko-Pomorska Biblioteka Cyfrowa",
+   "query_url": "https://kpbc.umk.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "HTML home page behind a proof-of-work wall; GraphQL and OAI answer; checked Dec 2026"
+  },
+  {
+   "id": "krakow_biblioteka",
+   "list_no": [
+    16
+   ],
+   "name": "Biblioteka Cyfrowa Biblioteki Kraków",
+   "url": "https://cyfrowa.biblioteka.krakow.pl",
+   "old_url": null,
+   "platform": "dlibra6",
+   "status": "ok",
+   "successor": null,
+   "region": "małopolskie",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books",
+    "photos"
+   ],
+   "genealogy": 2,
+   "holds": "Krakow and Nowa Huta: Glos Nowej Huty (from 1958), Gazeta Bronowicka, local history journals.",
+   "size": 6996,
+   "api": {
+    "search": "html",
+    "oai": "https://cyfrowa.biblioteka.krakow.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "OCR text is searchable; document at /dlibra/doccontent?id=<edition id> (FBC link pattern, not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Nowohucka Biblioteka Cyfrowa",
+   "query_url": "https://cyfrowa.biblioteka.krakow.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026"
+  },
+  {
+   "id": "kronika",
+   "list_no": [
+    101
+   ],
+   "name": "KRONIK@",
+   "url": "https://kronika.gov.pl/",
+   "old_url": null,
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "archives",
+    "photos",
+    "newspapers",
+    "periodicals",
+    "books",
+    "manuscripts",
+    "museum",
+    "audio"
+   ],
+   "genealogy": 3,
+   "holds": "National aggregator of state archive, National Library and museum objects, including periodicals and vital-record units.",
+   "size": 16717701,
+   "api": {
+    "search": "rest",
+    "oai": null,
+    "other": "https://kronika.gov.pl/search/?search={q}&page_size=20 (Accept: application/json); https://kronika.gov.pl/objects/{id}/"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": "https://kronika.gov.pl/obiekty?search={q}&ocr=true",
+   "notes": "checked Dec 2026. Result count capped at 10000; ocr=true is in the UI URL, OCR reach not proven."
+  },
+  {
+   "id": "kukuczka",
+   "list_no": [
+    186
+   ],
+   "name": "Wirtualne Muzeum Jerzego Kukuczki",
+   "url": "https://jerzykukuczka.com/",
+   "old_url": null,
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "śląskie",
+   "content": [
+    "museum",
+    "photos"
+   ],
+   "genealogy": 0,
+   "holds": "Virtual museum of the mountaineer Jerzy Kukuczka.",
+   "size": null,
+   "api": {
+    "search": "rest",
+    "oai": null,
+    "other": "https://jerzykukuczka.com/wp-json/wp/v2/search?search={q}"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": "Wirtualne Muzeum Jerzego Kukuczki",
+   "query_url": "https://jerzykukuczka.com/?s={q}",
+   "notes": "checked Dec 2026."
+  },
+  {
+   "id": "kul",
+   "list_no": [
+    25
+   ],
+   "name": "Biblioteka Cyfrowa Katolickiego Uniwersytetu Lubelskiego",
+   "url": "https://dlibra.kul.pl",
+   "old_url": null,
+   "platform": "dlibra6",
+   "status": "ok",
+   "successor": null,
+   "region": "lubelskie",
+   "content": [
+    "books",
+    "periodicals",
+    "archives"
+   ],
+   "genealogy": 2,
+   "holds": "Catholic University of Lublin: books to 1945 and after, journals, social life documents, special collections.",
+   "size": 76981,
+   "api": {
+    "search": "html",
+    "oai": "https://dlibra.kul.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "paths",
+   "fbc_provider": "Biblioteka Cyfrowa KUL",
+   "query_url": "https://dlibra.kul.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "robots: Crawl-delay 10 and disallows SimpleSearchAction URLs, so open query_url by hand or harvest OAI; checked Dec 2026"
+  },
+  {
+   "id": "lac_lublin",
+   "list_no": [
+    107
+   ],
+   "name": "Lubelskie Archiwum Cyfrowe",
+   "url": "https://lac.lublin.pl/",
+   "old_url": "http://lac.lublin.pl/",
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "lubelskie",
+   "content": [
+    "archives",
+    "manuscripts"
+   ],
+   "genealogy": 1,
+   "holds": "WordPress site presenting about 90 documents from the Lublin state archive, from 1317 onwards.",
+   "size": 90,
+   "api": {
+    "search": "rest",
+    "oai": null,
+    "other": "https://lac.lublin.pl/wp-json/wp/v2/search?search={q}"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": null,
+   "query_url": "https://lac.lublin.pl/?s={q}",
+   "notes": "checked Dec 2026."
+  },
+  {
+   "id": "lazienki_bc",
+   "list_no": [
+    27
+   ],
+   "name": "Biblioteka Cyfrowa Muzeum Łazienki Królewskie",
+   "url": "https://bibliotekacyfrowa.lazienki-krolewskie.pl/",
+   "old_url": null,
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "mazowieckie",
+   "content": [
+    "books"
+   ],
+   "genealogy": 0,
+   "holds": "About 50 digitised books of the Lazienki Krolewskie museum.",
+   "size": 50,
+   "api": {
+    "search": "rest",
+    "oai": null,
+    "other": "https://apibibliotekacyfrowa.lazienki-krolewskie.pl/api/documents/alphabetical/list; /api/documents/{id}"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026."
+  },
+  {
+   "id": "lazienki_katalog",
+   "list_no": [
+    97
+   ],
+   "name": "Kolekcja Cyfrowa Dzieł Sztuki Stanisława Augusta",
+   "url": "https://www.lazienki-krolewskie.pl/pl/katalog/obiekty",
+   "old_url": null,
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "mazowieckie",
+   "content": [
+    "museum"
+   ],
+   "genealogy": 0,
+   "holds": "Catalogue of artworks from the collection of King Stanislaw August.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026. Site search returns pages, not catalogue records."
+  },
+  {
+   "id": "lbc_leszno",
+   "list_no": [
+    105
+   ],
+   "name": "Leszczyńska Biblioteka Cyfrowa",
+   "url": "https://lbc.leszno.pl/dlibra",
+   "old_url": "http://62.3.168.67/dlibra?language=pl",
+   "platform": "other",
+   "status": "tls_error",
+   "successor": null,
+   "region": "wielkopolskie",
+   "content": [
+    "books",
+    "periodicals",
+    "newspapers"
+   ],
+   "genealogy": 3,
+   "holds": "Leszno regional digital library (FBC: 2333 objects).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Leszczyńska Biblioteka Cyfrowa",
+   "query_url": "https://lbc.leszno.pl/dlibra",
+   "notes": "checked Dec 2026. Reachable: browser after a certificate warning. Certificate expired 2026-12-25; http redirects to https. Recheck, may be renewed soon."
+  },
+  {
+   "id": "lbw_lublin",
+   "list_no": [
+    106
+   ],
+   "name": "Lubelska Biblioteka Wirtualna",
+   "url": null,
+   "old_url": "http://lbw.lublin.eu/primo_library/libweb/action/search.do?vid=48LBW_ALL_VIEW",
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "lubelskie",
+   "content": [],
+   "genealogy": 2,
+   "holds": "Lublin virtual library (joint search system).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026. Reachable: not reachable. lbw.lublin.eu does not resolve; biblioteka.lublin.eu shows a server error or default page. Partner Teatr NN's biblioteka.teatrnn.pl/dlibra is behind a Cloudflare challenge."
+  },
+  {
+   "id": "literat",
+   "list_no": [
+    182
+   ],
+   "name": "Wirtualna Biblioteka Literatury Polskiej",
+   "url": "http://literat.ug.edu.pl/books.htm",
+   "old_url": null,
+   "platform": "none",
+   "status": "ok",
+   "successor": null,
+   "region": "pomorskie",
+   "content": [
+    "books"
+   ],
+   "genealogy": 0,
+   "holds": "Static pages with texts of classic Polish literature.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "none",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026."
+  },
+  {
+   "id": "mazowiecka_bc",
+   "list_no": [
+    110
+   ],
+   "name": "Mazowiecka Biblioteka Cyfrowa",
+   "url": "https://mbc.cyfrowemazowsze.pl",
+   "old_url": null,
+   "platform": "dlibra6",
+   "status": "robots_closed",
+   "successor": null,
+   "region": "mazowieckie",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books",
+    "photos",
+    "maps",
+    "archives"
+   ],
+   "genealogy": 3,
+   "holds": "Mazovia: armorials, archives, occupation-era and Warsaw Uprising press, official publications, iconography, ephemera.",
+   "size": 135519,
+   "api": {
+    "search": "html",
+    "oai": "https://mbc.cyfrowemazowsze.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "closed",
+   "fbc_provider": "Mazowiecka Biblioteka Cyfrowa",
+   "query_url": "https://mbc.cyfrowemazowsze.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "robots.txt disallows everything for all agents: give the link to the user; metadata via FBC; checked Dec 2026"
+  },
+  {
+   "id": "mbc_malopolska",
+   "list_no": [
+    109
+   ],
+   "name": "Małopolska Biblioteka Cyfrowa",
+   "url": "https://mbc.malopolska.pl/dlibra",
+   "old_url": "http://mbc.malopolska.pl/dlibra",
+   "platform": "other",
+   "status": "tls_error",
+   "successor": null,
+   "region": "małopolskie",
+   "content": [
+    "books",
+    "periodicals",
+    "newspapers",
+    "manuscripts"
+   ],
+   "genealogy": 3,
+   "holds": "Malopolska regional digital library (FBC: 139882 objects, indexed 2024-08-24).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Małopolska Biblioteka Cyfrowa",
+   "query_url": "https://mbc.malopolska.pl/dlibra",
+   "notes": "checked Dec 2026. Reachable: browser after a certificate warning. Certificate expired 2026-12-22; http redirects to https. Recheck; FBC search works meanwhile."
+  },
+  {
+   "id": "mediateka_zamenhofa",
+   "list_no": [
+    112
+   ],
+   "name": "Multimedialne Archiwum Historii Mówionej Miasta i Regionu",
+   "url": "https://zbioryspoleczne.pl/archiwa/PL_2004?tab=resource",
+   "old_url": "http://www.mediateka.centrumzamenhofa.pl/",
+   "platform": "other",
+   "status": "robots_closed",
+   "successor": null,
+   "region": "podlaskie",
+   "content": [
+    "audio"
+   ],
+   "genealogy": 1,
+   "holds": "Oral history archive of the Bialystok region (FBC: 5901 objects).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "names_ai",
+   "fbc_provider": "Mediateka Centrum im. Ludwika Zamenhofa w Białymstoku",
+   "query_url": "https://zbioryspoleczne.pl/archiwa/PL_2004?tab=resource",
+   "notes": "checked Dec 2026. Reachable: user only. robots.txt of zbioryspoleczne.pl says 'Disallow: /' for ClaudeBot, anthropic-ai and Claude-Web and 'Content-Signal: search=yes,ai-train=no,use=reference'. Do not fetch."
+  },
+  {
+   "id": "mhp_gac",
+   "list_no": [
+    115
+   ],
+   "name": "Muzeum Historii Polski",
+   "url": "https://artsandculture.google.com/partner/polish-history-museum?hl=pl",
+   "old_url": null,
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "museum",
+    "photos"
+   ],
+   "genealogy": 0,
+   "holds": "Polish History Museum exhibits on Google Arts and Culture.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026."
+  },
+  {
+   "id": "miiws_historia_mowiona",
+   "list_no": [
+    89
+   ],
+   "name": "Historia mówiona Muzeum II Wojny Światowej w Gdańsku",
+   "url": null,
+   "old_url": "https://historiamowiona.muzeum1939.pl/",
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "pomorskie",
+   "content": [
+    "audio"
+   ],
+   "genealogy": 1,
+   "holds": "Second World War Museum oral history portal.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026. Reachable: not reachable. historiamowiona.muzeum1939.pl timed out twice or more, although muzeum1939.pl still links it; ask the museum."
+  },
+  {
+   "id": "mnk_krakow",
+   "list_no": [
+    28
+   ],
+   "name": "Biblioteka Cyfrowa Muzeum Narodowego w Krakowie",
+   "url": "https://cyfrowe.mnk.pl",
+   "old_url": null,
+   "platform": "dlibra7",
+   "status": "ok",
+   "successor": null,
+   "region": "małopolskie",
+   "content": [
+    "books",
+    "periodicals",
+    "manuscripts",
+    "maps",
+    "museum"
+   ],
+   "genealogy": 1,
+   "holds": "National Museum in Krakow and Czartoryski Library: old prints, books, journals, manuscript inventories, maps, music.",
+   "size": 39890,
+   "api": {
+    "search": "graphql",
+    "oai": "https://cyfrowe.mnk.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "GraphQL contentHighlight gives OCR snippets for hits; full document at /dlibra/doccontent?id=<edition id> (not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Biblioteka Cyfrowa Muzeum Narodowego w Krakowie",
+   "query_url": "https://cyfrowe.mnk.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026"
+  },
+  {
+   "id": "mnk_zbiory",
+   "list_no": [
+    199
+   ],
+   "name": "Zbiory Cyfrowe Muzeum Narodowego w Krakowie",
+   "url": "https://zbiory.mnk.pl/",
+   "old_url": null,
+   "platform": "dmuseion",
+   "status": "ok",
+   "successor": null,
+   "region": "małopolskie",
+   "content": [
+    "museum",
+    "photos"
+   ],
+   "genealogy": 1,
+   "holds": "Digital collections of the National Museum in Krakow.",
+   "size": 141533,
+   "api": {
+    "search": "rest",
+    "oai": null,
+    "other": "https://api-zbiory.mnk.pl/api/search/Object/page/1?maxPerPage=20&filter[phrase]={q}"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "none",
+   "fbc_provider": "Muzeum Narodowe w Krakowie",
+   "query_url": "https://zbiory.mnk.pl/pl/wyniki-wyszukiwania?phrase={q}",
+   "notes": "checked Dec 2026."
+  },
+  {
+   "id": "mnki",
+   "list_no": [
+    118
+   ],
+   "name": "Muzeum Narodowe w Kielcach",
+   "url": "https://mnki.pl/pl/zbiory-online",
+   "old_url": "https://mnki.pl/pl/o_muzeum/zbiory_online",
+   "platform": "other",
+   "status": "moved",
+   "successor": null,
+   "region": "świętokrzyskie",
+   "content": [
+    "museum"
+   ],
+   "genealogy": 0,
+   "holds": "National Museum in Kielce online collections.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "paths",
+   "fbc_provider": null,
+   "query_url": "https://mnki.pl/pl/zbiory-online",
+   "notes": "checked Dec 2026. Reachable: WebFetch."
+  },
+  {
+   "id": "mnw",
+   "list_no": [
+    70
+   ],
+   "name": "Cyfrowe Muzeum Narodowe w Warszawie",
+   "url": "https://cyfrowe.mnw.art.pl/pl/zbiory",
+   "old_url": "http://cyfrowe.mnw.art.pl/dmuseion",
+   "platform": "dmuseion",
+   "status": "ok",
+   "successor": null,
+   "region": "mazowieckie",
+   "content": [
+    "museum",
+    "photos"
+   ],
+   "genealogy": 1,
+   "holds": "National Museum in Warsaw digital collections, art and historical objects including photographs.",
+   "size": 110659,
+   "api": {
+    "search": "rest",
+    "oai": "https://cyfrowe-oaipmh.mnw.art.pl",
+    "other": "https://cyfrowe-api.mnw.art.pl/api/search/Object/page/1?maxPerPage=20&filter[phrase]={q}"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": "Cyfrowe Muzeum Narodowe w Warszawie",
+   "query_url": "https://cyfrowe.mnw.art.pl/pl/zbiory?phrase={q}",
+   "notes": "checked Dec 2026. OAI base from FBC, not tested."
+  },
+  {
+   "id": "mocak",
+   "list_no": [
+    120
+   ],
+   "name": "Muzeum Sztuki Współczesnej w Krakowie MOCAK",
+   "url": "https://www.mocak.pl/kolekcja",
+   "old_url": "https://navigart.mocak.pl/",
+   "platform": "other",
+   "status": "moved",
+   "successor": null,
+   "region": "małopolskie",
+   "content": [
+    "museum"
+   ],
+   "genealogy": 0,
+   "holds": "MOCAK contemporary art collection.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": "https://www.mocak.pl/kolekcja",
+   "notes": "checked Dec 2026. Reachable: WebFetch. navigart.mocak.pl times out."
+  },
+  {
+   "id": "msl",
+   "list_no": [
+    197
+   ],
+   "name": "Zasoby Muzeum Sztuki w Łodzi",
+   "url": "https://zasoby.msl.org.pl/",
+   "old_url": null,
+   "platform": "other",
+   "status": "slow",
+   "successor": null,
+   "region": "łódzkie",
+   "content": [
+    "museum"
+   ],
+   "genealogy": 0,
+   "holds": "Digital resources of the Museum of Art in Lodz.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "limited",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026. Mostly TLS handshake timeouts; one successful load."
+  },
+  {
+   "id": "msn_filmoteka",
+   "list_no": [
+    84
+   ],
+   "name": "Filmoteka Muzeum Sztuki Nowoczesnej w Warszawie",
+   "url": "https://artmuseum.pl/kolekcje",
+   "old_url": "https://artmuseum.pl/pl/filmoteka",
+   "platform": "other",
+   "status": "moved",
+   "successor": null,
+   "region": "mazowieckie",
+   "content": [
+    "museum"
+   ],
+   "genealogy": 0,
+   "holds": "Museum of Modern Art in Warsaw collections, including the film archive (Filmoteka).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": "https://artmuseum.pl/kolekcje",
+   "notes": "checked Dec 2026. Reachable: WebFetch."
+  },
+  {
+   "id": "mtg_malopolska",
+   "list_no": [
+    29
+   ],
+   "name": "Biblioteka Cyfrowa Małopolskiego Towarzystwa Genealogicznego",
+   "url": "https://mtg-malopolska.org.pl/bibliotekacyfrowa.html",
+   "old_url": null,
+   "platform": "none",
+   "status": "ok",
+   "successor": null,
+   "region": "małopolskie",
+   "content": [
+    "books",
+    "archives"
+   ],
+   "genealogy": 3,
+   "holds": "About 235 DJVU links: index of Lwow consistory metrical books, Jagiellonian University student and rector records, nobility and elector lists, official yearbooks and schematisms.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": "DJVU downloads from one static page",
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": "Biblioteka Cyfrowa Małopolskiego Towarzystwa Genealogicznego",
+   "query_url": null,
+   "notes": "checked Dec 2026. No search."
+  },
+  {
+   "id": "mufo",
+   "list_no": [
+    114
+   ],
+   "name": "Muzeum Historii Fotografii",
+   "url": "https://zbiory.mufo.krakow.pl/",
+   "old_url": "https://zbiory.mhf.krakow.pl/",
+   "platform": "other",
+   "status": "moved",
+   "successor": null,
+   "region": "małopolskie",
+   "content": [
+    "photos",
+    "museum"
+   ],
+   "genealogy": 1,
+   "holds": "Online catalogue of the Museum of Photography in Krakow.",
+   "size": null,
+   "api": {
+    "search": "html",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Muzeum Historii Fotografii",
+   "query_url": "https://zbiory.mufo.krakow.pl/?s={q}",
+   "notes": "checked Dec 2026. Reachable: WebFetch."
+  },
+  {
+   "id": "muzeum_cieszyn",
+   "list_no": [
+    121
+   ],
+   "name": "Muzeum Śląska Cieszyńskiego",
+   "url": "https://katalog.muzeumcieszyn.pl/",
+   "old_url": "http://www.katalog.muzeumcieszyn.pl/",
+   "platform": "other",
+   "status": "moved",
+   "successor": null,
+   "region": "śląskie",
+   "content": [
+    "museum"
+   ],
+   "genealogy": 1,
+   "holds": "Catalogue of the Museum of Cieszyn Silesia.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "none",
+   "fbc_provider": null,
+   "query_url": "https://katalog.muzeumcieszyn.pl/",
+   "notes": "checked Dec 2026. Reachable: WebFetch, without www. Slow (about 6 s); robots.txt request fails with a wrong-host certificate."
+  },
+  {
+   "id": "muzeum_leszno",
+   "list_no": [
+    117
+   ],
+   "name": "Muzeum Okręgowe w Lesznie",
+   "url": "https://kolekcjacyfrowa.muzeumleszno.pl/collection/",
+   "old_url": "http://muzeumleszno.pl/imuzeum/collection/",
+   "platform": "other",
+   "status": "moved",
+   "successor": null,
+   "region": "wielkopolskie",
+   "content": [
+    "museum",
+    "photos"
+   ],
+   "genealogy": 2,
+   "holds": "Digital collection of the District Museum in Leszno.",
+   "size": null,
+   "api": {
+    "search": "html",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": "Muzeum Leszno",
+   "query_url": "https://kolekcjacyfrowa.muzeumleszno.pl/collection/?q={q}",
+   "notes": "checked Dec 2026. Reachable: WebFetch."
+  },
+  {
+   "id": "muzeum_podlaskie",
+   "list_no": [
+    71
+   ],
+   "name": "Cyfrowe Muzeum Podlaskie",
+   "url": "https://muzeumpodlaskie.pl/nasze-muzeum/muzeum-cyfrowe/",
+   "old_url": "http://31.135.201.98/zbiorym/",
+   "platform": "other",
+   "status": "moved",
+   "successor": null,
+   "region": "podlaskie",
+   "content": [
+    "museum",
+    "photos",
+    "archives"
+   ],
+   "genealogy": 1,
+   "holds": "Digital museum of the Podlasie Museum: archaeology, numismatics, photos, archival documents, judaica, painting.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": "https://muzeumpodlaskie.pl/nasze-muzeum/muzeum-cyfrowe/",
+   "notes": "checked Dec 2026. Reachable: WebFetch. Browse by category; old IP address times out."
+  },
+  {
+   "id": "muzeum_powstan",
+   "list_no": [
+    119
+   ],
+   "name": "Muzeum Powstań Śląskich w Świętochłowicach",
+   "url": "https://muzeumpowstanslaskich.pl/pl/zbiory",
+   "old_url": null,
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "śląskie",
+   "content": [
+    "museum",
+    "photos",
+    "archives"
+   ],
+   "genealogy": 1,
+   "holds": "Collections page of the Silesian Uprisings Museum in Swietochlowice.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026. Angular app; no working public API or query URL found."
+  },
+  {
+   "id": "muzeum_sanok",
+   "list_no": [
+    116
+   ],
+   "name": "Muzeum Historyczne w Sanoku",
+   "url": "https://muzeum.sanok.pl/zbiory-muzealne/",
+   "old_url": "http://www.mhsanok.ayz.pl/",
+   "platform": "other",
+   "status": "moved",
+   "successor": null,
+   "region": "podkarpackie",
+   "content": [
+    "museum"
+   ],
+   "genealogy": 0,
+   "holds": "Historical Museum in Sanok collections: art, icons, archaeology and others.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "paths",
+   "fbc_provider": null,
+   "query_url": "https://muzeum.sanok.pl/zbiory-muzealne/",
+   "notes": "checked Dec 2026. Reachable: WebFetch. Old host certificate expired 2023-09-12."
+  },
+  {
+   "id": "muzeum_zamoyskich",
+   "list_no": [
+    122
+   ],
+   "name": "Muzeum Zamoyskich w Kozłówce",
+   "url": "https://cyfrowe.muzeumzamoyskich.pl",
+   "old_url": null,
+   "platform": "dlibra7",
+   "status": "ok",
+   "successor": null,
+   "region": "lubelskie",
+   "content": [
+    "museum",
+    "photos"
+   ],
+   "genealogy": 0,
+   "holds": "Museum objects of the Zamoyski Museum in Kozlowka.",
+   "size": 579,
+   "api": {
+    "search": "graphql",
+    "oai": "https://cyfrowe.muzeumzamoyskich.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": false,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Muzeum Zamoyskich w Kozłówce",
+   "query_url": "https://cyfrowe.muzeumzamoyskich.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "no hits for 'Kowalski' or a common OCR word; checked Dec 2026"
+  },
+  {
+   "id": "mzuk_slaskie",
+   "list_no": [
+    201
+   ],
+   "name": "Zbiory Muzeum Śląskiego",
+   "url": "https://zbiory.muzeumslaskie.pl/",
+   "old_url": "https://muzeumslaskie.pl/pl/zbiory/",
+   "platform": "dmuseion",
+   "status": "moved",
+   "successor": null,
+   "region": "śląskie",
+   "content": [
+    "museum",
+    "photos",
+    "archives"
+   ],
+   "genealogy": 2,
+   "holds": "Silesian Museum collection portal; the museum site also publishes a list of Silesian insurgents.",
+   "size": 18460,
+   "api": {
+    "search": "rest",
+    "oai": null,
+    "other": "https://api-zbiory.muzeumslaskie.pl/api/search/Object/page/1?maxPerPage=20&filter[phrase]={q}"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026. Insurgent list https://muzeumslaskie.pl/powstancy-slascy/. No UI query URL verified."
+  },
+  {
+   "id": "nac",
+   "list_no": [
+    123
+   ],
+   "name": "Narodowe Archiwum Cyfrowe",
+   "url": "https://www.nac.gov.pl/",
+   "old_url": null,
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "photos",
+    "audio",
+    "archives"
+   ],
+   "genealogy": 2,
+   "holds": "National Digital Archive; its photo, audio and archival holdings are served by szukajwarchiwach.gov.pl and audiovis.nac.gov.pl.",
+   "size": null,
+   "api": {
+    "search": "html",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": "https://www.nac.gov.pl/?s={q}",
+   "notes": "checked Dec 2026. q is a site search only. Both holdings portals show an Incapsula wall to scripts; wp-json returns 403."
+  },
+  {
+   "id": "ninateka",
+   "list_no": [
+    124
+   ],
+   "name": "Ninateka",
+   "url": "https://ninateka.pl/",
+   "old_url": "http://ninateka.pl/",
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "audio"
+   ],
+   "genealogy": 0,
+   "holds": "Streaming of Polish films, broadcasts and recordings.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026."
+  },
+  {
+   "id": "nmm",
+   "list_no": [
+    204
+   ],
+   "name": "Zbiory Narodowego Muzeum Morskiego w Gdańsku",
+   "url": "https://kolekcje.nmm.pl/",
+   "old_url": null,
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "pomorskie",
+   "content": [
+    "museum",
+    "photos"
+   ],
+   "genealogy": 1,
+   "holds": "Collections of the National Maritime Museum in Gdansk.",
+   "size": null,
+   "api": {
+    "search": "rest",
+    "oai": null,
+    "other": "https://kolekcje.nmm.pl/wp-json/wp/v2/search?search={q}"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": null,
+   "query_url": "https://kolekcje.nmm.pl/?s={q}",
+   "notes": "checked Dec 2026."
+  },
+  {
+   "id": "nowa_humanistyka",
+   "list_no": [
+    51
+   ],
+   "name": "Biblioteka Nowa Humanistyka",
+   "url": null,
+   "old_url": "http://biblioteka.nowahumanistyka.pl/",
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "books"
+   ],
+   "genealogy": 0,
+   "holds": "Small humanities library (FBC 'Biblioteka Humanistyczna': 18 objects).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Biblioteka Humanistyczna",
+   "query_url": null,
+   "notes": "checked Dec 2026. Reachable: not reachable. Host does not resolve."
+  },
+  {
+   "id": "opolska_bc",
+   "list_no": [
+    125
+   ],
+   "name": "Opolska Biblioteka Cyfrowa",
+   "url": "https://obc.opole.pl",
+   "old_url": null,
+   "platform": "dlibra7",
+   "status": "ok",
+   "successor": null,
+   "region": "opolskie",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books",
+    "photos"
+   ],
+   "genealogy": 3,
+   "holds": "Upper Silesia: Oppeln address books (1937), Gymnasium Oppeln annual reports, Gazeta Gornoszlaska 1876, postcards.",
+   "size": 23403,
+   "api": {
+    "search": "graphql",
+    "oai": "https://obc.opole.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "GraphQL contentHighlight gives OCR snippets for hits; full document at /dlibra/doccontent?id=<edition id> (not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Opolska Biblioteka Cyfrowa",
+   "query_url": "https://obc.opole.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "/dlibra/results was once answered with a proof-of-work wall; checked Dec 2026"
+  },
+  {
+   "id": "opub_dsw",
+   "list_no": [
+    150
+   ],
+   "name": "Repozytorium Dolnośląskiej Szkoły Wyższej",
+   "url": null,
+   "old_url": "https://opub.dsw.edu.pl/",
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "dolnośląskie",
+   "content": [
+    "articles"
+   ],
+   "genealogy": 0,
+   "holds": "DSW university publication repository.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026. Reachable: not reachable. opub.dsw.edu.pl does not resolve; the university (now ideis.pl) mentions oPUB but no working address was found."
+  },
+  {
+   "id": "orensko",
+   "list_no": [
+    98
+   ],
+   "name": "Kolekcja Centrum Rzeźby Polskiej w Orońsku",
+   "url": "https://www.rzezba-oronsko.pl/index.php?kolekcja_crp,38",
+   "old_url": null,
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "mazowieckie",
+   "content": [
+    "museum"
+   ],
+   "genealogy": 0,
+   "holds": "Sculpture collection of the Centre of Polish Sculpture in Oronsko.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "names_ai",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026. robots: \"User-agent: ClaudeBot Disallow: /\", also CCBot, GPTBot."
+  },
+  {
+   "id": "orh_lectorium",
+   "list_no": [
+    126,
+    127
+   ],
+   "name": "Otwarte Repozytorium Nauk Historycznych",
+   "url": null,
+   "old_url": "http://repozytorium.lectorium.edu.pl/",
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "books",
+    "articles"
+   ],
+   "genealogy": 1,
+   "holds": "Open repository of historical sciences (FBC: 354 objects).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Otwarte Repozytorium Nauk Historycznych",
+   "query_url": null,
+   "notes": "checked Dec 2026. Reachable: not reachable. repozytorium.lectorium.edu.pl and .pl refused the connection several times. List entries 126 and 127 give the same address."
+  },
+  {
+   "id": "ormianie",
+   "list_no": [
+    184
+   ],
+   "name": "Wirtualne Archiwum Polskich Ormian",
+   "url": "http://archiwum.ormianie.pl/",
+   "old_url": null,
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "archives",
+    "books",
+    "newspapers",
+    "photos"
+   ],
+   "genealogy": 3,
+   "holds": "Polish Armenians: metrical books, clergy and cemetery burial search engines, unindexed register scans, old prints, newspapers, books and photos.",
+   "size": null,
+   "api": {
+    "search": "html",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "none",
+   "fbc_provider": "Wirtualne Archiwum Polskich Ormian",
+   "query_url": null,
+   "notes": "checked Dec 2026. JavaScript forms (ksiegi.php); no GET query URL."
+  },
+  {
+   "id": "ossolineum_kzc",
+   "list_no": [
+    196
+   ],
+   "name": "Zasoby cyfrowe Zakładu Narodowego im. Ossolińskich we Wrocławiu",
+   "url": "https://dbs.ossolineum.pl/kzc/",
+   "old_url": "http://bazy.oss.wroc.pl/kzc/view.php",
+   "platform": "other",
+   "status": "moved",
+   "successor": null,
+   "region": "dolnośląskie",
+   "content": [
+    "periodicals",
+    "manuscripts",
+    "books",
+    "audio",
+    "maps"
+   ],
+   "genealogy": 2,
+   "holds": "Catalogue of digitised Ossolineum collections: periodicals, manuscripts, old prints, Lviv institutional archive, films, sound and drawings.",
+   "size": null,
+   "api": {
+    "search": "html",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "none",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026. Session-based POST forms with CSRF token; no GET query URL."
+  },
+  {
+   "id": "pauart",
+   "list_no": [
+    130
+   ],
+   "name": "PAUart – Katalog Zbiorów Artystycznych i Naukowych Polskiej Akademii Umiejętności",
+   "url": "http://pauart.pl/app/search",
+   "old_url": null,
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "małopolskie",
+   "content": [
+    "museum",
+    "photos",
+    "maps"
+   ],
+   "genealogy": 1,
+   "holds": "Catalogue of art and scientific collections of the Polish Academy of Arts and Sciences.",
+   "size": 42887,
+   "api": {
+    "search": "rest",
+    "oai": "http://fbc.pauart.pl/oai/provider",
+    "other": "POST http://pauart.pl/api/search {\"query\":\"{q}\",\"docType\":\"artwork\",\"pageRequest\":{\"pageNumber\":0,\"pageSize\":20}}"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "none",
+   "fbc_provider": "PAUart Katalog zbiorów artystycznych i naukowych Polskiej Akademii Umiejętności",
+   "query_url": null,
+   "notes": "checked Dec 2026. OAI not tested; no query URL verified."
+  },
+  {
+   "id": "pbc_uken",
+   "list_no": [
+    131
+   ],
+   "name": "Pedagogiczna Biblioteka Cyfrowa",
+   "url": "https://pbc.uken.krakow.pl/dlibra",
+   "old_url": "http://pbc.up.krakow.pl/",
+   "platform": "other",
+   "status": "slow",
+   "successor": null,
+   "region": "małopolskie",
+   "content": [
+    "books",
+    "periodicals"
+   ],
+   "genealogy": 2,
+   "holds": "Pedagogical digital library of the UKEN university in Krakow (FBC: 5922 objects).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Pedagogiczna Biblioteka Cyfrowa",
+   "query_url": "https://pbc.uken.krakow.pl/dlibra",
+   "notes": "checked Dec 2026. Reachable: not from this machine. Old host redirects here; https timed out every time (curl, Python, WebFetch), http gave 403. Try in a browser."
+  },
+  {
+   "id": "pbc_uw",
+   "list_no": [
+    136
+   ],
+   "name": "Polonijna Biblioteka Cyfrowa",
+   "url": "https://pbc.uw.edu.pl/",
+   "old_url": null,
+   "platform": "eprints",
+   "status": "robots_closed",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books",
+    "archives"
+   ],
+   "genealogy": 3,
+   "holds": "Polish diaspora press (e.g. Narodowiec, Glos Polski, Lud), books, archives and calendars.",
+   "size": null,
+   "api": {
+    "search": "html",
+    "oai": "https://pbc.uw.edu.pl/cgi/oai2",
+    "other": "JSON export from search results"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "closed",
+   "fbc_provider": "Polonijna Biblioteka Cyfrowa",
+   "query_url": "https://pbc.uw.edu.pl/cgi/search/simple?q={q}&_action_search=Search",
+   "notes": "checked Dec 2026. robots.txt \"User-agent: * Disallow: /*\": give the link to the user only. A few test queries were run before robots was read (950 hits for Kowalski)."
+  },
+  {
+   "id": "pbs_bydgoszcz",
+   "list_no": [
+    149
+   ],
+   "name": "Repozytorium Cyfrowe Uniwersytetu Techniczno-Przyrodniczego w Bydgoszczy",
+   "url": "https://dlibra.pbs.edu.pl",
+   "old_url": "http://dlibra.utp.edu.pl/",
+   "platform": "dlibra6",
+   "status": "ok",
+   "successor": null,
+   "region": "kujawsko-pomorskie",
+   "content": [
+    "articles",
+    "books",
+    "periodicals",
+    "theses"
+   ],
+   "genealogy": 0,
+   "holds": "Bydgoszcz University of Science and Technology repository.",
+   "size": 5076,
+   "api": {
+    "search": "html",
+    "oai": "https://dlibra.pbs.edu.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "OCR text is searchable; document at /dlibra/doccontent?id=<edition id> (FBC link pattern, not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Repozytorium Cyfrowe Politechniki Bydgoskiej",
+   "query_url": "https://dlibra.pbs.edu.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026"
+  },
+  {
+   "id": "piosenka",
+   "list_no": [
+    65
+   ],
+   "name": "Cyfrowa Biblioteka Piosenki Polskiej",
+   "url": "https://bibliotekapiosenki.pl/",
+   "old_url": null,
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "audio",
+    "books"
+   ],
+   "genealogy": 0,
+   "holds": "Library of Polish songs with texts and metadata.",
+   "size": null,
+   "api": {
+    "search": "html",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": "https://bibliotekapiosenki.pl/szukaj/wyniki?q={q}",
+   "notes": "checked Dec 2026."
+  },
+  {
+   "id": "plocka_bc",
+   "list_no": [
+    132
+   ],
+   "name": "Płocka Biblioteka Cyfrowa",
+   "url": "http://www.tnp.org.pl/biblioteka",
+   "old_url": null,
+   "platform": "dlibra5",
+   "status": "ok",
+   "successor": null,
+   "region": "mazowieckie",
+   "content": [
+    "books",
+    "manuscripts",
+    "periodicals",
+    "archives"
+   ],
+   "genealogy": 2,
+   "holds": "Plock: Korespondent Plocki, 1872 governorate service list, parish church descriptions, Smolenski and Maciesza legacies, old prints.",
+   "size": 598,
+   "api": {
+    "search": "none",
+    "oai": "http://www.tnp.org.pl/biblioteka/dlibra/oai-pmh-repository.xml",
+    "other": "OpenSearch description at /DL_en.xml (its results need a browser session)"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": "Płocka Biblioteka Cyfrowa",
+   "query_url": "http://www.tnp.org.pl:8080/biblioteka/dlibra/results?action=SearchAction&queryType=-3&query={q}&dirids=1&isExpandable=off&isRemote=off",
+   "notes": "dLibra 5: no permitted scripted search (results load via /dlibra/ajax.xml, disallowed by robots); harvest OAI-PMH or open query_url in a browser; browser search only works on port 8080; checked Dec 2026"
+  },
+  {
+   "id": "podkarpacka_bc",
+   "list_no": [
+    133
+   ],
+   "name": "Podkarpacka Biblioteka Cyfrowa",
+   "url": "https://www.pbc.rzeszow.pl",
+   "old_url": null,
+   "platform": "dlibra6",
+   "status": "ok",
+   "successor": null,
+   "region": "podkarpackie",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books",
+    "manuscripts",
+    "archives"
+   ],
+   "genealogy": 3,
+   "holds": "Galicia and Rzeszow: school reports, address books and registers, telephone subscriber lists, newspapers, parish chronicles and metrical extracts.",
+   "size": 21691,
+   "api": {
+    "search": "html",
+    "oai": "https://www.pbc.rzeszow.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "OCR text is searchable; document at /dlibra/doccontent?id=<edition id> (FBC link pattern, not tested by this probe)",
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": "Podkarpacka Biblioteka Cyfrowa",
+   "query_url": "https://www.pbc.rzeszow.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026"
+  },
+  {
+   "id": "podlaska_bc",
+   "list_no": [
+    134
+   ],
+   "name": "Podlaska Biblioteka Cyfrowa",
+   "url": "https://pbc.biaman.pl",
+   "old_url": null,
+   "platform": "dlibra6",
+   "status": "ok",
+   "successor": null,
+   "region": "podlaskie",
+   "content": [
+    "periodicals",
+    "archives",
+    "books",
+    "maps"
+   ],
+   "genealogy": 2,
+   "holds": "Podlasie: periodicals, medical journals to 1939, Bialystok State Archive documents, Lomza lyceum collection.",
+   "size": 118406,
+   "api": {
+    "search": "html",
+    "oai": "https://pbc.biaman.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "names_ai",
+   "fbc_provider": "Podlaska Biblioteka Cyfrowa",
+   "query_url": "https://pbc.biaman.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "robots: comment '# Crawlery AI / zbierajace dane treningowe', then ClaudeBot, Claude-Web, anthropic-ai (and other bots) 'Disallow: /'; checked Dec 2026"
+  },
+  {
+   "id": "polona",
+   "list_no": [
+    135
+   ],
+   "name": "POLONA – Cyfrowa Biblioteka Narodowa",
+   "url": "https://polona.pl/",
+   "old_url": null,
+   "platform": "polona",
+   "status": "ok",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books",
+    "articles",
+    "manuscripts",
+    "archives",
+    "photos",
+    "maps",
+    "audio"
+   ],
+   "genealogy": 3,
+   "holds": "National Library digital collection of press, books, manuscripts, photos and maps.",
+   "size": 3890549,
+   "api": {
+    "search": "rest",
+    "oai": null,
+    "other": "POST https://polona.pl/api/search-service/search/simple?query={q}&page=0&pageSize=20&sort=RELEVANCE with body {}"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": "CBN Polona",
+   "query_url": "https://polona.pl/objects?searchLike={q}&copyright=false",
+   "notes": "checked Dec 2026. Query URL taken from the repo adapter; headless Chrome renders only the app shell. Full-text reach not proven here."
+  },
+  {
+   "id": "polsl",
+   "list_no": [
+    34
+   ],
+   "name": "Biblioteka Cyfrowa Politechniki Śląskiej",
+   "url": "https://delibra.bg.polsl.pl",
+   "old_url": null,
+   "platform": "dlibra6",
+   "status": "ok",
+   "successor": null,
+   "region": "śląskie",
+   "content": [
+    "books",
+    "periodicals",
+    "newspapers",
+    "theses"
+   ],
+   "genealogy": 1,
+   "holds": "Silesian University of Technology: technical journals and books, some 1981 newspapers, Silesian mining history.",
+   "size": 78165,
+   "api": {
+    "search": "html",
+    "oai": "https://delibra.bg.polsl.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "OCR text is searchable; document at /dlibra/doccontent?id=<edition id> (FBC link pattern, not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Biblioteka Cyfrowa Politechniki Śląskiej",
+   "query_url": "https://delibra.bg.polsl.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026"
+  },
+  {
+   "id": "pomerania_szczecin",
+   "list_no": [
+    193
+   ],
+   "name": "Zachodniopomorska Biblioteka Cyfrowa Pomerania",
+   "url": "https://zbc.ksiaznica.szczecin.pl",
+   "old_url": null,
+   "platform": "dlibra7",
+   "status": "ok",
+   "successor": null,
+   "region": "zachodniopomorskie",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books",
+    "manuscripts",
+    "maps",
+    "archives",
+    "photos"
+   ],
+   "genealogy": 3,
+   "holds": "Pomeranian periodicals to 1945, German parish-register duplicates (1820s-1840s), Kurier Szczecinski, local legislation.",
+   "size": 55113,
+   "api": {
+    "search": "graphql",
+    "oai": "https://zbc.ksiaznica.szczecin.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "GraphQL contentHighlight gives OCR snippets for hits; full document at /dlibra/doccontent?id=<edition id> (not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Zachodniopomorska Biblioteka Cyfrowa \"Pomerania\"",
+   "query_url": "https://zbc.ksiaznica.szczecin.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026"
+  },
+  {
+   "id": "pomorska_bc",
+   "list_no": [
+    137
+   ],
+   "name": "Pomorska Biblioteka Cyfrowa",
+   "url": "https://pbc.gda.pl",
+   "old_url": null,
+   "platform": "dlibra7",
+   "status": "ok",
+   "successor": null,
+   "region": "pomorskie",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books",
+    "maps",
+    "photos"
+   ],
+   "genealogy": 3,
+   "holds": "Gdansk and Pomerania: Gazeta Gdanska and other press, serials, school chronicles, ephemera, cartography.",
+   "size": 142326,
+   "api": {
+    "search": "graphql",
+    "oai": "https://pbc.gda.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "GraphQL contentHighlight gives OCR snippets for hits; full document at /dlibra/doccontent?id=<edition id> (not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Pomorska Biblioteka Cyfrowa",
+   "query_url": "https://pbc.gda.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026"
+  },
+  {
+   "id": "prasa_bilp",
+   "list_no": [
+    138
+   ],
+   "name": "Prasa w Internecie",
+   "url": "http://bilp.uw.edu.pl/prasa/",
+   "old_url": "http://www.bilp.uw.edu.pl/prasa/",
+   "platform": "none",
+   "status": "tls_error",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "periodicals"
+   ],
+   "genealogy": 1,
+   "holds": "Small page with digitised Chimera 1901-1907 and Tygodnik Ilustrowany 1859-1865.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026. HTTPS certificate does not match; HTTP works."
+  },
+  {
+   "id": "przemysl_bp",
+   "list_no": [
+    139
+   ],
+   "name": "Przemyska Biblioteka Cyfrowa",
+   "url": "http://pbc.przemysl.pl",
+   "old_url": null,
+   "platform": "dlibra5",
+   "status": "ok",
+   "successor": null,
+   "region": "podkarpackie",
+   "content": [
+    "photos",
+    "periodicals",
+    "manuscripts",
+    "books"
+   ],
+   "genealogy": 2,
+   "holds": "Przemysl postcards, photo archive, Nasz Przemysl magazine, Krasicki family letters.",
+   "size": 554,
+   "api": {
+    "search": "none",
+    "oai": "http://pbc.przemysl.pl/dlibra/oai-pmh-repository.xml",
+    "other": "OpenSearch description at /DL_en.xml (its results need a browser session)"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": "http://pbc.przemysl.pl/dlibra/results?action=SearchAction&queryType=-3&query={q}&dirids=1&isExpandable=off&isRemote=off",
+   "notes": "dLibra 5: no permitted scripted search (results load via /dlibra/ajax.xml, disallowed by robots); harvest OAI-PMH or open query_url in a browser; checked Dec 2026"
+  },
+  {
+   "id": "psnc",
+   "list_no": [
+    154
+   ],
+   "name": "Repozytorium Instytucjonalne PCSS",
+   "url": "https://lib.psnc.pl",
+   "old_url": null,
+   "platform": "dlibra6",
+   "status": "ok",
+   "successor": null,
+   "region": "wielkopolskie",
+   "content": [
+    "articles",
+    "books"
+   ],
+   "genealogy": 0,
+   "holds": "PSNC institutional repository (IT and digital library publications).",
+   "size": 662,
+   "api": {
+    "search": "html",
+    "oai": "https://lib.psnc.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "OCR text is searchable; document at /dlibra/doccontent?id=<edition id> (FBC link pattern, not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Repozytorium Instytucjonalne PCSS",
+   "query_url": "https://lib.psnc.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026"
+  },
+  {
+   "id": "pw",
+   "list_no": [
+    35
+   ],
+   "name": "Biblioteka Cyfrowa Politechniki Warszawskiej",
+   "url": "https://bcpw.bg.pw.edu.pl",
+   "old_url": null,
+   "platform": "dlibra6",
+   "status": "ok",
+   "successor": null,
+   "region": "mazowieckie",
+   "content": [
+    "books",
+    "periodicals",
+    "newspapers"
+   ],
+   "genealogy": 2,
+   "holds": "Warsaw address guides of the 1860s-70s, address book of Polytechnic alumni, technical journals, strike bulletins.",
+   "size": 26073,
+   "api": {
+    "search": "html",
+    "oai": "https://bcpw.bg.pw.edu.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "OCR text is searchable; document at /dlibra/doccontent?id=<edition id> (FBC link pattern, not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Biblioteka Cyfrowa Politechniki Warszawskiej",
+   "query_url": "https://bcpw.bg.pw.edu.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "robots also disallows the OAI-PMH path; checked Dec 2026"
+  },
+  {
+   "id": "radomska_bc",
+   "list_no": [
+    141
+   ],
+   "name": "Radomska Biblioteka Cyfrowa",
+   "url": "https://bc.radom.pl",
+   "old_url": null,
+   "platform": "dlibra7",
+   "status": "ok",
+   "successor": null,
+   "region": "mazowieckie",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books",
+    "archives"
+   ],
+   "genealogy": 3,
+   "holds": "Radom press (Dziennik Radomski 1944-45), gazettes, telephone books, school chronicles, Radom State Archive collection.",
+   "size": 47157,
+   "api": {
+    "search": "graphql",
+    "oai": "https://bc.radom.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "GraphQL contentHighlight gives OCR snippets for hits; full document at /dlibra/doccontent?id=<edition id> (not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Radomska Biblioteka Cyfrowa",
+   "query_url": "https://bc.radom.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026"
+  },
+  {
+   "id": "rbc_ipipan",
+   "list_no": [
+    145
+   ],
+   "name": "Repozytorium Biblioteka Cyfrowa – Instytut Podstaw Informatyki Polskiej Akademii Nauk",
+   "url": "https://ipipan.waw.pl/biblioteka/",
+   "old_url": "http://rbc.ipipan.waw.pl/",
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "mazowieckie",
+   "content": [],
+   "genealogy": 0,
+   "holds": null,
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "open",
+   "fbc_provider": "Repozytorium Biblioteka Cyfrowa IPI PAN",
+   "query_url": null,
+   "notes": "checked Dec 2026. Digital library gone (/dlibra 404); only the library page and catalogue remain."
+  },
+  {
+   "id": "rcin",
+   "list_no": [
+    147
+   ],
+   "name": "Repozytorium Cyfrowe Instytutów Naukowych",
+   "url": "https://rcin.org.pl",
+   "old_url": null,
+   "platform": "dlibra6",
+   "status": "wall",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "books",
+    "periodicals",
+    "articles",
+    "manuscripts",
+    "maps"
+   ],
+   "genealogy": 1,
+   "holds": "Scientific institutes repository: research publications and old Polish prints (e.g. 18th-century tax tables).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": "https://rcin.org.pl/dlibra/latest_pl.rss"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "paths",
+   "fbc_provider": "Repozytorium Cyfrowe Instytutów Naukowych",
+   "query_url": "https://rcin.org.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "behind a 'Verifying Browser' proof-of-work wall; OAI walled; generation and query_url not verified; FBC covers metadata; checked Dec 2026"
+  },
+  {
+   "id": "repcyfr",
+   "list_no": [
+    148
+   ],
+   "name": "Repozytorium Cyfrowe Poloników",
+   "url": "https://repcyfr.pl",
+   "old_url": null,
+   "platform": "other",
+   "status": "wall",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "manuscripts",
+    "archives",
+    "books",
+    "periodicals"
+   ],
+   "genealogy": 2,
+   "holds": "Polonica held abroad (archives, old prints, books), including court-book entries from the former Commonwealth.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "paths",
+   "fbc_provider": "Repozytorium Cyfrowe Poloników",
+   "query_url": null,
+   "notes": "nginx 403 on every URL; the operator (instytutbadan.eu) still links here; holds taken from web search results and FBC, not from the site; use FBC (records to 2022); checked Dec 2026"
+  },
+  {
+   "id": "repin_pjatk",
+   "list_no": [
+    158
+   ],
+   "name": "Repozytorium Polsko-Japońskiej Akademii Technik Komputerowych",
+   "url": "https://repin.pjwstk.edu.pl/xmlui/",
+   "old_url": null,
+   "platform": "dspace",
+   "status": "tls_error",
+   "successor": null,
+   "region": "mazowieckie",
+   "content": [
+    "theses",
+    "articles"
+   ],
+   "genealogy": 0,
+   "holds": "Polish-Japanese Academy of Information Technology repository.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": null,
+   "query_url": "https://repin.pjwstk.edu.pl/xmlui/",
+   "notes": "checked Dec 2026. Reachable: browser after a certificate warning. Certificate expired 2026-10-24."
+  },
+  {
+   "id": "repo_amu",
+   "list_no": [
+    160
+   ],
+   "name": "Repozytorium Uniwersytetu im. Adama Mickiewicza",
+   "url": "https://repozytorium.amu.edu.pl/",
+   "old_url": "http://repozytorium.amu.edu.pl/",
+   "platform": "dspace",
+   "status": "ok",
+   "successor": null,
+   "region": "wielkopolskie",
+   "content": [
+    "articles",
+    "theses",
+    "books"
+   ],
+   "genealogy": 0,
+   "holds": "Institutional repository of publications and theses of the university.",
+   "size": 26395,
+   "api": {
+    "search": "rest",
+    "oai": null,
+    "other": "https://repozytorium.amu.edu.pl/server/api/discover/search/objects?query={q}"
+   },
+   "fulltext": null,
+   "text_access": "TEXT bundle downloadable",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Repozytorium Uniwersytetu im. Adama Mickiewicza",
+   "query_url": "https://repozytorium.amu.edu.pl/search?query={q}",
+   "notes": "checked Dec 2026. DSpace 10."
+  },
+  {
+   "id": "repo_put",
+   "list_no": [
+    157
+   ],
+   "name": "Repozytorium Politechniki Poznańskiej",
+   "url": "https://sin.put.poznan.pl/",
+   "old_url": "http://repozytorium.put.poznan.pl/dlibra",
+   "platform": "other",
+   "status": "wall",
+   "successor": null,
+   "region": "wielkopolskie",
+   "content": [
+    "articles"
+   ],
+   "genealogy": 0,
+   "holds": "Poznan University of Technology research information system.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": null,
+   "query_url": "https://sin.put.poznan.pl/",
+   "notes": "checked Dec 2026. Reachable: browser only ('Browser verification'). Old repository host does not resolve; successor not announced."
+  },
+  {
+   "id": "repo_ukw",
+   "list_no": [
+    162
+   ],
+   "name": "Repozytorium Uniwersytetu Kazimierza Wielkiego",
+   "url": "https://repozytorium.ukw.edu.pl/",
+   "old_url": null,
+   "platform": "dspace",
+   "status": "ok",
+   "successor": null,
+   "region": "kujawsko-pomorskie",
+   "content": [
+    "articles",
+    "theses",
+    "books"
+   ],
+   "genealogy": 0,
+   "holds": "Publications and theses of the Kazimierz Wielki University in Bydgoszcz.",
+   "size": 7633,
+   "api": {
+    "search": "rest",
+    "oai": null,
+    "other": "https://repozytorium-api.ukw.edu.pl/server/api/discover/search/objects?query={q}"
+   },
+   "fulltext": true,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Repozytorium Uniwersytetu Kazimierza Wielkiego w Bydgoszczy",
+   "query_url": "https://repozytorium.ukw.edu.pl/search?query={q}",
+   "notes": "checked Dec 2026. API is on repozytorium-api.ukw.edu.pl."
+  },
+  {
+   "id": "repo_ul",
+   "list_no": [
+    163
+   ],
+   "name": "Repozytorium Uniwersytetu Łódzkiego",
+   "url": "https://dspace.uni.lodz.pl:8443/xmlui/",
+   "old_url": "http://dspace.uni.lodz.pl/",
+   "platform": "dspace",
+   "status": "ok",
+   "successor": null,
+   "region": "łódzkie",
+   "content": [
+    "articles",
+    "theses",
+    "books"
+   ],
+   "genealogy": 0,
+   "holds": "Publications of the University of Lodz.",
+   "size": 53560,
+   "api": {
+    "search": "rest",
+    "oai": "https://dspace.uni.lodz.pl:8443/oai/request",
+    "other": "DSpace 6 /rest; https://dspace.uni.lodz.pl:8443/xmlui/open-search/discover?query={q}"
+   },
+   "fulltext": true,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "names_ai",
+   "fbc_provider": "Repozytorium Uniwersytetu Łódzkiego",
+   "query_url": "https://dspace.uni.lodz.pl:8443/xmlui/discover?query={q}",
+   "notes": "checked Dec 2026. robots disallows GPTBot, Google-Extended, CCBot, ChatGPT-User; no Claude lines."
+  },
+  {
+   "id": "repo_umk",
+   "list_no": [
+    164
+   ],
+   "name": "Repozytorium Uniwersytetu Mikołaja Kopernika",
+   "url": "https://repozytorium.umk.pl/",
+   "old_url": "http://repozytorium.umk.pl/",
+   "platform": "dspace",
+   "status": "ok",
+   "successor": null,
+   "region": "kujawsko-pomorskie",
+   "content": [
+    "articles",
+    "theses",
+    "books"
+   ],
+   "genealogy": 0,
+   "holds": "Institutional repository of publications and theses of the university.",
+   "size": 7109,
+   "api": {
+    "search": "rest",
+    "oai": null,
+    "other": "https://repozytorium.umk.pl/server/api/discover/search/objects?query={q}"
+   },
+   "fulltext": true,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Repozytorium Uniwersytetu Mikołaja Kopernika",
+   "query_url": "https://repozytorium.umk.pl/search?query={q}",
+   "notes": "checked Dec 2026. DSpace 8."
+  },
+  {
+   "id": "repo_up_krakow",
+   "list_no": [
+    165
+   ],
+   "name": "Repozytorium Uniwersytetu Pedagogicznego",
+   "url": "https://rep.up.krakow.pl/xmlui/",
+   "old_url": "http://rep.up.krakow.pl/xmlui/",
+   "platform": "dspace",
+   "status": "ok",
+   "successor": null,
+   "region": "małopolskie",
+   "content": [
+    "articles",
+    "theses",
+    "books"
+   ],
+   "genealogy": 0,
+   "holds": "Publications of the Pedagogical (now KEN) University in Krakow.",
+   "size": null,
+   "api": {
+    "search": "rest",
+    "oai": null,
+    "other": "DSpace 6 /rest; https://rep.up.krakow.pl/xmlui/open-search/discover?query={q}"
+   },
+   "fulltext": false,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": null,
+   "query_url": "https://rep.up.krakow.pl/xmlui/discover?query={q}",
+   "notes": "checked Dec 2026. OAI returns HTTP 500. robots disallows /discover, Crawl-delay 10."
+  },
+  {
+   "id": "repo_ur",
+   "list_no": [
+    166
+   ],
+   "name": "Repozytorium Uniwersytetu Rzeszowskiego",
+   "url": "https://repozytorium.ur.edu.pl/",
+   "old_url": null,
+   "platform": "dspace",
+   "status": "ok",
+   "successor": null,
+   "region": "podkarpackie",
+   "content": [
+    "articles",
+    "theses",
+    "books"
+   ],
+   "genealogy": 0,
+   "holds": "Institutional repository of publications and theses of the university.",
+   "size": 11690,
+   "api": {
+    "search": "rest",
+    "oai": null,
+    "other": "https://repozytorium.ur.edu.pl/server/api/discover/search/objects?query={q}"
+   },
+   "fulltext": true,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": null,
+   "query_url": "https://repozytorium.ur.edu.pl/search?query={q}",
+   "notes": "checked Dec 2026. DSpace 8."
+  },
+  {
+   "id": "repo_uwb",
+   "list_no": [
+    167
+   ],
+   "name": "Repozytorium Uniwersytetu w Białymstoku",
+   "url": "https://repozytorium.uwb.edu.pl/jspui/",
+   "old_url": null,
+   "platform": "dspace",
+   "status": "ok",
+   "successor": null,
+   "region": "podlaskie",
+   "content": [
+    "articles",
+    "theses",
+    "books"
+   ],
+   "genealogy": 0,
+   "holds": "Publications of the University of Bialystok.",
+   "size": 18026,
+   "api": {
+    "search": "html",
+    "oai": "https://repozytorium.uwb.edu.pl/oai/request",
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": null,
+   "query_url": "https://repozytorium.uwb.edu.pl/jspui/simple-search?query={q}",
+   "notes": "checked Dec 2026. DSpace 6 JSPUI, /rest is 404; robots disallows the search path."
+  },
+  {
+   "id": "repolis",
+   "list_no": [
+    159
+   ],
+   "name": "Repozytorium Publikacji Naukowych Politechniki Śląskiej",
+   "url": "https://repolis.bg.polsl.pl/dlibra",
+   "old_url": "http://repolis.bg.polsl.pl/dlibra",
+   "platform": "dlibra6",
+   "status": "tls_error",
+   "successor": null,
+   "region": "śląskie",
+   "content": [
+    "articles",
+    "theses"
+   ],
+   "genealogy": 0,
+   "holds": "Silesian University of Technology publication repository (25003 objects).",
+   "size": 25003,
+   "api": {
+    "search": "html",
+    "oai": "https://repolis.bg.polsl.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Repozytorium Publikacji Naukowych Politechniki Śląskiej",
+   "query_url": "https://repolis.bg.polsl.pl/dlibra/results?q={q}",
+   "notes": "checked Dec 2026. Reachable: browser and system curl; incomplete certificate chain. dLibra 6.3.18."
+  },
+  {
+   "id": "repos_siedlce",
+   "list_no": [
+    144
+   ],
+   "name": "RepoS – Rozprawy Doktorskie Uniwersytetu Przyrodniczo-Humanistycznego w Siedlcach",
+   "url": null,
+   "old_url": "http://repozytorium.uph.edu.pl/",
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "mazowieckie",
+   "content": [
+    "theses"
+   ],
+   "genealogy": 0,
+   "holds": "Doctoral dissertations of the Siedlce university.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Repozytorium Uniwersytetu Przyrodniczo-Humanistycznego w Siedlcach",
+   "query_url": null,
+   "notes": "checked Dec 2026. Reachable: not reachable. repozytorium.uph.edu.pl does not resolve. bc.uph.edu.pl (DSpace 9.2, 1761 items, OAI /server/oai/request, has a REGIONALIA community) is the university's library, but no evidence it took over the dissertations."
+  },
+  {
+   "id": "repozytorium_pk",
+   "list_no": [
+    156
+   ],
+   "name": "Repozytorium Politechniki Krakowskiej",
+   "url": "https://repozytorium.biblos.pk.edu.pl/",
+   "old_url": "http://suw.biblos.pk.edu.pl/",
+   "platform": "other",
+   "status": "moved",
+   "successor": null,
+   "region": "małopolskie",
+   "content": [
+    "books",
+    "articles",
+    "theses"
+   ],
+   "genealogy": 1,
+   "holds": "Cracow University of Technology repository; also shows some old books and photo albums.",
+   "size": null,
+   "api": {
+    "search": "html",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": "Repozytorium Politechniki Krakowskiej",
+   "query_url": "https://repozytorium.biblos.pk.edu.pl/search?query={q}",
+   "notes": "checked Dec 2026. Reachable: WebFetch. About 3 s per search."
+  },
+  {
+   "id": "rolnicza_bc",
+   "list_no": [
+    168
+   ],
+   "name": "Rolnicza Biblioteka Cyfrowa",
+   "url": "https://mars.cbr.edu.pl/dlibra",
+   "old_url": "http://mars.cbr.edu.pl:8080/",
+   "platform": "dlibra5",
+   "status": "moved",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "books",
+    "periodicals"
+   ],
+   "genealogy": 1,
+   "holds": "Agricultural digital library (3147 objects).",
+   "size": 3147,
+   "api": {
+    "search": "none",
+    "oai": "https://mars.cbr.edu.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Rolnicza Biblioteka Cyfrowa",
+   "query_url": "https://mars.cbr.edu.pl/dlibra/results?action=SearchAction&skipSearch=true&server%3Atype=both&tempQueryType=-3&encode=false&isExpandable=on&queryType=-3&dirid=0&query={q}",
+   "notes": "checked Dec 2026. Reachable: WebFetch/OAI. Old dLibra (1.3): /dlibra/results gives 500, so use OAI or the old SearchAction link."
+  },
+  {
+   "id": "ruj",
+   "list_no": [
+    161
+   ],
+   "name": "Repozytorium Uniwersytetu Jagiellońskiego",
+   "url": "https://ruj.uj.edu.pl/",
+   "old_url": "http://ruj.uj.edu.pl/",
+   "platform": "dspace",
+   "status": "ok",
+   "successor": null,
+   "region": "małopolskie",
+   "content": [
+    "articles",
+    "theses",
+    "books"
+   ],
+   "genealogy": 0,
+   "holds": "Institutional repository of publications and theses of the university.",
+   "size": 335382,
+   "api": {
+    "search": "rest",
+    "oai": null,
+    "other": "https://ruj.uj.edu.pl/server/api/discover/search/objects?query={q}"
+   },
+   "fulltext": true,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "names_ai",
+   "fbc_provider": null,
+   "query_url": "https://ruj.uj.edu.pl/search?query={q}",
+   "notes": "checked Dec 2026. DSpace CRIS. robots blocks GPTBot, ClaudeBot, anthropic-ai, Google-Extended for training; Claude-User deliberately not listed."
+  },
+  {
+   "id": "rybnik",
+   "list_no": [
+    192
+   ],
+   "name": "Zabytki Muzeum w Rybniku",
+   "url": "http://simuz.pl/sim/a_zabytki/index.php",
+   "old_url": null,
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "śląskie",
+   "content": [
+    "museum"
+   ],
+   "genealogy": 0,
+   "holds": "Museum objects of the Rybnik museum.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "serial",
+   "robots": "none",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026. POST search form only; 4 parallel requests gave three HTTP 500."
+  },
+  {
+   "id": "sadecka_bc",
+   "list_no": [
+    170
+   ],
+   "name": "Sądecka Biblioteka Cyfrowa",
+   "url": "https://sbc.nowysacz.pl",
+   "old_url": null,
+   "platform": "dlibra6",
+   "status": "ok",
+   "successor": null,
+   "region": "małopolskie",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books",
+    "photos",
+    "maps"
+   ],
+   "genealogy": 3,
+   "holds": "Nowy Sacz: Podhalanski Kurjer Tygodniowy and other magazines to 1945, c.k. gymnasium reports, postcards, maps.",
+   "size": 2865,
+   "api": {
+    "search": "html",
+    "oai": "https://sbc.nowysacz.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "OCR text is searchable; document at /dlibra/doccontent?id=<edition id> (FBC link pattern, not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Sądecka Biblioteka Cyfrowa",
+   "query_url": "https://sbc.nowysacz.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026"
+  },
+  {
+   "id": "sandomierz_bdiec",
+   "list_no": [
+    59
+   ],
+   "name": "Cyfrowa Biblioteka Diecezjalna w Sandomierzu",
+   "url": "https://bc.bdsandomierz.pl",
+   "old_url": null,
+   "platform": "dlibra7",
+   "status": "ok",
+   "successor": null,
+   "region": "świętokrzyskie",
+   "content": [
+    "manuscripts",
+    "books",
+    "periodicals",
+    "archives",
+    "photos"
+   ],
+   "genealogy": 3,
+   "holds": "Sandomierz diocese: parish metrical books (e.g. Mniszek baptisms 1694-1721), parish chronicles, archdeaconry archives, Sandomierzanin 1912-13.",
+   "size": 2758,
+   "api": {
+    "search": "graphql",
+    "oai": "https://bc.bdsandomierz.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "GraphQL contentHighlight gives OCR snippets for hits; full document at /dlibra/doccontent?id=<edition id> (not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Cyfrowa Biblioteka Diecezjalna w Sandomierzu",
+   "query_url": "https://bc.bdsandomierz.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026"
+  },
+  {
+   "id": "sanocka_bc",
+   "list_no": [
+    169
+   ],
+   "name": "Sanocka Biblioteka Cyfrowa",
+   "url": "https://sanockabibliotekacyfrowa.pl",
+   "old_url": null,
+   "platform": "dlibra7",
+   "status": "ok",
+   "successor": null,
+   "region": "podkarpackie",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books",
+    "photos",
+    "archives"
+   ],
+   "genealogy": 3,
+   "holds": "Sanok: district official journal, Galician Szematyzm, C.K. Gymnasium annual reports, local newspapers, village histories.",
+   "size": 9812,
+   "api": {
+    "search": "graphql",
+    "oai": "https://sanockabibliotekacyfrowa.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "GraphQL contentHighlight gives OCR snippets for hits; full document at /dlibra/doccontent?id=<edition id> (not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Sanocka Biblioteka Cyfrowa",
+   "query_url": "https://sanockabibliotekacyfrowa.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026"
+  },
+  {
+   "id": "sbc",
+   "list_no": [
+    174
+   ],
+   "name": "Śląska Biblioteka Cyfrowa",
+   "url": "https://sbc.org.pl/dlibra",
+   "old_url": null,
+   "platform": "dlibra7",
+   "status": "ok",
+   "successor": null,
+   "region": "śląskie",
+   "content": [
+    "books",
+    "periodicals",
+    "newspapers",
+    "manuscripts"
+   ],
+   "genealogy": 3,
+   "holds": "Silesian Digital Library, the Silesia region's main library (FBC: 532585 objects).",
+   "size": null,
+   "api": {
+    "search": "graphql",
+    "oai": "https://sbc.org.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "serial",
+   "robots": "none",
+   "fbc_provider": "Śląska Biblioteka Cyfrowa",
+   "query_url": "https://sbc.org.pl/dlibra/results?q={q}",
+   "notes": "checked Dec 2026. dLibra 7. Stopped answering for about an hour after 4 parallel requests, then answered normally in 1.3 s: ask it one request at a time."
+  },
+  {
+   "id": "sieradz",
+   "list_no": [
+    66
+   ],
+   "name": "Cyfrowa Ziemia Sieradzka",
+   "url": "http://cyfrowa.pbp.sieradz.pl/",
+   "old_url": null,
+   "platform": "other",
+   "status": "robots_closed",
+   "successor": null,
+   "region": "łódzkie",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books",
+    "archives",
+    "photos"
+   ],
+   "genealogy": 2,
+   "holds": "Sieradz land digital collection with a press section, run by the Sieradz pedagogical library.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "closed",
+   "fbc_provider": "Cyfrowa Ziemia Sieradzka",
+   "query_url": null,
+   "notes": "checked Dec 2026. robots.txt \"User-Agent: * Disallow: /\". SOWA application (/teka/index, /teka/prasa); open by hand."
+  },
+  {
+   "id": "stalowa_wola",
+   "list_no": [
+    171
+   ],
+   "name": "Stalowolska Biblioteka Cyfrowa",
+   "url": "http://bc.mbpstalowawola.pl:81",
+   "old_url": null,
+   "platform": "dlibra5",
+   "status": "ok",
+   "successor": null,
+   "region": "podkarpackie",
+   "content": [
+    "newspapers",
+    "periodicals"
+   ],
+   "genealogy": 2,
+   "holds": "Stalowa Wola press: Sztafeta, Socjalistyczne Tempo (works newspaper), Tygodnik Nadwislanski, Feta.",
+   "size": 3010,
+   "api": {
+    "search": "none",
+    "oai": "http://bc.mbpstalowawola.pl:81/dlibra/oai-pmh-repository.xml",
+    "other": "OpenSearch description at /DL_en.xml (its results need a browser session)"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": "http://bc.mbpstalowawola.pl:81/dlibra/results?action=SearchAction&queryType=-3&query={q}&dirids=1&isExpandable=off&isRemote=off",
+   "notes": "dLibra 5: no permitted scripted search (results load via /dlibra/ajax.xml, disallowed by robots); harvest OAI-PMH or open query_url in a browser; OAI ListRecords failed with 500 after 1000 records; checked Dec 2026"
+  },
+  {
+   "id": "statlibr",
+   "list_no": [
+    172
+   ],
+   "name": "Statystyczna Biblioteka Cyfrowa",
+   "url": "https://statlibr.stat.gov.pl/F",
+   "old_url": "http://statlibr.stat.gov.pl/F?func=find-c&ccl_term=WSC=(12345)",
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "books",
+    "periodicals"
+   ],
+   "genealogy": 2,
+   "holds": "Central Statistical Library catalogue (Aleph) with the statistical digital library.",
+   "size": null,
+   "api": {
+    "search": "html",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "none",
+   "fbc_provider": "Statystyczna Biblioteka Cyfrowa",
+   "query_url": "https://statlibr.stat.gov.pl/F?func=find-b&request={q}&find_code=WRD",
+   "notes": "checked Dec 2026. Reachable: WebFetch. The list's URL once returned a GUS security block (500); the /F entry works."
+  },
+  {
+   "id": "stutthof_zbiory",
+   "list_no": [
+    5
+   ],
+   "name": "Archiwum Muzeum Stutthof",
+   "url": "https://zbiory.stutthof.org/",
+   "old_url": "http://archives.stutthof.org/",
+   "platform": "other",
+   "status": "moved",
+   "successor": null,
+   "region": "pomorskie",
+   "content": [
+    "archives",
+    "photos",
+    "museum"
+   ],
+   "genealogy": 2,
+   "holds": "Online collections of the Stutthof Museum (concentration camp memorial); individual records not inspected.",
+   "size": null,
+   "api": {
+    "search": "html",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": null,
+   "query_url": "https://zbiory.stutthof.org/?s={q}",
+   "notes": "checked Dec 2026. Reachable: WebFetch. Old host redirects to https with a wrong-host certificate. See also stutthof.org/archiwum/zbiory-archiwalne/ and library m6173.lib.mol.pl."
+  },
+  {
+   "id": "swietokrzyska_bc",
+   "list_no": [
+    175
+   ],
+   "name": "Świętokrzyska Biblioteka Cyfrowa",
+   "url": "https://sbc.wbp.kielce.pl",
+   "old_url": null,
+   "platform": "dlibra6",
+   "status": "ok",
+   "successor": null,
+   "region": "świętokrzyskie",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books",
+    "photos"
+   ],
+   "genealogy": 3,
+   "holds": "Kielce region: Kurier Kielecki (1940), landowners address book, Radom district telephone book, parish chronicle and metrical notes.",
+   "size": 50272,
+   "api": {
+    "search": "html",
+    "oai": "https://sbc.wbp.kielce.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "OCR text is searchable; document at /dlibra/doccontent?id=<edition id> (FBC link pattern, not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Świętokrzyska Biblioteka Cyfrowa",
+   "query_url": "https://sbc.wbp.kielce.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "the list URL /dlibra.html errors; use /dlibra; checked Dec 2026"
+  },
+  {
+   "id": "szukajwarchiwach",
+   "list_no": [
+    173
+   ],
+   "name": "Szukaj w Archiwach",
+   "url": "https://www.szukajwarchiwach.gov.pl/",
+   "old_url": "http://szukajwarchiwach.pl/",
+   "platform": "other",
+   "status": "wall",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "archives"
+   ],
+   "genealogy": 3,
+   "holds": "State Archives portal: finding aids and scans of archival files, including vital records.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": "https://www.szukajwarchiwach.gov.pl/",
+   "notes": "checked Dec 2026. Reachable: user only / browser (Incapsula 'Request unsuccessful' block). Old domain times out."
+  },
+  {
+   "id": "tarnobrzeg",
+   "list_no": [
+    176
+   ],
+   "name": "Tarnobrzeska Biblioteka Cyfrowa",
+   "url": "http://tbc.tarnobrzeg.pl",
+   "old_url": null,
+   "platform": "dlibra5",
+   "status": "ok",
+   "successor": null,
+   "region": "podkarpackie",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "manuscripts",
+    "books"
+   ],
+   "genealogy": 2,
+   "holds": "Tarnobrzeg: Tygodnik Nadwislanski, Solidarity papers, parish choir chronicle, local authors, manuscripts.",
+   "size": 6003,
+   "api": {
+    "search": "none",
+    "oai": "http://tbc.tarnobrzeg.pl/dlibra/oai-pmh-repository.xml",
+    "other": "OpenSearch description at /DL_en.xml (its results need a browser session)"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": "Tarnobrzeska Biblioteka Cyfrowa",
+   "query_url": "http://tbc.tarnobrzeg.pl/dlibra/results?action=SearchAction&queryType=-3&query={q}&dirids=1&isExpandable=off&isRemote=off",
+   "notes": "dLibra 5: no permitted scripted search (results load via /dlibra/ajax.xml, disallowed by robots); harvest OAI-PMH or open query_url in a browser; checked Dec 2026"
+  },
+  {
+   "id": "tarnowska",
+   "list_no": [
+    177
+   ],
+   "name": "Tarnowska Biblioteka Cyfrowa",
+   "url": "https://dlibra.biblioteka.tarnow.pl/dlibra",
+   "old_url": "https://www.omnia.ie/?navigation_function=1&navigation_collection=Tarnowska+Biblioteka+Cyfrowa&europeana_cursor=AoQhVH3K%2FvCF4AIGAAAAADEvMDk0MDQzNy9fbm5uUnNWbQ%3D%3D&europeana_prev_cursor=%2A&obcnt=100&repid=1",
+   "platform": "dlibra7",
+   "status": "moved",
+   "successor": null,
+   "region": "małopolskie",
+   "content": [
+    "books",
+    "periodicals"
+   ],
+   "genealogy": 3,
+   "holds": "Tarnow city library digital library: regional periodicals, diocese schematisms and other local prints.",
+   "size": 2845,
+   "api": {
+    "search": "graphql",
+    "oai": "https://dlibra.biblioteka.tarnow.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Tarnowska Biblioteka Cyfrowa",
+   "query_url": "https://dlibra.biblioteka.tarnow.pl/dlibra/results?q={q}",
+   "notes": "checked Dec 2026. Reachable: WebFetch. dLibra 7 beta; GraphQL returns contentHighlight. The list linked an aggregator (omnia.ie, Cloudflare)."
+  },
+  {
+   "id": "tarnowsko_galicyjska",
+   "list_no": [
+    178
+   ],
+   "name": "Tarnowsko-Galicyjska Biblioteka Cyfrowa",
+   "url": null,
+   "old_url": "http://bc.cyfrowagalicja.pl/",
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "małopolskie",
+   "content": [
+    "books"
+   ],
+   "genealogy": 2,
+   "holds": null,
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026. Reachable: not reachable. Domain is parked (redirects to a marketplace); third-party registry sites say the Cyfrowa Galicja association was struck off in 2020."
+  },
+  {
+   "id": "tatrzanskie",
+   "list_no": [
+    202
+   ],
+   "name": "Zbiory Muzeum Tatrzańskiego",
+   "url": "https://muzeumtatrzanskie.pl/portal/",
+   "old_url": "http://muzeumtatrzanskie.pl/portal/",
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "małopolskie",
+   "content": [
+    "museum",
+    "photos",
+    "archives"
+   ],
+   "genealogy": 1,
+   "holds": "Collection portal of the Tatra Museum in Zakopane.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": "Muzeum Tatrzańskie",
+   "query_url": null,
+   "notes": "checked Dec 2026. No GET query URL verified."
+  },
+  {
+   "id": "tczew",
+   "list_no": [
+    179
+   ],
+   "name": "Tczewska Biblioteka Wirtualna",
+   "url": "https://skarbnica.tczew.pl/",
+   "old_url": null,
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "pomorskie",
+   "content": [
+    "periodicals",
+    "photos",
+    "archives",
+    "books"
+   ],
+   "genealogy": 2,
+   "holds": "Tczew photos, postcards, chronicles, archival items, the complete Kociewski Magazyn Regionalny and residents' memoirs.",
+   "size": null,
+   "api": {
+    "search": "html",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": "https://skarbnica.tczew.pl/?s={q}",
+   "notes": "checked Dec 2026. WordPress; REST returns 401."
+  },
+  {
+   "id": "teatrnn",
+   "list_no": [
+    53
+   ],
+   "name": "Biblioteka Multimedialna Teatru NN",
+   "url": "https://biblioteka.teatrnn.pl",
+   "old_url": null,
+   "platform": "other",
+   "status": "wall",
+   "successor": null,
+   "region": "lubelskie",
+   "content": [
+    "photos",
+    "archives",
+    "audio"
+   ],
+   "genealogy": 1,
+   "holds": "Theatre NN (Lublin) multimedia library; contents not inspected.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "names_ai",
+   "fbc_provider": "Biblioteka Multimedialna Teatru NN",
+   "query_url": null,
+   "notes": "Cloudflare challenge (403); robots: 'Content-Signal: search=yes,ai-train=no,use=reference', ClaudeBot, Claude-Web, anthropic-ai 'Disallow: /'; FBC OAI path indicates dLibra; checked Dec 2026"
+  },
+  {
+   "id": "tpn_przemysl",
+   "list_no": [
+    38
+   ],
+   "name": "Biblioteka Cyfrowa Towarzystwa Przyjaciół Nauk w Przemyślu",
+   "url": "http://bc.tpn.przemysl.pl/",
+   "old_url": null,
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "podkarpackie",
+   "content": [
+    "books"
+   ],
+   "genealogy": 2,
+   "holds": "Society of Friends of Learning in Przemysl: a table of several hundred books on Przemysl and Galicia.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026. Joomla; search widget has no GET URL; links to an external MAK catalogue."
+  },
+  {
+   "id": "tvp_cyfrowa",
+   "list_no": [
+    142
+   ],
+   "name": "Rekonstrukcja cyfrowa TVP",
+   "url": "https://cyfrowa.tvp.pl/",
+   "old_url": null,
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "audio"
+   ],
+   "genealogy": 0,
+   "holds": "Restored Polish television films and series.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": "/api/asset/list"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026."
+  },
+  {
+   "id": "ujk",
+   "list_no": [
+    39
+   ],
+   "name": "Biblioteka Cyfrowa Uniwersytetu Jana Kochanowskiego",
+   "url": "https://bibliotekacyfrowa.ujk.edu.pl",
+   "old_url": "http://dlibra.ujk.edu.pl/dlibra",
+   "platform": "dlibra6",
+   "status": "ok",
+   "successor": null,
+   "region": "świętokrzyskie",
+   "content": [
+    "books",
+    "periodicals",
+    "articles"
+   ],
+   "genealogy": 2,
+   "holds": "Kielce region: parish population and marriage studies (Klimontow, Nowy Korczyn), chamber reports, regional press.",
+   "size": 14215,
+   "api": {
+    "search": "html",
+    "oai": "https://bibliotekacyfrowa.ujk.edu.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "OCR text is searchable; document at /dlibra/doccontent?id=<edition id> (FBC link pattern, not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Biblioteka Cyfrowa Uniwersytetu Jana Kochanowskiego w Kielcach",
+   "query_url": "https://bibliotekacyfrowa.ujk.edu.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026"
+  },
+  {
+   "id": "uni_lodz",
+   "list_no": [
+    40
+   ],
+   "name": "Biblioteka Cyfrowa Uniwersytetu Łódzkiego",
+   "url": "https://bcul.lib.uni.lodz.pl",
+   "old_url": null,
+   "platform": "dlibra6",
+   "status": "ok",
+   "successor": null,
+   "region": "łódzkie",
+   "content": [
+    "periodicals",
+    "books",
+    "manuscripts",
+    "maps"
+   ],
+   "genealogy": 3,
+   "holds": "Address books (Wilno 1935, Kingdom of Poland industry), Lodz credit society reports, a Malyn parish metrical book 1637-1875, family papers, Tygodnik Ilustrowany.",
+   "size": 99016,
+   "api": {
+    "search": "html",
+    "oai": "https://bcul.lib.uni.lodz.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "OCR text is searchable; document at /dlibra/doccontent?id=<edition id> (FBC link pattern, not tested by this probe)",
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": "Biblioteka Cyfrowa Uniwersytetu Łódzkiego",
+   "query_url": "https://bcul.lib.uni.lodz.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026"
+  },
+  {
+   "id": "walbrzych",
+   "list_no": [
+    187
+   ],
+   "name": "Wirtualne Muzeum Porcelany w Wałbrzychu",
+   "url": "https://muzeum.walbrzych.pl/",
+   "old_url": null,
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "dolnośląskie",
+   "content": [
+    "museum"
+   ],
+   "genealogy": 0,
+   "holds": "Porcelain museum site in Walbrzych.",
+   "size": null,
+   "api": {
+    "search": "rest",
+    "oai": null,
+    "other": "https://muzeum.walbrzych.pl/wp-json/wp/v2/search?search={q}"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": "https://muzeum.walbrzych.pl/?s={q}",
+   "notes": "checked Dec 2026. Answers in about 6 s."
+  },
+  {
+   "id": "wawel",
+   "list_no": [
+    94,
+    205
+   ],
+   "name": "Zamku Królewskiego na Wawelu",
+   "url": "https://cyfrowy.wawel.krakow.pl/",
+   "old_url": "https://wawel.krakow.pl/zbiory",
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "małopolskie",
+   "content": [
+    "museum"
+   ],
+   "genealogy": 0,
+   "holds": "Online art collections of the Wawel Royal Castle.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026. Listed twice. No query URL or working API confirmed."
+  },
+  {
+   "id": "weiss",
+   "list_no": [
+    86
+   ],
+   "name": "Fundacja Muzeum Wojciecha Weissa",
+   "url": "https://wojciechweiss.pl/",
+   "old_url": "http://wojciechweiss.pl/home",
+   "platform": "other",
+   "status": "moved",
+   "successor": null,
+   "region": "małopolskie",
+   "content": [
+    "museum"
+   ],
+   "genealogy": 0,
+   "holds": "Site of the foundation for the painter Wojciech Weiss.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "paths",
+   "fbc_provider": "Fundacja Muzeum Wojciecha Weissa",
+   "query_url": "https://wojciechweiss.pl/",
+   "notes": "checked Dec 2026. Reachable: WebFetch. online.wojciechweiss.pl does not resolve."
+  },
+  {
+   "id": "wejherowska",
+   "list_no": [
+    181
+   ],
+   "name": "Wejherowska Biblioteka Cyfrowa",
+   "url": null,
+   "old_url": "https://www.omnia.ie/index.php?navigation_function=1&navigation_collection=Wejherowska+Biblioteka+Cyfrowa",
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "pomorskie",
+   "content": [
+    "books",
+    "periodicals"
+   ],
+   "genealogy": 3,
+   "holds": "Wejherowo digital library (FBC: 12945 objects, 2017).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Wejherowska Biblioteka Cyfrowa",
+   "query_url": null,
+   "notes": "checked Dec 2026. Reachable: not reachable. omnia.ie is behind a bot wall; biblioteka.wejherowo.pl/dlibra gives 404 and the library site links only catalogues."
+  },
+  {
+   "id": "wfdif_35mm",
+   "list_no": [
+    191
+   ],
+   "name": "Wytwórnia Filmów Dokumentalnych i Fabularnych",
+   "url": "https://35mm.online/",
+   "old_url": "https://wfdif.online/",
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "audio"
+   ],
+   "genealogy": 0,
+   "holds": "Film studio streaming of Polish films and newsreels.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": "https://cms.35mm.online/umbraco/api/content"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026."
+  },
+  {
+   "id": "wieliczka",
+   "list_no": [
+    100
+   ],
+   "name": "Kolekcje Muzeum Żup Krakowskich Wieliczka",
+   "url": "https://muzeum.wieliczka.pl/kolekcje",
+   "old_url": null,
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "małopolskie",
+   "content": [
+    "museum",
+    "photos",
+    "maps"
+   ],
+   "genealogy": 1,
+   "holds": "Category pages of the salt mine museum collections, including cartography and old photographs.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "none",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026. No search."
+  },
+  {
+   "id": "wielkopolska_bc",
+   "list_no": [
+    183
+   ],
+   "name": "Wielkopolska Biblioteka Cyfrowa",
+   "url": "https://www.wbc.poznan.pl",
+   "old_url": null,
+   "platform": "dlibra6",
+   "status": "wall",
+   "successor": null,
+   "region": "wielkopolskie",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books",
+    "manuscripts",
+    "maps",
+    "photos"
+   ],
+   "genealogy": 3,
+   "holds": "Greater Poland: Kurier Poznanski and other press, telephone subscriber lists (incl. Galicia), parish magazines, credit society reports.",
+   "size": null,
+   "api": {
+    "search": "html",
+    "oai": "https://www.wbc.poznan.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "OCR text is searchable; document at /dlibra/doccontent?id=<edition id> (FBC link pattern, not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Wielkopolska Biblioteka Cyfrowa",
+   "query_url": "https://www.wbc.poznan.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "intermittent 'Verifying Browser' proof-of-work wall; some searches answered, stop if walled; checked Dec 2026"
+  },
+  {
+   "id": "wilanow",
+   "list_no": [
+    72
+   ],
+   "name": "Cyfrowe Zbiory Muzeum Pałacu Króla Jana III w Wilanowie",
+   "url": "https://wilanow-palac.pl/kolekcja",
+   "old_url": "http://cyfrowezbiory.muzeum-wilanow.pl/",
+   "platform": "other",
+   "status": "moved",
+   "successor": null,
+   "region": "mazowieckie",
+   "content": [
+    "museum"
+   ],
+   "genealogy": 0,
+   "holds": "Wilanow Palace museum online collection.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": null,
+   "query_url": "https://wilanow-palac.pl/kolekcja",
+   "notes": "checked Dec 2026. Reachable: WebFetch. Old host times out; zbiory.wilanow-palac.pl root gives 404."
+  },
+  {
+   "id": "wmbc_olsztyn",
+   "list_no": [
+    44,
+    180
+   ],
+   "name": "Warmińsko-Mazurska Biblioteka Cyfrowa (list also: Biblioteka Cyfrowa UWM)",
+   "url": "https://wmbc.olsztyn.pl",
+   "old_url": null,
+   "platform": "dlibra7",
+   "status": "ok",
+   "successor": null,
+   "region": "warmińsko-mazurskie",
+   "content": [
+    "newspapers",
+    "periodicals",
+    "books",
+    "photos",
+    "archives"
+   ],
+   "genealogy": 2,
+   "holds": "Warmia and Mazury collections from Olsztyn-area libraries and museum, Hosianum seminary library, private collections, Kurjer Wilenski.",
+   "size": 15450,
+   "api": {
+    "search": "graphql",
+    "oai": "https://wmbc.olsztyn.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "GraphQL contentHighlight gives OCR snippets for hits; full document at /dlibra/doccontent?id=<edition id> (not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Warmińsko-Mazurska Biblioteka Cyfrowa",
+   "query_url": "https://wmbc.olsztyn.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "FBC also lists a separate UWM library (dlibra.bg.uwm.edu.pl), not covered here; checked Dec 2026"
+  },
+  {
+   "id": "wmm",
+   "list_no": [
+    185
+   ],
+   "name": "Wirtualne Muzea Małopolski",
+   "url": "https://muzea.malopolska.pl/pl/lista-obiektow",
+   "old_url": null,
+   "platform": "dmuseion",
+   "status": "ok",
+   "successor": null,
+   "region": "małopolskie",
+   "content": [
+    "museum",
+    "photos"
+   ],
+   "genealogy": 1,
+   "holds": "Virtual museums of Malopolska, a few thousand objects from regional museums.",
+   "size": 3538,
+   "api": {
+    "search": "rest",
+    "oai": null,
+    "other": "https://api.muzea.malopolska.pl/api/search/Object/page/1?maxPerPage=20&filter[phrase]={q}"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "none",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026. The web list ignores ?phrase=."
+  },
+  {
+   "id": "wolnelektury",
+   "list_no": [
+    189
+   ],
+   "name": "Wolne Lektury",
+   "url": "https://wolnelektury.pl/",
+   "old_url": null,
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "books",
+    "audio"
+   ],
+   "genealogy": 0,
+   "holds": "Free school reading texts and audiobooks of public-domain literature.",
+   "size": null,
+   "api": {
+    "search": "rest",
+    "oai": null,
+    "other": "https://wolnelektury.pl/api/books/?format=json"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": "Wolne Lektury",
+   "query_url": "https://wolnelektury.pl/szukaj/?q={q}",
+   "notes": "checked Dec 2026."
+  },
+  {
+   "id": "wolskie_regionalia",
+   "list_no": [
+    69
+   ],
+   "name": "Cyfrowe Archiwum Woli",
+   "url": "https://wolskieregionalia.bpwola.waw.pl/dlibra",
+   "old_url": "http://www.przewodnik.wola.waw.pl/page/1524,cyfrowe-archiwum-woli.html",
+   "platform": "dlibra7",
+   "status": "moved",
+   "successor": null,
+   "region": "mazowieckie",
+   "content": [
+    "archives",
+    "photos"
+   ],
+   "genealogy": 2,
+   "holds": "Social digital archive of Warsaw's Wola district, run by the Wola public library.",
+   "size": 9424,
+   "api": {
+    "search": "graphql",
+    "oai": "https://wolskieregionalia.bpwola.waw.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Społeczne Archiwum Cyfrowe Wolskie Regionalia",
+   "query_url": "https://wolskieregionalia.bpwola.waw.pl/dlibra/results?q={q}",
+   "notes": "checked Dec 2026. Reachable: WebFetch. Probable successor of Cyfrowe Archiwum Woli (old page 404, no announcement seen). dLibra 7; GraphQL returns contentHighlight."
+  },
+  {
+   "id": "wsb_nlu",
+   "list_no": [
+    155
+   ],
+   "name": "Repozytorium Instytucjonalne Wyższej Szkoły Biznesu",
+   "url": "https://repozytorium.wsb-nlu.edu.pl/",
+   "old_url": "http://repozytorium.wsb-nlu.edu.pl/",
+   "platform": "dspace",
+   "status": "ok",
+   "successor": null,
+   "region": "małopolskie",
+   "content": [
+    "articles",
+    "theses",
+    "books"
+   ],
+   "genealogy": 0,
+   "holds": "Institutional repository of publications and theses of the university.",
+   "size": 11099,
+   "api": {
+    "search": "rest",
+    "oai": null,
+    "other": "https://repozytorium.wsb-nlu.edu.pl/server/api/discover/search/objects?query={q}"
+   },
+   "fulltext": true,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": null,
+   "query_url": "https://repozytorium.wsb-nlu.edu.pl/search?query={q}",
+   "notes": "checked Dec 2026. DSpace 9; text download not verified."
+  },
+  {
+   "id": "wsw",
+   "list_no": [
+    188
+   ],
+   "name": "Wirtualny Skansen Wraków Zatoki Gdańskiej",
+   "url": "https://wsw.nmm.pl/",
+   "old_url": "http://www.wsw.nmm.pl/",
+   "platform": "other",
+   "status": "moved",
+   "successor": null,
+   "region": "pomorskie",
+   "content": [
+    "museum"
+   ],
+   "genealogy": 0,
+   "holds": "Virtual museum of shipwrecks of the Gulf of Gdansk (National Maritime Museum).",
+   "size": null,
+   "api": {
+    "search": "html",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": null,
+   "query_url": "https://wsw.nmm.pl/?s={q}",
+   "notes": "checked Dec 2026. Reachable: WebFetch, without www. About 5 s per request."
+  },
+  {
+   "id": "wum",
+   "list_no": [
+    46
+   ],
+   "name": "Biblioteka Cyfrowa Warszawskiego Uniwersytetu Medycznego",
+   "url": "https://dlibra.wum.edu.pl",
+   "old_url": null,
+   "platform": "dlibra6",
+   "status": "ok",
+   "successor": null,
+   "region": "mazowieckie",
+   "content": [
+    "periodicals",
+    "books"
+   ],
+   "genealogy": 1,
+   "holds": "Old medical journals (Gazeta Lekarska from 1867), useful for tracing physicians.",
+   "size": 678,
+   "api": {
+    "search": "html",
+    "oai": "https://dlibra.wum.edu.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "OCR text is searchable; document at /dlibra/doccontent?id=<edition id> (FBC link pattern, not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": "Biblioteka Cyfrowa Warszawskiego Uniwersytetu Medycznego",
+   "query_url": "https://dlibra.wum.edu.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026"
+  },
+  {
+   "id": "wypedzeni1939",
+   "list_no": [
+    190
+   ],
+   "name": "Wypędzeni 1939",
+   "url": "http://wypedzeni1939.locloudhosting.net/",
+   "old_url": null,
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "wielkopolskie",
+   "content": [],
+   "genealogy": 0,
+   "holds": null,
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": "Wypędzeni 1939",
+   "query_url": null,
+   "notes": "checked Dec 2026. Every path, including /api/items and OAI, returns the same saved generic LoCloud Collections page with a maintenance notice. FBC metadata remains."
+  },
+  {
+   "id": "zamek_warszawa",
+   "list_no": [
+    99
+   ],
+   "name": "Kolekcja Zamku Królewskiego w Warszawie",
+   "url": "https://kolekcja.zamek-krolewski.pl/",
+   "old_url": null,
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "mazowieckie",
+   "content": [
+    "museum",
+    "archives"
+   ],
+   "genealogy": 1,
+   "holds": "Royal Castle in Warsaw collection, with categories including posters and civil-status records.",
+   "size": null,
+   "api": {
+    "search": "html",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": "https://kolekcja.zamek-krolewski.pl/szukaj-w-kolekcji?search_api_fulltext={q}",
+   "notes": "checked Dec 2026."
+  },
+  {
+   "id": "zamojskie",
+   "list_no": [
+    203
+   ],
+   "name": "Zbiory Muzeum Zamojskiego w Zamościu",
+   "url": "https://muzeum-zamojskie.pl/z/index.html",
+   "old_url": null,
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "lubelskie",
+   "content": [
+    "museum"
+   ],
+   "genealogy": 0,
+   "holds": "Static frames linking archaeology, library and museum catalogues of the Zamosc museum.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026. Catalogue has a login link."
+  },
+  {
+   "id": "zamosc",
+   "list_no": [
+    26
+   ],
+   "name": "Biblioteka Cyfrowa Książnicy Zamojskiej",
+   "url": "http://cyfrowa.biblioteka.zamosc.pl",
+   "old_url": null,
+   "platform": "dlibra5",
+   "status": "ok",
+   "successor": null,
+   "region": "lubelskie",
+   "content": [
+    "books",
+    "periodicals",
+    "photos",
+    "manuscripts"
+   ],
+   "genealogy": 2,
+   "holds": "Zamoyski family book collection, regional journals 1893-1945, Kroniki Wolynskie, old prints, photos, postcards.",
+   "size": 8397,
+   "api": {
+    "search": "none",
+    "oai": "http://cyfrowa.biblioteka.zamosc.pl/dlibra/oai-pmh-repository.xml",
+    "other": "OpenSearch description at /DL_en.xml (its results need a browser session)"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": "Biblioteka Cyfrowa Książnicy Zamojskiej",
+   "query_url": "http://cyfrowa.biblioteka.zamosc.pl/dlibra/results?action=SearchAction&queryType=-3&query={q}&dirids=1&isExpandable=off&isRemote=off",
+   "notes": "dLibra 5: no permitted scripted search (results load via /dlibra/ajax.xml, disallowed by robots); harvest OAI-PMH or open query_url in a browser; checked Dec 2026"
+  },
+  {
+   "id": "zapisy_terroru",
+   "list_no": [
+    195
+   ],
+   "name": "Zapisy Terroru – Repozytorium Ośrodka Badań nad Totalitaryzmami",
+   "url": "https://zapisyterroru.pl",
+   "old_url": null,
+   "platform": "dlibra6",
+   "status": "wall",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "archives"
+   ],
+   "genealogy": 2,
+   "holds": "Witness testimonies about wartime crimes, naming victims (e.g. Warsaw 1944 pacification).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": "https://zapisyterroru.pl/dlibra/latest_pl.rss"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "open",
+   "fbc_provider": "Zapisy Terroru Repozytorium Ośrodka Badań nad Totalitaryzmami",
+   "query_url": "https://zapisyterroru.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "behind a 'Verifying Browser' proof-of-work wall; OAI walled; generation and query_url not verified; checked Dec 2026"
+  },
+  {
+   "id": "zarow",
+   "list_no": [
+    50
+   ],
+   "name": "Biblioteka Dziedzictwa Kulturowego i Historycznego Gminy Żarów",
+   "url": "https://bibliotekadziedzictwa.pl/",
+   "old_url": "http://bibliotekadziedzictwa.pl/",
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "dolnośląskie",
+   "content": [
+    "photos",
+    "archives",
+    "audio"
+   ],
+   "genealogy": 2,
+   "holds": "Postcards, photos, documents, oral histories and home films of the Zarow (Saarau) area.",
+   "size": null,
+   "api": {
+    "search": "rest",
+    "oai": null,
+    "other": "https://bibliotekadziedzictwa.pl/wp-json/wp/v2/search?search={q}"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": null,
+   "query_url": "https://bibliotekadziedzictwa.pl/?s={q}",
+   "notes": "checked Dec 2026."
+  },
+  {
+   "id": "zbiory_spoleczne",
+   "list_no": [
+    129
+   ],
+   "name": "Zbiory Społeczne (formerly OSA, Centrum Archiwistyki Społecznej)",
+   "url": "https://zbioryspoleczne.pl/",
+   "old_url": "https://osa.archiwa.org/",
+   "platform": "other",
+   "status": "moved",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "archives",
+    "photos",
+    "manuscripts",
+    "audio"
+   ],
+   "genealogy": 2,
+   "holds": "Open archiving system of community archives.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "names_ai",
+   "fbc_provider": null,
+   "query_url": "https://zbioryspoleczne.pl/?searchInput={q}",
+   "notes": "checked Dec 2026. osa.archiwa.org redirects here. robots.txt: \"User-agent: ClaudeBot Disallow: /\", \"User-agent: anthropic-ai Disallow: /\", \"Content-Signal: search=yes,ai-train=no,use=reference\". Query format taken from homepage links, not run; link for the user only."
+  },
+  {
+   "id": "zbrojownia",
+   "list_no": [
+    206
+   ],
+   "name": "Zbrojownia – Wojskowa Biblioteka Cyfrowa",
+   "url": "https://zbrojownia.cbw.wp.mil.pl",
+   "old_url": "http://zbrojownia.cbw.wp.mil.pl:8080/dlibra",
+   "platform": "dlibra7",
+   "status": "ok",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "books",
+    "periodicals",
+    "manuscripts",
+    "archives",
+    "photos",
+    "maps"
+   ],
+   "genealogy": 2,
+   "holds": "Central Military Library: army district orders from 1920, military journals, Polish Legions material, Warsaw address books.",
+   "size": 15742,
+   "api": {
+    "search": "graphql",
+    "oai": "https://zbrojownia.cbw.wp.mil.pl/dlibra/oai-pmh-repository.xml",
+    "other": null
+   },
+   "fulltext": true,
+   "text_access": "GraphQL contentHighlight gives OCR snippets for hits; full document at /dlibra/doccontent?id=<edition id> (not tested by this probe)",
+   "parallel": "ok",
+   "robots": "paths",
+   "fbc_provider": null,
+   "query_url": "https://zbrojownia.cbw.wp.mil.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "checked Dec 2026"
+  },
+  {
+   "id": "zcdn",
+   "list_no": [
+    49
+   ],
+   "name": "Biblioteka Cyfrowa Zachodniopomorskiego Centrum Doskonalenia Nauczycieli",
+   "url": "https://zbc.ksiaznica.szczecin.pl",
+   "old_url": "http://bc.zcdn.edu.pl:8080/dlibra",
+   "platform": "none",
+   "status": "merged",
+   "successor": "pomerania_szczecin",
+   "region": "zachodniopomorskie",
+   "content": [
+    "books"
+   ],
+   "genealogy": 0,
+   "holds": "Teacher-training centre collection; Pomerania has a set with this name (128 records).",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "old server gives Tomcat 404; merger inferred from the set \"West Pomeranian Teacher Training Center\" in Pomerania; checked Dec 2026"
+  },
+  {
+   "id": "zielonogorska_bc",
+   "list_no": [
+    207
+   ],
+   "name": "Zielonogórska Biblioteka Cyfrowa",
+   "url": "https://zbc.uz.zgora.pl",
+   "old_url": null,
+   "platform": "dlibra6",
+   "status": "wall",
+   "successor": null,
+   "region": "lubuskie",
+   "content": [
+    "books",
+    "periodicals",
+    "newspapers"
+   ],
+   "genealogy": 2,
+   "holds": "Zielona Gora library; latest additions include many 17th-century German prints.",
+   "size": 72024,
+   "api": {
+    "search": "none",
+    "oai": "https://zbc.uz.zgora.pl/dlibra/oai-pmh-repository.xml",
+    "other": "https://zbc.uz.zgora.pl/dlibra/latest_pl.rss"
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "paths",
+   "fbc_provider": "Zielonogórska Biblioteka Cyfrowa",
+   "query_url": "https://zbc.uz.zgora.pl/dlibra/results?q={q}&action=SimpleSearchAction&type=-6&p=0",
+   "notes": "behind a 'Verifying Browser' proof-of-work wall; /graphql gives 502, OAI walled intermittently; generation and query_url not verified; checked Dec 2026"
+  },
+  {
+   "id": "ziemianska",
+   "list_no": [
+    208
+   ],
+   "name": "Ziemiańska Biblioteka Cyfrowa",
+   "url": "http://plus-minus.net.pl/Ziemianska_BibliotekaCyfrowa/Ziemianska_WZ_2000-2010rok.html",
+   "old_url": null,
+   "platform": "none",
+   "status": "dead",
+   "successor": null,
+   "region": "pl",
+   "content": [],
+   "genealogy": 0,
+   "holds": null,
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "untested",
+   "robots": "none",
+   "fbc_provider": null,
+   "query_url": null,
+   "notes": "checked Dec 2026. Domain now a generic portal; the library page is gone."
+  },
+  {
+   "id": "zofia_rydet",
+   "list_no": [
+    194
+   ],
+   "name": "Zapis socjologiczny Zofia Rydet",
+   "url": "https://zofiarydet.com/pl",
+   "old_url": "http://www.zofiarydet.com/",
+   "platform": "other",
+   "status": "ok",
+   "successor": null,
+   "region": "pl",
+   "content": [
+    "photos"
+   ],
+   "genealogy": 1,
+   "holds": "Landing page for Zofia Rydet photo cycles, including portraits of people in their homes.",
+   "size": null,
+   "api": {
+    "search": "none",
+    "oai": null,
+    "other": null
+   },
+   "fulltext": null,
+   "text_access": null,
+   "parallel": "ok",
+   "robots": "open",
+   "fbc_provider": "Zofia Rydet - Zapis socjologiczny",
+   "query_url": null,
+   "notes": "checked Dec 2026. Tiny landing page; no search."
+  }
+ ]
+}

@@ -126,6 +126,8 @@ class HelpersTest(unittest.TestCase):
         self.assertTrue(pc.detect_wall("<script src=/_Incapsula_Resource?x></script>", {}))
         self.assertTrue(pc.detect_wall("<html><title>Just a moment...</title></html>", {}))
         self.assertTrue(pc.detect_wall("", {"cf-mitigated": "challenge"}))
+        self.assertTrue(pc.detect_wall('<script src="/cdn-cgi/challenge-platform/h/b/orchestrate/chl_page/v1">', {}))
+        self.assertFalse(pc.detect_wall('<script src="/cdn-cgi/challenge-platform/scripts/jsd/main.js">', {}))
         self.assertTrue(pc.detect_wall('<div class="g-recaptcha"></div>', {}))
         self.assertFalse(pc.detect_wall("<html><title>Polona</title><p>Siedlce</p></html>", {}))
         big = "<p>" + "Kronika " * 2000 + '</p><div class="g-recaptcha"></div>'
