@@ -4,6 +4,7 @@ import contextlib
 import io
 import os
 import re
+import shlex
 import sys
 import unittest
 import urllib.robotparser
@@ -142,6 +143,37 @@ class Geneteka(unittest.TestCase):
         with self.assertRaises(r.urllib.error.URLError):
             r.NoForbiddenRedirect().redirect_request(None, None, 302, "", {}, "https://geneteka.genealodzy.pl/")
 
+    def test_hosts_that_resolve_to_the_same_name(self):
+        for url in ("https://\uff47eneteka.genealodzy.pl/", "https://geneteka\u3002genealodzy.pl/",
+                    "https://geneteka.genealodzy\uff0epl/", "https://geneteka\uff61genealodzy.pl\u3002/",
+                    "https://gene\u00adteka.genealodzy.pl/"):
+            self.assertTrue(r.never(url), url)
+
+    def test_host_that_cannot_be_read_is_refused(self):
+        for url in ("https://" + "a" * 70 + ".pl/", "https://a..b/", "https://[::1/"):
+            self.assertTrue(r.never(url), url)
+
+    def test_every_opener_refuses_the_redirect(self):
+        made = []
+
+        def build(*handlers):
+            made.append(handlers)
+            opener = mock.MagicMock()
+            opener.open.side_effect = OSError("offline")
+            return opener
+        with mock.patch.object(r.urllib.request, "build_opener", build), mock.patch.dict(r._robots, clear=True):
+            r.fetch({"query": {"url": "https://e.org/"}}, {}, "explicit")    # robots.txt, then the query
+        self.assertEqual(len(made), 2)
+        for handlers in made:
+            self.assertIn(r.NoForbiddenRedirect, handlers)
+
+    def test_validate_refuses_a_scripted_entry(self):
+        base = {**next(s for s in r.load() if s["id"] == "pl-geneteka")}
+        self.assertEqual(r.validate([base]), [])
+        for change in ({"automation": "http"}, {"test": {"expect": "x"}},
+                       {"query": {"url": "https://e.org/", "steps": [{"url": "https://e.org/"}]}}):
+            self.assertIn("never-scripted", " ".join(r.validate([{**base, **change}])), change)
+
     def test_catalogue_entry_is_skipped_by_check(self):
         self.assertEqual([s["id"] for s in r.load() if r.forbidden(s)], ["pl-geneteka"])
         for argv in (["--check"], ["--check", "pl-geneteka"], ["--check", "--region", "poland"]):
@@ -174,6 +206,33 @@ class FindAndOrder(unittest.TestCase):
                 contextlib.redirect_stdout(io.StringIO()) as out:
             self.assertEqual(r.main(), 0)
         self.assertIn("pl-szukajwarchiwach", out.getvalue())
+
+    def run_main(self, *argv):
+        with mock.patch.object(sys, "argv", ["x", *argv]), mock.patch.object(r, "fetch") as fetch, \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(r.main(), 0)
+        fetch.assert_not_called()
+        return out.getvalue()
+
+    def test_find_with_country(self):
+        self.assertIn("pl-katyn-ksiegi", self.run_main("--find", "katyn", "--country", "PL"))
+        out = self.run_main("--find", "katyn", "--country", "FI")
+        self.assertNotIn("pl-katyn-ksiegi", out)
+
+    def test_documented_offline_examples_hit(self):
+        docs = [r.__doc__]
+        with open(os.path.join(ROOT, "references", "sources-catalogue.md"), encoding="utf-8") as f:
+            docs.append(f.read())
+        seen = set()
+        for line in "\n".join(docs).splitlines():
+            m = re.match(r"\s*(?:python3 \$R|record_sources\.py) (--(?:list|find|show|urls)\b.*)", line)
+            if not m:
+                continue
+            argv = shlex.split(re.split(r"\s{2,}", m.group(1))[0], comments=True)
+            seen.add(argv[0])
+            out = self.run_main(*argv)
+            self.assertTrue(out.strip() and not re.search(r"^0 sources", out, re.M), line)
+        self.assertEqual(seen, {"--list", "--find", "--show", "--urls"})
 
     def test_home_country_comes_first(self):
         self.assertEqual(self.ids(r.select(self.S, args(country="PL"))), ["pl-a", "de-b", "int-c"])

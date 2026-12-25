@@ -131,23 +131,12 @@
   "content": "index+scans",
   "coverage": "4M+ entries linked to scans, mainly Wielkopolska; crowdsourced by WTG Gniazdo.",
   "login": "none",
-  "automation": "http",
-  "status": "verified",
+  "automation": "manual",
+  "status": "unverified",
   "checked": "2026-12",
-  "recipe": "POST q to the start page: 'surname' or 'given surname'; the site's hint also allows ', 1880-1900' for years and ', Poznan 20km' for a place (not tested).",
-  "query": {
-   "url": "https://www.basia.famula.pl/",
-   "method": "POST",
-   "body": "q=[[{given}%20]]{surname}"
-  },
-  "response": "HTML: surname chips with similarity and hit counts, then entries.",
-  "wildcards": "Fuzzy by similarity; spelling variants appear as separate chips.",
-  "test": {
-   "vars": {
-    "surname": "Kowalski"
-   },
-   "expect": "class='chip'[^>]*>Kowalsk"
-  }
+  "recipe": "The user opens the site and types 'surname' or 'given surname' in the simple search; the site's hint also allows ', 1880-1900' for years and ', Poznan 20km' for a place (not tested).",
+  "robots": "robots.txt says its search engine and data scripts are closed to all robots (each search is a costly database query) and disallows ?q= and ?lname= URLs (checked 2026-12)",
+  "access_note": "The search answered a script's POST in one test (Dec 2026); not scripted because of robots.txt."
  },
  {
   "id": "pl-poznan-project",
@@ -178,7 +167,9 @@
    },
    "expect": "Wyniki zgodne: [1-9]"
   },
-  "poland_tip": "The quickest way to find an emigrant's Greater Poland parish from a couple's names."
+  "poland_tip": "The quickest way to find an emigrant's Greater Poland parish from a couple's names.",
+  "robots": "no robots.txt (404) (checked 2026-12)",
+  "access_note": "The record count and the Catholic, Lutheran and civil coverage are as the site states them (seen Dec 2026)."
  },
  {
   "id": "pl-ptg-pomgenbaza",
@@ -200,7 +191,7 @@
   "status": "unverified",
   "checked": "2026-12",
   "recipe": "Open the search page in a browser and use its form; some functions ask for a member login.",
-  "access_note": "The page answers scripts but its search runs in JavaScript (seen Dec 2026); the search was not run."
+  "access_note": "The page answers scripts but its search runs in JavaScript (seen Dec 2026); the search was not run. The name PomGenBaza, the cemetery indexes and the member login were seen on the site (Dec 2026)."
  },
  {
   "id": "pl-lubgens",
@@ -225,7 +216,7 @@
  },
  {
   "id": "pl-geneo-jzi",
-  "name": "Geneo / Jamino Indexing Team (JZI)",
+  "name": "Geneo / Jamiński Indexing Team (JZI)",
   "url": "https://jzi.org.pl/wyszukiwarka/",
   "countries": [
    "PL"
@@ -238,12 +229,12 @@
   ],
   "content": "index",
   "coverage": "Indexes for the Suwalki and Lomza regions.",
-  "login": "partial",
+  "login": "unknown",
   "automation": "browser",
   "status": "unverified",
   "checked": "2026-12",
   "recipe": "Open the search page in a browser.",
-  "access_note": "The page answers scripts but no search request was worked out or run (Dec 2026); login need not checked beyond the page."
+  "access_note": "The page answers scripts but no search request was worked out or run (Dec 2026); login need not checked beyond the page. Team name from the site's page title (Dec 2026)."
  },
  {
   "id": "pl-galicia-genealogy",
@@ -301,7 +292,8 @@
     "surname": "Kowalski"
    },
    "expect": "<mark>Kowalsk"
-  }
+  },
+  "robots": "robots.txt does not disallow the queried path /component/indeksy/ (it bans /components/ and other system folders) (checked 2026-12)"
  },
  {
   "id": "pl-lublin-lutheran",
@@ -391,7 +383,8 @@
    },
    "expect": "o nazwisku Kowalski"
   },
-  "limits": "Present-day distribution: a weak origin heuristic only."
+  "limits": "Present-day distribution: a weak origin heuristic only.",
+  "robots": "robots.txt allows / for all robots (checked 2026-12)"
  },
  {
   "id": "pl-grobonet",
@@ -432,7 +425,8 @@
   },
   "tricks": [
    "Family graves list in-laws and siblings. Stone dates are derivative: rate as Probable."
-  ]
+  ],
+  "robots": "robots.txt disallows nothing (checked 2026-12)"
  },
  {
   "id": "pl-straty",
@@ -469,7 +463,8 @@
     "given": "Zygmunt"
    },
    "expect": "tekst_szukaj_wynik_lista\"[^>]*value=\"Kowalsk"
-  }
+  },
+  "robots": "no robots.txt (404) (checked 2026-12)"
  },
  {
   "id": "pl-indeks-represjonowanych",
@@ -503,7 +498,8 @@
     "surname": "Kowalski"
    },
    "expect": "/szczegoly/[0-9a-f-]+\"[^>]*>\\s*Kowalsk"
-  }
+  },
+  "robots": "no robots.txt (404) (checked 2026-12)"
  },
  {
   "id": "pl-zbrodnia-wolynska",
@@ -544,8 +540,9 @@
   "automation": "browser",
   "status": "unverified",
   "checked": "2026-12",
-  "recipe": "Find records with a web search limited to site:inwentarz.ipn.gov.pl, then /print/pdf/node/<id>. A request for a relative's files needs a handwritten signature by post.",
-  "limits": "A surname match alone is not kinship."
+  "recipe": "Open the inventory in a browser and search it.",
+  "limits": "A surname match alone is not kinship.",
+  "access_note": "search-recipes.md also gives a web search limited to site:inwentarz.ipn.gov.pl and then /print/pdf/node/<id>; the tool does not query this site."
  },
  {
   "id": "pl-usc-records",

@@ -10,8 +10,8 @@ Checked December 2026.
 
 ```bash
 R=scripts/record_sources.py
-python3 $R --list --country PL --region poland         # the Polish sources
-python3 $R --find "grave siedlce"                      # words in id, name or coverage; accents ignored
+python3 $R --list --country PL --region poland         # poland.json; --country PL adds those in other files
+python3 $R --find "katyn cemetery"                     # words in id, name or coverage; accents ignored
 python3 $R --list --country US --type death            # what exists, best reachable first
 python3 $R --list --country NL,BE,DE --auto            # only what a script can query, no login
 python3 $R --show de-arolsen                           # filters, wildcards, limits, traps: read before the first query
@@ -68,7 +68,7 @@ card; military file; death notice; child's birth or baptism. The country guide s
 
 `status`: verified (tested as described) · partial (works in part, see the notes) · blocked (bot check, geoblock or down) ·
 unverified (known, not tested). `automation`: api, http (`--fetch` works) · browser (page needs JavaScript) · manual (the user
-opens it). `login`: what searching needs; `partial` = search is free, images or details need an account.
+opens it). `login`: what searching needs; `partial` = search is free, images or details need an account; `unknown` = not tested.
 `query.url`/`body`: `{surname} {given} {place} {year} {from} {to} {page}`, `[[optional part]]` dropped when its value is missing.
 `query.defaults` may only set `page`; `query.error` is a pattern for refusals sent with HTTP 200.
 `query.page_size` gives `{offset}` = (page - 1) x size, for sites that count rows. In a JSON body `{"$if": "given", ...}` is sent

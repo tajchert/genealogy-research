@@ -4,7 +4,7 @@
 Data: ../assets/sources/<region>.json (one JSON list per region; fields: ../references/sources-catalogue.md).
 
   record_sources.py --list --country NL --type death            which sources, how they are reachable
-  record_sources.py --find "grave siedlce"                       search id, name and coverage (accents and case ignored)
+  record_sources.py --find "katyn cemetery"                      search id, name and coverage (accents and case ignored)
   record_sources.py --show nl-openarchives                      full recipe (filters, wildcards, paging, limits)
   record_sources.py --urls --country NL,BE --surname Nowak --from 1920 --to 1940     ready query links
       --from/--to is a range, --year one exact year; what a source cannot use is reported as "ignored"
@@ -40,7 +40,7 @@ TYPES = {"birth", "marriage", "death", "burial", "cemetery", "census", "migratio
          "newspaper", "obituary", "directory", "gazetteer", "tree", "probate", "naturalisation", "court",
          "land", "finding-aid"}
 CONTENT = {"index", "scans", "index+scans", "fulltext", "finding-aid", "reference"}
-LOGIN = {"none", "partial", "free", "paid"}
+LOGIN = {"none", "partial", "free", "paid", "unknown"}
 AUTOMATION = {"api", "http", "browser", "manual"}
 STATUS = {"verified", "partial", "blocked", "unverified"}
 REQUIRED = ("id", "name", "url", "countries", "types", "content", "coverage", "login", "automation", "status",
@@ -151,9 +151,12 @@ def request_for(q, vals):
 def never(url):
     """True for a host no request may reach, whatever the source entry or --robots says."""
     try:
-        host = urllib.parse.unquote(urllib.parse.urlsplit(url.strip()).hostname or "").rstrip(".").lower()
-    except ValueError:
-        return False                                # not a URL urllib could open either
+        host = urllib.parse.unquote(urllib.parse.urlsplit(url.strip()).hostname or "")
+        # full-width letters and ideographic full stops reach the same server: compare what DNS would get
+        host = unicodedata.normalize("NFKC", host).rstrip(".。")
+        host = host.encode("idna").decode("ascii").lower().rstrip(".")
+    except (ValueError, UnicodeError):
+        return True                                 # a host that cannot be read is refused
     return any(host == n or host.endswith("." + n) for n in NEVER)
 
 
