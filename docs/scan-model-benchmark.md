@@ -4,24 +4,26 @@ For maintainers. The picks that follow from it are in `skills/genealogy-research
 
 ## Newer test (26 Dec 2026): the picks for Claude and Google follow from this one
 
-| Model · effort | Correct | Time (min:s) |
-|---|---|---|
-| Gemini 4 Neon · high | 54 | 17:24 |
-| Opus 5.6 · medium | 53 | 5:01 |
-| Opus 5.6 · high | 53 | 8:55 |
-| **Opus 5.6 · low** | 52 | **3:51** |
-| Sonnet 5.6 · high | 51 | 14:03 |
-| Sonnet 5.6 · medium | 47 | 5:14 |
-| **Sonnet 5.6 · low** | 47 | **3:46** |
-| GPT-6.2 Sol · high | 45 | 7:18 |
-| Opus 5.5 · high | 43 | 24:39 |
-| GPT Astra · medium | 32 | 3:34 |
-| Sonnet 5.5 · high | 32 | 14:53 |
-| GPT Astra · low | 30 | 3:34 |
-| Sonnet 5.5 · medium | 27 | 9:07 |
+| Model · effort | Correct (of 58) | Confident errors | Time (min:s) |
+|---|---|---|---|
+| Gemini 4 Neon · high | 54 | 2 | 17:24 |
+| Opus 5.6 · medium | 53 | 4 | 5:01 |
+| Opus 5.6 · high | 53 | 3 | 8:55 |
+| **Opus 5.6 · low** | 52 | 4 | **3:51** |
+| Sonnet 5.6 · high | 51 | 3 | 14:03 |
+| Sonnet 5.6 · medium | 47 | 4 | 5:14 |
+| **Sonnet 5.6 · low** | 47 | 1 | **3:46** |
+| GPT-6.2 Sol · high | 45 | 1 | 7:18 |
+| Opus 5.5 · high | 43 | 3 | 24:39 |
+| GPT Astra · medium | 32 | 3 | 3:34 |
+| Sonnet 5.5 · high | 32 | 0 | 14:53 |
+| GPT Astra · low | 30 | 0 | 3:34 |
+| Sonnet 5.5 · medium | 27 | 3 | 9:07 |
 
-The test set, the maximum score and the number of confident errors weren't recorded, so don't compare these scores with
-the older table. Neon was run at high only. Gemini 4 Hydrogen and GPT-6.1 Terra weren't in this test.
+16 handwritten acts, 58 fields, read blind; one run per setting, anonymised, and scored by one judge against a frozen key.
+Differences of 1–2 fields are noise, and six key fields are disputed. The key was partly built from earlier Gemini, GPT and
+Opus 5.5 readings, which may favour those three. All three Opus 5.6 settings differ from the key in the same 5 places.
+The scans and scoring differ from the older test, so don't compare the scores. Neon was run at high only. Gemini 4 Hydrogen and GPT-6.1 Terra weren't in this test.
 
 ## Older test: ranking (8 handwritten scans, 90 points)
 

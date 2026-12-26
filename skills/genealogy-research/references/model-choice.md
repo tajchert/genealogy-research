@@ -14,8 +14,10 @@ Start at the lowest step that fits. With a Claude subscription:
 | 3 | Step 2 failed or left doubts, or the document is very important | **Opus 5.6** | **high** |
 | 4 | Only when absolutely needed, if the user has it: check a reading from step 3 | **Gemini 4 Neon** | **medium** |
 
-- Why: Opus 5.6 low got 52 right in 3:51, against 54 in 17:24 for the best result (Gemini 4 Neon high). Opus 5.6 high
+- Why (16 acts, 58 fields, one run each): Opus 5.6 low got 52 right in 3:51, against 54 in 17:24 for the best result (Gemini 4 Neon high). Opus 5.6 high
   got 53 in 8:55. Sonnet 5.6 got 47 at both low and medium. Neon wasn't tested at medium.
+- Opus 5.6 low, medium and high differed from the answer key in the same 5 places: agreement between them doesn't settle a
+  doubtful letter.
 - A step 1 reading is a lead: it says where the act is. Facts come from step 2 or higher.
 - Step 4 is needed when a key field is still in doubt after step 3, or when a fact fails the one-provider conditions in
   `methodology.md` → When a fact is Proven (it overturns a value in the tree, settles a conflict or chooses between namesakes).
@@ -67,7 +69,9 @@ In one project a blind re-read of 65 acts that had already been "read" changed 1
 ## Typical slips per model
 
 - **GPT-6.1 Terra**: one secondary detail (a year, an age, a mother's name) read wrongly *without* a `[?]` flag, so check
-  those fields. Seen in the older test; the 5.6 models' typical slips aren't recorded yet.
+  those fields. Seen in the older test; in the newer one GPT-6.2 Sol made 1 confident error.
+- **Opus 5.6** (3–4 confident errors in 58 fields) and **Sonnet 5.6** (1–4): Opus low gave a wrong year as certain, so check
+  years against the page header and neighbouring acts.
 - **All models** overuse `[?]` on readings that are actually right. Treat a flag as "check this", not as "wrong".
 
 Full ranking, method and limits: docs/scan-model-benchmark.md in the skill's GitHub repository.
