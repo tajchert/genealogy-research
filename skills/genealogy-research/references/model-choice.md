@@ -11,11 +11,11 @@ Start at the lowest step that fits. With a Claude subscription:
 |---|---|---|---|
 | 1 | Quick search: find the act, read indexes and page headers | **Sonnet 5.6** | **low** |
 | 2 | Detailed or critical reading: transcriptions, any fact for the tree | **Opus 5.6** | **low** |
-| 3 | Step 2 failed or left doubts, or the document is very important | **Opus 5.6** | **high** |
-| 4 | Only when absolutely needed, if the user has it: check a reading from step 3 | **Gemini 4 Neon** | **medium** |
+| 3 | Step 2 failed or left doubts, or the document is very important | **Opus 5.6** | **medium** |
+| 4 | Only when absolutely needed, if the user has it: triage what step 3 left in doubt | **Gemini 4 Neon** | **medium** |
 
-- Why (16 acts, 58 fields, one run each): Opus 5.6 low got 52 right in 3:51, against 54 in 17:24 for the best result (Gemini 4 Neon high). Opus 5.6 high
-  got 53 in 8:55. Sonnet 5.6 got 47 at both low and medium. Neon wasn't tested at medium.
+- Why (16 acts, 58 fields, one run each): Opus 5.6 low got 52 right in 3:51, against 54 in 17:24 for the best result (Gemini 4 Neon high). Opus 5.6 medium
+  got 53 in 5:01. Don't use Opus 5.6 high: also 53, but in 8:55. Sonnet 5.6 got 47 at both low and medium. Neon wasn't tested at medium.
 - Opus 5.6 low, medium and high differed from the answer key in the same 5 places: agreement between them doesn't settle a
   doubtful letter.
 - A step 1 reading is a lead: it says where the act is. Facts come from step 2 or higher.

@@ -113,8 +113,8 @@ Picks from two reading tests (Dec 2026):
 |---|---|
 | Quick search: find the act, read indexes | Claude Sonnet 5.6 · low |
 | Detailed or critical reading | Claude Opus 5.6 · low |
-| That failed, or the document is very important | Claude Opus 5.6 · high |
-| Extra check, only when absolutely needed | Gemini 4 Neon · medium |
+| That failed, or the document is very important | Claude Opus 5.6 · medium |
+| Triage of what is still in doubt, only when absolutely needed | Gemini 4 Neon · medium |
 
 Without Claude: Gemini 4 Neon · medium or GPT-6.2 Sol · high.
 
