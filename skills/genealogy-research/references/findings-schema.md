@@ -71,7 +71,7 @@ Validate with `findings_to_gedcom.py findings.json --check`.
 Rules:
 - `confidence` (on events, families, assumptions): `proven` | `almost_certain` | `probable` | `lead` | `user_tree` | `disproven`.
 - `quote` (on records and on facts used in a kinship argument): the original words of the act.
-- `read_by` (on records): free text listing every reading, e.g. `"main; blind: opus-low, neon-medium; judge: main"`
+- `read_by` (on records): free text listing every reading, e.g. `"main; blind: opus-low, neon-high; judge: main"`
   (`model-choice.md` → blind double reading); add `same-family` when both readers came from one model family, `single-agent` when one agent read twice.
   Check it before ordering another re-read.
 - `negative` (on log rows with no hit): `full` | `partial` | `non_informative` | `retry` — only `full` is a

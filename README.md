@@ -114,9 +114,9 @@ Picks from two reading tests (Dec 2026):
 | Quick search: find the act, read indexes | Claude Sonnet 5.6 · low |
 | Detailed or critical reading | Claude Opus 5.6 · low |
 | That failed, or the document is very important | Claude Opus 5.6 · medium |
-| Triage of what is still in doubt, only when absolutely needed | Gemini 4 Neon · medium |
+| Triage of what is still in doubt, only when absolutely needed | Gemini 4 Neon · high |
 
-Without Claude: Gemini 4 Neon · medium or GPT-6.2 Sol · high.
+Without Claude: Gemini 4 Neon · high or GPT-6.2 Sol · high.
 
 Haiku 5.5 and GPT-6 Luna invent names and records, so don't use them for reading. Full results:
 [`scan-model-benchmark.md`](docs/scan-model-benchmark.md).

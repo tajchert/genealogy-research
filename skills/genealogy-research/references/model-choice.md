@@ -12,10 +12,11 @@ Start at the lowest step that fits. With a Claude subscription:
 | 1 | Quick search: find the act, read indexes and page headers | **Sonnet 5.6** | **low** |
 | 2 | Detailed or critical reading: transcriptions, any fact for the tree | **Opus 5.6** | **low** |
 | 3 | Step 2 failed or left doubts, or the document is very important | **Opus 5.6** | **medium** |
-| 4 | Only when absolutely needed, if the user has it: triage what step 3 left in doubt | **Gemini 4 Neon** | **medium** |
+| 4 | Only when absolutely needed, if the user has it: triage what step 3 left in doubt | **Gemini 4 Neon** | **high** |
 
 - Why (16 acts, 58 fields, one run each): Opus 5.6 low got 52 right in 3:51, against 54 in 17:24 for the best result (Gemini 4 Neon high). Opus 5.6 medium
-  got 53 in 5:01. Don't use Opus 5.6 high: also 53, but in 8:55. Sonnet 5.6 got 47 at both low and medium. Neon wasn't tested at medium.
+  got 53 in 5:01. Don't use Opus 5.6 high: also 53, but in 8:55. Sonnet 5.6 got 47 at both low and medium.
+  Use Neon at high only: medium got 48 with 6 confident errors, low got 44. High is slow, so send it only the doubtful fields.
 - Opus 5.6 low, medium and high differed from the answer key in the same 5 places: agreement between them doesn't settle a
   doubtful letter.
 - A step 1 reading is a lead: it says where the act is. Facts come from step 2 or higher.
@@ -26,7 +27,7 @@ Without Claude, use the best model the user has:
 
 | Provider | Model | Effort | Note |
 |---|---|---|---|
-| Google (Gemini / Antigravity) | **Gemini 4 Neon** | **medium**; high for hard acts | Best result of the newer test, at high, but slow. Gemini 4 Hydrogen low is the fast option: 92% in the older test. |
+| Google (Gemini / Antigravity) | **Gemini 4 Neon** | **high** | Best result of the newer test, but slow. Its medium and low are clearly worse. Gemini 4 Hydrogen low is the fast option: 92% in the older test. |
 | OpenAI (Codex) | **GPT-6.2 Sol** | **high** | 45 right in 7:18, the best GPT result of the newer test. GPT-6.1 Terra medium is the fast option: 72% in the older test. Astra got only 30–32. |
 
 - Set the model and effort explicitly on every helper. Don't use Sonnet 5.5 or Opus 5.5 for reading any more: both
@@ -62,7 +63,7 @@ In one project a blind re-read of 65 acts that had already been "read" changed 1
   re-reads the full page itself, writes its own letter-by-letter transcription of the field, compares the
   writer's other letters and numerals on the page, and then rules. Fields still unresolved stay `[?]` with the
   alternatives.
-- Record every reading in the record's `read_by` (e.g. `"main; blind: opus-low, neon-medium; judge: main"`),
+- Record every reading in the record's `read_by` (e.g. `"main; blind: opus-low, neon-high; judge: main"`),
   and check it before ordering another re-read of the same act. Save each reader's literal output beside the scan
   (`<scan>.<reader>.txt`): the session's log is gone later.
 

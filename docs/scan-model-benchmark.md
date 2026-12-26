@@ -11,9 +11,11 @@ For maintainers. The picks that follow from it are in `skills/genealogy-research
 | Opus 5.6 · high | 53 | 3 | 8:55 |
 | **Opus 5.6 · low** | 52 | 4 | **3:51** |
 | Sonnet 5.6 · high | 51 | 3 | 14:03 |
+| Gemini 4 Neon · medium | 48 | 6 | 6:57 |
 | Sonnet 5.6 · medium | 47 | 4 | 5:14 |
 | **Sonnet 5.6 · low** | 47 | 1 | **3:46** |
 | GPT-6.2 Sol · high | 45 | 1 | 7:18 |
+| Gemini 4 Neon · low | 44 | 4 | 4:13 |
 | Opus 5.5 · high | 43 | 3 | 24:39 |
 | GPT Astra · medium | 32 | 3 | 3:34 |
 | Sonnet 5.5 · high | 32 | 0 | 14:53 |
@@ -23,7 +25,9 @@ For maintainers. The picks that follow from it are in `skills/genealogy-research
 16 handwritten acts, 58 fields, read blind; one run per setting, anonymised, and scored by one judge against a frozen key.
 Differences of 1–2 fields are noise, and six key fields are disputed. The key was partly built from earlier Gemini, GPT and
 Opus 5.5 readings, which may favour those three. All three Opus 5.6 settings differ from the key in the same 5 places.
-The scans and scoring differ from the older test, so don't compare the scores. Neon was run at high only. Gemini 4 Hydrogen and GPT-6.1 Terra weren't in this test.
+The scans and scoring differ from the older test, so don't compare the scores. Neon high ran in
+an earlier round than Neon low and medium, and its readings helped build the key, so its lead over them may be overstated.
+Gemini 4 Hydrogen and GPT-6.1 Terra weren't in this test.
 
 ## Older test: ranking (8 handwritten scans, 90 points)
 
