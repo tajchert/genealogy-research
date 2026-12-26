@@ -1,8 +1,29 @@
-# Scan-reading benchmark (checked Dec 2026)
+# Scan-reading benchmarks (checked Dec 2026)
 
 For maintainers. The picks that follow from it are in `skills/genealogy-research/references/model-choice.md`; update both.
 
-## Ranking (8 handwritten scans, 90 points)
+## Newer test (26 Dec 2026): the picks for Claude and Google follow from this one
+
+| Model · effort | Correct | Time (min:s) |
+|---|---|---|
+| Gemini 4 Neon · high | 54 | 17:24 |
+| Opus 5.6 · medium | 53 | 5:01 |
+| Opus 5.6 · high | 53 | 8:55 |
+| **Opus 5.6 · low** | 52 | **3:51** |
+| Sonnet 5.6 · high | 51 | 14:03 |
+| Sonnet 5.6 · medium | 47 | 5:14 |
+| **Sonnet 5.6 · low** | 47 | **3:46** |
+| GPT-6.2 Sol · high | 45 | 7:18 |
+| Opus 5.5 · high | 43 | 24:39 |
+| GPT Astra · medium | 32 | 3:34 |
+| Sonnet 5.5 · high | 32 | 14:53 |
+| GPT Astra · low | 30 | 3:34 |
+| Sonnet 5.5 · medium | 27 | 9:07 |
+
+The test set, the maximum score and the number of confident errors weren't recorded, so don't compare these scores with
+the older table. Neon was run at high only. Gemini 4 Hydrogen and GPT-6.1 Terra weren't in this test.
+
+## Older test: ranking (8 handwritten scans, 90 points)
 
 | # | Model · effort | Score | Confident errors | Time for 8 scans |
 |---|---|---|---|---|
@@ -26,7 +47,7 @@ For maintainers. The picks that follow from it are in `skills/genealogy-research
 tree unnoticed. Times are wall-clock times for the whole 8-scan task in one helper. Each Claude run used about
 90–105k tokens, mostly image input; token counts for the other providers weren't reported.
 
-## What each model got right or wrong
+## What each model got right or wrong (older test)
 
 - **Gemini 4 Hydrogen**: the only model that found a small entry number in the margin of a tabular page. It
   read hard Cyrillic surnames correctly and got a 16-row index fully right at low and medium. Effort barely
@@ -37,7 +58,7 @@ tree unnoticed. Times are wall-clock times for the whole 8-scan task in one help
 - **All models** overuse `[?]` on readings that are actually right. Treat a flag as "check this", not as
   "wrong".
 
-## Method and limits
+## Method and limits (older test)
 
 - Eight crops of real registers: a Latin tabular baptism (1899) and death (1896), Polish narrative marriages
   (1824, 1841), Russian marriages (1905, and a Moscow parish 1914), a German Kurrent Standesamt death on a

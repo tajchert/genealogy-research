@@ -92,7 +92,8 @@ This is the only definition; every other file points here. All of these must hol
 5. **Identity-critical fields** (mother's maiden name, parents, ages, birth date and place, spelled-out numbers,
    double dates) **have a second, blind reading that agrees** (protocol: `model-choice.md`), from another model family.
 
-**Only one provider, or one agent working alone?** Two readings by the same model family share mistakes, so
+**Only one provider, one agent working alone, or the second provider saved for when it is really needed
+(`model-choice.md`, step 4)?** Two readings by the same model family share mistakes, so
 condition 5 is met only when the proof is strong and nothing is at risk. All of these must hold:
 
 - the field is plainly legible, with no `[?]` and no letter or numeral that could be read another way;

@@ -107,16 +107,18 @@ It also has a **verification mode** for checking someone else's tree or chronicl
 
 ## Which model should read the scans
 
-Blind test on 8 handwritten register scans (Latin, Polish, Russian, German Kurrent; Dec 2026). Use whichever
-your subscription has, at low or medium effort, which is faster and cheaper than high and just as good:
+Picks from two reading tests (Dec 2026):
 
-| Provider | Pick | Score | Time for 8 scans |
-|---|---|---|---|
-| Google | Gemini 4 Hydrogen · low | 92% | 72 s |
-| Anthropic | Claude Sonnet 5.5 · medium | 71% | 54 s |
-| OpenAI | GPT-6.1 Terra · medium | 72% | 34 s |
+| Task | Model |
+|---|---|
+| Quick search: find the act, read indexes | Claude Sonnet 5.6 · low |
+| Detailed or critical reading | Claude Opus 5.6 · low |
+| That failed, or the document is very important | Claude Opus 5.6 · high |
+| Extra check, only when absolutely needed | Gemini 4 Neon · medium |
 
-Haiku 5.5 and GPT-6 Luna invent names and records, so don't use them for reading. Full ranking:
+Without Claude: Gemini 4 Neon · medium or GPT-6.2 Sol · high.
+
+Haiku 5.5 and GPT-6 Luna invent names and records, so don't use them for reading. Full results:
 [`scan-model-benchmark.md`](docs/scan-model-benchmark.md).
 
 ## What's inside

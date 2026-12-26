@@ -27,7 +27,7 @@ identifies a person or changes the tree on evidence, the job is no longer small:
    rest on a record naming the parents.
 3. **An uncertain reading is a hypothesis, not a fact.** Never build on it or put it in a headline; give helpers the
    alternatives, not your favourite. Ages, maiden names, number words and double dates get a **blind** second reading, from
-   another model family when you have one (`methodology.md` → When a fact is Proven).
+   another model family when the fact needs one (`methodology.md` → When a fact is Proven).
 4. **Never script Geneteka.** Default: numbered links for the user, then parse their PDFs; only in `ignore` mode may you
    drive it in their browser at human pace (`search-recipes.md`).
 5. **Ask the automation approach once**, keep it in `meta.automation`: `strict` (respect robots.txt and terms everywhere;

@@ -23,8 +23,8 @@ Contents: split and ownership · small main session · wide sweeps · the brief 
 - **Blind readers are not briefed helpers.** A blind second reader never gets the brief, the tree or earlier
   readings: only neutral file names, a locator (act number, year, page; no expected first words) and the field
   list (`model-choice.md`).
-- **Pick the reading model per helper** (`model-choice.md`): Gemini 4 Hydrogen low, Sonnet 5.5 medium or
-  GPT-6.1 Terra medium, depending on the user's subscription; set the model and effort explicitly on every
+- **Pick the reading model per helper** (`model-choice.md`): Sonnet 5.6 low to find an act, Opus 5.6 low to
+  read it, Opus 5.6 high when that fails or the document is very important; other subscriptions have their own picks. Set the model and effort explicitly on every
   helper. Cheap models (Haiku, GPT-6 Luna) may do link tables and catalogue work, never scan reading.
 - **Route each record to the site that holds it before assigning it** (availability notes in the partition file, the Geneteka
   row's scan link, the metryki collection list). A record given to the wrong site's helper comes back as a

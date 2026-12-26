@@ -39,7 +39,7 @@ Validate with `findings_to_gedcom.py findings.json --check`.
   ],
   "records": [
     {"id": "R1", "source": "S1", "type": "BIRT", "date": "1877-05-20", "place": "Biała",
-     "act": "57", "scan": "15", "url": "…", "read_by": "main; blind: gemini-low",
+     "act": "57", "scan": "15", "url": "…", "read_by": "main; blind: opus-low",
      "people": [
        {"person": "P_JOZEF", "role": "child"}, {"person": "P_ADAM", "role": "father", "age": 42},
        {"person": "P_ANNA", "role": "mother", "age": 30},
@@ -71,7 +71,7 @@ Validate with `findings_to_gedcom.py findings.json --check`.
 Rules:
 - `confidence` (on events, families, assumptions): `proven` | `almost_certain` | `probable` | `lead` | `user_tree` | `disproven`.
 - `quote` (on records and on facts used in a kinship argument): the original words of the act.
-- `read_by` (on records): free text listing every reading, e.g. `"main; blind: gemini-low, gpt-medium; judge: main"`
+- `read_by` (on records): free text listing every reading, e.g. `"main; blind: opus-low, neon-medium; judge: main"`
   (`model-choice.md` → blind double reading); add `same-family` when both readers came from one model family, `single-agent` when one agent read twice.
   Check it before ordering another re-read.
 - `negative` (on log rows with no hit): `full` | `partial` | `non_informative` | `retry` — only `full` is a
