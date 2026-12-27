@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 
 import findings_to_gedcom as fg  # noqa: E402
 import findings_to_xlsx as fx  # noqa: E402
+import gedcom_patch as gp  # noqa: E402
 
 
 def findings(source, **record):
@@ -52,6 +53,20 @@ class RecordSourceTest(unittest.TestCase):
         r = row({"id": "S1", "page": "act 57"})
         self.assertEqual((r["Source"], r["Scan"]), ("Births 1877", "act 57"))
         self.assertEqual(row({"id": "S1", "page": "act 57"}, scan="15")["Scan"], "15")
+
+
+class LongNoteTest(unittest.TestCase):
+    def test_long_lines_never_split_at_a_space(self):
+        """Readers trim CONC values, so a split next to a space glues two words together."""
+        for shift in range(12):
+            text = "x" * shift + " jeden dwa trzy cztery" * 40 + "\n\n" + "drugi akapit " * 30
+            lines = []
+            fg.emit_text(lines, 1, "NOTE", text)
+            for n, line in enumerate(lines):
+                self.assertLessEqual(len(line), 255)
+                if " CONC " in line[:8]:
+                    self.assertFalse(line[7:].startswith(" ") or lines[n - 1].endswith(" "), line)
+            self.assertEqual(gp.unwrap(lines, 0), text.rstrip())
 
 
 if __name__ == "__main__":
