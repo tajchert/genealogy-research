@@ -25,7 +25,8 @@ compressed PDF the fetch tool can't read: download it, run `pdftotext`, note the
 | FamilySearch images / records | ✗ (robots) | ✓ after login | login | Two kinds of locks (below) |
 | BBC dLibra (Bialska Biblioteka Cyfrowa) | single PDFs ✓, search ✗ | ✓ | | Parish originals for Biała |
 | Polona, PBC, Lubelska BC and other digital libraries | ✗ | ✓ | | Search and page text by script: `digital-library-search` skill, which knows the closed ones (Mazowiecka BC: user only) |
-| Lubgens, SGGEE | ✗ | ✓ | | |
+| Lubgens | ✗ (403) | ✓ | ✓ | Form, caps and spelling traps: "Regional indexes" |
+| SGGEE | ✗ | ✓ | | |
 
 ## Geneteka
 
@@ -142,6 +143,13 @@ indexed as a birth) — verify on the scan.
 
 BaSIA (basia.famula.pl, links to scans; robots.txt closes its search, so give the user the link), Poznan Project (marriages 1800–1899), PTG Gdańsk, Lubgens,
 Geneo (JZI), Galicia Genealogy: the others each have their own form: browser, or give the user the link.
+
+**Lubgens** (regestry.lubgens.eu, checked Dec 2026; `record_sources.py --show pl-lubgens`), for any family in the Lublin region:
+- Tick births, marriages, deaths **and** `uwagi`: remarks hold parents and maiden names, so one surname also finds
+  daughters' marriages and their children.
+- Search every spelling separately. A count of 500 is the cap, not the total: narrow by years.
+- A zero counts only for parishes and years in the coverage table (`viewpage.php?page_id=1053`).
+- A row is an index entry only: open the act before calling the fact proven (`methodology.md`).
 
 ## Automation modes, bot checks and politeness
 

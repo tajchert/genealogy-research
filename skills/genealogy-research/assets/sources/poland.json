@@ -196,8 +196,8 @@
  },
  {
   "id": "pl-lubgens",
-  "name": "Lubgens: Lublin region indexes",
-  "url": "https://lubgens.eu/",
+  "name": "Lubgens: Lublin region indexes (Lubelskie Towarzystwo Genealogiczne)",
+  "url": "https://regestry.lubgens.eu/viewpage.php?page_id=1057",
   "countries": [
    "PL"
   ],
@@ -207,13 +207,43 @@
    "death"
   ],
   "content": "index",
-  "coverage": "Vital record indexes for the Lublin region.",
+  "coverage": "Volunteer indexes for the Lublin region, about 9.7 million entries in 1,073 registers (Dec 2026): Roman Catholic, Greek Catholic, Orthodox, Jewish and some Lutheran books, 17th c. to 1940s, uneven by parish. Includes Biała Podlaska św. Anny (births 1810-1919), Łuków, Lublin, Chełm, Zamość area and a few places outside (Lwów diocese, Chișinău, Taganrog). Covers some parishes that Geneteka lacks.",
   "login": "none",
   "automation": "browser",
-  "status": "unverified",
+  "status": "verified",
   "checked": "2026-12",
-  "recipe": "Give the user the link or open it in a browser.",
-  "access_note": "403 to a script (Dec 2026)."
+  "recipe": "Open the page in a browser, or give the user the link. Tick urodz, sluby, zgony and uwagi, type the surname, choose the match mode, press Szukaj. First check the parish and years in the coverage table: viewpage.php?page_id=1053.",
+  "filters": [
+   {
+    "param": "urodz, sluby, zgony",
+    "does": "record types to search"
+   },
+   {
+    "param": "uwagi",
+    "does": "with it, remarks matched too: parents, mother's maiden name, spouses, places"
+   },
+   {
+    "param": "wildmode",
+    "does": "how the surname is matched",
+    "values": "1 start of word (default), 2 exact, 3 also inside a word"
+   },
+   {
+    "param": "rok_od, rok_do",
+    "does": "year range"
+   },
+   {
+    "param": "parafia, imie",
+    "does": "parish and given name; from the form, not tested"
+   }
+  ],
+  "limits": "At most 500 rows per record type: a count of exactly 500 is cut off, so narrow by years or parish. A search can take over a minute; one at a time, about 10 s apart.",
+  "tricks": [
+   "Spellings are not merged: Tajchert, Tejchert, Teichert and Tajhert each gave different rows. Search every variant.",
+   "With uwagi ticked, a parent's surname finds children and marriages of daughters under other surnames.",
+   "With uwagi ticked, short surnames flood the list even in exact mode: Faj hit the cap on remarks naming Fajsławice.",
+   "Rows give act number and year but no scan link in the text: find the act on szukajwarchiwach or metryki."
+  ],
+  "access_note": "403 to scripts, robots.txt included; the search worked without login in a browser (Dec 2026). The old address lubgens.eu is the forum. Scans: fotolubgens.lubgens.eu, linked from Geneteka rows (not tested)."
  },
  {
   "id": "pl-geneo-jzi",
