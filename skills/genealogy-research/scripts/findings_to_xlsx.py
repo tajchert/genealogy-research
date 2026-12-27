@@ -93,11 +93,13 @@ def build(data):
     rows = [["ID", "Type", "Date", "Place", "Act", "Scan", "Source", "Citation", "URL", "People (roles)", "Read by",
              "Summary", "Transcription"]]
     for r in data.get("records", []):
-        s = sources.get(r.get("source"), {})
+        src = r.get("source")
+        src = src if isinstance(src, dict) else {"id": src}  # "S1" or {"id": "S1", "page": "act 57"}, as on events
+        s = sources.get(src.get("id"), {})
         ppl = "; ".join(f"{name(x['person']) if x.get('person') else x.get('name', '')} ({x.get('role', '')}"
                         f"{', ' + str(x['age']) if x.get('age') else ''})" for x in r.get("people", []))
         rows.append([r.get("id", ""), r.get("type", ""), r.get("date", ""), r.get("place", ""), r.get("act", ""),
-                     r.get("scan", ""), s.get("title", r.get("source", "")), s.get("citation", ""),
+                     r.get("scan") or src.get("page", ""), s.get("title", src.get("id") or ""), s.get("citation", ""),
                      r.get("url") or s.get("url", ""), ppl, r.get("read_by", ""), r.get("summary", ""),
                      r.get("transcription", "")])
     sheets["Records"] = rows

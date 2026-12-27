@@ -121,8 +121,8 @@ def validate(data):
         if f.get("confidence") and f["confidence"] not in CONF:
             errors.append(f"family {f.get('id')}: bad confidence {f['confidence']}")
     for r in data.get("records", []):
-        if r.get("source") and r["source"] not in S:
-            errors.append(f"record {r.get('id')}: unknown source {r['source']}")
+        if r.get("source"):
+            check_sources(f"record {r.get('id')}", [r["source"]])
         for x in r.get("people", []):
             if x.get("person") and x["person"] not in P:
                 errors.append(f"record {r.get('id')}: unknown person {x['person']}")

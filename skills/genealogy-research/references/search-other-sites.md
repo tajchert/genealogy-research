@@ -69,6 +69,30 @@ account can be closed. Tell the user this, also when they are signed in. Instead
 it and a safe file name. The user downloads the photos they need from their own site by hand, using that list;
 don't script it. Skip photos showing living people unless asked. Check PDFs and photo backs — one "photo" was the back of a print with names and a date.
 
+### Uploading a tree to MyHeritage
+
+The user uploads the file by hand; you only prepare and check it. Observed with one import of 530 people (Dec 2026); that
+file came from a project's own exporter, so check the first upload from these scripts more closely.
+
+- **An import makes a new tree.** It never merges into the existing one, whose photos, confirmed matches and hand edits stay
+  behind ([help](https://www.myheritage.com/help/en/articles/12851241-can-i-move-my-family-tree-from-one-family-site-to-another)).
+  For a few corrections, give the user a list to type in instead.
+- **Plan limit**: the free plan allows 250 people across all trees of the site
+  ([help](https://www.myheritage.com/help/en/articles/12852458-what-is-the-myheritage-basic-subscription)). Ask which plan they have first.
+- **Start from a fresh export**, so edits made on the site since the last one are kept: `gedcom_patch.py export.ged --apply
+  findings.json -o upload.ged`, then `--validate`. `findings_to_gedcom.py` alone leaves out everyone who is only in the user's tree.
+- **Photos**: keep the `OBJE` lines of that fresh export. Their links expired after about a week, so upload before then.
+- **The file that was accepted** used GEDCOM 5.5.1 in UTF-8 with a BOM, `1 DEST MYHERITAGE` in the header, `1 DEAT Y` for the dead without a
+  known date, `2 _MARNM` for married names, `2 _AKA` for other spellings.
+- **Clean it for strangers**: other members can see the dead and copy them as facts. Leave out `lead` people and links, move `[?]`
+  from names to a note, drop working notes. For the living, a given name is enough.
+- **Ids change**: people added by an import got new ids (`@IP_JOZEF@` came back as `@I29@`), in file order. After the upload take
+  a new export and refresh `existing_gedcom_id`, matching on names and parents, before the next `--apply`.
+- **Check, then clean up**: the user compares the number of people, looks at accented letters and a photo or two, and deletes the old
+  tree only when the new one is right.
+
+The steps on the site: [how to import a GEDCOM](https://www.myheritage.com/help/en/articles/12852096-how-do-i-upload-import-a-gedcom-file-to-my-family-site-on-myheritage).
+
 ## Sources with real APIs
 
 Ids in the last column are for `record_sources.py`; about a hundred more are in the catalogue.
