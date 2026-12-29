@@ -130,6 +130,7 @@ class Command(unittest.TestCase):
                     ((*base, "--place", "X=95,20"), "not a latitude"),
                     ((*base, "--place", "Paris=48.85,2.35"), "no place lies on"),
                     ((*base, "--places", tsv), "line 1"),
+                    ((*base, "--places", os.path.join(tmp, "none.tsv")), "can't read"),
                     (("--layers", "--at", "52.25"), "LAT,LON")):
                 with self.subTest(text):
                     message, requests = self.stops(*args)
@@ -154,8 +155,23 @@ class Command(unittest.TestCase):
             message, requests = self.stops("--layer", "tkkp", "--place", "Brochów=52.319,20.270", "--out", out)
             self.assertIn("not made by this script", message)
             self.assertEqual(requests, 0)
+            with open(out + ".json", "w", encoding="utf-8") as f:
+                json.dump({"url": m.WMS}, f)  # a note left over from another map
+            self.assertIn("not made by this script", self.stops("--layer", "tkkp", "--place", "Brochów=52.319,20.270", "--out", out)[0])
             with open(out, encoding="utf-8") as f:
                 self.assertEqual(f.read(), "my drawing")
+
+    def test_damaged_sheet_is_downloaded_again(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(m, "download", return_value=JPEG) as get:
+            out = os.path.join(tmp, "map.svg")
+            args = ("--layer", "tkkp", "--place", "Brochów=52.319,20.270", "--out", out)
+            self.run_main(*args)
+            with open(out, encoding="utf-8") as f:
+                svg = f.read()
+            with open(out, "w", encoding="utf-8") as f:
+                f.write(svg.replace("base64,", "base64,AAAA"))
+            self.run_main(*args)
+            self.assertEqual(get.call_count, 2)
 
     def test_pin_accepts_the_star_of_the_main_place(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(m, "download", return_value=JPEG):

@@ -152,7 +152,7 @@ def misplaced(layer, places):
 def is_blank(jpeg):
     """True for a picture of one colour: its image data repeats and packs to almost nothing, a real sheet does not."""
     _, found, data = jpeg.partition(b"\xff\xda")  # the first scan: the server sends progressive JPEG
-    return bool(found) and len(zlib.compress(data)) < len(data) * .2
+    return bool(found) and len(zlib.compress(data)) < len(data) * .35
 
 
 def overlaps(a, b):
@@ -243,7 +243,10 @@ def main(argv=None):
                 print(f"{key:12} {years:10} 1:{scale:<7} {title}  [{s}-{n} N, {w}-{e} E]")
         print("The ranges are rectangles around each series: single sheets inside them may be missing.")
         return 0
-    places = a.place + (read_places(a.places) if a.places else [])
+    try:
+        places = a.place + (read_places(a.places) if a.places else [])
+    except (OSError, UnicodeDecodeError) as e:
+        ap.error(f"can't read {a.places}: {e}")
     if not (a.layer and a.out and places):
         ap.error("give --layer, --out and at least one --place (or --places); --layers lists the series")
     names = [p[0].lstrip("* ") for p in places]
@@ -278,13 +281,20 @@ def main(argv=None):
             ours = isinstance(old, dict) and str(old.get("url")).startswith(WMS)
         except (OSError, ValueError):
             ours = False
+        kept = None
+        if ours and os.path.exists(a.out):
+            with open(a.out, encoding="utf-8", errors="replace") as f:
+                kept = re.search(r"data:image/jpeg;base64,([A-Za-z0-9+/=]+)\"", f.read())
+            ours = kept is not None
         if not ours:
             raise SystemExit(f"{a.out} or its .json note exists and was not made by this script: choose another --out")
-    if os.path.exists(a.out):
-        with open(a.out, encoding="utf-8") as f:
-            kept = re.search(r"data:image/jpeg;base64,([^\"]+)", f.read())
         if kept and old.get("url") == url:
-            jpeg = base64.b64decode(kept.group(1))
+            try:
+                jpeg = base64.b64decode(kept.group(1))
+            except ValueError:
+                pass
+            if jpeg and hashlib.sha256(jpeg).hexdigest() != old.get("sha256"):
+                jpeg = None  # changed by hand or damaged: ask for the sheet again
     fresh = jpeg is None
     if fresh:
         jpeg = download(url, a.robots)
