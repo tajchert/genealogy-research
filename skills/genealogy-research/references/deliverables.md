@@ -51,6 +51,18 @@ relatives, a simple tree with the "to confirm" people marked worked better than 
   data files) and a `LANG` switch so PL/EN come from the same script.
 - Maps: mark approximate village positions as approximate; arrows show the order of places in records, not
   documented journeys.
+- **Put places on a map of their time, not on a drawn sketch.** An outline with a few rivers and dots tells the family
+  little, and a user rejected it. For Poland and neighbours `period_map.py` (`scripts.md`) marks places on georeferenced
+  sheets from 1796 to 1947:
+  - Pick the sheet by the years of the chapter (`--layers --at LAT,LON`) and by size: printed place names are readable
+    only near the sheet's own scale. For an area within about 50 km use `chrzanowski` (1859), `tkkp` or `wig300`; for
+    half the country `wig500` as a background, where only your labels are readable.
+  - Compare every marker with the printed names. On `chrzanowski` the places we checked lay 2-7 km from their modern
+    coordinates: use `--pin` to move the marker to the printed symbol, and don't change the coordinates in your data.
+  - Caption: map title and year, and the credit the script prints. The service page says CC BY-NC 4.0; the project's main
+    page says CC BY-ND 4.0 for content and CC BY-NC 4.0 for data; the server asks to be contacted before use in an
+    external web map (checked Dec 2026). A private family book is non-commercial; before anything is sold or published
+    online the user asks atlasfontium@ihpan.edu.pl.
 
 ## 5. Family book (chronicle)
 
