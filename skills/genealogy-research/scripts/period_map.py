@@ -22,6 +22,7 @@ import re
 import sys
 import urllib.parse
 import urllib.request
+import zlib
 from datetime import date
 from html import escape
 
@@ -47,6 +48,7 @@ LAYERS = {
     "wig500": ("wig500k_4326", "WIG map of Poland, even colours", "1947", 500000, (13.5, 49.0, 25.5, 55.0)),
     "warsaw": ("warszawa_4326", "Plan of Warsaw", "1944", 25000, (20.9, 52.2, 21.1, 52.3)),
 }
+MAX_PIXELS = 50_000_000  # about A3 at 500 dpi; the server draws the whole picture in memory
 KM = 111.2  # kilometres in one degree of latitude
 SIDES = [(1, -.6), (-1, -.6), (1, .6), (-1, .6), (0, -1), (0, 1), (1, 0), (-1, 0)]
 
@@ -65,6 +67,13 @@ def pair(text):
         raise argparse.ArgumentTypeError(f'{text!r}: write "Name=number,number"') from None
 
 
+def point(text):
+    try:
+        return pair("at=" + text)[1:]
+    except argparse.ArgumentTypeError:
+        raise argparse.ArgumentTypeError(f"{text!r}: write LAT,LON") from None
+
+
 def read_places(path):
     out = []
     with open(path, encoding="utf-8-sig") as f:
@@ -73,7 +82,10 @@ def read_places(path):
                 continue
             cells = [c.strip() for c in line.rstrip("\n").split("\t")]
             try:
-                out.append((cells[0], float(cells[1]), float(cells[2])))
+                lat, lon = float(cells[1]), float(cells[2])
+                if not (cells[0].strip("* ") and math.isfinite(lat) and math.isfinite(lon)):
+                    raise ValueError
+                out.append((cells[0], lat, lon))
             except (IndexError, ValueError):
                 raise SystemExit(f"{path}, line {n}: expected name, latitude, longitude separated by tabs")
     return out
@@ -119,6 +131,28 @@ def warnings(layer, box, height):
     if ratio < .4:
         out.append(f"the sheet is enlarged {1 / ratio:.1f} times and will look coarse: take a more detailed layer")
     return out
+
+
+def misplaced(layer, places):
+    """Why these coordinates can't be right for the series, or None."""
+    w, s, e, n = LAYERS[layer][4]
+
+    def inside(lat, lon):
+        return s <= lat <= n and w <= lon <= e
+    for name, lat, lon in places:
+        if not inside(lat, lon) and inside(lon, lat):
+            return f"{name}: latitude and longitude look swapped, write NAME=LAT,LON"
+        if abs(lat) > 85 or abs(lon) > 180:
+            return f"{name}: {lat:g},{lon:g} is not a latitude and longitude"
+    if not any(inside(lat, lon) for _, lat, lon in places):
+        return f"no place lies on {layer}: --layers --at LAT,LON lists the series that reach a point"
+    return None
+
+
+def is_blank(jpeg):
+    """True for a picture of one colour: its image data repeats and packs to almost nothing, a real sheet does not."""
+    _, found, data = jpeg.partition(b"\xff\xda")  # the first scan: the server sends progressive JPEG
+    return bool(found) and len(zlib.compress(data)) < len(data) * .2
 
 
 def overlaps(a, b):
@@ -192,7 +226,7 @@ def download(url, robots):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--layers", action="store_true", help="list the map series")
-    ap.add_argument("--at", metavar="LAT,LON", help="with --layers: only series that reach this point")
+    ap.add_argument("--at", metavar="LAT,LON", type=point, help="with --layers: only series that reach this point")
     ap.add_argument("--layer", choices=LAYERS, metavar="ID", help="map series, see --layers")
     ap.add_argument("--place", action="append", type=pair, default=[], metavar="NAME=LAT,LON")
     ap.add_argument("--places", metavar="TSV", help="name, latitude, longitude")
@@ -204,31 +238,49 @@ def main(argv=None):
     ap.add_argument("--robots", choices=("strict", "explicit", "ignore"), default="explicit")
     a = ap.parse_args(argv)
     if a.layers:
-        at = pair("at=" + a.at)[1:] if a.at else None
         for key, (_, title, years, scale, (w, s, e, n)) in LAYERS.items():
-            if at is None or (s <= at[0] <= n and w <= at[1] <= e):
+            if a.at is None or (s <= a.at[0] <= n and w <= a.at[1] <= e):
                 print(f"{key:12} {years:10} 1:{scale:<7} {title}  [{s}-{n} N, {w}-{e} E]")
+        print("The ranges are rectangles around each series: single sheets inside them may be missing.")
         return 0
     places = a.place + (read_places(a.places) if a.places else [])
     if not (a.layer and a.out and places):
         ap.error("give --layer, --out and at least one --place (or --places); --layers lists the series")
     names = [p[0].lstrip("* ") for p in places]
-    pins = {n: (x, y) for n, x, y in a.pin}
+    pins = {n.lstrip("* "): (x, y) for n, x, y in a.pin}
     if len(set(names)) < len(names):
         ap.error("two places have the same name: tell them apart, e.g. by parish")
     if set(pins) - set(names):
         ap.error("--pin for an unknown place: " + ", ".join(sorted(set(pins) - set(names))))
-    if a.width < 40 or (a.height or 40) < 30 or not 72 <= a.dpi <= 600:
+    if not (40 <= a.width < math.inf and (a.height is None or 30 <= a.height < math.inf) and 72 <= a.dpi <= 600):
         ap.error("the map must be at least 40 x 30 mm, --dpi 72 to 600")
+    problem = misplaced(a.layer, places)
+    if problem:
+        ap.error(problem)
+    if not os.path.isdir(os.path.dirname(a.out) or "."):
+        ap.error("no such folder: " + os.path.dirname(a.out))
     box, height = frame(places, a.width, a.height)
+    if a.width * height * (a.dpi / 25.4) ** 2 > MAX_PIXELS:
+        ap.error(f"{a.width:g} x {height:g} mm at {a.dpi} dpi is too large a picture: lower --dpi or the size")
+    try:
+        render(places, box, a.width, height, b"", pins)  # labels and pins must fit before the server is asked
+    except ValueError as e:
+        raise SystemExit(str(e))
     for w in warnings(a.layer, box, height):
         print("Warning:", w, file=sys.stderr)
     url = request_url(a.layer, box, a.width, height, a.dpi)
     # The sheet is kept beside the SVG: moving a pin does not ask the server again.
     note, jpeg = a.out + ".json", None
-    if os.path.exists(note) and os.path.exists(a.out):
-        with open(note, encoding="utf-8") as f:
-            old = json.load(f)
+    if os.path.exists(note) or os.path.exists(a.out):
+        try:
+            with open(note, encoding="utf-8") as f:
+                old = json.load(f)
+            ours = isinstance(old, dict) and str(old.get("url")).startswith(WMS)
+        except (OSError, ValueError):
+            ours = False
+        if not ours:
+            raise SystemExit(f"{a.out} or its .json note exists and was not made by this script: choose another --out")
+    if os.path.exists(a.out):
         with open(a.out, encoding="utf-8") as f:
             kept = re.search(r"data:image/jpeg;base64,([^\"]+)", f.read())
         if kept and old.get("url") == url:
@@ -236,10 +288,10 @@ def main(argv=None):
     fresh = jpeg is None
     if fresh:
         jpeg = download(url, a.robots)
-    try:
-        svg = render(places, box, a.width, height, jpeg, pins)
-    except ValueError as e:
-        raise SystemExit(str(e))
+        if is_blank(jpeg):
+            raise SystemExit(f"{a.layer} has no sheet here, the server sent an empty picture: take another layer "
+                             "(--layers --at LAT,LON)")
+    svg = render(places, box, a.width, height, jpeg, pins)
     with open(a.out, "w", encoding="utf-8", newline="\n") as f:
         f.write(svg)
     _, title, years, scale, _ = LAYERS[a.layer]

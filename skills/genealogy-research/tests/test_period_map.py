@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 import os
+import random
 import re
 import sys
 import tempfile
@@ -102,6 +103,66 @@ class Command(unittest.TestCase):
             with mock.patch.object(m, "download") as get, self.assertRaises(SystemExit):
                 self.run_main("--layer", "tkkp", "--out", "x.svg", "--place", "Brochów=52.319,20.270", *extra)
             get.assert_not_called()
+
+    def stops(self, *args, download=JPEG):
+        """The message of a run that must fail, and the number of map requests it made."""
+        err = io.StringIO()
+        with mock.patch.object(m, "download", return_value=download) as get, contextlib.redirect_stderr(err), \
+                contextlib.redirect_stdout(err), self.assertRaises(SystemExit) as e:
+            m.main(list(args))
+        return f"{e.exception} {err.getvalue()}", get.call_count
+
+    def test_problems_are_found_before_the_download(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out, tsv = os.path.join(tmp, "map.svg"), os.path.join(tmp, "p.tsv")
+            with open(tsv, "w", encoding="utf-8") as f:
+                f.write("X\tnan\t20\n")
+            base = ("--layer", "tkkp", "--out", out)
+            here = (*base, "--place", "Brochów=52.319,20.270")
+            for args, text in (
+                    ((*here, "--width", "60", "--place", "A very long name of a place on a river=52.3,20.2"), "no room"),
+                    ((*here, "--pin", "Brochów=900,1"), "outside the map"),
+                    ((*here, "--width", "nan"), "at least 40"),
+                    ((*here, "--height", "nan"), "at least 40"),
+                    ((*here, "--width", "2000", "--dpi", "600"), "too large"),
+                    ((*here, "--out", os.path.join(tmp, "none", "map.svg")), "no such folder"),
+                    ((*base, "--place", "X=20.27,52.319"), "swapped"),
+                    ((*base, "--place", "X=95,20"), "not a latitude"),
+                    ((*base, "--place", "Paris=48.85,2.35"), "no place lies on"),
+                    ((*base, "--places", tsv), "line 1"),
+                    (("--layers", "--at", "52.25"), "LAT,LON")):
+                with self.subTest(text):
+                    message, requests = self.stops(*args)
+                    self.assertIn(text, message)
+                    self.assertEqual(requests, 0)
+
+    def test_blank_sheet_is_not_saved(self):
+        # Progressive, as the server sends it: a long empty first scan, then short ones.
+        blank = b"\xff\xd8\xff\xda\x00\x0c\x03\x01" + bytes(700) + b"\xff\xda\x00\x08\x01\x01?\x10m\x9f" * 9 + b"\xff\xd9"
+        self.assertFalse(m.is_blank(b"\xff\xd8\xff\xda" + bytes(random.Random(1).randbytes(1200))))
+        with tempfile.TemporaryDirectory() as tmp:
+            message, _ = self.stops("--layer", "kummersberg", "--place", "Lwów=49.84,23.9", "--out", os.path.join(tmp, "map.svg"),
+                                    download=blank)
+            self.assertIn("no sheet here", message)
+            self.assertEqual(os.listdir(tmp), [])
+
+    def test_foreign_file_is_not_overwritten(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "map.svg")
+            with open(out, "w", encoding="utf-8") as f:
+                f.write("my drawing")
+            message, requests = self.stops("--layer", "tkkp", "--place", "Brochów=52.319,20.270", "--out", out)
+            self.assertIn("not made by this script", message)
+            self.assertEqual(requests, 0)
+            with open(out, encoding="utf-8") as f:
+                self.assertEqual(f.read(), "my drawing")
+
+    def test_pin_accepts_the_star_of_the_main_place(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(m, "download", return_value=JPEG):
+            out = os.path.join(tmp, "map.svg")
+            self.run_main("--layer", "tkkp", "--place", "*Brochów=52.319,20.270", "--pin", "*Brochów=20,30", "--out", out)
+            with open(out, encoding="utf-8") as f:
+                self.assertIn('cx="20.00" cy="30.00"', f.read())
 
     def test_server_error_is_not_saved_as_a_map(self):
         answer = mock.MagicMock()
