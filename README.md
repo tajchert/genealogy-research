@@ -20,7 +20,7 @@ Most AI genealogy help comes down to "try FamilySearch and Ancestry". This skill
 - **Proof, not name matches.** Every fact gets a confidence label (Proven, Almost certain, Probable, Lead, User tree, Disproven) and a full citation: archive, fonds, unit, act number, scan link and who read it. An uncertain reading stays a hypothesis.
 - **It reads the scans.** It covers handwritten Latin, Polish, Russian (with Julian/Gregorian dates) and German records, with vocabulary lists, name equivalents (Adalbertus = Войцех = Wojciech) and rules for ambiguous place names.
 - **It never loses work between sessions.** Everything goes into one `findings.json`, including searches that found nothing. Next time you attach the research bundle and Claude picks up where it stopped.
-- **You get files you can use.** It corrects your own GEDCOM in place (same IDs, old values kept as notes, plus a change log) and also produces an Excel workbook, letters to archives and, if you want, a tree page, poster or family book.
+- **You get files you can use.** It corrects your own GEDCOM in place (same IDs, old values kept as notes, plus a change log) and also produces an Excel workbook, letters to archives and, if you want, a tree page, poster, map or family book. Maps are real sheets from the ancestors' time with the family's places marked.
 - **It respects the sites.** It never scripts Geneteka, which serves decoy rows to bots and throttles your IP. By default you get one-click links to run yourself, and Claude parses the PDFs you send back; with the `ignore` approach Claude may also search it slowly in your own browser, one tab at a time.
 - **Privacy is built in.** It researches deceased people only, and living relatives are reduced or left out of anything you share.
 
@@ -142,7 +142,7 @@ skills/genealogy-research/
 │   ├── sources-catalogue.md           # tested sources: how to query them, which guide to open
 │   ├── sources-<region>.md            # the other regional guides, from the Nordics to Oceania
 │   ├── search-recipes.md              # Polish core sites, Geneteka hand-off, name variants
-│   ├── search-other-sites.md          # 20th-century databases, MyHeritage photos, APIs
+│   ├── search-other-sites.md          # 20th-century databases, MyHeritage photos and uploads, APIs
 │   ├── archive-requests.md            # letters that get answered
 │   ├── scan-viewers.md                # reading scans in the browser
 │   ├── reading-records.md             # formats by era, checklist, reading rules
@@ -152,7 +152,7 @@ skills/genealogy-research/
 │   ├── findings-schema.md             # the findings.json format
 │   ├── verification.md                # checking a tree: workflow and templates
 │   ├── session-report.md              # report format
-│   ├── deliverables.md                # tree page, poster, book
+│   ├── deliverables.md                # tree page, poster, period maps, book
 │   ├── parallel-work.md               # running research with subagents
 │   ├── model-choice.md                # which model/effort reads scans best
 │   ├── scripts.md                     # script options
@@ -195,6 +195,7 @@ skills/nobility-research/
 | `record_sources.py` | Finds and queries record sources in Poland and abroad (births, marriages, deaths, cemeteries, migration, war and persecution), most without an account; `--check` re-tests them live |
 | `record_access.py` | Says whether a record is archival or still at the civil registry, and who may order it |
 | `gedcom_photos.py` | Lists photos attached in a GEDCOM export, with the people on them |
+| `period_map.py` | Marks places on a real map from the time (16 series covering Poland and its neighbours, 1796–1947) and writes an SVG for a book or poster. The maps are for non-commercial use |
 
 **Side skills:**
 

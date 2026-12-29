@@ -66,7 +66,7 @@ identifies a person or changes the tree on evidence, the job is no longer small:
 | When it leads to France; to Belgium, the Netherlands or Luxembourg | `sources-france.md`; `sources-benelux.md` |
 | When it leads to any other country, or before running `record_sources.py` | `sources-catalogue.md` |
 | Before the first search on a Polish site or in Geneteka | `search-recipes.md` |
-| When you need Arolsen, IPN, GOV, MyHeritage photos, graves or an API | `search-other-sites.md` |
+| When you need Arolsen, IPN, GOV, MyHeritage photos, graves or an API, or the user will upload a tree to MyHeritage | `search-other-sites.md` |
 | Before opening scans in the browser | `scan-viewers.md` |
 | Before reading a record or family papers | `reading-records.md`, then only the page's language: `reading-latin.md`, `reading-polish.md`, `reading-russian.md` or `reading-german.md` |
 | Before planning a search, setting a label, merging identities or logging a negative | `methodology.md` |
@@ -75,7 +75,7 @@ identifies a person or changes the tree on evidence, the job is no longer small:
 | When the user brings facts, a chronicle or a tree to verify | `verification.md` |
 | Before writing a session report | `session-report.md` |
 | Before drafting a letter to an archive or parish | `archive-requests.md` |
-| Before building a tree page, poster, gallery or book | `deliverables.md` |
+| Before building a tree page, poster, gallery, map or book | `deliverables.md` |
 | Before starting any helper | `parallel-work.md`; for scan reading or a blind re-read also `model-choice.md` |
 | Before using a script option you don't know | `scripts.md` |
 | When the user has Gramps, or asks about MCP servers | `ai-tools.md` |
@@ -112,6 +112,7 @@ Skill folder: `S=$(dirname "$(find / -path '*/genealogy-research/SKILL.md' 2>/de
 - `record_sources.py`: tested record sources, Poland included (`--find TEXT`); builds and runs queries.
 - `record_access.py`: archival or still at the registry, and who may order a copy.
 - `gedcom_photos.py`: photos attached in a GEDCOM export.
+- `period_map.py`: the family's places marked on a real map of their time (Poland and neighbours, 1796-1947).
 - `findings_to_gedcom.py`: findings-only GEDCOM; `--check` validates the JSON.
 - `findings_to_xlsx.py`: the workbook.
 

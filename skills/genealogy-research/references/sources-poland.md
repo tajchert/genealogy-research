@@ -49,7 +49,8 @@ the metryki collection list) before searching or assigning it.
 - **Skorowidz miejscowości** (interwar), Galician and Prussian gazetteers, and diocesan **schematyzmy** (villages per
   parish by year): regional digital libraries (WBC, DBC, MBC) and Polona, with the `digital-library-search` skill.
 - Geneteka's parish list per region ("ladder" icon): which parishes and years are indexed.
-- Maps: Polish geoportal and WIG maps; German Messtischblätter for Prussian lands.
+- Maps: Polish geoportal and WIG maps; German Messtischblätter for Prussian lands. A sheet from 1796-1947 with the family's
+  places marked: `period_map.py` (`deliverables.md` §4).
 
 ## Access rules
 
