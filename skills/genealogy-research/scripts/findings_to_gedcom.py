@@ -26,6 +26,8 @@ import re
 import sys
 from datetime import date
 
+from gedcom_patch import wrap
+
 MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
 QUAY = {"proven": 3, "almost_certain": 2, "probable": 2, "lead": 1, "possible": 1, "user_tree": 1, "disproven": 0}
 CONF = set(QUAY)
@@ -61,18 +63,7 @@ def clean_xref(prefix, ident):
 
 
 def emit_text(lines, level, tag, text):
-    parts = str(text).split("\n")
-    first = True
-    for part in parts:
-        chunks = [part[i:i + 200] for i in range(0, len(part), 200)] or [""]
-        for j, ch in enumerate(chunks):
-            if first:
-                lines.append(f"{level} {tag} {ch}".rstrip())
-                first = False
-            elif j == 0:
-                lines.append(f"{level + 1} CONT {ch}".rstrip())
-            else:
-                lines.append(f"{level + 1} CONC {ch}")
+    lines += wrap(level, tag, text)
 
 
 # ------------------------------------------------------------------ validation
@@ -121,8 +112,8 @@ def validate(data):
         if f.get("confidence") and f["confidence"] not in CONF:
             errors.append(f"family {f.get('id')}: bad confidence {f['confidence']}")
     for r in data.get("records", []):
-        if r.get("source") and r["source"] not in S:
-            errors.append(f"record {r.get('id')}: unknown source {r['source']}")
+        if r.get("source"):
+            check_sources(f"record {r.get('id')}", [r["source"]])
         for x in r.get("people", []):
             if x.get("person") and x["person"] not in P:
                 errors.append(f"record {r.get('id')}: unknown person {x['person']}")
