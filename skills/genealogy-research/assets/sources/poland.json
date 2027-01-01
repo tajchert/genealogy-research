@@ -854,36 +854,5 @@
    },
    "expect": "Kowalski\\s*,\\s*Wincent"
   }
- },
- {
-  "id": "pl-nekrologia-minakowskiej",
-  "name": "Nekrologia Minakowskiej (obituary index)",
-  "url": "https://wielcy.pl/nekrologia/",
-  "countries": [
-   "PL"
-  ],
-  "types": [
-   "obituary",
-   "death"
-  ],
-  "content": "index",
-  "coverage": "Obituaries from the 19th c. to 1939, mostly the Warsaw press; name, maiden names, years, occupation.",
-  "login": "partial",
-  "automation": "http",
-  "status": "verified",
-  "checked": "2027-01",
-  "recipe": "Search a surname, a maiden name or job words ('maszynista kolei'). sortowanie=data sorts by death date, alfa by name; ss=N is the page (50 rows). The notice's date and newspaper are behind a paid login: find it with newspaper-archive-search.",
-  "query": {
-   "url": "https://wielcy.pl/nekrologia/?qt={surname}&sortowanie=data"
-  },
-  "response": "HTML in ISO-8859-2; 'Liczba wynikow: N', then name (maiden names), birth?death years, occupation.",
-  "limits": "When nothing matches, the site silently searches a similar surname instead: check that the rows carry your name before counting them.",
-  "robots": "robots.txt closes /minakowski and /boniecki only (Jan 2027)",
-  "test": {
-   "vars": {
-    "surname": "Kowalski"
-   },
-   "expect": "Kowalski"
-  }
  }
 ]

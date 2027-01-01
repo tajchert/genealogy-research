@@ -118,8 +118,7 @@ Guild books are worth a search for any craftsman before the parish books start: 
 
 ## Obituaries by job
 
-`pl-nekrologia-minakowskiej` indexes obituaries, mostly Warsaw press, and takes job words: "maszynista kolei", "konduktor". Read the entry,
-then find the notice itself (`newspaper-archive-search`).
+Search the job words with the surname in digitised newspapers (`newspaper-archive-search`).
 
 ## Gaps
 
