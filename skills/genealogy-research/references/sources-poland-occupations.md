@@ -110,8 +110,8 @@ Guild books are worth a search for any craftsman before the parish books start: 
 
 ## Residents and identity cards
 
-- **Poznań 1870-1931** (`pl-ekartoteka`): name index of about 1.2 million residents' cards (53/474) with birth date, place, occupation,
-  addresses, linked to scans. Try it for anyone from Greater Poland.
+- **Poznań 1870-1931** (`pl-ekartoteka`): name index of just over 1 million scans of residents' cards, about 1.25 million people (53/474) with birth date, place, occupation,
+  addresses, linked to scans. Try it for anyone who may have lived or worked in the city.
 - Identity-card registers: Łódź 14th station 1921-22 (39/182/0/-/86, unit 10751742; some people tagged with parents); Pabianice 1935
   (unit 37800532) and 1938 (37800534); Stalowa Wola Kennkarten 1943 (24/524/0/-/20, unit 11512062). More: "rejestr dowodów osobistych".
 - Town and gmina population registers: `sources-poland.md`, national table.

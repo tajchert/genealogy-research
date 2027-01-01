@@ -29,7 +29,7 @@ National sources: `sources-poland.md`. Archion, Standesamt I Berlin, Meyers, GOV
 ## Before the church books
 
 - **Towns, 17th-19th c.: printed citizens' books** (Bürgerbuch): admission year, trade, often birthplace. Citizenship was often taken just before marriage.
-  "Stadtkind" and "patr." mean born in that town, not a patrician. Fathers are not named. Tenants and soldiers were not
+  "Stadtkind" and "patr." usually mean born in that town, not a patrician (check the edition's list of abbreviations). Fathers are not named. Tenants and soldiers were not
   citizens, so a missing name proves nothing. Many were printed in *Altpreußische Geschlechterkunde* (Elbląska BC, free); the reprint of
   *Unser Masuren-Land* is sold by VFFOW (Sonderschrift 122/2). Finding the article: `sources-germany.md` → Finding a small publication.
 - **Villages of Upper Silesia before 1750**: first establish who owned the village that year (town or estate monograph): it moved between the

@@ -58,7 +58,7 @@ In one project a blind re-read of 65 acts that had already been "read" changed 1
   Opus 5.6 + Gemini 4 Neon.
 - **Literal first**: letter-by-letter transcription with `[?]`, no normalising and no inference. Matching the
   reading to a person happens afterwards, in the main session.
-- **Decision rule**: if every reader agrees, accept. Any split, or a disagreement with the earlier reading,
+- **Decision rule**: if every reader agrees, accept, except a name that carries an identity: the judge checks that too. Any split, or a disagreement with the earlier reading,
   goes to a judge (the strongest model available, with full context, normally the main session). The judge
   re-reads the full page itself, writes its own letter-by-letter transcription of the field, compares the
   writer's other letters and numerals on the page, and then rules. Fields still unresolved stay `[?]` with the

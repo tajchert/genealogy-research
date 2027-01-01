@@ -102,7 +102,7 @@ indexed as a birth) — verify on the scan.
 - Citation: fonds number/unit signature, unit URL, scan number.
 - No scans online → note archive and signature for an offline request.
 - **Failing scans** (29-31 Dec 2026): at times about one in four answered 502, at random. That is an outage, not a bot check: try the same scan again after
-  15 s, 1 min, 5 min, then log `retry`. A tiny picture saying "PLIK NIEDOSTĘPNY" comes with HTTP 200: check the size before calling a scan read.
+  15 s, 1 min, 5 min, then log `retry`. Only for a plain 502 on a scan: a challenge page, 401 or 403 is `blocked`, with no retry. A tiny picture saying "PLIK NIEDOSTĘPNY" comes with HTTP 200: check the size before calling a scan read.
   The site's own "Pobierz" ZIP stops without an error at the first scan it can't get: count the files.
 
 ## metryki.genealodzy.pl, GenBaza

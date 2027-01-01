@@ -93,7 +93,7 @@ and in locators contain errors.
 - **Soldiers, officers, decorated or independence activists**: Central Military Archive (CAW, now WBH), a free database and
   scanned cards with birth date, birthplace and parents: `sources-poland-military.md`.
 - Polish underground (AK) soldiers: IPN, the Warsaw Rising Museum biographies, local rosters; some in WBH.
-- Prisoners of war: the museum at Łambinowice answers written queries (cmjw.pl/en/zbiory/kwerendy: name, birth date and place).
+- Prisoners of war: the museum at Łambinowice takes written queries (cmjw.pl/en/zbiory/kwerendy: name, birth date and place).
 - Soviet sentences: the IPN inventory also describes copies of official replies about them. Search for the sentence or the reply, not only the person.
 
 ## 7. Access rules by country (summary — `record_access.py` encodes them)

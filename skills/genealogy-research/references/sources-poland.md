@@ -30,8 +30,7 @@ Scripted queries: `record_sources.py --list --country PL`, `--find TEXT`.
 | **JRI-Poland**, jri-poland.org | Jewish vital-record index for all Poland | Free login |
 | **Diocesan archives** | Older Catholic books not transferred to the state, especially pre-1808 and outside the Russian partition | Mostly reading room or letter; some publish inventories, a few publish scans |
 | **Population registers** (księgi ludności stałej / niestałej, księgi meldunkowe; skorowidze = name indexes) | Households: relationships, birth dates and places, parents, moves; 20–30 years of a town or gmina | State Archives (town and gmina fonds), some on szukajwarchiwach; search "księga ludności" or "meldunk". The bridge when vital records are missing or a relationship is unclear. |
-
-| **Notarial acts** (akta notarialne, from 1808 in Congress Poland) | Sales, debts, dowries, divisions between heirs: name siblings, widows, relatives abroad, house numbers | State Archives, one fonds per notary, some scanned. People used the notary of the next town too. The notary's repertory lists acts by year. Use them when vital records don't join two people. |
+| **Notarial acts** (akta notarialne, from 1807-08 in the Duchy of Warsaw, later Congress Poland) | Sales, debts, dowries, divisions between heirs: name siblings, widows, relatives abroad, house numbers | State Archives, one fonds per notary, some scanned. People used the notary of the next town too. The notary's repertory lists acts by year. Use them when vital records don't join two people. |
 
 **Route each record to the site that holds it** (availability notes in the partition file, the Geneteka row's scan link,
 the metryki collection list) before searching or assigning it.
