@@ -58,6 +58,7 @@ identifies a person or changes the tree on evidence, the job is no longer small:
 |---|---|
 | Before searching for a place in today's Poland | `sources-poland.md`, then only its partition file: `sources-poland-russian.md`, `sources-poland-prussian.md` or `sources-poland-galicia.md` |
 | When someone was born after ~1900, resettled after 1945, or a grave, war or USC record is needed | `sources-20th-century.md` |
+| When a trade, employer or town is known (railway, post, mine, craft, driving licence, identity card) and parish books are used up | `sources-poland-occupations.md` |
 | When a man was of age for Polish service 1914-1948, or a relative was an officer, decorated or in the independence movement | `sources-poland-military.md` |
 | When a man served in the Russian Imperial army (to 1917), as conscript or officer | `sources-russia-military.md` |
 | When the line leads to Ukraine/Kresy, Belarus, the Baltics or Russia, or to Soviet repression, Volhynia or Jewish records there | `sources-east.md` |

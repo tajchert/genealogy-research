@@ -1,6 +1,6 @@
 # Working in parallel (subagents)
 
-Contents: split and ownership · small main session · wide sweeps · the brief file (template) · merging and verification.
+Contents: split and ownership · many scans · small main session · wide sweeps · the brief file (template) · merging and verification.
 
 ## Split and ownership
 
@@ -13,7 +13,7 @@ Contents: split and ownership · small main session · wide sweeps · the brief 
   - The user's browser: a single shared resource. Each browser helper opens **its own tab** and touches
     no other tab; at most two browser helpers at once; never use the user's tab to get round throttling.
 - **Web-only helpers** (no browser) do catalogues, holdings, narrative and local-history sources,
-  surname distribution, request letters — never scan reading (they read zero scans in a real session:
+  surname distribution, request letters — never scans online (they read zero in a real session:
   unit pages, metbox images and FamilySearch are browser-only). Give them a "needs browser" output list
   instead of letting them prove sites are blocked. **Check each helper's tools before assigning portal
   work**: subagents, other providers' agents and other harnesses may lack the browser. Say in the brief whether the helper has one.
@@ -35,6 +35,19 @@ Contents: split and ownership · small main session · wide sweeps · the brief 
   any place-based helper: confirm the place in a second record — or give it all alternatives.
 - **Redirect helpers with a message as soon as a place hypothesis changes.**
 - Take places from the person's own vital records, never from a relative's burial or later address.
+
+## Many scans: save first, then read
+
+For a whole register or more than about 30 scans, where the site's terms allow saving them (not GenBaza, FamilySearch, Matricula, Archion or MyHeritage;
+files the user already holds are fine):
+
+- One job saves the scans in the browser at the site's pace, named by unit and scan number, with a list of failures. Readers then read
+  separate ranges from disk; they need no browser and never fetch. In one project about 305 scans took over an hour to save and five
+  readers about 5 minutes to read, while readers who fetched their own took 20 minutes to 2 hours.
+- About 30 scans per reader, fewer for dense pages, at most 5 readers at once. Careful transcription: 8-10 acts per reader, since zooming fills the
+  context.
+- Each scan is marked **read** (every name), **skimmed** or **not opened**. Only "read" supports a negative, and a failed download is a gap.
+- A hit is a lead until the full-size original is opened and a blind second reader agrees.
 
 ## Keep the main session small
 

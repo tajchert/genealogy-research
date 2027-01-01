@@ -93,7 +93,9 @@ An index entry or card is derivative. It gives a lead or supports a date; the la
 - Take the forms (zgłoszenie, rewers, copy order: annexes 1, 4, 5, 6) from https://wbh.wp.mil.pl/udostepnianie/zasady-korzystania-z-zasobow/.
   One rewers per file, full reference; no number in the database: take it from the card. The user signs them and e-mails scans to
   wbh.pracownia@ron.mil.pl. General contact: wbh.informacja@ron.mil.pl. Confirm both on the site first.
-- Copies come by post on CD/DVD or paper after payment, not by e-mail. The enquiry form quotes 2 zł per A4 page; ask for a quote.
+- **Some files are closed.** Check wbh.wp.mil.pl/centralne-archiwum-wojskowe/materialy-nieudostepniane/ before ordering; on 27 Dec 2026 the list
+  included personnel and decoration files 1918-1939 for surnames in F.
+- Copies come by post on CD/DVD or paper after payment (the access page), though section 10 of the rules mentions scans sent electronically: ask. The enquiry form quotes 2 zł per A4 page; ask for a quote.
 - Access is open to anyone who asks, with exceptions for protected data. In the reading room (book ahead) own photos are free for private,
   non-commercial use. Foreigners add annex 2 at least 21 days before a visit. For publishing a scan, ask WBH.
 

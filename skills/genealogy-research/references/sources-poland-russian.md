@@ -1,6 +1,6 @@
 # Poland: former Russian partition (Congress Poland, Łomża, Białystok)
 
-Contents: by voivodeship · administrative units and record systems · availability notes. Status checked December 2026.
+Contents: by voivodeship · administrative units and record systems · town sources 1795-1815 and notaries · availability notes. Status checked December 2026.
 National sources: `sources-poland.md`. Reading the acts: `reading-polish.md` (to 1867), `reading-russian.md` (1868–1917).
 Men conscripted into the Russian army, and officers: `sources-russia-military.md`.
 
@@ -11,7 +11,7 @@ Men conscripted into the Russian army, and officers: `sources-russia-military.md
 | **mazowieckie** (07mz), **Warszawa** (71wa) | Russian (Congress Poland) | Geneteka (very dense coverage); szukajwarchiwach (AP Warszawa and branches, AP Płock, Siedlce); Warsaw is its own Geneteka region. Civil-religious duplicates from 1808/1826 widely online. |
 | **łódzkie** (05ld) | Russian | Geneteka; szukajwarchiwach (AP Łódź); Łódź archdiocesan microfilm scans viewable only in AP Łódź reading rooms. Large Lutheran (German) and Jewish populations in Łódź. |
 | **lubelskie** (03lb) | Russian (Lublin, Chełm; Greek Catholic/Orthodox in the east) | **Lubgens** (`pl-lubgens`, regestry.lubgens.eu, browser): search it beside Geneteka, parishes differ; Geneteka; szukajwarchiwach (AP Lublin, Zamość, Chełm). **Biała Podlaska** RC parish (św. Anna) is *not* in Geneteka but is in Lubgens (births 1810–1919, marriages to 1918, deaths to 1920); state duplicates AP Lublin fonds 35/1645 (szukajwarchiwach, 1810–1923); parish originals in Bialska Biblioteka Cyfrowa (BBC dLibra). The Lublin Lutheran parish covered the whole province; its 1810–67 baptism index is online (lublin.luteranie.pl). |
-| **podlaskie** (10pl) | Russian (Łomża, Suwałki, Białystok – Grodno gov.) | **Geneo / JZI** jzi.org.pl (Suwałki–Łomża indexes); Geneteka; Łomża diocesan archive; Łomża **Lutheran** register transcripts 1839–1899 on FamilySearch (catalogue koha:55003, "filmed backwards", index per year) — the Kolno–Łomża border zone had Masurian Lutheran migrants from Johannisburg (Pisz), so check East Prussian books (Archion) for the generation before; Węgrów Lutheran books were destroyed in WWI; Sadoleś filial on metryki (id2284, incl. alegaty). Białystok/Bielsk side = Grodno governorate, a different record system (`sources-east.md`). |
+| **podlaskie** (10pl) | Russian (Łomża, Suwałki, Białystok – Grodno gov.) | **Geneo / JZI** jzi.org.pl (Suwałki–Łomża indexes); **GENPOD** and its parish-book catalogue (`pl-genpod`; the user signs in and searches, terms close it to automation): also court and notarial books, and which archive holds each year; Geneteka; Łomża diocesan archive; Łomża **Lutheran** register transcripts 1839–1899 on FamilySearch (catalogue koha:55003, "filmed backwards", index per year) — the Kolno–Łomża border zone had Masurian Lutheran migrants from Johannisburg (Pisz), so check East Prussian books (Archion) for the generation before, and for the spouses, remarriages and witnesses of people on the Polish side (a margin note may give the home town); Węgrów Lutheran books were destroyed in WWI; Sadoleś filial on metryki (id2284, incl. alegaty). Białystok/Bielsk side = Grodno governorate, a different record system (`sources-east.md`). |
 | **świętokrzyskie** (13sk) | Russian (Kielce, Radom) | Geneteka; szukajwarchiwach (AP Kielce, Radom); metryki.genbaza.pl has much Kielce material. |
 | East **wielkopolskie** (Kalisz, Konin, Słupca) | Russian | Geneteka 15wp; szukajwarchiwach. The Posen side: `sources-poland-prussian.md`. |
 | **kujawsko-pomorskie** south of the Vistula (Kujawy) | Russian | Geneteka 02kp; szukajwarchiwach (AP Bydgoszcz, Toruń). |
@@ -33,6 +33,20 @@ Men conscripted into the Russian army, and officers: `sources-russia-military.md
   remember Бѣльскій can mean Biała as well as Bielsk (`reading-russian.md`).
 - 1808–1825: the Catholic parish priest was civil registrar for all Christians (Lutheran births of these
   years are in the Catholic civil register); separate Lutheran civil registers from c. 1826.
+
+## Town sources 1795-1815 and notaries (north-east)
+
+For craftsmen and householders before or beside the registers (Dec 2026; fonds pages seen, few units read):
+
+- **Notaries of Szczuczyn 1807-18**: AP Suwałki, Ełk branch 64/56/0 (fonds 110809, about 7,845 scans online); a later notary with repertories
+  64/57/0. People of the Kolno area used them too. Notarial acts solved a kinship there that vital records left open.
+- **War and Domains Chamber Białystok 1796-1807**: AP Białystok 4/2/0 (fonds 122171, 3,839 units): lists of settled craftsmen, colonists;
+  many units unscanned. A. Gawroński's printed inventory (2006) has an index: pbc.biaman.pl/Content/674/SUMARIUSZ.pdf, for the user to
+  download (the site is closed to AI tools).
+- **AGAD town files 1/191/0** (1815-60s): signed lists of taxpayers and craftsmen, house owners. AGAD 1/170/0/3 ("Verfassung der Stadt",
+  1802-06) has household counts and guild privileges but no names of residents.
+- A Lutheran in a garrison town may be in a Prussian **regimental church book**: `sources-germany.md` → Military.
+- A name list copied from last year's is weak evidence that someone was there, or not. A newly signed one is stronger.
 
 ## Availability notes (checked in real sessions, Dec 2026)
 

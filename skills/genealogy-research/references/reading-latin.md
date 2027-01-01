@@ -37,6 +37,10 @@ Status words: agricola, colonus, cmetho (kmieć), hortulanus (zagrodnik), inquil
 laboriosus/laboriosa (peasant), famulus/famula (servant), nobilis, generosus (gentry), civis (burgher),
 molitor (miller), faber (smith), propinator (innkeeper).
 
+Women's surnames in Polish villages: -owna is a daughter, -owa, -ina or -yna a wife, but some scribes of the late 1600s wrote -owna for nearly every
+woman. See how this hand uses the endings before calling someone unmarried. Mothers often have no surname at all: then compare godparents
+over the years.
+
 ## Given names (Latin → Polish; Russian form)
 
 Men: Adalbertus → Wojciech (Войцехъ) · Albertus → Wojciech/Albert · Andreas → Andrzej · Antonius → Antoni

@@ -215,6 +215,37 @@
   }
  },
  {
+  "id": "fr-surete-fichier",
+  "name": "Surete nationale central file, name index (Archives nationales)",
+  "url": "https://www.data.gouv.fr/datasets/dossiers-nominatifs-du-fichier-central-de-la-surete-nationale-1870-1940/",
+  "countries": [
+   "FR"
+  ],
+  "types": [
+   "migration",
+   "naturalisation",
+   "persecution",
+   "finding-aid"
+  ],
+  "content": "index",
+  "coverage": "About 600,000 personal files of the French police, 1870-1940, many on foreigners: name, dates of the file, call number.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "GET the dataset JSON, take resources[].url of the CSV (90 MB, ';' separated: Nom;Prenoms;Wikidata;start;end;notice URL;call number;file number;content), download it once and grep every spelling of the surname.",
+  "query": {
+   "url": "https://www.data.gouv.fr/api/1/datasets/dossiers-nominatifs-du-fichier-central-de-la-surete-nationale-1870-1940/"
+  },
+  "limits": "Index only, without birth dates in most rows: a hit is a lead. The file itself is read or ordered at the Archives nationales.",
+  "licence": "Licence Ouverte 2.0 (lov2).",
+  "test": {
+   "vars": {},
+   "expect": "surete-1870-1940\\.csv",
+   "control": false
+  }
+ },
+ {
   "id": "fr-memoire-des-hommes",
   "name": "Mémoire des hommes (all name databases)",
   "url": "https://www.memoiredeshommes.defense.gouv.fr/",

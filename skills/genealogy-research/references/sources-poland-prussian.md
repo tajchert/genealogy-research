@@ -1,6 +1,6 @@
 # Poland: former Prussian partition and the former German East
 
-Contents: by voivodeship · where the books are · Upper Silesia. Status checked December 2026.
+Contents: by voivodeship · where the books are · before the church books · Upper Silesia. Status checked December 2026.
 National sources: `sources-poland.md`. Archion, Standesamt I Berlin, Meyers, GOV: `sources-germany.md`. Reading:
 `reading-german.md`, Catholic books `reading-latin.md`.
 
@@ -21,6 +21,25 @@ National sources: `sources-poland.md`. Archion, Standesamt I Berlin, Meyers, GOV
 
 - Church books: originals in parish/diocesan archives (Catholic) or EZA Berlin / Polish state archives (Lutheran, many
   lost). **Standesamt** books (from 1 Oct 1874) are in state archives, or still at the USC if young.
+
+- **Which Lutheran books ever existed in East and West Prussia**: Rose 1909 lists the first year of baptisms, marriages and deaths per parish:
+  dlibra.bibliotekaelblaska.pl/Content/7907/PDF/34902_300.pdf (opened Jan 2027; check its OCR on the page). What survives today: EZA's parish pages
+  (ezab.de, Familienforschung) and Archion's catalogue, which opens without a login. Check before paying or writing.
+
+## Before the church books
+
+- **Towns, 17th-19th c.: printed citizens' books** (Bürgerbuch): admission year, trade, often birthplace. Citizenship was often taken just before marriage.
+  "Stadtkind" and "patr." mean born in that town, not a patrician. Fathers are not named. Tenants and soldiers were not
+  citizens, so a missing name proves nothing. Many were printed in *Altpreußische Geschlechterkunde* (Elbląska BC, free); the reprint of
+  *Unser Masuren-Land* is sold by VFFOW (Sonderschrift 122/2). Finding the article: `sources-germany.md` → Finding a small publication.
+- **Villages of Upper Silesia before 1750**: first establish who owned the village that year (town or estate monograph): it moved between the
+  duke and private lords by pledge and sale, and its papers with it. Then:
+  - `de-silesia-urbare`: names from the urbaria (lists of holders and dues) 1566-1641, free. Printed editions: Heck and Leszczyński 1956 (1566-67),
+    with Petráň 1963 (1571-1640), Kuhn 1973, Guzy 2010 (Cosel 1578).
+  - AP Wrocław 82/8 (fonds 88308), duchy of Opole-Racibórz: urbaria, a land book 1578-1609, tax registers 1621-29; almost none scanned. Tax registers
+    mostly name lords and sums, not serfs.
+  - **Cadastre of Charles VI**, AP Wrocław 82/164, a unit per village, some scanned: the 1723 declarations list every holder of a garden or field,
+    without ages or parents; landless people are missing. For the part that stayed Austrian: Zemský archiv Opava, Karolinský katastr (1721-90).
 
 ## Upper Silesia (Prussian 1742–1922/45): names, borders, civil registers, insurgents
 

@@ -26,3 +26,10 @@ Requests that get answered (in one project three of the first three replies redi
 6. If the archive has a web form, match the draft to the form's real fields. The user signs and sends; the
    draft has placeholders for address, relationship and fee, and `record_access.py` says who may order.
    Keep a status table over all drafts (sent, reference number, reply, expected delay, next step).
+7. **A "not found" is only as wide as what was read.** Ask which volumes and indexes were checked; one answer rested on an index that didn't cover the
+   volume asked about.
+8. **Ask for the object, not the topic**: "scan of pp. 86-87 of <title, year>" from a public or pedagogical library came by e-mail, free, in two
+   days. This opens local books on teachers and schools that aren't online.
+9. An unreadable or black scan online: ask the archive to look at the original, naming unit and scan. AAN did, and quoted 4-6 zł a scan, about 5 weeks (Dec 2026).
+10. From a parish, ask for both pages when an act may run over. Replies can come from a private address without a subject.
+11. Found a wrong date or name in a request already sent? Correct it at once.

@@ -1858,5 +1858,27 @@
   "recipe": "Browse https://rgvia.com/nsa/officer_lists; service files by paid request: https://rgvia.com/thematic-request.",
   "access_note": "rgvia.com opens from Poland; the old rgvarchive.ru and the inventories at online.archives.ru timed out (Dec 2026).",
   "limits": "Payment and post from abroad not tested."
+ },
+ {
+  "id": "ua-dalo-r3229",
+  "name": "Resettlement from Poland to the Ukrainian SSR 1944-46 (State Archive of Lviv Oblast, R-3229)",
+  "url": "https://e.archivelviv.gov.ua/inventories/7292/",
+  "countries": [
+   "UA",
+   "PL"
+  ],
+  "types": [
+   "migration",
+   "census",
+   "finding-aid"
+  ],
+  "content": "finding-aid",
+  "coverage": "Evacuation office files: lists of resettled families, train lists and property descriptions, by county, gmina and village.",
+  "login": "none",
+  "automation": "manual",
+  "status": "partial",
+  "checked": "2027-01",
+  "recipe": "Open the inventory and find the gmina or village (Ukrainian and Russian titles). The file page has a description and an order button, no scans; the user orders.",
+  "limits": "Other inventories of the fond cover other areas."
  }
 ]

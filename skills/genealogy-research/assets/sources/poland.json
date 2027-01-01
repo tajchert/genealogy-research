@@ -93,7 +93,7 @@
   "status": "unverified",
   "checked": "2026-12",
   "recipe": "Browser: voivodeship, then state archive (one page lists all its parishes), parish (table of years, folder per year), folder. '/<n>' after a folder address opens scan n. Rules, limits and navigation: search-recipes.md.",
-  "access_note": "robots.txt read Dec 2026: pages may be read, also by AI tools, one request every 10 s; scan images (/obraz/), downloads (/pobierz/) and search results are closed to automated tools: never request those addresses directly. Scripts got a bot check. Reported Dec 2026, not re-checked: terms section 7 forbids serial downloading; without login about 25 scans a day open.",
+  "access_note": "robots.txt read Dec 2026: pages may be read, also by AI tools, one request every 10 s; scan images (/obraz/), downloads (/pobierz/) and search results are closed to automated tools: never request those addresses directly. Scripts got a bot check. Terms read 25 Dec 2026: section 7 allows reading at a person's pace and forbids serial downloading; section 6 lets the user keep single scans of people they look for, with credit and a link. Without login the day's limit came after 12-27 scans.",
   "limits": "The daily-limit page is not a negative: ask the user to sign in."
  },
  {
@@ -783,5 +783,107 @@
    "Not indexed by name. Cards exist for people the personnel database does not return.",
    "No drawers for A-E: use pl-wbh-personnel."
   ]
+ },
+ {
+  "id": "pl-genpod",
+  "name": "GENPOD and the Podlasie parish-book catalogue (Projekt Podlasie, Fundacja Kapicy)",
+  "url": "https://genpod.projektpodlasie.pl/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "court",
+   "military",
+   "finding-aid"
+  ],
+  "content": "index",
+  "coverage": "Podlasie, northern Mazovia and the Lomza region: births, marriages, deaths, court and notarial books from the 15th c. to 1863, conscripts 1862-66, State Police officers 1919-39. The open catalogue https://katalog.projektpodlasie.pl/ says which archive or parish holds each year of a register.",
+  "login": "free",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2027-01",
+  "recipe": "The user signs in and searches by surname, parish, years and second surname, one spelling at a time, and pastes the rows. Coverage first: /lista-parafii/<parish> shows years per record type. Catalogue link for the user: https://katalog.projektpodlasie.pl/search?q=<place>.",
+  "access_note": "User only, in every mode except with the owner's written consent: https://kapica.org.pl/zastrzezenie/ (read Jan 2027) reserves the content against automated and manual downloading and AI text and data mining. The search page answers 401 without a login.",
+  "tricks": [
+   "Fuzzy mode misses variants: search each spelling.",
+   "The mother's maiden name is often indexed.",
+   "Second-surname and parish filters were unreliable for court and notarial books (reported Dec 2026).",
+   "Before writing to an archive, look up in the catalogue who holds the year."
+  ],
+  "limits": "A zero counts only for parishes and years in the coverage list."
+ },
+ {
+  "id": "pl-ekartoteka",
+  "name": "e-kartoteka: Poznan residents' registration cards 1870-1931",
+  "url": "https://e-kartoteka.net/en/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "census"
+  ],
+  "content": "index",
+  "coverage": "City of Poznan, about 1 million cards with 1.25 million people, 1870-1931 (AP Poznan 53/474); cards give occupation, birth date and place, addresses.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Search the surname, optionally followed by the start of the given name as written on the card (Sta catches Stanislaw and Stanislaus). Each row links to the card's scan in Szukaj w Archiwach (browser).",
+  "query": {
+   "url": "https://e-kartoteka.net/en/search?lastname={surname}[[+{given}]]&sort=lastname"
+  },
+  "response": "HTML; 'Found N results', then surname, given name, other names on the card. All rows on one page (several MB for a common name).",
+  "filters": [
+   {
+    "param": "search_mode",
+    "does": "ext = approximate spelling; noisy for short names"
+   }
+  ],
+  "tricks": [
+   "-ski and -ska count as one name; accents are ignored."
+  ],
+  "limits": "Be sparing: one query returns every row.",
+  "robots": "no robots.txt found (Jan 2027)",
+  "test": {
+   "vars": {
+    "surname": "Kowalski",
+    "given": "Winc"
+   },
+   "expect": "Kowalski\\s*,\\s*Wincent"
+  }
+ },
+ {
+  "id": "pl-nekrologia-minakowskiej",
+  "name": "Nekrologia Minakowskiej (obituary index)",
+  "url": "https://wielcy.pl/nekrologia/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "obituary",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Obituaries from the 19th c. to 1939, mostly the Warsaw press; name, maiden names, years, occupation.",
+  "login": "partial",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Search a surname, a maiden name or job words ('maszynista kolei'). sortowanie=data sorts by death date, alfa by name; ss=N is the page (50 rows). The notice's date and newspaper are behind a paid login: find it with newspaper-archive-search.",
+  "query": {
+   "url": "https://wielcy.pl/nekrologia/?qt={surname}&sortowanie=data"
+  },
+  "response": "HTML in ISO-8859-2; 'Liczba wynikow: N', then name (maiden names), birth?death years, occupation.",
+  "limits": "When nothing matches, the site silently searches a similar surname instead: check that the rows carry your name before counting them.",
+  "robots": "robots.txt closes /minakowski and /boniecki only (Jan 2027)",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "Kowalski"
+  }
  }
 ]

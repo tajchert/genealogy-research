@@ -63,6 +63,9 @@ In one project a blind re-read of 65 acts that had already been "read" changed 1
   re-reads the full page itself, writes its own letter-by-letter transcription of the field, compares the
   writer's other letters and numerals on the page, and then rules. Fields still unresolved stay `[?]` with the
   alternatives.
+- **Agreement can still be wrong.** In a re-read of 34 acts two strong models of different families gave the same wrong name twice, once
+  because a stroke hanging down from the line above looked like a capital. For a name that carries an identity, check each doubtful letter against the same
+  letter elsewhere on the page, and the lines above and below for strays.
 - Record every reading in the record's `read_by` (e.g. `"main; blind: opus-low, neon-high; judge: main"`),
   and check it before ordering another re-read of the same act. Save each reader's literal output beside the scan
   (`<scan>.<reader>.txt`): the session's log is gone later.

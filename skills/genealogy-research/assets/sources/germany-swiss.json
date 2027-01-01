@@ -85,9 +85,42 @@
   "tricks": [
    "Add placename to beat the per-book cap; 'Kowal' is a different surname, not a prefix",
    "In the browser each book has famlist.php?ofb=ID and namelist.php?ofb=ID&nachname=X",
-   "Feminine forms are separate surnames: run Kowalska as well as Kowalski"
+   "Feminine forms are separate surnames: run Kowalska as well as Kowalski",
+   "A book's front page lists the registers and years it was built from: check it before trusting a gap or a zero.",
+   "'um 1750' dates are the compiler's estimates, and links between namesakes are the compiler's decision: look for the act.",
+   "Person page: https://www.online-ofb.de/famreport.php?ofb=<book>&ID=<ID>"
   ],
   "poland_tip": "Books for parishes now in Poland give birth and marriage villages; search the German spelling and the Polish one."
+ },
+ {
+  "id": "de-silesia-urbare",
+  "name": "Names from the Upper Silesian urbaria 1566-1641 (h-dziewior.de)",
+  "url": "http://h-dziewior.de/Urbare/Urbare-Auw.html",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "census",
+   "land"
+  ],
+  "content": "index",
+  "coverage": "Duchies of Oppeln and Ratibor, 1566-1641: given name, surname, occupation, place, year, copied from two printed editions.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "One static page per range of initials, linked from the start page (Urbare-k-ka.html, Urbare-kra-krz.html ...). Fetch the page for the surname, or grep all pages for the village's old spelling to list its holders.",
+  "query": {
+   "url": "http://h-dziewior.de/Urbare/Urbare-k-ka.html"
+  },
+  "response": "HTML table.",
+  "limits": "Private transcription, not complete; only holders of land or a trade, many by a byname. Absence proves nothing. http only.",
+  "poland_tip": "Places carry 16th c. spellings (Dorf Poppelaw, Ves Michalkowicze).",
+  "test": {
+   "vars": {},
+   "expect": "Kabatschin",
+   "control": false
+  }
  },
  {
   "id": "de-gedbas",
@@ -1426,7 +1459,7 @@
   "automation": "http",
   "status": "verified",
   "checked": "2026-12",
-  "recipe": "GET /?s={surname} to search open descriptions, guides, and surname listings. Surname register is at https://agoff.de/?p=15622; Congress Poland church-tax (Kirchengeld) guide at https://agoff.de/?p=29790. Member login is needed for individual extracts.",
+  "recipe": "GET /?s={surname} to search open descriptions, guides, and surname listings. Surname register is at https://agoff.de/?p=15622; Congress Poland church-tax (Kirchengeld) guide at https://agoff.de/?p=29790. Member login is needed for individual extracts. The article index by P. Bahl has its own search: https://agoff.de/?Suche=Suchen&p=15622&search=<surname> lists journal article and page per surname (read Jan 2027).",
   "query": {
    "url": "https://agoff.de/?s={surname}"
   },
@@ -1439,7 +1472,10 @@
   },
   "access_note": "Open descriptions, surname index, and AGAD CWW 1/190/0 guides returned HTTP 200 without login (checked Dec 2026); member login required for individual extracts.",
   "robots": "robots.txt allows /, disallows /cgi-bin, /wp-admin, /wp-includes, /wp-content (checked 2026-12)",
-  "poland_tip": "Indexes exact AGAD CWW 1/190/0 (pl-agad-cww) signatures and page numbers for Congress Poland Lutheran parishes."
+  "poland_tip": "Indexes exact AGAD CWW 1/190/0 (pl-agad-cww) signatures and page numbers for Congress Poland Lutheran parishes.",
+  "tricks": [
+   "Article index: 'Treffer 0' means not in the indexed journals, no more; try each spelling."
+  ]
  },
  {
   "id": "de-vffow",

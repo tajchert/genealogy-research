@@ -17,6 +17,11 @@ interviews · surname studies. The core rules and labels are in `methodology.md`
 - Dates inferred from other people's events (a marriage year guessed from the first child) go into a
   note as a Lead. Structured date fields need an act or a document.
 
+- **Many birth years missing in a tree**: leave out people who may be living, then go through everyone quickly rather than a few deeply: (1) acts already
+  transcribed (a child's birth act gives the parents' ages), (2) scans already held where the age was skipped, (3) the person's own marriage, death or
+  child's act where the place is known, (4) one pass through the indexes. Write the result as "about". Ages of 30, 40, 50 are often rounded: prefer an age given
+  young or by the person. A guess from the children's ages is not a birth year.
+
 ## Verifying the user's tree and compiled trees (errors seen in practice)
 
 Once the direct line is secured, offer a verification sweep of everything still labelled "User tree":
@@ -54,7 +59,7 @@ parents had been swapped with another's. Typical errors found:
   evidence, not disproof: say so. Full method and sources: skill `nobility-research`.
 - **Job and journey stories** (work in a distant province, a stint abroad) are tested by the occupation
   ladder in the children's acts (labourer → clerk → official), by gaps with no record, and by
-  professional lists: railway and forestry yearbooks, officer and promotion lists, official gazettes,
+  professional lists and personal files (`sources-poland-occupations.md`): railway and forestry yearbooks, officer and promotion lists, official gazettes,
   directories (often full-text searchable; Probable until a second identifier matches). Don't infer where
   someone went from an occupation alone.
 - **Interviews**: a dated source with the interviewee, medium and direct quotes; everything in it is

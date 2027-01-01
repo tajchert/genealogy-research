@@ -27,6 +27,8 @@ Checked Dec 2026. `text`: `--fetch-text` works.
 - Soldier in the Austro-Hungarian army (Galicia, Austrian Silesia, Bukovina): ANNO issues titled "Verlustliste":
   `newspaper_search.py --name "Jan Kowalski" --portals anno --title Verlustliste --years 1914-1919`.
   ANNO finds the issue; the OCR snippet shows the line (name, birth year, place, regiment, status).
+  Search the home village too, since surnames are misread more often. Kramerius has the lists as well (tested Jan 2027, title exactly `Verlustliste`):
+  `newspaper_search.py --query <Village> --portals kramerius --title Verlustliste --years 1914-1919`.
 - Where a family lived, trade, neighbours, in a German-speaking city: `adressbuecher` (manual link for the user; then the Meldekartei / parish).
 - Vienna residents 1859-1942: `lehmann` (manual) or ANNO full text.
 - A name in the press, anywhere German-language: `digipress` (with `ddb_zeitungsportal` and `anno`).

@@ -922,13 +922,19 @@
    "finding-aid"
   ],
   "content": "fulltext",
-  "coverage": "OCR of historical business directories and yizkor books, strong for Polish lands.",
+  "coverage": "OCR of historical directories, telephone books, yearbooks, staff, teacher and medical lists, school and military lists, yizkor books; strong for Polish lands.",
   "login": "none",
   "automation": "browser",
   "status": "partial",
-  "checked": "2026-12",
-  "recipe": "Open the site and search the surname; if it says the engine is offline, come back later.",
-  "limits": "'Search engine is temporarily offline' when tested in December 2026."
+  "checked": "2027-01",
+  "recipe": "Open https://genealogyindexer.org/?term=<words>&search=1 in a browser. {d77,d78} limits to sources, {1933-1940} to years ({1926-1926} for one year), quotes make a phrase, \"a b\"~3 means near each other, * is a wildcard, | is or, - is not.",
+  "limits": "Long 'or' queries with nearness gave false zeros: run a control query with a known hit. Words near each other may belong to two neighbouring entries.",
+  "access_note": "Scripts get a Cloudflare check (403, Jan 2027); the browser search worked on 27 Dec 2026. Offline earlier in December: then come back later.",
+  "tricks": [
+   "Matching (Soundex, OCR-adjusted), place and collection are menus on the page; settings put in the link were ignored.",
+   "Entries are usually printed 'Surname Given name': a quoted 'Given name Surname' can give a false zero.",
+   "Source numbers for Polish job lists: references/sources-poland-occupations.md."
+  ]
  },
  {
   "id": "pl-pck-tracing",

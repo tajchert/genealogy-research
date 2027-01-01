@@ -68,7 +68,8 @@ marriages, `D` deaths; `w` = region (01ds dolnośląskie · 02kp kujawsko-pomors
 09pk podkarpackie · 10pl podlaskie · 11pm pomorskie · 12sl śląskie · 13sk świętokrzyskie ·
 14wm warmińsko-mazurskie · 15wp wielkopolskie · 16zp zachodniopomorskie · 21uk Ukraina · 22br Białoruś
 · 23lt Litwa · 25po Pozostałe); `search_lastname`, `search_name`, `search_lastname2`, `search_name2`,
-`from_date`, `to_date`, `exac=1` exact (default fuzzy).
+`from_date`, `to_date`, `exac=1` exact (default fuzzy). On a single parish's page `rid` is a number, different for births, marriages and deaths:
+copy each from the parish list; a wrong one silently shows another register.
 
 Search strategy (links or paced browser): fuzzy surname ± 10–15 years in the region and neighbouring ones;
 couple searches for children; marriages; deaths last. Geneteka indexes contain errors (a death once
@@ -84,6 +85,13 @@ indexed as a birth) — verify on the scan.
 
 ## szukajwarchiwach
 
+- **Search links with your words in them are unreliable** (29-30 Dec 2026): the portal ignored the words, and showed "Portlet is temporarily
+  unavailable" or the *previous* search's results. Open `/wyszukiwarka`, type the words, and check that the result page's box shows them.
+  The error page is `retry`, never a zero. The search reads titles, descriptions and tags, not the text of scans.
+- Inside one fonds a link did work (ID = number at the end of the fonds address):
+  `/zespol?p_p_id=Zespol&p_p_lifecycle=0&_Zespol_id_zespolu=<ID>&_Zespol_nameofjsp=jednostki&_Zespol_sygnatura=&_Zespol_tytul=<WORD>&_Zespol_data_od=<YEAR>&_Zespol_data_do=<YEAR>`.
+- Parish and civil books by place: `/wyszukiwanie-akt-metrykalnych` lists fonds with years and scan counts. Tell apart: no fonds, fonds without scans,
+  page didn't load. A film locked on FamilySearch is often open here: match parish, type and years.
 - Find the fonds: the site's own search box (in the browser), or WebSearch
   `site:szukajwarchiwach.gov.pl "<parish>" akta stanu cywilnego` / "parafia rzymskokatolicka w <X>" /
   "Standesamt <German name>". Fonds pages work by WebFetch.
@@ -93,6 +101,9 @@ indexed as a birth) — verify on the scan.
 - Check a year → unit table before handing it out: open the first and last unit and confirm the years on the title pages.
 - Citation: fonds number/unit signature, unit URL, scan number.
 - No scans online → note archive and signature for an offline request.
+- **Failing scans** (29-31 Dec 2026): at times about one in four answered 502, at random. That is an outage, not a bot check: try the same scan again after
+  15 s, 1 min, 5 min, then log `retry`. A tiny picture saying "PLIK NIEDOSTĘPNY" comes with HTTP 200: check the size before calling a scan read.
+  The site's own "Pobierz" ZIP stops without an error at the first scan it can't get: count the files.
 
 ## metryki.genealodzy.pl, GenBaza
 
@@ -102,10 +113,12 @@ indexed as a birth) — verify on the scan.
   *parish* copy when szukajwarchiwach has the state duplicate — use it when the gutter hides a word.
   Checked Dec 2026 (browser): no bot wall over many sessions; full-page images fetched one at a time, 4–6 s
   apart, all came through. The year's index (skorowidz) is usually the last file of that year.
+  Marriage papers (alegaty), where present: `index.php?op=pg&id=<N>&sy=7000&kt=<year>`. Early civil registers may have a different collection id.
 - **GenBaza** (genbaza.pl/metryki, browser only). robots.txt read Dec 2026: AI tools may read pages, one request every 10 s;
-  scan images, downloads and search results are closed to them. Reported Dec 2026, not re-checked: terms section 7 allows
-  reading at a person's pace and forbids serial downloading and stored copies of listings; every page has a hidden footer line
-  saying so; without login about 25 scans a day open.
+  scan images, downloads and search results are closed to them. Terms read 25 Dec 2026: section 7 allows reading,
+  also with AI tools, at a person's pace and forbids serial downloading and stored copies of listings (every page has a hidden footer line saying so);
+  section 6 lets the user keep single scans of the people they look for, credited to GenBaza with a link. Without login the day's limit (HTTP 402) came after
+  12-27 scans.
   - Before the first scan tell the user about section 7 and the footer line. `strict`: the user opens the scans. `explicit`:
     you open a scan page only after the user agrees, one named act at a time. Never request `/obraz/` or `/pobierz/`
     addresses directly.
@@ -116,6 +129,9 @@ indexed as a birth) — verify on the scan.
     marriage papers. `/<n>` after the folder address opens scan n; `#zoom=Z&x=X&y=Y` (x, y as fractions) zooms: set
     `location.hash`, don't drag. Folder addresses hold a random token: take them from the listing. Holdings are partial, so
     check the list before proposing a book.
+  - **Privacy**: a signed-in user's scan pages carry a watermark with their e-mail, IP address and the date. Crop or cover it before a picture goes
+    into a book, a report or a message, and tell the user.
+  - The index is usually at the end of each section (births, marriages, deaths). A missing section or page is a gap, not a negative.
 
 ## FamilySearch
 
@@ -133,6 +149,12 @@ indexed as a birth) — verify on the scan.
 - **A catalogue entry is not a map of the film.** Image counts and year ranges from the catalogue or a helper's estimate
   can be far off. Check the first and last image, write down the verified ranges separately from assumed ones, and note
   duplicate frames. DGS numbers are zero-padded to 9 digits in URLs.
+- **The same book may be filmed twice**, one film locked and the other open, or with left and right pages apart. Films can be missing from the parish's
+  catalogue entry: in an indexed collection (e.g. Silesia church records, 4110912) a record shows its film, and the record search takes `q.filmNumber=<DGS>`.
+  Titles can be wrong: read the first frames (archive cover, place) before browsing.
+- Full-text search covered no Polish or Prussian parish books when tried (Dec 2026): a zero there says nothing about them. It is good for US papers: search the
+  home *village*, and neighbours' naturalisations and draft cards appear.
+- Images opened in quick succession (1-3 s apart) ended in HTTP 429: stop, wait, then open one at a time.
 - Indexed collections cover parishes unevenly and can label places wrongly: before logging a zero, run the coverage test
   (`methodology.md`).
 - "Image Restricted" on a film image: try the collection's index search (e.g. Lublin RC books,
@@ -206,3 +228,4 @@ Log every query in `findings.json` → `log` (source, region, type, names, years
 checked, by whom), including zero results. A zero gets `negative`: `full`, `partial`, `non_informative` or
 `retry` (`findings-schema.md`). Scan-by-scan negatives: year · unit · scans · entries seen
 under the letter · unread rows.
+Before accepting a zero from an index, run the same search where you know there are entries (other years, a common surname).

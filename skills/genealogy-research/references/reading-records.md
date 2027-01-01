@@ -76,6 +76,8 @@ English summary. Mark illegible parts instead of guessing.
 - **Full page as well as the crop.** Save both and cite the scan number. An age read as "40" on a crop was
   "49" on the full page. For a decisive letter or numeral, compare the same writer's hand elsewhere on the
   page (his "l" vs "h", his 4 vs 9). Open every saved crop before citing it: does it show the right name and act number?
+- **Keep the original file, not a screenshot**: small captures made a second reading impossible. Large images are shrunk when a model views them, so
+  look at the whole act first, then read it in horizontal strips, enlarged.
 - **Quote as written**, slips and missing accents included; the normal form goes in brackets. Occupations and titles in the
   tree or a book stay as close to the original words. "The same signature" counts only with both images side by side.
 - **Calibrate before reading an absence.** Before concluding anything from a missing word (no "deceased"
@@ -88,6 +90,8 @@ English summary. Mark illegible parts instead of guessing.
 
 - Find an act fast: read the index under the letter, then estimate the scan from the act number by
   ratio ("act 265 on scan 100 → act 290 ≈ scan 109"); signatures above the next "№" end the previous act.
+- An index may give a page, not an act number, and sometimes an older, crossed-out numbering. Page and scan numbers drift apart through a volume:
+  take the offset from a known pair close to your target.
 - **Marginal notes** on baptisms record later marriages even far away (e.g. Moscow, 1914), deaths and
   civil-registry annotations — always read and transcribe them (rotate the image if vertical). Read the
   whole note and work out **whose** event it records before using it: a helper took a note giving the
@@ -111,6 +115,7 @@ English summary. Mark illegible parts instead of guessing.
   Don't complete the word in titles, diagrams, GEDCOM places or helper briefs until a record confirms it.
 - Suburbs share names with towns: "na Piaskach" in Lublin cathedral acts = przedmieście Piaski (Lublin),
   not the town Piaski (Świdnik county). Check which parish wrote the act.
+- House numbers in some early 19th-century towns ran through the whole town, not street by street, so neighbours in number may live apart.
 - **A place that won't resolve** in any gazetteer is probably a misreading (S/B, M/N and r/z are easily confused
   in cursive). Compare the scribe's letter shapes in other words, check the neighbouring parishes' villages,
   and keep it as "[?]" and a weak lead until a second record names it. Then search both parents' surnames as a couple in all

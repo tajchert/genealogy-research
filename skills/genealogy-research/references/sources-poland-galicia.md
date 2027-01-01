@@ -1,6 +1,6 @@
 # Poland: former Austrian partition (Galicia) and Cieszyn Silesia
 
-Contents: by voivodeship · where the books are · two rites, same-name villages · availability notes. Status checked
+Contents: by voivodeship · where the books are · Greek Catholic copies at AP Przemyśl · land records and other lists · two rites, same-name villages · availability notes. Status checked
 December 2026. National sources: `sources-poland.md`. Reading: `reading-latin.md`.
 
 ## By voivodeship
@@ -15,6 +15,35 @@ December 2026. National sources: `sources-poland.md`. Reading: `reading-latin.md
 
 Originals in parishes and diocesan archives; duplicates for East Galicia (now Ukraine) in AGAD (Warsaw) and in Lviv
 (TsDIAL); some West Galician duplicates in state archives.
+
+## Greek Catholic copies at AP Przemyśl (56/142)
+
+Fonds page `szukajwarchiwach.gov.pl/zespol/-/zespol/125912` (browser), thousands of units, not indexed. Seen Dec 2026:
+
+- A filial village is filed under its **mother parish**: look it up in the eparchy's schematism first, and check the county, since several villages share
+  a name.
+- A unit marked "vacat, przekazane do USC" has no scans because the volume went to a civil registry: that tells you which USC to ask.
+- Early years may be a later copy (1784-90 copied in 1837) and may lack deaths.
+- Copies run in blocks by year, type and village: sample scans to map the blocks, then read, and keep a table of scans read.
+
+## Land records and other lists
+
+Most are older or richer than the registers. Status: inventories and catalogue pages seen Dec 2026, few files read.
+
+| Source | What it gives | Where |
+|---|---|---|
+| **Austrian cadastre**, c. 1850s | Parcel protocols and an alphabetical owner list per village, with house numbers and status | AP Przemyśl 56/126, many villages scanned; other archives have their own cadastre fonds |
+| **Josephinian cadastre**, 1780s | Land holders by village | TsDIAL Lviv fond 19 (opys 13 = Przemyśl circle); inventory: uk.wikisource.org, page "Архів:ЦДІАЛ/19" |
+| **Franciscan cadastre**, c. 1820 | The same, a generation later | TsDIAL fond 20 (opys 13), "Архів:ЦДІАЛ/20"; files by request or reading room |
+| **Court land books** (księgi gruntowe, lwh. numbers), 1874 on | Owners and how they got the land: inheritance, marriage, sale | AP Przemyśl 56/2400; each district court has its own |
+| Gmina resident registers, house lists | Households | AP Przemyśl 56/207, 56/1415 and others; few villages |
+| Ukrainian gymnasium in Przemyśl | Pupils with parent or guardian | 56/389 |
+| **Gazeta Lwowska** edicts | Declarations of death, suits against an absent (emigrated) relative, land-book cases | full text in the Jagiellonian library; the case number leads to the court's file in the State Archive |
+| Ukrainian regional memoir books | Residents, pupils, soldiers and victims by village | diasporiana.org.ua (PDF, often without text) |
+
+- Match house numbers with the metrical books. The same house is a clue, not proof. Joint ownership in equal shares suggests siblings or co-heirs;
+  "Erben" (heirs) means the owner was dead. A cadastre lists one moment: it doesn't join generations by itself.
+- "No scans" is not a negative: order the unit or visit.
 
 ## Two rites, same-name villages
 

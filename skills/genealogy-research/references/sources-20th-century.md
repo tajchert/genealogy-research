@@ -20,6 +20,7 @@ Decide the migration path before choosing sources — each leaves different reco
 |---|---|---|
 | **Repatriation from the Kresy** (1944–46; second wave 1955–59) | Born in today's Ukraine/Belarus/Lithuania; Roman Catholic; evacuation card | PUR (State Repatriation Office) district fonds in the regional State Archive (transport and registration lists); pre-war civil/church books from the lost territories at the Warsaw civil registry (Archiwum Akt Zabużańskich) under 100/80-year rules; older books in AGAD, Polish diocesan archives (some parish books were carried west by priests), Lviv/Vilnius/Grodno archives (sources-east.md) |
 | **Akcja Wisła** (1947) | Greek Catholic or Orthodox names (Teodor, Pelagia, Anastazja), Ukrainian Catholic graves abroad, family from Podkarpacie / Lublin / Przemyśl / Lemko region, destination Lower Silesia (e.g. Legnica area), Olsztyn, Szczecin, Gdańsk, Poznań regions | Transport and resettlement files in State Archives (PUR and voivodeship/county administration fonds); IPN holdings; Central Military Archive (CAW) files of Operational Group "Wisła"; home-parish **Greek Catholic** books (AP Przemyśl, AGAD, diocesan archives). After resettlement many families appear as Roman Catholic or Orthodox, sometimes with altered surname spelling |
+| **Ukrainians moved from Poland to the Ukrainian SSR** (1944–46) | Ukrainian relatives who "went to Russia"; home village in Podkarpacie, Lublin or Lemko region | State Archive of Lviv Oblast, fond R-3229: lists of families and trains, property descriptions by gmina and village (`ua-dalo-r3229`; inventory online, files by order). The Ukrainian Interior Ministry archive has put deportation files online at mvs.gov.ua (browser; scripts get 403, content not checked, Jan 2027) |
 | **Voluntary settlers** from central/southern Poland | Same rite and region as relatives who stayed behind | Gmina residence registers, settler land grants (akty nadania), land registers (księgi wieczyste), the settler's home parish |
 | **Returnees (reemigranci)** from France, Belgium, Germany (1946–48), Yugoslavia, Bosnia | Children born in France/Belgium; father a miner; Wałbrzych/Lower Silesian mines | Destination-country records (sources-france.md), repatriation lists, mining company files |
 | **Deportees and soldiers returning** (Sybiraki, Anders Army, Polish Armed Forces in the West) | Gaps 1940–46 | Indeks Represjonowanych, Sybiraków Union branches, CAW (`sources-poland-military.md`), UK records for the Polish Armed Forces in the West (check the current request procedure) |
@@ -46,8 +47,8 @@ which points to Akcja Wisła or voluntary settlement, not repatriation).
   before drafting requests.
 - Records crossing the threshold this year (e.g. 1945 deaths/marriages in 2026) are often still at the USC
   for 1–2 years: ask both the State Archive and the USC.
-- Railway employees: personnel/pension files may survive (PKP archives, State Archives, railway directorate
-  fonds); give the user the question to ask, never an unverified address.
+- Railway, post and mine employees: personal files are mostly in the directorate's or company's fonds in a State Archive; the PKP company
+  archive holds only 1945-2000. Fonds and who answers: `sources-poland-occupations.md`.
 
 ## 4. Church records after 1945
 
@@ -82,6 +83,7 @@ and in locators contain errors.
   Pamyat Naroda / OBD Memorial — see `sources-east.md`, and `search-other-sites.md` for how to query them.
 - They also identify families: straty.pl gives parents incl. the mother's maiden name, IPN descriptions of Gestapo files
   parents and sometimes siblings.
+  Search straty.pl by birth village too: a sibling's or child's card can give the mother's maiden name.
 - Cite what you read ("IPN inventory, description of <ref>", not "the file"). Don't turn the last known camp into the place
   of death.
 - IPN: a request about a deceased relative's files needs a handwritten signature (send by post). Only
@@ -91,6 +93,8 @@ and in locators contain errors.
 - **Soldiers, officers, decorated or independence activists**: Central Military Archive (CAW, now WBH), a free database and
   scanned cards with birth date, birthplace and parents: `sources-poland-military.md`.
 - Polish underground (AK) soldiers: IPN, the Warsaw Rising Museum biographies, local rosters; some in WBH.
+- Prisoners of war: the museum at Łambinowice answers written queries (cmjw.pl/en/zbiory/kwerendy: name, birth date and place).
+- Soviet sentences: the IPN inventory also describes copies of official replies about them. Search for the sentence or the reply, not only the person.
 
 ## 7. Access rules by country (summary — `record_access.py` encodes them)
 

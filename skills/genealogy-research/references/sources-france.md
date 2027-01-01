@@ -28,6 +28,7 @@ Search first:
 4. `fr-geneanet` - trees as leads, then the act.
 5. Departmental archives: `fr-ad-nord`, `fr-ad-pas-de-calais`, `fr-ad-moselle`, `fr-archives-paris`, `fr-ad-other`.
 6. `fr-francearchives-search` - naturalisation, expulsion and police file inventories.
+   `fr-surete-fichier` - name index of ~600,000 police files 1870-1940, many on foreigners (download once, grep every spelling).
 7. `fr-maitron` (down on the check date), `fr-bddm` (plain POST by surname), `fr-memorial-shoah`, `fr-memorialgenweb` - persecution,
    resistance, war memorials.
 8. Press: the gallica entry of the newspaper skill; RetroNews is partly paid (not tested).
@@ -93,6 +94,9 @@ Traps:
 - Nominal censuses 1921–1936 on the AD sites list them by household with birthplace and nationality.
 - **Tables des successions et absences** (enregistrement, série Q at the AD) list deaths with heirs —
   a good death-finder for migrants who died single or far from family.
+  "Certificat de carence" there means no estate was declared: no succession file to look for.
+- **Not in the census index?** Read the commune's whole list (Dec 2026: one man turned up this way in 69 views, lodging on a farm under a misspelt name).
+  Meurthe-et-Moselle lists 1926-36 are in series 6 M on archives.meurthe-et-moselle.fr (browser). Suburbs keep registers of their own, apart from the city.
 - Prefecture foreigners' files (dossiers d'étrangers), registres des étrangers in town halls,
   naturalisation files (Archives nationales).
 - Access: état civil over 75 years at the AD (often online); death records are communicable at once —

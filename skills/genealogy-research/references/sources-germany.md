@@ -1,7 +1,7 @@
 # Germany, Switzerland, Liechtenstein
 
 Contents: Germany (registration history · search this first · church books · civil records of the former East · finding aids ·
-place tools · military & WWII · fast queries · traps · back to a Polish village) · Switzerland · Liechtenstein · blocked
+finding a small publication · place tools · military & WWII · fast queries · traps · back to a Polish village) · Switzerland · Liechtenstein · blocked
 and user-only · not tested. Checked December 2026.
 
 Ids refer to `assets/sources/germany-swiss.json`; URLs, parameters and login rules are there. Czech lands, Austria,
@@ -72,6 +72,17 @@ Newspapers (`ddb_zeitungsportal`, `digipress`) and casualty lists (`compgen_verl
   Verlustlisten** (German casualty lists, ~8.5M geolocated entries; Austro-Hungarian lists fully indexed in
   2022) via des.genealogy.net, **Online-OFB** (village family books), **GEDBAS** trees, address books.
 
+### Finding a small publication (village history, citizens' book, family-journal article)
+
+1. Article by surname: the AGoFF index (`de-agoff`). No hit is not a negative.
+2. What a book contains: the German National Library's table of contents, `https://d-nb.info/<id>/04` (PDF).
+3. Title search by script: `https://services.dnb.de/sru/zdb?version=1.1&operation=searchRetrieve&query=tit%3D<title>&recordSchema=oai_dc`
+   (periodicals). Which libraries hold a periodical: `https://ld.zdb-services.de/data/<ZDB-ID>.plus-1.mrcx`. Use these, not the zdb-katalog.de pages (bot check).
+4. Libraries: Martin-Opitz-Bibliothek in Herne for the former East. The DNB's online copy order delivers only within Germany;
+   from abroad the user writes to them, or asks a library nearer home (`archive-requests.md`).
+
+Checked Jan 2027 (1-3 answered scripts); DNB delivery rule read Dec 2026.
+
 ### Place tools
 
 - **GOV – Geschichtliches Ortsverzeichnis** (gov.genealogy.net): historical gazetteer reaching far beyond
@@ -92,6 +103,10 @@ Newspapers (`ddb_zeitungsportal`, `digipress`) and casualty lists (`compgen_verl
 - **Volksbund** war-grave search (volksbund.de): German soldiers of both world wars — relevant for Silesian,
   Pomeranian, Prussian and Volksliste men.
 - **Bundesarchiv** (former WASt) for Wehrmacht service records (request).
+- **Prussian regimental church books**, 18th c. to 1806: soldiers' marriages, baptisms, permissions to marry elsewhere, sometimes the Protestant
+  civilians of a garrison town, also in New East Prussia 1795-1806. Find the regiment of the garrison, then its book in the inventory of the Geheimes Staatsarchiv (VIII. HA,
+  Militärkirchenbücher; PDF on gsta.preussischer-kulturbesitz.de) or at EZA Berlin; some films are on FamilySearch. Look for gaps in the years
+  first: a zero says little. (Dec 2026)
 
 ### Fast queries (tested)
 - Meta search: `proxy?db=N&lastname=X&placename=Y` returns XML, no bot check. About 20 entries per database or
