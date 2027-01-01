@@ -519,10 +519,10 @@
   "content": "index",
   "coverage": "Polish Air Force personnel with service number, rank, trade and date of birth",
   "login": "none",
-  "automation": "http",
+  "automation": "manual",
   "status": "verified",
-  "checked": "2026-12",
-  "recipe": "GET ?s=surname; each result heading is a person, followed by service number, rank, trade and birth date; page with /en/page/N/?s=.",
+  "checked": "2027-01",
+  "recipe": "The user opens the link, searches by surname and pastes the row: service number, rank, trade and birth date.",
   "query": {
    "url": "https://listakrzystka.pl/en/[[page/{page}/]]?s={surname}"
   },
@@ -532,12 +532,7 @@
    "Diacritics are folded; Kowalska is a separate query."
   ],
   "poland_tip": "Date of birth identifies the parish record to look for; service number is the key for a service-record request.",
-  "test": {
-   "vars": {
-    "surname": "Kowalski"
-   },
-   "expect": "blog-thumbnail-title[\\s\\S]{0,300}?Kowalski"
-  }
+  "robots": "robots.txt closes the site to AI agents by name (ClaudeBot, anthropic-ai; read Jan 2027): user only, no scripted queries."
  },
  {
   "id": "gb-tna-polish-resettlement",

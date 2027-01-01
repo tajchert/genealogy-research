@@ -1110,5 +1110,64 @@
   "recipe": "Search a place, switch between historic survey layers to locate vanished hamlets and house numbers.",
   "access_note": "Not tested in this run.",
   "checked": "2026-12"
+ },
+ {
+  "id": "at-des-verlustlisten",
+  "name": "Austro-Hungarian casualty lists 1914-1918, indexed (CompGen DES)",
+  "url": "https://des.genealogy.net/ou1wk/search",
+  "countries": [
+   "AT",
+   "PL",
+   "UA",
+   "CZ",
+   "SK",
+   "HU"
+  ],
+  "types": [
+   "military",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Rows from the Verlustlisten of the whole Austro-Hungarian army: rank, regiment, home land, district and village, birth year, killed, wounded or prisoner, issue and page. CompGen reported the indexing finished in 2022; the page still calls its data a working state.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Query by surname, then again by home village (value07) to catch misspelt names. Open /search/show/ID for the record and the scan link.",
+  "query": {
+   "url": "https://des.genealogy.net/ou1wk/search?lastname={surname}&firstname=[[{given}]]&value01=&value02=&value03=&value04=&value05=&value06=&value07=[[{place}]]&value08=[[{year}]]&value09=&value10=&value11=&value12=&value13=&pageValue01=&pageValue02=&pageName=&search=Search[[&page={page}]]"
+  },
+  "filters": [
+   {
+    "param": "value05",
+    "does": "land (Galizien: Nowak 1739 -> 708)"
+   },
+   {
+    "param": "value06",
+    "does": "district"
+   },
+   {
+    "param": "value07",
+    "does": "home village"
+   },
+   {
+    "param": "value08",
+    "does": "birth year"
+   }
+  ],
+  "wildcards": "? = one letter (Kowalsk? 412, Kowalski 388)",
+  "paging": "100 per page; page=0 is the first page, so --page 1 is the second",
+  "tricks": [
+   "Every form field must be present, even empty, or nothing comes back."
+  ],
+  "limits": "Spelled as printed by regiment clerks. For a zero, search the lists' full text as well (newspaper-archive-search, ANNO or Kramerius \"Verlustliste\").",
+  "robots": "open except /search/suggest/",
+  "poland_tip": "--place is the home village; value05=Galizien narrows to Galicia. --year is the birth year, not the year of the loss.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "/search/show/\\d+\">\\s*Kowalski"
+  }
  }
 ]

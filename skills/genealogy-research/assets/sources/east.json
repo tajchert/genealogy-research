@@ -1880,5 +1880,142 @@
   "checked": "2027-01",
   "recipe": "Open the inventory and find the gmina or village (Ukrainian and Russian titles). The file page has a description and an order button, no scans; the user orders.",
   "limits": "Other inventories of the fond cover other areas."
+ },
+ {
+  "id": "ua-wolyn-metryki",
+  "name": "Metryki Wolyn: Volhynia parish indexes, parishioner and voter lists",
+  "url": "https://wolyn-metryki.pl/nowa/index.php",
+  "countries": [
+   "UA",
+   "PL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census"
+  ],
+  "content": "index",
+  "coverage": "Roman Catholic books of the Luck diocese (AGAD and others), some Kyiv and Podolia, 18th c. to 1939; parishioner lists with household and ages; voters of Volhynia 1928 and 1938 with age, occupation and \"resident since\".",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "The query covers the register index. Same parameters on /Wolyn/Spisy.php (parishioners); /Wolyn/Wyborcy.php (voters) takes no years and para_szuk is the gmina. What is covered: /nowa/index.php/zawartosc and /nowa/index.php/spisy-wyborcow.",
+  "query": {
+   "url": "https://wolyn-metryki.pl/Wolyn/index.php?imie_szuk=[[{given}]]&nazw_szuk={surname}&miej_szuk=[[{place}]]&para_szuk=&rok_start_szuk=[[{from}]]&rok_koniec_szuk=[[{to}]]"
+  },
+  "response": "HTML table: date, parish, names, age, village, parents, mother's maiden name, witnesses, signature, scan link.",
+  "limits": "All hits come on one page (2 MB for a common name): add a given name or years. One volunteer's site: few requests. The surname also matches inside double names and other people's notes. People born after about 1930 may be living: use deceased people only, no addresses.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski",
+    "given": "Jan"
+   },
+   "expect": "nazw_szuk=Kowalski[^>]*>Kowalski"
+  }
+ },
+ {
+  "id": "ua-genealogia-comua",
+  "name": "genealogia.com.ua: surname index to Ukrainian archive lists",
+  "url": "https://genealogia.com.ua/prizvyshcha/",
+  "countries": [
+   "UA"
+  ],
+  "types": [
+   "census",
+   "persecution",
+   "land"
+  ],
+  "content": "index",
+  "coverage": "561,314 people in 197 archive lists from 10 oblasts and Kyiv, with archive references: for the former Polish east mainly Rivne (residents 1941-44, house owners) and Ivano-Frankivsk (rehabilitated people). No Lviv, Ternopil or Volyn lists.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Cyrillic surnames. Open the static letter page (e.g. /prizvyshcha/kov-koie/) for counts and list names, then the list page /pokazhchyky/<oblast>/<list>/.",
+  "query": {
+   "url": "https://genealogia.com.ua/prizvyshcha/"
+  },
+  "robots": "/search/ is closed to robots: static pages only; the search box is for the user.",
+  "test": {
+   "vars": {},
+   "expect": "/prizvyshcha/kov-koie/",
+   "control": false
+  }
+ },
+ {
+  "id": "ua-geroika",
+  "name": "Names of Independent Ukraine 1917-1924 (Heroika)",
+  "url": "https://db.geroika.org.ua/en/search.html",
+  "countries": [
+   "UA",
+   "PL"
+  ],
+  "types": [
+   "military"
+  ],
+  "content": "index",
+  "coverage": "Soldiers of the Ukrainian Galician Army, the UNR army and other Ukrainian forces; the page counter says 18,223.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Surname in Ukrainian Cyrillic. Rows link to a personal card.",
+  "query": {
+   "url": "https://db.geroika.org.ua/zerum/php/special_site_php/db_geroika.php",
+   "method": "POST",
+   "body": "operation=search&name={surname}&name2=[[{given}]]"
+  },
+  "response": "JSON: count, data (HTML rows).",
+  "limits": "count 50 looks like a cap: add the given name. A minority of all soldiers.",
+  "robots": "Crawl-delay 10: wait 10 s between queries.",
+  "test": {
+   "vars": {
+    "surname": "Новак"
+   },
+   "expect": "\"count\":\\s*\"?[1-9]"
+  }
+ },
+ {
+  "id": "ee-tartu-album",
+  "name": "Album Academicum: students of Dorpat (Tartu) University",
+  "url": "https://albumacademicum.ut.ee/index_en.html",
+  "countries": [
+   "EE",
+   "PL",
+   "LT"
+  ],
+  "types": [
+   "directory"
+  ],
+  "content": "index",
+  "coverage": "Students from 1632 on, in the 19th c. many from the Kingdom of Poland and Lithuania: birth date, religion, father's position, home governorate and county, previous school.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Query by surname without Polish letters.",
+  "query": {
+   "url": "https://albumacademicum.ut.ee/q.php?name={surname}&beginyear=&endyear=&fac="
+  },
+  "response": "JSON result[]: fn, ln, bd (birth), rel, fjob (father), lfrom (origin), edu, life.",
+  "tricks": [
+   "Estonian words: Poola = Poland, kubermang = governorate, maakond = county.",
+   "resultcount is 1 even for an empty list: count result[]."
+  ],
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"ln\":\"Kowalski\""
+  },
+  "filters": [
+   {
+    "param": "beginyear, endyear",
+    "does": "probably years of study; not tested with a value"
+   }
+  ],
+  "limits": "The name matches as a substring: check ln."
  }
 ]

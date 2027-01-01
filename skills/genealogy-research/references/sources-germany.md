@@ -69,8 +69,11 @@ Newspapers (`ddb_zeitungsportal`, `digipress`) and casualty lists (`compgen_verl
   files). The DDB has a **public REST API** documented with OpenAPI at
   `https://api.deutsche-digitale-bibliothek.de/2/q/openapi` (free API key) — search, metadata, digital objects.
 - **CompGen / genealogy.net** (Verein für Computergenealogie): GenWiki (place and source guides), **WWI
-  Verlustlisten** (German casualty lists, ~8.5M geolocated entries; Austro-Hungarian lists fully indexed in
-  2022) via des.genealogy.net, **Online-OFB** (village family books), **GEDBAS** trees, address books.
+  Verlustlisten** (German casualty lists, ~8.5M geolocated entries; Austro-Hungarian lists, indexed by
+  2022: `at-des-verlustlisten`) via des.genealogy.net, **Online-OFB** (village family books), **GEDBAS** trees, address books.
+
+- **Expellees**: Heimatortskartei by home village, `de-heimatortskartei` (read its 2026-28 limit on requests first). Pomerania, Kreis Belgard:
+  `de-mypomerania`. Mennonites: `de-mennonite-prussia`.
 
 ### Finding a small publication (village history, citizens' book, family-journal article)
 

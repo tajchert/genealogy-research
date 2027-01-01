@@ -1024,5 +1024,34 @@
   "checked": "2026-12",
   "recipe": "The user searches and names the lead; treat tree matches as leads (search-other-sites.md, MyHeritage).",
   "limits": "Terms of 14 Oct 2026 (2.6) ban AI tools, also on the member's own account."
+ },
+ {
+  "id": "int-kresy-siberia-lists",
+  "name": "Kresy-Siberia: lists of Poles evacuated from the USSR in 1942",
+  "url": "https://kresy-siberia.org/resource-centre/lists/",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "migration",
+   "persecution"
+  ],
+  "content": "index",
+  "coverage": "About 40 PDFs: families evacuated in August 1942 (surnames A-M only: name, birth year, place in Iran or Africa), Poles in Teheran, refugees in Africa, Teheran birth forms.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Download KOL-A-E.pdf and KOL-F-M.pdf, pdftotext, grep. The other lists are images or poor OCR: read the page for the name.",
+  "query": {
+   "url": "https://kresy-siberia.org/resource-centre/lists/"
+  },
+  "limits": "The typed list has no N-Z. Children of the 1930s may be living: leave them out of public output. May overlap with polishexilesofww2.org.",
+  "access_note": "The site asks for credit and a link.",
+  "test": {
+   "vars": {},
+   "expect": "KOL-F-M\\.pdf",
+   "control": false
+  }
  }
 ]

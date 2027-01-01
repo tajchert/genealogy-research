@@ -102,7 +102,12 @@ An index entry or card is derivative. It gives a lead or supports a date; the la
 ## Cross-checks
 
 - Officers: Rocznik Oficerski 1923, 1924, 1928, 1932 (seniority, unit; digital libraries). Decorations: Dziennik Personalny MSWojsk, Monitor Polski.
-- Legionnaires: Piłsudski Museum list (parents, residence, unit). Biographies citing CAW numbers: zolnierze-niepodleglosci.pl.
+- Legionnaires: Piłsudski Museum database (birth date and place, unit, service), searchable with Silesian insurgents, losses 1918-20
+  and officers of 1921: `pl-zolnierze-niepodleglosci`.
+- Greater Poland Uprising: `pl-powstancy-wielkopolscy` (participants) and `pl-powstancy-krzyz` (decorated later): both often give parents and birthplace.
+- Silesian uprisings: `pl-powstancy-slascy-opole` gives the archive file and page for each name.
+- 1863-64: `pl-powstancy-styczniowi`. Austro-Hungarian army 1914-18: `at-des-verlustlisten` (home village, birth year). Ukrainian forces
+  1917-24: `ua-geroika`. Polish airmen in Britain: `gb-listakrzystka` (user only).
 - Earlier service in the Russian army: `sources-russia-military.md`.
-- Dead of 1918-1920: straty.genealodzy.pl. Prisoners and deportees: `sources-east.md`.
+- Dead of 1918-1920: straty.genealodzy.pl, `pl-ptg-legiony`. Prisoners and deportees: `sources-east.md`.
 - MyHeritage's "Poland, Military Personnel" index looks similar (source not confirmed; user only). A hit there: repeat the search here.

@@ -1501,5 +1501,85 @@
   "access_note": "The search page uses client-side JS (./classes/fts/rest/suggest/); raw HTML returned no hits for a scripted GET (checked Dec 2026). Free person index; full publications paid.",
   "robots": "robots.txt allows /, disallows /apg-_alte-folge_/ (checked 2026-12)",
   "poland_tip": "Check here for Masurian and East Prussian towns missing from Archion (e.g. Johannisburg/Pisz)."
+ },
+ {
+  "id": "de-mypomerania",
+  "name": "My Pomerania: person database",
+  "url": "https://mypomerania.com/person-search/",
+  "countries": [
+   "DE",
+   "PL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Volunteer index of Pomeranian registry and church records, mostly Kreis Belgard so far; 9,847 records with parents, maiden names, source and page.",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Type the name in the table's search box; it searches parents too.",
+  "limits": "Small and local: a zero says nothing. Don't copy the contributors' contact details."
+ },
+ {
+  "id": "de-heimatortskartei",
+  "name": "Heimatortskartei of expellees: finding aids (Lastenausgleichsarchiv Bayreuth)",
+  "url": "https://www.bundesarchiv.de/das-bundesarchiv/standorte/bayreuth/",
+  "countries": [
+   "DE",
+   "PL"
+  ],
+  "types": [
+   "migration",
+   "finding-aid"
+  ],
+  "content": "finding-aid",
+  "coverage": "Post-war card files of Germans from Silesia, Pomerania, East and West Prussia, East Brandenburg, Warthegau and Poland, by home village. The Luebeck finding aid alone lists 7.9 million cards.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Download https://www.bundesarchiv.de/assets/bundesarchiv/de/Downloads/Findmittel_HOK_<X>.xlsx with X = Luebeck_OPR (Pomerania, West and East Prussia), Bamberg (Lower Silesia), Passau (Upper Silesia), Hannover (Wartheland, Poland), Augsburg_BRB (East Brandenburg). Filter Kreis and Ort, take the drawer signature for the surname range, and quote it in the request.",
+  "query": {
+   "url": "https://www.bundesarchiv.de/das-bundesarchiv/standorte/bayreuth/"
+  },
+  "limits": "Since 16 January 2026 the archive handles only urgent requests (legal deadlines, citizenship, persecution) and asks everyone else to write again from 1 January 2028. The finding aids have no personal names.",
+  "test": {
+   "vars": {},
+   "expect": "Findmittel_HOK_[A-Za-z_]+\\.xlsx",
+   "control": false
+  }
+ },
+ {
+  "id": "de-mennonite-prussia",
+  "name": "Prussian Mennonite lists (mennonitegenealogy.com)",
+  "url": "https://mennonitegenealogy.com/prussia/",
+  "countries": [
+   "DE",
+   "PL"
+  ],
+  "types": [
+   "census",
+   "land"
+  ],
+  "content": "index",
+  "coverage": "West Prussia, Danzig area, Neumark, 1661-1868: among others the 1776 census (2,638 families, 12,186 people), 1727 fire register, 1789 land census.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Open the list for the year. The 1776 census is a PDF there and a spreadsheet by surname: https://mgr.mennonitegenealogy.com/prussia/1776MasterV9bySurname.xlsx",
+  "query": {
+   "url": "https://mennonitegenealogy.com/prussia/"
+  },
+  "limits": "Mennonites only. The 1776 census omits Danzig city, Neumark, the Thorn area, the Danziger Nehrung and East Prussia.",
+  "test": {
+   "vars": {},
+   "expect": "1776_West_Prussia_Census\\.pdf",
+   "control": false
+  }
  }
 ]

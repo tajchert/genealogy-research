@@ -2318,5 +2318,34 @@
   "status": "blocked",
   "recipe": "User: search in own browser, or use int-findagrave.",
   "access_note": "Cloudflare 403."
+ },
+ {
+  "id": "us-pa-mine-accidents",
+  "name": "Pennsylvania mine accident registers 1899-1972",
+  "url": "https://www.phmc.state.pa.us/bah/dam/rg/di/r45_MineAccidentRegisters/r45-14AccidentRegistersInterface.htm",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "death",
+   "directory"
+  ],
+  "content": "index",
+  "coverage": "Injured and killed miners, anthracite and bituminous: date, mine, age, occupation, nationality, citizen or alien, marital status, children, county.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Choose period and coal type, then the PDF for the surname's initial; pdftotext -layout; grep several spellings.",
+  "query": {
+   "url": "https://www.phmc.state.pa.us/bah/dam/rg/di/r45_MineAccidentRegisters/r45-14AccidentRegistersInterface.htm"
+  },
+  "limits": "No birthplace or parents. Volunteer transcription with mangled spellings.",
+  "poland_tip": "Poles are often entered as Austrian, Russian or Slavic. The accident date leads to a death certificate, newspaper and parish burial.",
+  "test": {
+   "vars": {},
+   "expect": "BituminousAccidentRegisters1899_1906",
+   "control": false
+  }
  }
 ]

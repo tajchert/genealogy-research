@@ -34,6 +34,7 @@ Most are older or richer than the registers. Status: inventories and catalogue p
 |---|---|---|
 | **Austrian cadastre**, c. 1850s | Parcel protocols and an alphabetical owner list per village, with house numbers and status | AP Przemyśl 56/126, many villages scanned; other archives have their own cadastre fonds |
 | **Josephinian cadastre**, 1780s | Land holders by village | TsDIAL Lviv fond 19 (opys 13 = Przemyśl circle); inventory: uk.wikisource.org, page "Архів:ЦДІАЛ/19" |
+| **Lemko surnames by village** 1785-88 | Householders' surnames from the Josephinian cadastre: which villages had the name | `pl-lemko-krasowski` |
 | **Franciscan cadastre**, c. 1820 | The same, a generation later | TsDIAL fond 20 (opys 13), "Архів:ЦДІАЛ/20"; files by request or reading room |
 | **Court land books** (księgi gruntowe, lwh. numbers), 1874 on | Owners and how they got the land: inheritance, marriage, sale | AP Przemyśl 56/2400; each district court has its own |
 | Gmina resident registers, house lists | Households | AP Przemyśl 56/207, 56/1415 and others; few villages |

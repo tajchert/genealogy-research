@@ -1,6 +1,6 @@
 # Poland: former Russian partition (Congress Poland, Łomża, Białystok)
 
-Contents: by voivodeship · administrative units and record systems · town sources 1795-1815 and notaries · availability notes. Status checked December 2026.
+Contents: by voivodeship · administrative units and record systems · town sources 1795-1815 and notaries · Płock · availability notes. Status checked December 2026.
 National sources: `sources-poland.md`. Reading the acts: `reading-polish.md` (to 1867), `reading-russian.md` (1868–1917).
 Men conscripted into the Russian army, and officers: `sources-russia-military.md`.
 
@@ -47,6 +47,10 @@ For craftsmen and householders before or beside the registers (Dec 2026; fonds p
   1802-06) has household counts and guild privileges but no names of residents.
 - A Lutheran in a garrison town may be in a Prussian **regimental church book**: `sources-germany.md` → Military.
 - A name list copied from last year's is weak evidence that someone was there, or not. A newly signed one is stronger.
+
+## Płock
+
+AP Płock's GENEA file (`pl-plock-genea`) indexes 146,167 acts of Płock, Radziwie and Blichowo 1826-1910, Lutherans included, with parents and scan numbers.
 
 ## Availability notes (checked in real sessions, Dec 2026)
 

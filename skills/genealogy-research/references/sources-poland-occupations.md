@@ -1,7 +1,7 @@
 # Poland: jobs, licences and town residents (19th-20th century)
 
 Contents: how to search · railways · post · mines and steel · drivers · hunters and foresters · crafts and guilds ·
-police, medical staff, teachers, officials · residents and identity cards · obituaries · gaps.
+police, medical staff, teachers, officials · residents and identity cards · students · obituaries · gaps.
 
 Read when a person's trade, employer or town is known and the parish and civil books are used up, or a job legend needs a test.
 There is no national index for civilian jobs: coverage is regional, so go by employer and district. Compiled 27 December 2026.
@@ -112,13 +112,23 @@ Guild books are worth a search for any craftsman before the parish books start: 
 
 - **Poznań 1870-1931** (`pl-ekartoteka`): name index of just over 1 million scans of residents' cards, about 1.25 million people (53/474) with birth date, place, occupation,
   addresses, linked to scans. Try it for anyone who may have lived or worked in the city.
+- **Danzig to 1918** (`pl-danzig-meldekartei`): 218,152 free scans of police residents' cards in surname order; no index, open the unit for the name.
+- **Lublin, Chełm, Radzyń, Międzyrzec, Kock, Kraśnik** (`pl-lublin-meldunkowe`): name indexes to the residents' books, 290,000 rows for Lublin alone;
+  name and signature only. **Zamość 1932-50** (`pl-zamosc-ludnosc`): parents, job, where from and where to.
+- **Around Piotrków, Tomaszów Mazowiecki, Bełchatów, Radomsko** (`pl-piotrkow-indeksy`): PDF indexes of identity cards and gmina population books.
 - Identity-card registers: Łódź 14th station 1921-22 (39/182/0/-/86, unit 10751742; some people tagged with parents); Pabianice 1935
   (unit 37800532) and 1938 (37800534); Stalowa Wola Kennkarten 1943 (24/524/0/-/20, unit 11512062). More: "rejestr dowodów osobistych".
 - Town and gmina population registers: `sources-poland.md`, national table.
 
+## Students
+
+- Kraków University 1364-1780 (`pl-cac-krakow`): father's given name and home village, often older than any parish book.
+- Dorpat/Tartu (`ee-tartu-album`): in the 19th c. many students from the Kingdom and Lithuania, with father's position, home county and school.
+
 ## Obituaries by job
 
 Search the job words with the surname in digitised newspapers (`newspaper-archive-search`).
+Accidents and crime in Warsaw papers 1871-86, 1917-18 and 1924, with job and address: `pl-ptg-wypadki`.
 
 ## Gaps
 

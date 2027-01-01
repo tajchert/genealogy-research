@@ -52,6 +52,7 @@ Start with the place where the person lived. Then go in this order.
    `us-va-gravelocator`.
 9. Blocked, give the user the link: `us-il-state-archives`, `us-oh-death-certificates`, `us-ny-nyc-vital`,
    `us-ma-archives-vital`, `us-wv-deaths`.
+- Pennsylvania miners: `us-pa-mine-accidents` (injured as well as killed, 1899-1972; Poles often entered as Austrian or Russian).
 
 ### Canada
 1. Manitoba: `ca-mb-vital`. Nova Scotia: `ca-ns-vital`.

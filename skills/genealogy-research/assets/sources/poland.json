@@ -854,5 +854,631 @@
    },
    "expect": "Kowalski\\s*,\\s*Wincent"
   }
+ },
+ {
+  "id": "pl-stg-pur",
+  "name": "PUR resettlement registers, Lower Silesia (Slaskie Towarzystwo Genealogiczne)",
+  "url": "https://stg-wroclaw.pl/start-pur",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "migration"
+  ],
+  "content": "index",
+  "coverage": "People registered by the State Repatriation Office (PUR) in Lower Silesia, about 1945-1948 (AP Wroclaw 82/345): 1.53 million entries from 104 PUR places; settlers from the Kresy and central Poland, returnees.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Query by surname. A row gives name, PUR office, unit, page and position. Order a copy of the entry from AP Wroclaw: by the society's description it usually adds father's name, birth date and last residence.",
+  "query": {
+   "url": "https://stg-wroclaw.pl/api/purs?lname={surname}&fname=[[{given}]]&limit=50&offset={offset}&sort=locality",
+   "page_size": 50,
+   "defaults": {
+    "page": "1"
+   }
+  },
+  "filters": [
+   {
+    "param": "locality",
+    "does": "PUR office (not birthplace), as spelled in https://stg-wroclaw.pl/api/purs/list (with counts); add it to the address by hand"
+   }
+  ],
+  "wildcards": "prefix match on both names",
+  "response": "JSON result[]: nazwisko, imie, sygn_arch, sygn_jedn (unit), strona (page), lp, pur_name.",
+  "limits": "Lower Silesia only: a zero says nothing about Opole, Lubusz, Pomerania or Masuria. Surnames were misread in places (site's own warning). People born after about 1930 may be living: use deceased people only, no addresses.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "\"nazwisko\":\"Kowalski\""
+  }
+ },
+ {
+  "id": "pl-lublin-meldunkowe",
+  "name": "AP Lublin: residents' book indexes (Lublin, Chelm, Radzyn, Miedzyrzec, Kock, Krasnik)",
+  "url": "https://lublin.ap.gov.pl/zasob/bazy-wlasne/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "census",
+   "directory"
+  ],
+  "content": "index",
+  "coverage": "Names in the residents' registration books of six towns: Lublin 289,977 rows, Chelm 15,904, Radzyn 9,235, Miedzyrzec 5,575, Kock 3,093, Krasnik. Lublin about 1930-50 by a search snippet; years of the other towns not read.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "The query covers Lublin. For another town replace lublin_ in the address with chelm_, kock_, krasnik_, miedzyrzec_ or radzyn_. A row has only name and signature: open or order the book page to identify the person.",
+  "query": {
+   "url": "https://lublin.ap.gov.pl/ksiazkimeldunkowe/lublin_nazwiska_list.php?q=(nazwisko~equals~{surname})"
+  },
+  "filters": [
+   {
+    "param": "qs=<text> instead of q",
+    "does": "substring search"
+   }
+  ],
+  "response": "HTML table: given name, surname, signature, fonds.",
+  "limits": "One database per town. No birth dates: a common name is not an identification. People born after about 1930 may be living: use deceased people only, no addresses.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "r-search-highlight\">Kowalski"
+  }
+ },
+ {
+  "id": "pl-plock-genea",
+  "name": "AP Plock: GENEA index of vital records 1826-1910",
+  "url": "https://plock.ap.gov.pl/index.php/2019/06/06/baza-genea/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Plock, Radziwie and Blichowo, 1826-1910: 146,167 acts (Roman Catholic 126,822, Lutheran 19,345) with parents, mother's maiden name, act and scan number.",
+  "login": "none",
+  "automation": "http",
+  "status": "partial",
+  "checked": "2027-01",
+  "recipe": "Download https://archiwum.plock.ap.gov.pl/wp-content/uploads/2021/03/GENEA.xlsx (12.7 MB) once and filter it locally. The scan number names archive, fonds, unit, year and scan.",
+  "limits": "The page itself refused a script (403) when several sites were queried at once; the file answered. The archive posted a closure notice on 28 Dec 2026: read it before planning a visit. Overlap with Geneteka not measured."
+ },
+ {
+  "id": "pl-piotrkow-indeksy",
+  "name": "AP Piotrkow Trybunalski: PDF name indexes (identity cards, population books)",
+  "url": "https://www.piotrkow-tryb.ap.gov.pl/p,77,indeksy",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "census",
+   "directory"
+  ],
+  "content": "index",
+  "coverage": "Identity cards of Tomaszow Mazowiecki and Brzeziny county; population registers of Belchatow, Przedborz, Wolborz and about 15 gminas around Piotrkow and Radomsko. Name, birth year, birthplace or village, signature, page.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Take the file link for the gmina from the page (index.php?c=getfile&id=N), download the PDF, pdftotext -layout, grep the surname stem. Opened: id=61 and 124 (identity cards), id=154 (gmina Wolborz, 1,415 pages).",
+  "query": {
+   "url": "https://www.piotrkow-tryb.ap.gov.pl/p,77,indeksy"
+  },
+  "robots": "Paths under /download/ are closed to robots: give those links (e.g. the Piotrkow town book) to the user.",
+  "test": {
+   "vars": {},
+   "expect": "getfile&amp;id=154",
+   "control": false
+  },
+  "limits": "People born after about 1930 may be living: use deceased people only, no addresses."
+ },
+ {
+  "id": "pl-zamosc-ludnosc",
+  "name": "AP Zamosc: residents of Zamosc 1932-1950",
+  "url": "https://zamosc.ap.gov.pl/ludnosc-zamoscia/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "census"
+  ],
+  "content": "index",
+  "coverage": "Permanent residents of Zamosc, 30,408 records: birth date and place, parents, mother's maiden name, occupation, where from and where to, address; many fields empty.",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Type the surname in the table's search box. Try the stem too: Nowak gave only 2 rows, fewer than expected.",
+  "limits": "Books 2 and 5 are lost; the site warns of misreadings. People born after about 1930 may be living: use deceased people only, no addresses."
+ },
+ {
+  "id": "pl-danzig-meldekartei",
+  "name": "Danzig police residents' cards (Karty meldunkowe), AP Gdansk 10/14",
+  "url": "https://www.szukajwarchiwach.gov.pl/zespol/-/zespol/150135",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "census",
+   "directory"
+  ],
+  "content": "scans",
+  "coverage": "City of Danzig, series dated 1843-1918: units 10/14/0/5/7000-7862, 218,152 free scans, in surname order. Cards list family members with birth dates and places and moves.",
+  "login": "none",
+  "automation": "browser",
+  "status": "partial",
+  "checked": "2027-01",
+  "recipe": "No name index here; namensindex.org has an overview of these cards (de-allenstein-index, user only). Each unit title is a surname range (7000 Aalberg - Abramsohn, 7499 Kosz - Kowalewicz, 7862 Zweck - Zywitzki): open the unit for the name and leaf through. List of units: https://www.szukajwarchiwach.gov.pl/seria?p_p_id=Seria&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_Seria_nameofjsp=jednostki&_Seria_id_serii=678254",
+  "limits": "German spellings. Before 1919 only, not the Free City. Card fields are described by a secondary site; no card was opened in the test. Birthplaces on cards are often garbled."
+ },
+ {
+  "id": "pl-powstancy-wielkopolscy",
+  "name": "Greater Poland Uprising participants (WTG Gniazdo)",
+  "url": "https://powstancywielkopolscy.pl/pl/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "military"
+  ],
+  "content": "index",
+  "coverage": "People who took part in the 1918-19 uprising, also helpers, priests, nurses: often birth date and place, parents, unit and the archive reference.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Query by surname; all hits come on one page. Open the entry from the result list (its link carries a token: never build it).",
+  "query": {
+   "url": "https://powstancywielkopolscy.pl/pl/search?lastname={surname}"
+  },
+  "response": "HTML; \"Znaleziono wynikow: N\" (Kowalski 354, Nowak 1033).",
+  "limits": "Many entries are a bare name. Kowalski also returns Kowalska.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "(Adam|Jan)\\s+(<[^>]*>\\s*)*Kowalski"
+  }
+ },
+ {
+  "id": "pl-powstancy-krzyz",
+  "name": "Greater Poland Uprising Cross holders (WTG Gniazdo)",
+  "url": "https://powstancy-wielkopolscy.pl/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "military"
+  ],
+  "content": "index",
+  "coverage": "Insurgents of 1918-19 decorated 1957-1999: parents' given names, birth date and place with county, often a service biography.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "The query takes a session cookie first. Without it the site answers \"Nie podano wymaganych danych\", which is an error, not a zero.",
+  "query": {
+   "steps": [
+    {
+     "url": "https://powstancy-wielkopolscy.pl/"
+    }
+   ],
+   "url": "https://powstancy-wielkopolscy.pl/search",
+   "method": "POST",
+   "body": "lastname={surname}&firstname=[[{given}]]&place=&birthdate=[[{year}]]&tolerance=1&commit=Szukaj",
+   "error": "Nie podano wymaganych danych"
+  },
+  "filters": [
+   {
+    "param": "birthdate, tolerance",
+    "does": "birth year, give or take 1, 2 or 5 years"
+   }
+  ],
+  "limits": "The place field made the server fail (HTTP 500, Jan 2027): search by name and birth year. Only people decorated later, mostly alive in 1957: absence does not disprove taking part.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "<b>Kowalski</b>,"
+  }
+ },
+ {
+  "id": "pl-zolnierze-niepodleglosci",
+  "name": "Soldiers of Independence 1908-1921 (Pilsudski Museum, Sulejowek)",
+  "url": "https://zolnierze-niepodleglosci.pl/szukaj/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "military"
+  ],
+  "content": "index",
+  "coverage": "Polish Legions dictionary 1914-18 (54,653), Silesian insurgents 1919-21 (24,320), Polish Army losses 1918-20 (23,933), officers of 1 June 1921.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Query by surname, then open the biography: Legion entries give birth date and place, unit and service; Silesian ones often only name, place and source list.",
+  "query": {
+   "url": "https://zolnierze-niepodleglosci.pl/szukaj/?q={surname}[[+{given}]]&strona={page}",
+   "defaults": {
+    "page": "1"
+   }
+  },
+  "filters": [
+   {
+    "param": "tag",
+    "does": "slownik-legionistow-polskich-1914-1918 | powstancy-slascy-1919-1921 | spis-oficerow-wp-1921 | lista-strat-wojska-polskiego-w-latach-1918-1920"
+   }
+  ],
+  "paging": "20 rows per page",
+  "limits": "The count includes hits in pseudonyms and texts.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "class=\"title is-5\">\\s*Kowalski"
+  }
+ },
+ {
+  "id": "pl-powstancy-slascy-opole",
+  "name": "Silesian insurgents: name index to archive files (AP Opole)",
+  "url": "https://powstancyslascy.pl/znajdz-powstanca",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "military",
+   "finding-aid"
+  ],
+  "content": "index",
+  "coverage": "About 6,200 people in the Silesian uprisings 1919-21: name, archive signature with page, link to the unit or fonds.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "One long page with the whole list: fetch once and grep, trying spelling variants. Then open the signature in Szukaj w Archiwach.",
+  "query": {
+   "url": "https://powstancyslascy.pl/znajdz-powstanca"
+  },
+  "limits": "Given names are often missing (\"[brak imienia]\"). Total reported by the press.",
+  "test": {
+   "vars": {},
+   "expect": "45/3212/158",
+   "control": false
+  }
+ },
+ {
+  "id": "pl-1944-biogramy",
+  "name": "Warsaw Rising Museum: insurgents' biographies",
+  "url": "https://www.1944.pl/powstancze-biogramy.html",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "military",
+   "persecution"
+  ],
+  "content": "index",
+  "coverage": "Warsaw Uprising 1944 participants from all over Poland: birth date and place, parents with mother's maiden name, unit, fate.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Query by surname and open the person. 30 rows a page: /powstancze-biogramy,ord,nazwisko,0,strona,N.html/szukaj/<name>.",
+  "query": {
+   "url": "https://www.1944.pl/powstancze-biogramy.html?form=basic&search={surname}"
+  },
+  "limits": "Also matches pseudonyms and mothers' maiden names. Some entries may concern living people: leave those out.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "href=\"/powstancze-biogramy/[a-z-]+,\\d+\\.html"
+  }
+ },
+ {
+  "id": "pl-1944-cywile",
+  "name": "Warsaw Rising Museum: civilian victims of 1944",
+  "url": "https://www.1944.pl/ofiary-cywilne.html",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "persecution",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Civilians killed in the Warsaw Uprising: birth date, occupation, address, death date and place; the person page adds birthplace, parents, maiden names, burial.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Query by surname and open the person. Words in any field match, so an occupation or a street can be searched too.",
+  "query": {
+   "url": "https://www.1944.pl/ofiary-cywilne.html?form=basic&search={surname}"
+  },
+  "limits": "Kowalski also finds the trade \"mistrz kowalski\" and maiden names.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "href=\"[^\"]*/ofiary-cywilne/[a-z-]*kowalsk"
+  }
+ },
+ {
+  "id": "pl-powstancy-styczniowi",
+  "name": "January Uprising 1863-64 participants (Genealogia Polakow)",
+  "url": "https://genealogia.okiem.pl/powstancy-styczniowi",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "military",
+   "persecution"
+  ],
+  "content": "index",
+  "coverage": "Insurgents and exiles of 1863-64, tens of thousands of entries from printed and archive lists: name, short note, source.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Query by surname; every entry names its source, which is what to look up and cite.",
+  "query": {
+   "url": "https://genealogia.okiem.pl/powstancy-styczniowi?nazwisko={surname}"
+  },
+  "paging": "/powstancy-styczniowi/strona-2?nazwisko=...",
+  "access_note": "Copying allowed for non-commercial use with the source named (site footer).",
+  "limits": "Many bare surnames, and some entries rest only on a later gravestone: a lead.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "/powstaniec-styczniowy/\\d+/[a-z-]*kowalski"
+  }
+ },
+ {
+  "id": "pl-ptg-wypadki",
+  "name": "PTG: accidents and crime in Warsaw newspapers",
+  "url": "https://wypadki.genealodzy.pl/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "newspaper"
+  ],
+  "content": "index",
+  "coverage": "Kurier Warszawski 1871-1886, Glos 1917-18, Stoleczny Kurier Wieczorny 1924: 10,549 entries with age, occupation, event and address.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Query by surname, then find the newspaper issue named in the row.",
+  "query": {
+   "url": "https://wypadki.genealodzy.pl/index.php",
+   "method": "POST",
+   "body": "nz={surname}&zr=0&so=nz"
+  },
+  "paging": "50 per page",
+  "tricks": [
+   "Send all three fields: nz alone returns wrong results."
+  ],
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "text-align: left;\">Kowalski</div>"
+  }
+ },
+ {
+  "id": "pl-ptg-legiony",
+  "name": "PTG: decorated and fallen Polish soldiers 1918-1920",
+  "url": "https://legiony.genealodzy.pl/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "military",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "23,699 entries: name, rank, unit, decoration or death, source.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Query by surname; the row names the printed source.",
+  "query": {
+   "url": "https://legiony.genealodzy.pl/index.php",
+   "method": "POST",
+   "body": "nz={surname}&ra=0&od=0&so=nz"
+  },
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "text-align: left;\">Kowalski</div>"
+  }
+ },
+ {
+  "id": "pl-muzeum-dzieci-polskich",
+  "name": "Children's camp in Lodz (Przemyslowa Street): prisoners",
+  "url": "https://muzeumdziecipolskich.pl/prisoners/showlist/1",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "persecution"
+  ],
+  "content": "index",
+  "coverage": "About 1,660 Polish children held 1942-45 in Lodz, Dzierzazna and Zawec, from all regions: birth date, birthplace with county.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Query by surname, birth year or birthplace.",
+  "query": {
+   "url": "https://muzeumdziecipolskich.pl/prisoners/showlist/1?phrase={surname}[[&page={page}]]"
+  },
+  "paging": "50 per page",
+  "tricks": [
+   "The parameter is phrase; other names are ignored and the whole list comes back."
+  ],
+  "limits": "Survivors may be living: deceased people only.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "__title[^>]*>[^<]*Kowalski"
+  }
+ },
+ {
+  "id": "pl-cac-krakow",
+  "name": "Corpus Academicum Cracoviense: Krakow University 1364-1780",
+  "url": "https://cac.historia.uj.edu.pl/osoby/szukaj",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "directory"
+  ],
+  "content": "index",
+  "coverage": "Students and professors: father's given name, place of origin and diocese, enrolment and degrees. One of the few name sources before parish books begin.",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Query by surname, and search the home village on the form: surnames were not yet fixed.",
+  "query": {
+   "url": "https://cac.historia.uj.edu.pl/osoby/lista?name={surname}"
+  },
+  "paging": "50 per page",
+  "filters": [
+   {
+    "param": "origin, fathers-first-name, date-from, date-to",
+    "does": "form fields (not tested one by one)"
+   }
+  ],
+  "limits": "Same surname and village is a lead, not descent.",
+  "access_note": "The server sends an incomplete certificate chain, so the tool refuses it: open it in a browser. Tested Jan 2027: Kowalski 64 people, a nonsense name none."
+ },
+ {
+  "id": "pl-kresy-stankiewicz",
+  "name": "Biblioteka Zasobow Kresowych: settlers and farm owners in the east (PDF lists)",
+  "url": "https://kresy.genealodzy.pl/",
+  "countries": [
+   "PL",
+   "UA",
+   "BY",
+   "LT"
+  ],
+  "types": [
+   "land",
+   "migration"
+  ],
+  "content": "index",
+  "coverage": "Military settlers (osadnicy wojskowi), 10,607 names with county, gmina, settlement; farm owners in Wilno voivodeship 1928-39, about 9,000 lines; owners of estates in the eastern voivodeships on 1 Sep 1939.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Download /zbior/pdf/osadnicy_wojskowi.pdf, /zbior/pdf/spis_gosp_1928_38_wilenskie.pdf or /programy/wykaz_z_kresow2.pdf; pdftotext -layout; grep without regard to case.",
+  "query": {
+   "url": "https://kresy.genealodzy.pl/"
+  },
+  "limits": "The settlers' families were a main target of the February 1940 deportation: a lead to check in pl-indeks-represjonowanych, not proof. The estate owners' list (wykaz_z_kresow2.pdf) was compiled by a restitution firm, completeness unknown. Many other links on the page are dead.",
+  "test": {
+   "vars": {},
+   "expect": "osadnicy_wojskowi\\.pdf",
+   "control": false
+  }
+ },
+ {
+  "id": "pl-lemko-krasowski",
+  "name": "Lemko surnames by village, 18th c. (Krasovsky, lemko.org)",
+  "url": "https://lemko.org/genealogy/krasowskii/namesPL.html",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "gazetteer",
+   "land"
+  ],
+  "content": "reference",
+  "coverage": "Surnames of householders in Galician Lemko villages from the Josephinian cadastre of 1785-88: villages and number of households.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "One static page: search it for the Polish and the Cyrillic spelling.",
+  "query": {
+   "url": "https://lemko.org/genealogy/krasowskii/namesPL.html"
+  },
+  "limits": "Householders at one date. Polish letters are partly damaged in the Latin column. A village here is a place to search, not an origin proved.",
+  "test": {
+   "vars": {},
+   "expect": "Kowalski\\s*</td>",
+   "control": false
+  }
+ },
+ {
+  "id": "pl-silius-radicum",
+  "name": "Silius Radicum: resident lists of Upper Silesian villages",
+  "url": "https://siliusradicum.pl/zasoby/wykazy-mieszkancow/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "census",
+   "land"
+  ],
+  "content": "index",
+  "coverage": "About 170 places in Upper Silesia: names copied from urbaria, inventories and monographs, oldest first (e.g. Bogucice 1738), with the source. Also shared folders with scans of civil-register name indexes: https://siliusradicum.pl/skorowidze-do-akt-usc/",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Open the village page and read it. The register-index folders are on Dropbox: the user opens them.",
+  "query": {
+   "url": "https://siliusradicum.pl/zasoby/wykazy-mieszkancow/"
+  },
+  "tricks": [
+   "The site's own search does not cover the lists."
+  ],
+  "limits": "Volunteer copies: cite the source named there. The Dropbox folders were not opened (years unknown).",
+  "test": {
+   "vars": {},
+   "expect": "Bogucice",
+   "control": false
+  }
+ },
+ {
+  "id": "pl-ipn-akcja-wisla",
+  "name": "IPN: lists of people resettled in Operation Vistula 1947",
+  "url": "https://archiwum.ipn.gov.pl/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "migration",
+   "persecution"
+  ],
+  "content": "finding-aid",
+  "coverage": "Files with name lists by destination (Szczecin, Olsztyn, Bartoszyce, Kolobrzeg and others), some with age, kinship and the villages left and reached, e.g. IPN BU 0296/23, 0296/25, 0296/26.",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2027-01",
+  "recipe": "Search the web for site:ipn.gov.pl \"Wykazy osob przesiedlonych w ramach Akcji W\", or the IPN inventory (pl-ipn-inventory), for the destination county; the user opens the PDF or orders the file by signature.",
+  "limits": "Seen in search results only: the archive site answered with errors on 1 Jan 2027. Whether each PDF holds the whole list is unknown."
  }
 ]

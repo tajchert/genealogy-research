@@ -71,7 +71,8 @@ Search first:
 1. `world-polish-exiles-lists`: Nairobi Red Cross list 1943, India lists, Balachadi list, graves lists
 2. `world-cwgc` and `au-dva-ww2-nominal-roll` / `nz-cenotaph` for later military service
 3. `in-fibis-database` for Britons and Europeans in India before 1947, not for the Polish camps
-Kresy-Siberia (kresy-siberia.org/won/) has a "Wall of Tribute"; its search was not tested.
+Kresy-Siberia (kresy-siberia.org/won/) has a "Wall of Tribute"; its search was not tested. Its name lists are:
+`int-kresy-siberia-lists` (families evacuated in August 1942, surnames A-M; Teheran; Africa).
 Cemeteries at Tehran (Dulab), Tengeru, Kolhapur and Beirut have published lists elsewhere (background, not tested).
 Also ask the Polish Institute and Sikorski Museum, and the UK Ministry of Defence for army files (background).
 

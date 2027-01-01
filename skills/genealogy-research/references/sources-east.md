@@ -21,6 +21,8 @@ Russian lands kept Orthodox, Catholic and rabbinate books in Russian (Catholic o
 Soviet ZAHS civil registry from about 1919-1920; in the interwar Polish east, parish books continued.
 Search first: `ua-pra`, `ua-wikisource`, `ua-commons-files`, `ua-reabit`, `ru-openlist`, `ua-familysearch`.
 - Lwow burials: `ua-lychakiv-register` (one page per initial).
+- Volhynia, Roman Catholics: `ua-wolyn-metryki` (acts with parents, parishioner lists, voters of 1928 and 1938 with occupation).
+- Rivne, Ivano-Frankivsk and central Ukraine: `ua-genealogia-comua` (surname counts over 197 archive lists; Cyrillic). Soldiers 1917-24: `ua-geroika`.
 
 - **AGAD** (Warsaw, agad.gov.pl): Roman Catholic, Greek Catholic, Armenian and Jewish books from the
   interwar Lwów, Tarnopol, Stanisławów and Wołyń voivodeships; own search tools for Łuck diocese parishes
@@ -113,7 +115,7 @@ Search first: `lv-cemety`, `lv-names-jews`, `lv-raduraksti` (login, user), `lv-j
 ## Estonia
 
 History: Lutheran and Orthodox church books (German, Russian, Estonian); civil registration from July 1926.
-Search first: `ee-memoriaal`, `ee-kalmistud`, `ee-saaga`, `ee-ais`.
+Search first: `ee-memoriaal`, `ee-kalmistud`, `ee-saaga`, `ee-ais`. Students of Dorpat: `ee-tartu-album`.
 
 - **Saaga** (ra.ee/dgs): practically all church records held by the National Archives of Estonia (Lutheran,
   Orthodox, others), soul revisions 1782–1858, parish member lists (name index for Lutheran member lists).

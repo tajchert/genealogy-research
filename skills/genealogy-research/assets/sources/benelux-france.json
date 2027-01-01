@@ -1083,5 +1083,34 @@
   "status": "unverified",
   "checked": "2026-12",
   "recipe": "Needs the user's free account; give search links and ask them to open the record."
+ },
+ {
+  "id": "fr-denaturalises",
+  "name": "Denaturalised by Vichy 1940-44 (Archives nationales)",
+  "url": "https://www.data.gouv.fr/datasets/les-denaturalises-de-vichy",
+  "countries": [
+   "FR"
+  ],
+  "types": [
+   "naturalisation",
+   "persecution"
+  ],
+  "content": "index",
+  "coverage": "15,045 people naturalised since 1927 who lost French nationality: birth date and place, residence, naturalisation file number and shelfmark; over 2,000 rows name Poland.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "GET the dataset JSON, take the CSV address from resources[].url (5 MB, ';' separated), download once and filter locally. Order the naturalisation file by its shelfmark: such files usually name parents.",
+  "query": {
+   "url": "https://www.data.gouv.fr/api/1/datasets/les-denaturalises-de-vichy/"
+  },
+  "limits": "A narrow group; people born after 1910 are pseudonymised.",
+  "access_note": "Licence Ouverte.",
+  "test": {
+   "vars": {},
+   "expect": "les-denaturalises-de-vichy\\.csv",
+   "control": false
+  }
  }
 ]

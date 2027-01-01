@@ -29,6 +29,7 @@ Search first:
 5. Departmental archives: `fr-ad-nord`, `fr-ad-pas-de-calais`, `fr-ad-moselle`, `fr-archives-paris`, `fr-ad-other`.
 6. `fr-francearchives-search` - naturalisation, expulsion and police file inventories.
    `fr-surete-fichier` - name index of ~600,000 police files 1870-1940, many on foreigners (download once, grep every spelling).
+   `fr-denaturalises` - 15,045 people stripped of nationality 1940-44, with the naturalisation file's shelfmark.
 7. `fr-maitron` (down on the check date), `fr-bddm` (plain POST by surname), `fr-memorial-shoah`, `fr-memorialgenweb` - persecution,
    resistance, war memorials.
 8. Press: the gallica entry of the newspaper skill; RetroNews is partly paid (not tested).

@@ -32,10 +32,12 @@ National sources: `sources-poland.md`. Archion, Standesamt I Berlin, Meyers, GOV
   "Stadtkind" and "patr." usually mean born in that town, not a patrician (check the edition's list of abbreviations). Fathers are not named. Tenants and soldiers were not
   citizens, so a missing name proves nothing. Many were printed in *Altpreußische Geschlechterkunde* (Elbląska BC, free); the reprint of
   *Unser Masuren-Land* is sold by VFFOW (Sonderschrift 122/2). Finding the article: `sources-germany.md` → Finding a small publication.
+- **Vistula delta and Danzig area**: Mennonite lists from 1661 on, with the census of 1776 (not Danzig city or the Nehrung; `de-mennonite-prussia`).
 - **Villages of Upper Silesia before 1750**: first establish who owned the village that year (town or estate monograph): it moved between the
   duke and private lords by pledge and sale, and its papers with it. Then:
   - `de-silesia-urbare`: names from the urbaria (lists of holders and dues) 1566-1641, free. Printed editions: Heck and Leszczyński 1956 (1566-67),
     with Petráň 1963 (1571-1640), Kuhn 1973, Guzy 2010 (Cosel 1578).
+  - `pl-silius-radicum`: lists copied from urbaria and inventories for about 170 places, with their sources.
   - AP Wrocław 82/8 (fonds 88308), duchy of Opole-Racibórz: urbaria, a land book 1578-1609, tax registers 1621-29; almost none scanned. Tax registers
     mostly name lords and sums, not serfs.
   - **Cadastre of Charles VI**, AP Wrocław 82/164, a unit per village, some scanned: the 1723 declarations list every holder of a garden or field,
@@ -57,7 +59,7 @@ National sources: `sources-poland.md`. Archion, Standesamt I Berlin, Meyers, GOV
   such as Cosel, Oppeln, Gleiwitz stayed German; Pless, Rybnik, Kattowitz largely went to Poland. Insurgents
   and plebiscite activists from the German side often moved to Polish Silesia after 1922 (railways, police,
   administration): birth/marriage in AP Opole or Gliwice/Racibórz holdings, later life in AP Katowice.
-- **Insurgent records**: family papers (Śląska Wstęga Waleczności i Zasługi or Krzyż na Śląskiej Wstędze
+- **Insurgent records** (names: `pl-powstancy-slascy-opole`, `pl-zolnierze-niepodleglosci`): family papers (Śląska Wstęga Waleczności i Zasługi or Krzyż na Śląskiej Wstędze
   diplomas, witness statements countersigned by former commanders, decorations-committee certificates) name
   the unit, places of service and comrades — transcribe them fully and treat the signatories as a FAN club.
   Archive routes: AP Katowice (insurgent and veterans' association fonds — Związek Powstańców Śląskich
