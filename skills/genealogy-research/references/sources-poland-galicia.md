@@ -16,6 +16,20 @@ December 2026. National sources: `sources-poland.md`. Reading: `reading-latin.md
 Originals in parishes and diocesan archives; duplicates for East Galicia (now Ukraine) in AGAD (Warsaw) and in Lviv
 (TsDIAL); some West Galician duplicates in state archives.
 
+Online, beyond the table above (checked Jan 2027):
+
+- **Kraków Jewish records**: Dan Hirschberg's pages (ics.uci.edu/~dhirschb/genealogy/Krakow/) list register images
+  by year and act number (births 1810-1916, marriages, deaths, Podgórze) and link the census units. No name search
+  on those pages: take year and act number from an index. Pages seen, no image opened.
+- **Maps**: Gesher Galicia Map Room (maps.geshergalicia.org): cadastral plans of towns and villages with house
+  numbers, street and regional maps.
+- **Censuses and directories** of Kraków, Galicia and Bukovina: `pl-archival-name` (the user searches).
+- **Rabbinic families**: Meorei Galicia (meoreigalicia.com, Hebrew), M. Wunder's encyclopedia of Galician rabbis
+  with a name search, read by OCR: confirm in the printed volume it cites.
+- **Bukovina** (Czernowitz, now Ukraine and Romania): `int-czernowitz-geneasearch` for vital records,
+  `int-czernowitz-zeydele` for censuses and 1942 lists; czernowitz.ehpes.com → Databases lists directories
+  1898-1936 and other name lists.
+
 ## Greek Catholic copies at AP Przemyśl (56/142)
 
 Fonds page `szukajwarchiwach.gov.pl/zespol/-/zespol/125912` (browser), thousands of units, not indexed. Seen Dec 2026:

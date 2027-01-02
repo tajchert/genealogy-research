@@ -12,7 +12,7 @@ Men conscripted into the Russian army, and officers: `sources-russia-military.md
 | **łódzkie** (05ld) | Russian | Geneteka; szukajwarchiwach (AP Łódź); Łódź archdiocesan microfilm scans viewable only in AP Łódź reading rooms. Large Lutheran (German) and Jewish populations in Łódź. |
 | **lubelskie** (03lb) | Russian (Lublin, Chełm; Greek Catholic/Orthodox in the east) | **Lubgens** (`pl-lubgens`, regestry.lubgens.eu, browser): search it beside Geneteka, parishes differ; Geneteka; szukajwarchiwach (AP Lublin, Zamość, Chełm). **Biała Podlaska** RC parish (św. Anna) is *not* in Geneteka but is in Lubgens (births 1810–1919, marriages to 1918, deaths to 1920); state duplicates AP Lublin fonds 35/1645 (szukajwarchiwach, 1810–1923); parish originals in Bialska Biblioteka Cyfrowa (BBC dLibra). The Lublin Lutheran parish covered the whole province; its 1810–67 baptism index is online (lublin.luteranie.pl). |
 | **podlaskie** (10pl) | Russian (Łomża, Suwałki, Białystok – Grodno gov.) | **Geneo / JZI** jzi.org.pl (Suwałki–Łomża indexes); **GENPOD** and its parish-book catalogue (`pl-genpod`; the user signs in and searches, terms close it to automation): also court and notarial books, and which archive holds each year; Geneteka; Łomża diocesan archive; Łomża **Lutheran** register transcripts 1839–1899 on FamilySearch (catalogue koha:55003, "filmed backwards", index per year) — the Kolno–Łomża border zone had Masurian Lutheran migrants from Johannisburg (Pisz), so check East Prussian books (Archion) for the generation before, and for the spouses, remarriages and witnesses of people on the Polish side (a margin note may give the home town); Węgrów Lutheran books were destroyed in WWI; Sadoleś filial on metryki (id2284, incl. alegaty). Białystok/Bielsk side = Grodno governorate, a different record system (`sources-east.md`). |
-| **świętokrzyskie** (13sk) | Russian (Kielce, Radom) | Geneteka; szukajwarchiwach (AP Kielce, Radom); metryki.genbaza.pl has much Kielce material. |
+| **świętokrzyskie** (13sk) | Russian (Kielce, Radom) | Geneteka; szukajwarchiwach (AP Kielce, Radom); metryki.genbaza.pl has much Kielce material. The Świętogen society searches its own indexes (`pl-swietogen`: bot-walled, the user searches; checked Jan 2027). |
 | East **wielkopolskie** (Kalisz, Konin, Słupca) | Russian | Geneteka 15wp; szukajwarchiwach. The Posen side: `sources-poland-prussian.md`. |
 | **kujawsko-pomorskie** south of the Vistula (Kujawy) | Russian | Geneteka 02kp; szukajwarchiwach (AP Bydgoszcz, Toruń). |
 | **śląskie**: Zagłębie, Częstochowa | Russian | Geneteka 12sl; Częstochowa archdiocese: FamilySearch collection + genealodzy.czestochowa.pl indexes (search answered without login, checked Dec 2026: `pl-czestochowa`). |
@@ -31,6 +31,9 @@ Men conscripted into the Russian army, and officers: `sources-russia-military.md
   (Russian Empire proper): metrical books with consistory duplicates (LVIA Vilnius, NIAB Grodno,
   AP Białystok microfilms), not Polish-model civil acts. Treat them as a different record system, and
   remember Бѣльскій can mean Biała as well as Bielsk (`reading-russian.md`).
+- **Białystok Archdiocesan Archive** publishes PDF inventories of its metrical archive and parish fonds
+  (arch.apogelion.pl → Metryczne → Inwentarze; WebFetch or browser, checked Jan 2027; its register copies include
+  the Grodno deanery 1865-1937). Check which books survive before writing. Older Vilnius diocese archives stayed in Vilnius.
 - 1808–1825: the Catholic parish priest was civil registrar for all Christians (Lutheran births of these
   years are in the Catholic civil register); separate Lutheran civil registers from c. 1826.
 

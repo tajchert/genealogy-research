@@ -1480,5 +1480,75 @@
   "checked": "2027-01",
   "recipe": "Search the web for site:ipn.gov.pl \"Wykazy osob przesiedlonych w ramach Akcji W\", or the IPN inventory (pl-ipn-inventory), for the destination county; the user opens the PDF or orders the file by signature.",
   "limits": "Seen in search results only: the archive site answered with errors on 1 Jan 2027. Whether each PDF holds the whole list is unknown."
+ },
+ {
+  "id": "pl-malopolska-war-graves",
+  "name": "Małopolska war graves (Groby wojenne)",
+  "url": "https://grobywojenne.malopolska.uw.gov.pl/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "burial",
+   "cemetery",
+   "military"
+  ],
+  "content": "index",
+  "coverage": "War graves and war cemeteries of Małopolskie voivodeship, from before the partitions to the Stalinist years, with many First World War soldiers of all armies: rank, name, cemetery. Not every grave has names.",
+  "login": "none",
+  "automation": "browser",
+  "status": "partial",
+  "checked": "2027-01",
+  "recipe": "User, or a browser: https://grobywojenne.malopolska.uw.gov.pl/pl-PL/Szukaj/Zaawansowane with 'search persons' on, surname only. Each hit gives rank, name and the cemetery.",
+  "limits": "A common surname (Kowalski) timed out after 20 s twice (Jan 2027).",
+  "access_note": "The certificate chain is incomplete, so Python refuses it (2 Jan 2027). The search itself worked with curl (rank, name and cemetery for a test surname). Do not skip certificate checks."
+ },
+ {
+  "id": "pl-swietogen",
+  "name": "Świętogen indexes (Świętokrzyskie Genealogical Society)",
+  "url": "https://swietogen.genbaza.pl/",
+  "countries": [
+   "PL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "The society's own search over indexes it made from parish and civil books of Kielce, Sandomierz and neighbouring Katowice and Będzin holdings.",
+  "login": "unknown",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2027-01",
+  "recipe": "User searches in a browser. Then open the scan (often metryki.genbaza.pl, free account).",
+  "access_note": "Bot check page (HTTP 403) on 2 Jan 2027. Coverage taken from https://www.genealodzy-kielce.pl/indeksy/."
+ },
+ {
+  "id": "pl-archival-name",
+  "name": "archival.name: censuses, house lists, directories and registers (Galicia, Kraków, Bukovina)",
+  "url": "https://archival.name/",
+  "countries": [
+   "PL",
+   "UA",
+   "RO"
+  ],
+  "types": [
+   "census",
+   "birth",
+   "marriage",
+   "death",
+   "military",
+   "finding-aid"
+  ],
+  "content": "index",
+  "coverage": "Transcribed and AI-read indexes, as the site describes itself: Kraków and Podgórze censuses 1857-1921, Kraków house lists 1859-1896, Galician and Bukovinian directories, Czernowitz Jewish registers, Russian army casualty lists 1914-1916, archive inventories.",
+  "login": "unknown",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2027-01",
+  "recipe": "User opens https://archival.name/search/ and searches the surname; census search has a birthplace box. Follow each row to the cited archive page and read that.",
+  "access_note": "Bot check page (HTTP 403) on 2 Jan 2027. Content known only from search-engine snippets of the site.",
+  "limits": "The site says its directory indexes were read by AI and contain mistakes: a lead until the page image confirms it."
  }
 ]

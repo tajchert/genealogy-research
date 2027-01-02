@@ -1053,5 +1053,100 @@
    "expect": "KOL-F-M\\.pdf",
    "control": false
   }
+ },
+ {
+  "id": "int-czernowitz-geneasearch",
+  "name": "GeneaSearch Czernowitz and Bukovina records",
+  "url": "https://czernowitz.geneasearch.net/",
+  "countries": [
+   "UA",
+   "RO"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "About 280,000 volunteer-indexed birth, marriage, death and other records of Czernowitz and other Bukovina places, mostly Jewish.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "POST surname (at least 3 letters, * wildcard); Soundex by surtype=sex. Rows give names, parents or spouse where indexed, date and database. Confirm in the register image.",
+  "query": {
+   "url": "https://czernowitz.geneasearch.net/index.php",
+   "method": "POST",
+   "body": "surnameinput={surname}&surtype=ex&givennameinput=[[{given}]]&givtype=beg&searchsubmit=Search"
+  },
+  "response": "HTML table: year or date, surname, given name, parents, spouse, database.",
+  "robots": "no robots.txt (404) (checked 2027-01)",
+  "test": {
+   "vars": {
+    "surname": "Rosenbaum"
+   },
+   "expect": "(?i)<td[^>]*>\\s*Rosenbaum"
+  }
+ },
+ {
+  "id": "int-czernowitz-zeydele",
+  "name": "Zeydele: Czernowitz censuses and 1942 declarations (name indexes)",
+  "url": "https://zeydele.com/censuses/",
+  "countries": [
+   "UA",
+   "RO"
+  ],
+  "types": [
+   "census",
+   "persecution"
+  ],
+  "content": "index",
+  "coverage": "As listed on czernowitz.ehpes.com: Czernowitz censuses 1869, 1880 and 1890 (114,891 names, linked to FamilySearch sheets); 1941-1944 Czernowitz declarations and lists from USHMM RG-31.006M (144,617 names, https://zeydele.com/czernowitz-1942/); Wiznitz and Waschkoutz registers 1918-1930.",
+  "login": "unknown",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2027-01",
+  "recipe": "User opens the page and searches the surname; the 1890 census also by street and house number.",
+  "access_note": "The site refuses automated collection (HTTP 403, 2 Jan 2027). Never script it."
+ },
+ {
+  "id": "int-wjr-case-files",
+  "name": "World Jewish Relief: refugee case files",
+  "url": "https://celebratingjewisharchives.org/archives/world-jewish-relief-archives/",
+  "countries": [
+   "GB",
+   "*"
+  ],
+  "types": [
+   "migration",
+   "persecution"
+  ],
+  "content": "finding-aid",
+  "coverage": "Case files of Jewish refugees helped into Britain in the 1930s and after: Kindertransport, Kitchener Camp, domestic visas, families and the child survivors brought over in 1945.",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2027-01",
+  "recipe": "The user writes to archives@worldjewishrelief.org with the person's original spelling and what is known; there can be a long wait.",
+  "limits": "Not a name search online. Access is approved by World Jewish Relief."
+ },
+ {
+  "id": "int-shoah-vha",
+  "name": "USC Shoah Foundation Visual History Archive",
+  "url": "https://vha.usc.edu/",
+  "countries": [
+   "*"
+  ],
+  "types": [
+   "persecution"
+  ],
+  "content": "index",
+  "coverage": "Video testimonies of Holocaust survivors and witnesses, indexed by interviewee, names mentioned, places and subjects. Interviewees often name parents, siblings and the home town.",
+  "login": "free",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2027-01",
+  "recipe": "User registers free and searches surname and town. Online viewing is limited; full access at partner institutions (https://vha.usc.edu/access).",
+  "limits": "Not searched logged in."
  }
 ]

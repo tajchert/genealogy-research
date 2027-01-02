@@ -26,6 +26,7 @@ Search first:
 3. `jew-yadvashem-names` for Jewish victims; `ru-openlist` for Soviet repression.
 4. `pl-katyn-ksiegi` for officers, police and officials murdered in 1940.
 5. `pl-pck-tracing` when nothing online answers (written request by the user).
+6. Survivors: `int-shoah-vha` (video testimonies, free registration). Refugees to Britain: `int-wjr-case-files`.
 
 Fast queries, learned by testing:
 - Stutthof accepts birthplace alone: `--place Latowicz` lists everyone born there. It matches prefixes, and a common
@@ -50,7 +51,8 @@ History: graves in most of Europe are leased and reused after 20-30 years, so an
 War graves are kept permanently.
 
 Search first:
-1. War dead: `gb-cwgc` (British Commonwealth, includes Poles), `de-volksbund` (German side), `int-twgpp` (photos).
+1. War dead: `gb-cwgc` (British Commonwealth, includes Poles), `de-volksbund` (German side), `int-twgpp` (photos);
+   in Małopolska, First World War soldiers of all armies: `pl-malopolska-war-graves`.
 2. Poles in Germany: `pl-polskiegroby-germany` (forced labourers and their children).
 3. Polish monuments and notable graves abroad: `pl-polonika`.
 4. Civilians: country guide first, then `fr-geneanet-cemeteries`, `gb-gravestonephotos`, `jew-jowbr`,
