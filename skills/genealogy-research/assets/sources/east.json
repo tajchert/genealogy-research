@@ -942,6 +942,430 @@
   "recipe": "403 to scripts; user tries in a browser (may refuse foreign addresses)."
  },
  {
+  "id": "ua-duck-inspector",
+  "name": "Duck Inspector (Качиний Інспектор), cross-archive file search",
+  "url": "https://inspector.duckarchive.com/search",
+  "countries": [
+   "UA"
+  ],
+  "types": [
+   "finding-aid",
+   "birth",
+   "marriage",
+   "death",
+   "census",
+   "court"
+  ],
+  "content": "finding-aid",
+  "coverage": "File titles and years of Ukrainian archives, with links to online copies held elsewhere; the site reported 46 archives and 3.75 million files.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Search a Cyrillic surname stem, village or church in title; add place and years. Open the file by its code (archive-fond-opys-sprava) and follow the copy links.",
+  "query": {
+   "url": "https://inspector.duckarchive.com/api/search",
+   "method": "POST",
+   "body": {
+    "title": "{surname}",
+    "place": "[[{place}]]",
+    "year_from": "[[{from}]]",
+    "year_to": "[[{to}]]"
+   }
+  },
+  "filters": [
+   {
+    "param": "place",
+    "does": "location text of the file or its church ('Ковальськ' 50+ -> place Тернопіль: 11)"
+   },
+   {
+    "param": "year_from, year_to",
+    "does": "overlap with the file's years ('Ковальськ' 50+ -> 1850-1860: 1)"
+   },
+   {
+    "param": "is_online",
+    "does": "only files with an online copy (boolean, add to the JSON)"
+   },
+   {
+    "param": "author, tags, archive, fond, fuzziness, lat+lng+radius_m",
+    "does": "see /openapi.yml (not tested)"
+   }
+  ],
+  "wildcards": "Plain substring match: search the surname stem.",
+  "paging": "None: 50 rows at most, so narrow by place or years.",
+  "response": "JSON list: full_code, title, years, is_online. One file with its copies: GET /api/catalog/<archive>/<fond>/<opys>/<sprava> (not tested).",
+  "limits": "At most 5 requests per 10 seconds (/llms.txt).",
+  "robots": "Only /admin/ is disallowed; /llms.txt documents the public API for automated clients (checked 2027-01).",
+  "tricks": [
+   "Latin letters are refused with HTTP 400: Cyrillic only.",
+   "A file title names few people: also search the village, the estate, the church and the office."
+  ],
+  "test": {
+   "vars": {
+    "surname": "Ковальськ"
+   },
+   "expect": "\"full_code\""
+  }
+ },
+ {
+  "id": "ua-tsdial-archium",
+  "name": "TsDIAL Lviv digital reading room (Archium)",
+  "url": "https://archium.tsdial.archives.gov.ua/",
+  "countries": [
+   "UA",
+   "PL"
+  ],
+  "types": [
+   "finding-aid",
+   "court",
+   "land"
+  ],
+  "content": "finding-aid",
+  "coverage": "Fond, opys and file descriptions of the Central State Historical Archive in Lviv (Austrian Galicia and older courts), partly with images.",
+  "login": "partial",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Search the Cyrillic (Ukrainian) surname stem, a village or an office; note fond, opys and sprava.",
+  "query": {
+   "url": "https://archium.tsdial.archives.gov.ua/api/v1/search/act/?Limit=20&Page={page}&Search={surname}[[+{given}]]&Type=all&FondNumber=0",
+   "defaults": {
+    "page": "1"
+   },
+   "headers": {
+    "X-Requested-With": "XMLHttpRequest"
+   }
+  },
+  "filters": [
+   {
+    "param": "Type=digitized",
+    "does": "only files with images (TsDIAL 'Ковальськ': 4 pages -> 3 rows)"
+   },
+   {
+    "param": "FondNumber",
+    "does": "one fond (not tested)"
+   }
+  ],
+  "wildcards": "No wildcard needed: a word matches as a part (Ковальськ finds every ending). Several words = AND in any order. Case ignored.",
+  "paging": "Page=N; the last page number is in the pagination links.",
+  "response": "JSON {Status, View}; View is HTML with fond, opys, sprava, title (p.doc-title), years, sheets and /files/<id>/.",
+  "tricks": [
+   "Titles are Ukrainian catalogue descriptions of Polish, Latin and German files: transliterate the name and place into Ukrainian.",
+   "Latin-script 'Kowalski' gave nothing.",
+   "Other archives run the same software and the same /api/v1/search/act/ path (answered Jan 2027): e.archivelviv.gov.ua (Lviv oblast, incl. interwar Lwów voivodeship files), archium.dahmo.gov.ua (Khmelnytskyi), archium.dako.gov.ua (Kyiv oblast), e-resource.poltava.archives.gov.ua, e-resource.tsdavo.gov.ua and e.tsdahou.archives.gov.ua (20th century), http://archium.krop.archives.gov.ua, archium.hdauinp.org.ua (security-service files). List: searcharchives.net.ua/archives/."
+  ],
+  "access_note": "Search and file titles are open; viewing or ordering images may need the archive's account (not tested).",
+  "poland_tip": "Personnel, court, school and office files of Polish inhabitants of East Galicia.",
+  "test": {
+   "vars": {
+    "surname": "Ковальськ"
+   },
+   "expect": "doc-title"
+  }
+ },
+ {
+  "id": "ua-cdiak-archium",
+  "name": "TsDIAK Kyiv digital reading room (Archium)",
+  "url": "https://archium.cdiak.archives.gov.ua/",
+  "countries": [
+   "UA",
+   "PL"
+  ],
+  "types": [
+   "finding-aid",
+   "court",
+   "land"
+  ],
+  "content": "finding-aid",
+  "coverage": "Fond, opys and file descriptions of the Central State Historical Archive in Kyiv (Right- and Left-Bank Ukraine, incl. Kyiv, Volhynia and Podolia courts and consistory), partly with images.",
+  "login": "partial",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Search the Cyrillic surname stem, a village or an office; note fond, opys and sprava.",
+  "query": {
+   "url": "https://archium.cdiak.archives.gov.ua/api/v1/search/act/?Limit=20&Page={page}&Search={surname}[[+{given}]]&Type=all&FondNumber=0",
+   "defaults": {
+    "page": "1"
+   },
+   "headers": {
+    "X-Requested-With": "XMLHttpRequest"
+   }
+  },
+  "filters": [
+   {
+    "param": "Type=digitized",
+    "does": "only files with images (TsDIAL 'Ковальськ': 4 pages -> 3 rows)"
+   },
+   {
+    "param": "FondNumber",
+    "does": "one fond (not tested)"
+   }
+  ],
+  "wildcards": "No wildcard needed: a word matches as a part (Ковальськ finds every ending). Several words = AND in any order. Case ignored.",
+  "paging": "Page=N; the last page number is in the pagination links.",
+  "response": "JSON {Status, View}; View is HTML with fond, opys, sprava, title (p.doc-title), years, sheets and /files/<id>/.",
+  "tricks": [
+   "Titles are Ukrainian: transliterate Polish names and places.",
+   "A surname stem also matches common words ('Ковальськ' finds blacksmiths' guilds)."
+  ],
+  "access_note": "Search and file titles are open; viewing or ordering images may need the archive's account (not tested).",
+  "poland_tip": "Noble legitimation, court and consistory files naming Poles of the Right Bank.",
+  "test": {
+   "vars": {
+    "surname": "Ковальськ"
+   },
+   "expect": "doc-title"
+  }
+ },
+ {
+  "id": "by-skarb",
+  "name": "AIS Skarb: names from Belarusian archive files",
+  "url": "https://archiveskarb.by/db/",
+  "countries": [
+   "BY",
+   "PL"
+  ],
+  "types": [
+   "finding-aid",
+   "persecution",
+   "court",
+   "military"
+  ],
+  "content": "index",
+  "coverage": "Over 600,000 names indexed from files and inventories of Belarusian archives (site's figure): court, school, military, passport and interwar Polish-era files.",
+  "login": "partial",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Search the Russian surname, then add the given name; open the row for the file it comes from.",
+  "query": {
+   "url": "https://archiveskarb.by/db/?filter=yes&surname={surname}&name=[[{given}]]&type=0"
+  },
+  "filters": [
+   {
+    "param": "name",
+    "does": "given name ('Ковальский' 41 -> + Франц: 1)"
+   },
+   {
+    "param": "type",
+    "does": "all | from files | from inventories"
+   }
+  ],
+  "wildcards": "* replaces a letter; 'или' between variants (site's help, not tested).",
+  "paging": "41 rows came on one page; paging of longer lists not seen.",
+  "response": "HTML: 'Найдено записей: N', rows .item-row with /db/?ELEMENT_ID=<id>, birth date and file type.",
+  "access_note": "Search is free; the archive reference or research is a paid service of the site's company.",
+  "robots": "/db/ allowed, /search/ disallowed (checked 2027-01).",
+  "tricks": [
+   "Russian spelling; also try the Belarusian one."
+  ],
+  "test": {
+   "vars": {
+    "surname": "Ковальский"
+   },
+   "expect": "ELEMENT_ID=\\d+"
+  }
+ },
+ {
+  "id": "by-represii",
+  "name": "Virtual Museum of Soviet Repression in Belarus",
+  "url": "https://represii.net/repressed",
+  "countries": [
+   "BY",
+   "PL"
+  ],
+  "types": [
+   "persecution"
+  ],
+  "content": "index",
+  "coverage": "Biographical cards of people repressed in Belarus: birth year and place, nationality, residence, arrest, sentence and often the KGB file number.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Search the surname in Belarusian spelling; read birthplace and file number.",
+  "query": {
+   "url": "https://represii.net/repressed?search={surname}"
+  },
+  "filters": [],
+  "response": "HTML cards.",
+  "paging": "Not tested.",
+  "tricks": [
+   "Belarusian spelling only: Кавальскі found cards, Russian Ковальский none."
+  ],
+  "poland_tip": "Cards name Poles arrested in 1939-41 and before, with birthplaces such as Łódź or Suwałki governorate.",
+  "test": {
+   "vars": {
+    "surname": "Кавальскі"
+   },
+   "expect": "нар\\. \\d{4}"
+  }
+ },
+ {
+  "id": "by-fondvopis",
+  "name": "Фонд · Вопіс · Справа: file titles of BY, LT, PL and UA archives",
+  "url": "https://fond-vopis-sprava.com/",
+  "countries": [
+   "BY",
+   "LT",
+   "PL",
+   "UA"
+  ],
+  "types": [
+   "finding-aid",
+   "land",
+   "census"
+  ],
+  "content": "finding-aid",
+  "coverage": "Search over fonds, inventories and file titles, mostly of the Belarusian historical archives (estates, inventories of manors); 415,000 files reported in Dec 2026.",
+  "login": "partial",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2027-01",
+  "recipe": "The user searches the village, estate or surname (Russian or Belarusian; quotes for an exact word) and notes archive, fond, opys and sprava.",
+  "robots": "/api/ and search URLs are disallowed; search not run (checked 2027-01).",
+  "tricks": [
+   "Settlement pages link to the parish and revision indexes of jankaby.com."
+  ]
+ },
+ {
+  "id": "by-prodki",
+  "name": "Prodki.name: names from Belarusian metrical books and revisions",
+  "url": "https://prodki.name/",
+  "countries": [
+   "BY",
+   "PL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census"
+  ],
+  "content": "index",
+  "coverage": "Names and places from parish registers, revision lists and archive inventories of Belarus, 18th-20th century; about 400,000 records (site's counter).",
+  "login": "partial",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2027-01",
+  "recipe": "The user searches by surname (3+ letters, with given name and patronymic) or by place.",
+  "access_note": "Search is free; the archive reference of a hit is paid.",
+  "robots": "/api/ disallowed except /api/stats; search not run (checked 2027-01)."
+ },
+ {
+  "id": "lt-metrikai",
+  "name": "Metrikai.lt: volunteer index of Lithuanian church registers",
+  "url": "https://metrikai.lt/",
+  "countries": [
+   "LT"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Names indexed by volunteers from Roman Catholic and some other parish books, listed by parish with record counts; about 1.25 million records shown on the site.",
+  "login": "unknown",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2027-01",
+  "recipe": "The user picks the parish or types the start of the given name and surname (Lithuanian spelling), with an optional place and years.",
+  "robots": "Disallows ClaudeBot and other AI agents: never script it (checked 2027-01).",
+  "tricks": [
+   "Lithuanian forms (Kovalskis, Kovalskytė); then open the act in EAIS or epaveldas."
+  ]
+ },
+ {
+  "id": "lv-deportees-1941",
+  "name": "Latvian National Archives: people deported on 14 June 1941",
+  "url": "https://www.lvarhivs.gov.lv/1941/meklesana41.php",
+  "countries": [
+   "LV",
+   "PL"
+  ],
+  "types": [
+   "persecution"
+  ],
+  "content": "index",
+  "coverage": "15,443 people deported from Latvia on 14 June 1941: name, father's name, birth year, archive file number and address of deportation.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Search the name in Latvian spelling with diacritics; filter by birth year; click a name for the file number and address.",
+  "query": {
+   "url": "https://www.lvarhivs.gov.lv/1941/meklesana41.php?rinda=0",
+   "method": "POST",
+   "body": "vards={surname}&gads=[[{year}]]&adrese=0&B1=Meklet"
+  },
+  "filters": [
+   {
+    "param": "gads",
+    "does": "birth year"
+   },
+   {
+    "param": "adrese",
+    "does": "district or parish name from the form's list (not tested)"
+   }
+  ],
+  "response": "HTML: 'atrasti N cilvēki', names as javascript:showUser(<id>).",
+  "tricks": [
+   "Kalniņš found 67, Kalnins none: diacritics are required. Polish names are written the Latvian way (-skis, -ska, -vičs)."
+  ],
+  "test": {
+   "vars": {
+    "surname": "Kalniņš"
+   },
+   "expect": "atrasti [1-9]\\d* cilv"
+  }
+ },
+ {
+  "id": "lv-ciltskoki",
+  "name": "Ciltskoki: transcribed church books of Latvia",
+  "url": "https://ciltskoki.top/raduraksti1",
+  "countries": [
+   "LV"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Volunteer transcriptions of births, marriages and deaths from Livonian and Courland church books, 1790-1909, about a quarter of parishes; each name links to the Raduraksti scan.",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2027-01",
+  "recipe": "Search site:ciltskoki.top \"Vārds Uzvārds\" in a web search engine, then find the name on the 1,000-row page that opens.",
+  "tricks": [
+   "The site has no search of its own; a miss in the search engine is not a negative."
+  ]
+ },
+ {
+  "id": "kz-ememory",
+  "name": "e-memory.kz: Kazakhstan database of political repression",
+  "url": "https://e-memory.kz/",
+  "countries": [
+   "KZ",
+   "PL"
+  ],
+  "types": [
+   "persecution"
+  ],
+  "content": "index",
+  "coverage": "National database of people repressed in Soviet Kazakhstan.",
+  "login": "unknown",
+  "automation": "manual",
+  "status": "partial",
+  "checked": "2027-01",
+  "recipe": "The user searches by surname and given name in Russian.",
+  "access_note": "Home page opened; POST /search/ timed out twice (20 s) on 2027-01-02.",
+  "poland_tip": "Worth a try for Poles resettled to Kazakhstan in 1936 or later arrested there."
+ },
+ {
   "id": "jew-jewishgen",
   "name": "JewishGen databases (incl. LitvakSIG/JRI-Poland mirrors)",
   "url": "https://www.jewishgen.org/databases/",

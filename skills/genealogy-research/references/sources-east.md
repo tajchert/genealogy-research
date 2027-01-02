@@ -13,6 +13,9 @@ Ids in `code` are entries of `assets/sources/east.json` (queries, parameters, st
 - Spell the surname per database: Ukrainian or Russian Cyrillic, Lithuanian and Latvian endings, female forms.
 - Geneteka is never queried by script; follow the robots policy in the main skill.
 - gwar, epaveldas press and other newspaper or photo portals are automated in the sister skills.
+- Archive file titles name people, villages and offices. Search the surname alone first, then add the given name and
+  patronymic; then the village, estate, parish, school or office that would have kept a file on the family. Use the
+  archive's language and inflected forms (search a stem).
 
 ## Ukraine (East Galicia, Volhynia, Podolia, Kyiv gov.)
 
@@ -20,6 +23,9 @@ History: Galicia (Austrian) kept Greek and Roman Catholic and Jewish books in La
 Russian lands kept Orthodox, Catholic and rabbinate books in Russian (Catholic ones in Polish early on).
 Soviet ZAHS civil registry from about 1919-1920; in the interwar Polish east, parish books continued.
 Search first: `ua-pra`, `ua-wikisource`, `ua-commons-files`, `ua-reabit`, `ru-openlist`, `ua-familysearch`.
+- File titles across archives: `ua-duck-inspector` (links to scans), then the reading rooms `ua-tsdial-archium`
+  (Lviv) and `ua-cdiak-archium` (Kyiv); the Lviv oblast archive's is e.archivelviv.gov.ua. Cyrillic only.
+- Estate inventories by village, also those bound inside other files: inventarium.org.ua (browser; checked Jan 2027).
 - Lwow burials: `ua-lychakiv-register` (one page per initial).
 - Volhynia, Roman Catholics: `ua-wolyn-metryki` (acts with parents, parishioner lists, voters of 1928 and 1938 with occupation).
 - Rivne, Ivano-Frankivsk and central Ukraine: `ua-genealogia-comua` (surname counts over 197 archive lists; Cyrillic). Soldiers 1917-24: `ua-geroika`.
@@ -31,12 +37,12 @@ Search first: `ua-pra`, `ua-wikisource`, `ua-commons-files`, `ua-reabit`, `ru-op
   them to see which books exist for a parish before searching scans.
 - **Ukrainian state archives**: every regional and central archive now has an "E-archive" section with its
   own scans (metrical books, Rumyantsev census, confession lists); **TsDIAK** (Kyiv) has an online index of
-  birth records; **Archium** is the State Archives Service's inter-archival search portal (via archives.gov.ua).
-  The TsDIAK site (`ua-cdiak`) returned 403; the e-archives and Archium did not connect from here. Do not promise the
-  user a script can read them.
+  birth records. The TsDIAK main site (`ua-cdiak`) returned 403 (checked Dec 2026), but many archives run an
+  **Archium** reading room whose file-title search answers a script (checked Jan 2027): the ids above, and other
+  hosts listed under `ua-tsdial-archium` tricks and on searcharchives.net.ua/archives/. Each is searched separately.
 - **TsDIAL** (Lviv) holds Greek Catholic and Roman Catholic consistory copies — its catalogue PDFs
-  (fond 618 op. 2 Roman Catholic, fond 201 Greek Catholic) are for the user or a browser (403 to a script, checked Dec 2026); DATO (Ternopil) Greek Catholic
-  books are probably fond 487.
+  (fond 618 op. 2 Roman Catholic, fond 201 Greek Catholic) are for the user or a browser (403 to a script, checked Dec 2026; the reading room
+  `ua-tsdial-archium` does answer); DATO (Ternopil) Greek Catholic books are probably fond 487.
 - **Alex Krakovsky's uploads**: millions of archive scans since 2017 on Wikimedia projects (uk.wikisource
   "Архів:" pages / Commons). The MediaWiki API answers an honest User-Agent
   (`record_sources.py`: ua-wikisource, ua-commons-files); where it is refused, use the browser.
@@ -59,6 +65,11 @@ History: Orthodox majority, Catholic and Jewish registers in Russian or Polish u
 lands under Poland 1921-1939 kept parish books. Many registers were lost in the wars.
 Search first: `by-partizany`, `ru-openlist`, `by-radzima` (parish lookup), `by-archives`, then FamilySearch's
 Belarus collections through the user.
+- Names from archive files: `by-skarb` (script), `by-prodki` (user). Repression cards in Belarusian: `by-represii`.
+- File titles (BY, LT, PL, UA): `by-fondvopis` (user). jankaby.com holds volunteer readings of parish books and
+  revisions; five hits show without an account (user; checked Jan 2027).
+- Which NIAB fond and inventory holds a parish's registers: metrics.tilda.ws/belarus (also /ukraine, /russia_am,
+  /russia_nya; browser; checked Jan 2027).
 
 - **National Historical Archives of Belarus (NIAB)** in Minsk and Grodno hold the metrical books (Orthodox
   ~70% of the population, Catholics and Jews ~15–20% each, a few Lutherans), plus parish and deanery summary
@@ -82,6 +93,8 @@ History: church registers (Catholic in Latin, Polish until the 1840s-1860s then 
 Jews by rabbinate from the 1850s; civil registry offices from 1940 (Vilnius region under Poland 1920-1939
 kept parish registers).
 Search first: `lt-epaveldas`, `lt-cemety`, `lt-eais` (browser, user), `lt-genocid`, `lt-kgb-names`, `jew-litvaksig`.
+- Names in parish books: `lt-metrikai` (user). Volunteer photographs of registers, by parish: genmetrika.eu
+  (browser; checked Jan 2027).
 
 - **Lithuanian State Historical Archives (LVIA)**: all its Roman Catholic register copies are in the **EAIS**
   digital reading room (eais.archyvai.lt) since 2021; same material on **epaveldas.lt** (no commercial use).
@@ -101,6 +114,7 @@ Search first: `lt-epaveldas`, `lt-cemety`, `lt-eais` (browser, user), `lt-genoci
 History: Lutheran books in German (Courland, Livonia), Catholic in Latin or Polish mainly in Latgale,
 Orthodox and Old Believers in Russian; civil registration from 1921.
 Search first: `lv-cemety`, `lv-names-jews`, `lv-raduraksti` (login, user), `lv-jewishgen-vital`.
+- Livonia and Courland names with scan links: `lv-ciltskoki`. Deported in June 1941: `lv-deportees-1941`.
 
 - **Raduraksti** (raduraksti.arhivi.lv, Latvian State Historical Archives): church books of all
   denominations (incl. Jewish), soul revisions, Riga house books, 1897 census. Free login. Browsable by
@@ -109,7 +123,7 @@ Search first: `lv-cemety`, `lv-names-jews`, `lv-raduraksti` (login, user), `lv-j
 - `lv-cemety` and `lt-cemety` have no paging: the first 100 rows only, so narrow by year (`--year` works for lt-cemety).
 - `lv-cemety` ignores diacritics, so one query covers Kalniņš and Kalnins; add -s/-is/-a/-e endings yourself.
 - `lv-names-jews`: the free query is broad; read each row before counting it as the person.
-- No open name index of parish registers was found. Latgale Poles: go through Raduraksti by parish.
+- No open name index of Latgale parish registers was found. Latgale Poles: go through Raduraksti by parish.
 - `lv-raduraksti` search and collection lists need no login; only the images do.
 
 ## Estonia
@@ -149,13 +163,18 @@ Search first: `ru-openlist`, `ua-reabit`, `ru-obd`, `ru-pamyat-naroda`, `ru-cgam
   wikitext (дата рождения, место рождения). Polish-born people are often listed with a Polish town.
 - `ru-pamyat-naroda`, `ru-obd`: hand over to the user; do not try to get past the security page.
 - familio.org and forum.vgd.ru answer but were not searched; web-search them by village name.
+- Regional archives often search file titles too, e.g. Altai (settlers from the west):
+  archiv.ab.ru/fond_info/catalog/search_org/, mode "по словам из заголовков дел" (a script got 6 records for
+  Ковальский; checked Jan 2027).
+- Foreigners in imperial service, mostly Germans: Erik-Amburger-Datenbank (amburger.ios-regensburg.de, search by
+  name, place or profession; checked Jan 2027).
 - The Memorial victims database (`ru-memorial`) is not usable: its hosts did not resolve, and news reports say it
   went offline after an April 2026 court ruling. Use `ru-openlist` and national databases instead.
 
 ## Georgia, Armenia, Kazakhstan
 No open online name database was found. Georgia's National Archives site returned 403. For Poles deported
-to Kazakhstan in 1936 and 1940-41 use `ru-openlist`, Indeks Represjonowanych (repression databases below) and
-Arolsen; FamilySearch may hold some church books (not checked).
+to Kazakhstan in 1936 and 1940-41 use `ru-openlist`, Indeks Represjonowanych (repression databases below),
+`kz-ememory` (user) and Arolsen; FamilySearch may hold some church books (not checked).
 
 ## 20th-century repression & war databases (Kresy and beyond)
 
