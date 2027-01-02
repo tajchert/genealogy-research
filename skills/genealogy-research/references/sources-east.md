@@ -183,6 +183,16 @@ Arolsen; FamilySearch may hold some church books (not checked).
 - Jewish records are organised by civil registration district (okręg metrykalny), not by synagogue —
   see Michalewicz, *Żydowskie okręgi metrykalne* (1995).
 - Find the district first with `jew-jewishgen-communities` (old and new names, jurisdictions c.1900 and 1930).
+- Which records survive, and where: `jew-rtr` (user), `jew-zeydele` (user); East Galician books in AGAD:
+  `jew-agad-300`; community archives: `jew-cahjp` (user).
+- Memorial (yizkor) books: `jew-yizkor-db` says which exist for a town, `jew-yizkor-books` has scans. English
+  translations, including Pinkas HaKehillot chapters: jewishgen.org/yizkor/Translations/. Town pages with local
+  lists: kehilalinks.jewishgen.org. (Both checked Jan 2027.)
+- Rabbis and rabbinic families of Galicia: `jew-meorei-galicia`.
+- Emigrants and their hometown societies (landsmanshaftn): `jew-yivo`, `jew-jdc` (both user); the other Center
+  for Jewish History collections are at archives.cjh.org (browser; bot check to scripts, checked Jan 2027).
+- Hungary: the Jewish Museum and Archives in Budapest (milev.hu) takes family research inquiries (checked
+  Jan 2027).
 Order: `jew-jewishgen-communities` -> `jew-jri` / `jew-gesher-galicia` / `jew-litvaksig` / `jew-jewishgen`
 (user) -> `jew-yadvashem-names`, `jew-holocaust-cz`, `lv-names-jews` -> burials `jew-jowbr` (login),
 `jew-warsaw-cemeteries` (broken Dec 2026) -> `jew-ushmm-hsv` (user).

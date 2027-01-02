@@ -1283,6 +1283,294 @@
   "access_note": "Cloudflare 'Just a moment' (403) to scripts; open in a normal browser. Checked Dec 2026."
  },
  {
+  "id": "jew-agad-300",
+  "name": "AGAD fond 300: Jewish civil registers of the eastern lands (XML inventory)",
+  "url": "https://agad.gov.pl/inwentarze/Mojz300x.xml",
+  "countries": [
+   "UA",
+   "PL"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "finding-aid"
+  ],
+  "content": "finding-aid",
+  "coverage": "AGAD zespół 300, Jewish community registers from the former eastern territories (mostly East Galicia), 1789-1943, 4,353 units.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Read the inventory, find '<town>, gmina wyznaniowa' in the index to get the unit numbers, then look for scans of fond 1/300/0 on szukajwarchiwach.",
+  "query": {
+   "url": "https://agad.gov.pl/inwentarze/Mojz300x.xml"
+  },
+  "filters": [],
+  "response": "One XHTML inventory (about 4 MB) with a place index listing unit numbers; use --out FILE.",
+  "test": {
+   "vars": {},
+   "expect": "Brody, gmina",
+   "control": false
+  },
+  "poland_tip": "For a Jewish family from Brody, Brzeżany, Buczacz and other East Galician districts.",
+  "robots": "robots.txt does not disallow /inwentarze/ (checked 2027-01)",
+  "tricks": [
+   "The file is Mojz300x.xml; the often quoted Mojz300.xml answers 'Not found'."
+  ]
+ },
+ {
+  "id": "jew-yizkor-books",
+  "name": "Yiddish Book Center books on Internet Archive (yizkor books, pinkasim)",
+  "url": "https://archive.org/details/nationalyiddishbookcenter",
+  "countries": [
+   "PL",
+   "UA",
+   "BY",
+   "LT",
+   "RO",
+   "HU",
+   "MD",
+   "LV"
+  ],
+  "types": [
+   "directory",
+   "death"
+  ],
+  "content": "scans",
+  "coverage": "About 13,700 Yiddish and Hebrew books of the National Yiddish Book Center, many of them yizkor (memorial) books of East European communities.",
+  "login": "none",
+  "automation": "api",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Search a town name in Latin letters ({surname} is the town here), then open https://archive.org/details/<identifier> and read the necrology, usually near the end.",
+  "query": {
+   "url": "https://archive.org/advancedsearch.php?q=collection%3Anationalyiddishbookcenter+AND+{surname}&fl%5B%5D=identifier&fl%5B%5D=title&rows=50&page={page}&output=json",
+   "defaults": {
+    "page": "1"
+   }
+  },
+  "filters": [],
+  "response": "JSON; response.numFound, then identifier and title (Siedlce: 5, Buczacz: 1).",
+  "test": {
+   "vars": {
+    "surname": "Siedlce"
+   },
+   "expect": "\"identifier\":\"nybc"
+  },
+  "tricks": [
+   "The search covers catalogue data, not the text of the books. Titles are transliterated from Hebrew or Yiddish (Shedlits, Butshatsh), so try those forms too."
+  ]
+ },
+ {
+  "id": "jew-yizkor-db",
+  "name": "JewishGen Yizkor Book Database (which books exist for a town)",
+  "url": "https://www.jewishgen.org/yizkor/database.html",
+  "countries": [
+   "PL",
+   "UA",
+   "BY",
+   "LT",
+   "RO",
+   "HU",
+   "MD",
+   "LV",
+   "SK"
+  ],
+  "types": [
+   "finding-aid"
+  ],
+  "content": "finding-aid",
+  "coverage": "Bibliography of over 1,000 yizkor and community books by town, with library holdings and links to translations.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "POST a town name ({surname} is the town here); read the titles, translation links and library call numbers.",
+  "query": {
+   "url": "https://data.jewishgen.org/wconnect/wc.dll?jg~jgsys~yizkor",
+   "method": "POST",
+   "body": "srch={surname}&srch2=TD"
+  },
+  "filters": [
+   {
+    "param": "srch2",
+    "does": "TD town by Daitch-Mokotoff soundex, TE exact spelling, GT all text (GT not tested)"
+   }
+  ],
+  "response": "HTML; book entries with 'Call No' per library, or 'there were no matches'.",
+  "test": {
+   "vars": {
+    "surname": "Przytyk"
+   },
+   "expect": "Call No"
+  },
+  "poland_tip": "Small towns are often covered only by a district or regional book."
+ },
+ {
+  "id": "jew-meorei-galicia",
+  "name": "Meorei Galicia: rabbis and scholars of Galicia (Meir Wunder)",
+  "url": "https://meoreigalicia.com/",
+  "countries": [
+   "PL",
+   "UA"
+  ],
+  "types": [
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Digital edition of Wunder's encyclopedia: rabbis, Hasidic leaders and rabbinic families of Galicia, with years, posts, towns and family links. Built by OCR.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Read data/index.js and search it for the surname (Hebrew, or the Latin spellings in the lk field) or open https://meoreigalicia.com/search in a browser.",
+  "query": {
+   "url": "https://meoreigalicia.com/data/index.js"
+  },
+  "filters": [],
+  "response": "JavaScript holding one JSON object (about 6 MB): people (f family name, lk Latin variants, by/dy years, s summary), towns, edges; use --out FILE.",
+  "test": {
+   "vars": {},
+   "expect": "Rokeach",
+   "control": false
+  },
+  "robots": "robots.txt disallows only /review/ (checked 2027-01)",
+  "tricks": [
+   "OCR can garble names and dates; check the printed volume (links in data/name-variants.js)."
+  ]
+ },
+ {
+  "id": "jew-rtr",
+  "name": "Routes to Roots Foundation: archive inventory by town",
+  "url": "https://rtrfoundation.org/search.php",
+  "countries": [
+   "PL",
+   "UA",
+   "BY",
+   "LT",
+   "MD"
+  ],
+  "types": [
+   "finding-aid"
+  ],
+  "content": "finding-aid",
+  "coverage": "Town-by-town list of surviving Jewish and civil records (vital, revision and family lists, voters, notaries, police) in Polish, Ukrainian, Belarusian, Lithuanian and Moldovan archives: record type, years, archive.",
+  "login": "none",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2027-01",
+  "recipe": "Give the user the link: enter the town and choose Begins With, which also lists district-level series.",
+  "access_note": "The form page loads, but the results page answers only a browser that has run the page's script; results not seen (checked Jan 2027)."
+ },
+ {
+  "id": "jew-zeydele",
+  "name": "Zeydele: which registers survive for a town",
+  "url": "https://zeydele.com/towns/",
+  "countries": [
+   "PL",
+   "UA",
+   "RO",
+   "MD",
+   "LT",
+   "LV",
+   "BY",
+   "HU",
+   "SK"
+  ],
+  "types": [
+   "finding-aid"
+  ],
+  "content": "finding-aid",
+  "coverage": "Private free index of register books in archive catalogues: archive, shelfmark, years, online images, Jewish and other. Coverage uneven and growing.",
+  "login": "none",
+  "automation": "manual",
+  "status": "partial",
+  "checked": "2027-01",
+  "recipe": "Give the user the link: https://zeydele.com/towns/search?place=<town> (any spelling); confirm each shelfmark in the archive's own catalogue.",
+  "access_note": "robots.txt disallows /towns/search; the user opens it. One town (Brody) answered with book counts (Jan 2027).",
+  "query": {
+   "url": "https://zeydele.com/towns/search?place={surname}"
+  }
+ },
+ {
+  "id": "jew-yivo",
+  "name": "YIVO Archives finding aids (New York)",
+  "url": "https://archives.yivo.org/",
+  "countries": [
+   "PL",
+   "LT",
+   "BY",
+   "UA",
+   "US"
+  ],
+  "types": [
+   "finding-aid",
+   "migration"
+  ],
+  "content": "finding-aid",
+  "coverage": "Descriptions of YIVO collections: landsmanshaft societies, HIAS and other emigration aid files, Vilna archive and territorial collections by country. Mostly no online scans.",
+  "login": "none",
+  "automation": "manual",
+  "status": "partial",
+  "checked": "2027-01",
+  "recipe": "Give the user the link https://archives.yivo.org/index.php?p=core/search&q=<town or society> and note the RG and folder numbers.",
+  "query": {
+   "url": "https://archives.yivo.org/index.php?p=core/search&q={surname}"
+  },
+  "access_note": "The first searches answered scripts (Brody: 18 matches), later ones got an AWS WAF challenge (HTTP 202), so use a browser (checked Jan 2027)."
+ },
+ {
+  "id": "jew-jdc",
+  "name": "JDC Archives: names index and collections",
+  "url": "https://archives.jdc.org/our-collections/names-index/",
+  "countries": [
+   "PL",
+   "LT",
+   "BY",
+   "UA",
+   "RO",
+   "HU",
+   "US"
+  ],
+  "types": [
+   "migration",
+   "persecution"
+  ],
+  "content": "index",
+  "coverage": "Joint Distribution Committee relief and emigration records, including money sent to relatives from 1915 onward, as described by the archive; not seen.",
+  "login": "unknown",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2027-01",
+  "recipe": "Give the user the link: search the surname, then note the collection and folder.",
+  "access_note": "HTTP 403 to scripts (checked Jan 2027)."
+ },
+ {
+  "id": "jew-cahjp",
+  "name": "Central Archives for the History of the Jewish People (National Library of Israel)",
+  "url": "https://www.nli.org.il/en/discover/archives/cahjp",
+  "countries": [
+   "PL",
+   "LT",
+   "UA",
+   "BY",
+   "RO",
+   "HU"
+  ],
+  "types": [
+   "finding-aid"
+  ],
+  "content": "finding-aid",
+  "coverage": "Community archives (pinkasim, membership and tax lists, minutes) and copies from East European archives; holdings not seen.",
+  "login": "unknown",
+  "automation": "manual",
+  "status": "blocked",
+  "checked": "2027-01",
+  "recipe": "Give the user the link: search the town name for community and archive-copy files.",
+  "access_note": "HTTP 403 to scripts (checked Jan 2027)."
+ },
+ {
   "id": "ua-cdiak",
   "name": "Central State Historical Archive in Kyiv (TsDIAK) site",
   "url": "https://cdiak.archives.gov.ua/",
