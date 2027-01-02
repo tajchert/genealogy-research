@@ -24,8 +24,7 @@ Online, beyond the table above (checked Jan 2027):
 - **Maps**: Gesher Galicia Map Room (maps.geshergalicia.org): cadastral plans of towns and villages with house
   numbers, street and regional maps.
 - **Censuses and directories** of Kraków, Galicia and Bukovina: `pl-archival-name` (the user searches).
-- **Rabbinic families**: Meorei Galicia (meoreigalicia.com, Hebrew), M. Wunder's encyclopedia of Galician rabbis
-  with a name search, read by OCR: confirm in the printed volume it cites.
+- **Rabbinic families**: `jew-meorei-galicia` (`sources-east.md`, Jewish lines).
 - **Bukovina** (Czernowitz, now Ukraine and Romania): `int-czernowitz-geneasearch` for vital records,
   `int-czernowitz-zeydele` for censuses and 1942 lists; czernowitz.ehpes.com → Databases lists directories
   1898-1936 and other name lists.
