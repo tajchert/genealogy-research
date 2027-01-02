@@ -1323,7 +1323,7 @@
    "vars": {
     "surname": "Kowalski"
    },
-   "expect": "yielded <strong>\\d+ result"
+   "expect": "yielded <strong>[1-9]\\d* result"
   }
  },
  {

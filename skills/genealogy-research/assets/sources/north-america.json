@@ -810,8 +810,12 @@
    },
    {
     "param": "yod",
-    "does": "year of death (not tested)",
+    "does": "year of death (Cohen + 1950: only 1950 burials)",
     "values": "YYYY"
+   },
+   {
+    "param": "fname",
+    "does": "given name as indexed, so try English forms (Cohen + Abraham: only Abrahams)"
    }
   ],
   "response": "HTML table: name, location, society, date of death",
@@ -866,7 +870,7 @@
    "military"
   ],
   "content": "index",
-  "coverage": "WWII Army enlistment records ca. 1938-1946, 8.7 million, incomplete; AAD also holds other series (list at aad.archives.gov/aad/series-list.jsp, not tested)",
+  "coverage": "WWII Army enlistment records ca. 1938-1946, 8.7 million, incomplete; AAD also holds other series (list at aad.archives.gov/aad/series-list.jsp; see `us-nara-numident`, `us-nara-ship-arrivals`)",
   "login": "none",
   "automation": "http",
   "status": "verified",
@@ -1091,7 +1095,7 @@
    "url": "https://pier21.ca/immigration-records/passenger-list-database?passenger-list={surname}"
   },
   "response": "HTML table: name, last name, honorific, initials, departure date, ship",
-  "limits": "A miss means nothing: only part of the post-war lists.",
+  "limits": "A miss means nothing: only part of the post-war lists. Includes people who may be alive: use for deceased relatives only.",
   "poland_tip": "Dates a post-war arrival; no birthplace.",
   "test": {
    "vars": {
@@ -1749,6 +1753,10 @@
     "values": "exact, soundex, wildcard"
    },
    {
+    "param": "GivenName",
+    "does": "given name as indexed, so try English forms (Kowalski deaths 219 -> Joseph 22, John 12)"
+   },
+   {
     "param": "Year_start / Year_end",
     "does": "year range",
     "values": "YYYY"
@@ -2145,7 +2153,7 @@
   "status": "verified",
   "checked": "2027-01",
   "recipe": "Open the item New_York_State_Marriage_Index_<year> (some years split into _Brides and _Grooms), find the surname's pages, read the certificate number and date.",
-  "limits": "One item per year; the OCR text files are machine-read and were not tested for names.",
+  "limits": "One item per year; the OCR text files are machine-read and were not tested for names. Includes people who may be alive: use for deceased relatives only.",
   "poland_tip": "Gives date, place and certificate number; the certificate ordered from the state names parents."
  },
  {

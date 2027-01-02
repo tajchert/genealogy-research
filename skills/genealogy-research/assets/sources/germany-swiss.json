@@ -1191,7 +1191,7 @@
   "automation": "manual",
   "status": "unverified",
   "checked": "2026-12",
-  "recipe": "Check which registers Landesarchiv Berlin holds and search its name index volumes; newer records are ordered from Standesamt I by descendants.",
+  "recipe": "Check which registers Landesarchiv Berlin holds and search its name index volumes (`de-berlin-labsa-indexes`); newer records are ordered from Standesamt I by descendants.",
   "poland_tip": "For eastern places, first try the Polish state archive; Berlin holds only what was saved."
  },
  {
@@ -1412,8 +1412,8 @@
   "login": "none",
   "automation": "manual",
   "status": "partial",
-  "recipe": "User opens the findbuch.net catalogue > P Bestaende der Berliner Standesaemter > the district's Standesamt > name index volume for the year, then orders the entry; or uses Ancestry.",
-  "access_note": "Catalogue is free; name indexes are mostly not online as free images; copies cost a fee.",
+  "recipe": "Name indexes are scanned PDFs: find the entry in `de-berlin-labsa-indexes` first. Then the user opens the findbuch.net catalogue > P Bestaende der Berliner Standesaemter > the district's Standesamt > year, then orders the entry; or uses Ancestry.",
+  "access_note": "Catalogue is free; index scans: `de-berlin-labsa-indexes`; copies cost a fee.",
   "robots": "'*' disallows /php/ (single path).",
   "poland_tip": "S Rep. 100 holds duplicates from eastern Prussian provinces now in Poland.",
   "checked": "2026-12"

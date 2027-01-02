@@ -52,8 +52,8 @@ Registration (background): parish books first; provincial civil registries from 
 in Misiones (Apostoles, Azara) and Buenos Aires.
 
 Search first:
-1. `ar-agn-migrantes` (Buenos Aires port 1882-1937, no CAPTCHA seen in the page script; data host not reached in
-   our check) and `ar-cemla`: arrivals by sea; try several spellings, with and without a date range.
+1. `ar-cemla`: arrivals by sea; try several spellings, with and without a date range. Also `ar-agn-migrantes`
+   (Buenos Aires port 1882-1937; data host not reached, Jan 2027).
 2. `br-familysearch-latin`: civil registration and parish books by province (login).
 
 Traps:

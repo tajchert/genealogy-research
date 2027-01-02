@@ -1147,6 +1147,6 @@
   "status": "unverified",
   "checked": "2027-01",
   "recipe": "User registers free and searches surname and town. Online viewing is limited; full access at partner institutions (https://vha.usc.edu/access).",
-  "limits": "Not searched logged in."
+  "limits": "Not searched logged in. Includes people who may be alive: use for deceased relatives only."
  }
 ]

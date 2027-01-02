@@ -980,7 +980,7 @@
    },
    {
     "param": "year_from, year_to",
-    "does": "overlap with the file's years ('Ковальськ' 50+ -> 1850-1860: 1)"
+    "does": "overlap with the file's years ('Ковальськ' 50+ -> 1850-1860: 1); combines with place"
    },
    {
     "param": "is_online",
@@ -1319,7 +1319,8 @@
     "surname": "Kalniņš"
    },
    "expect": "atrasti [1-9]\\d* cilv"
-  }
+  },
+  "limits": "Includes people who may be alive: use for deceased relatives only."
  },
  {
   "id": "lv-ciltskoki",
@@ -1359,10 +1360,10 @@
   "coverage": "National database of people repressed in Soviet Kazakhstan.",
   "login": "unknown",
   "automation": "manual",
-  "status": "partial",
+  "status": "unverified",
   "checked": "2027-01",
   "recipe": "The user searches by surname and given name in Russian.",
-  "access_note": "Home page opened; POST /search/ timed out twice (20 s) on 2027-01-02.",
+  "access_note": "Search not seen. Home page opened; POST /search/ timed out twice (20 s) on 2027-01-02.",
   "poland_tip": "Worth a try for Poles resettled to Kazakhstan in 1936 or later arrested there."
  },
  {
@@ -1909,12 +1910,12 @@
   "coverage": "Private free index of register books in archive catalogues: archive, shelfmark, years, online images, Jewish and other. Coverage uneven and growing.",
   "login": "none",
   "automation": "manual",
-  "status": "partial",
+  "status": "unverified",
   "checked": "2027-01",
   "recipe": "Give the user the link: https://zeydele.com/towns/search?place=<town> (any spelling); confirm each shelfmark in the archive's own catalogue.",
-  "access_note": "robots.txt disallows /towns/search; the user opens it. One town (Brody) answered with book counts (Jan 2027).",
+  "access_note": "robots.txt disallows /towns/search and the site answers scripts with 403 (Jan 2027): never script it, the user opens the link.",
   "query": {
-   "url": "https://zeydele.com/towns/search?place={surname}"
+   "url": "https://zeydele.com/towns/search?place={place}"
   }
  },
  {
@@ -1940,7 +1941,7 @@
   "checked": "2027-01",
   "recipe": "Give the user the link https://archives.yivo.org/index.php?p=core/search&q=<town or society> and note the RG and folder numbers.",
   "query": {
-   "url": "https://archives.yivo.org/index.php?p=core/search&q={surname}"
+   "url": "https://archives.yivo.org/index.php?p=core/search&q={place}"
   },
   "access_note": "The first searches answered scripts (Brody: 18 matches), later ones got an AWS WAF challenge (HTTP 202), so use a browser (checked Jan 2027)."
  },
@@ -2164,7 +2165,7 @@
    "census"
   ],
   "content": "scans",
-  "coverage": "Entry to the regional and central archives' own scans and the Archium inter-archive search.",
+  "coverage": "Entry to the regional and central archives' own scans and links to the archives' Archium reading rooms (each searched separately, see `ua-tsdial-archium`).",
   "login": "none",
   "automation": "browser",
   "status": "unverified",
