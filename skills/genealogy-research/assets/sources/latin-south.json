@@ -529,6 +529,64 @@
   "checked": "2026-12"
  },
  {
+  "id": "br-es-imigrantes",
+  "name": "Arquivo Publico do Espirito Santo: Projeto Imigrantes",
+  "url": "https://imigrantes.es.gov.br/",
+  "countries": [
+   "BR"
+  ],
+  "types": [
+   "migration"
+  ],
+  "content": "index",
+  "coverage": "Immigrants to Espirito Santo from passenger, hostel, passport and colony lists (Poles settled around Aguia Branca): family, given name, country, ship, year",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Three requests in one session: GET the page, POST the start of the surname with 'Filtrar', then POST 'Pesquisar' with the surname picked from the list.",
+  "query": {
+   "steps": [
+    {
+     "url": "https://imigrantes.es.gov.br/",
+     "grab": {
+      "vs": "id=\"__VIEWSTATE\" value=\"([^\"]*)\"",
+      "gen": "id=\"__VIEWSTATEGENERATOR\" value=\"([^\"]*)\"",
+      "ev": "id=\"__EVENTVALIDATION\" value=\"([^\"]*)\"",
+      "pp": "id=\"__PREVIOUSPAGE\" value=\"([^\"]*)\""
+     }
+    },
+    {
+     "url": "https://imigrantes.es.gov.br/",
+     "method": "POST",
+     "body": "__EVENTTARGET=&__EVENTARGUMENT=&__VIEWSTATE={vs}&__VIEWSTATEGENERATOR={gen}&__VIEWSTATEENCRYPTED=&__PREVIOUSPAGE={pp}&__EVENTVALIDATION={ev}&edFiltro={surname}&btnFiltrar=Filtrar",
+     "grab": {
+      "vs": "id=\"__VIEWSTATE\" value=\"([^\"]*)\"",
+      "gen": "id=\"__VIEWSTATEGENERATOR\" value=\"([^\"]*)\"",
+      "ev": "id=\"__EVENTVALIDATION\" value=\"([^\"]*)\"",
+      "pp": "id=\"__PREVIOUSPAGE\" value=\"([^\"]*)\""
+     }
+    }
+   ],
+   "url": "https://imigrantes.es.gov.br/",
+   "method": "POST",
+   "body": "__EVENTTARGET=&__EVENTARGUMENT=&__VIEWSTATE={vs}&__VIEWSTATEGENERATOR={gen}&__VIEWSTATEENCRYPTED=&__PREVIOUSPAGE={pp}&__EVENTVALIDATION={ev}&edFiltro={surname}&droplistSobrenome={surname}&btnPesquisar=Pesquisar"
+  },
+  "limits": "The surname must be one the filter lists, in capitals as stored; otherwise the server answers an error. Filter with a stem first to see the spellings.",
+  "response": "HTML table: Familia, Nome, Segundo_Nome, Pais, Navio, Ano",
+  "tricks": [
+   "Filter 'Kowal' lists one family, KOWALSKI, with one person (Ukraine, ship Rosario, 1896)"
+  ],
+  "poland_tip": "Country is often Ukraine, Austria or Russia for Poles. Ask the archive (imigrantes@ape.es.gov.br) for the full entry record.",
+  "test": {
+   "vars": {
+    "surname": "KOWALSKI"
+   },
+   "expect": "<td[^>]*>\\s*(<[^>]+>\\s*)*KOWALSKI",
+   "control": false
+  }
+ },
+ {
   "id": "br-sian",
   "name": "Arquivo Nacional SIAN (entry of foreigners, passenger lists)",
   "url": "https://sian.an.gov.br/sianex/consulta/login.asp",
@@ -592,6 +650,26 @@
   "access_note": "BotDetect CAPTCHA on every search",
   "robots": "allows *, bans training crawlers",
   "checked": "2026-12"
+ },
+ {
+  "id": "ar-agn-migrantes",
+  "name": "Archivo General de la Nacion (Argentina): arrivals at the port of Buenos Aires 1882-1937",
+  "url": "https://www.argentina.gob.ar/interior/archivo-general-de-la-nacion/consulta-de-antecedentes-migratorios",
+  "countries": [
+   "AR"
+  ],
+  "types": [
+   "migration"
+  ],
+  "content": "index",
+  "coverage": "Passengers who arrived by sea at Buenos Aires 1882-1937, from the immigration entry books; PDF certificate per passenger",
+  "login": "none",
+  "automation": "browser",
+  "status": "unverified",
+  "checked": "2027-01",
+  "recipe": "The user or a browser opens the page and searches by surname, given name, ship or arrival years. The page queries agnbicentenario.mininterior.gob.ar/api/migrante/search?apellido=&nombre=&anioDesde=&anioHasta=&barconombre= (JSON, read from its script).",
+  "limits": "First 500 results only. The data host did not answer from Poland in our check (connection timeout), so no search was run.",
+  "poland_tip": "Alternative to CEMLA; gives arrival date and ship, not the village."
  },
  {
   "id": "es-sidbrint-brigades",

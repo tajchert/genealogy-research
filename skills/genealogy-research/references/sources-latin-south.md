@@ -3,8 +3,8 @@
 Contents: Poles here: search first; Brazil; Argentina; Uruguay and other Latin America; Italy; Spain; Portugal;
 Greece and Malta; not found and not tested.
 
-Checked December 2026. Entry details (URLs, parameters, limits) are in `assets/sources/latin-south.json`; ids
-below refer to it. Read them with `scripts/record_sources.py`. "Robots closed" means do not fetch: give the user
+Checked December 2026; entries and lines marked Jan 2027 were checked then. Entry details (URLs, parameters,
+limits) are in `assets/sources/latin-south.json`; ids below refer to it. Read them with `scripts/record_sources.py`. "Robots closed" means do not fetch: give the user
 the link. Lines marked (background) are general knowledge and were NOT checked in this session.
 
 ## Poles here: search first
@@ -25,10 +25,12 @@ settlers came mainly from the 1870s, many via Paranagua to Parana, also to Santa
 Surnames were often respelled by clerks (the Sao Paulo museum says East European names vary).
 
 Search first:
-1. `br-parana-imigrantes` or `br-museu-imigracao-sp`, by the state of arrival.
+1. `br-parana-imigrantes`, `br-museu-imigracao-sp` or `br-es-imigrantes` (Espirito Santo), by the state of arrival.
 2. `br-familysearch-latin` for civil and church registers by municipality (login).
 3. `br-sian` for national entry-of-foreigners registers (free account, not tested).
 4. `br-apers-rs` for Rio Grande do Sul (guide only).
+- Santa Catarina: the state archive lists immigrants 1820-1933 (acervo.arquivopublico.sc.gov.br, /index.php/imigrantes);
+  the host did not answer in Jan 2027.
 5. `br-hemeroteca` and `br-cepol-polish-press` for mentions.
 
 Fast queries:
@@ -50,7 +52,8 @@ Registration (background): parish books first; provincial civil registries from 
 in Misiones (Apostoles, Azara) and Buenos Aires.
 
 Search first:
-1. `ar-cemla`: arrivals by sea; try several spellings, with and without a date range.
+1. `ar-agn-migrantes` (Buenos Aires port 1882-1937, no CAPTCHA seen in the page script; data host not reached in
+   our check) and `ar-cemla`: arrivals by sea; try several spellings, with and without a date range.
 2. `br-familysearch-latin`: civil registration and parish books by province (login).
 
 Traps:
@@ -143,5 +146,5 @@ comes from the Brazilian record (background).
 Not tested: altreitalie (no person search located on the pages fetched), cimitericapitolini (Rome), Milan and Turin
 cemetery searches, APERS (Rio Grande do Sul) name search, Parana archive (no answer), Mexico, Friuli, II Corps
 cemeteries in Italy, prisoner-of-war lists, LeBI, Italian newspapers, Galiciana, Badajoz, Barcelona cemetery search, Spanish
-war victim databases, Portuguese passport indexes, Santa Catarina archives, Sao Paulo state archive, AGN and AGLP
-(Argentina), Chilean civil registry, Peru, Paraguay, Turkey.
+war victim databases, Portuguese passport indexes, Santa Catarina archives (no answer, Jan 2027), Sao Paulo state
+archive, AGLP (Argentina), Chilean civil registry, Peru, Paraguay, Turkey.

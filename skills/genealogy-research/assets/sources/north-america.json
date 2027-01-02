@@ -780,6 +780,51 @@
   }
  },
  {
+  "id": "us-ny-mount-hebron",
+  "name": "Mount Hebron Cemetery, Queens: interment search",
+  "url": "https://mounthebroncemetery.com/interments/",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "burial"
+  ],
+  "content": "index",
+  "coverage": "Jewish cemetery in Flushing, New York, with many burial-society (landsmanshaft) plots: name, plot, society, date of death",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "GET /interments/?page=1&lname=SURNAME; the society column names the hometown or benevolent society.",
+  "query": {
+   "url": "https://mounthebroncemetery.com/interments/?page={page}&fname=[[{given}]]&lname={surname}&yod=[[{year}]]&society=&block=&reference=",
+   "defaults": {
+    "page": "1"
+   }
+  },
+  "filters": [
+   {
+    "param": "society",
+    "does": "search by burial society (not tested)",
+    "values": "text"
+   },
+   {
+    "param": "yod",
+    "does": "year of death (not tested)",
+    "values": "YYYY"
+   }
+  ],
+  "response": "HTML table: name, location, society, date of death",
+  "poland_tip": "The society name (for example '1st Piltzer Ben', from Pilica) often names the home town.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "<td[^>]*>\\s*(<[^>]+>\\s*)*[A-Z .'-]*KOWALSKI",
+   "control": true
+  }
+ },
+ {
   "id": "us-wv-deaths",
   "name": "West Virginia Vital Research Records: death records with certificate images",
   "url": "https://archive.wvculture.org/vrr/va_dcsearch.aspx",
@@ -850,6 +895,137 @@
   }
  },
  {
+  "id": "us-nara-numident",
+  "name": "NARA AAD: Social Security NUMIDENT (applications, deaths, claims)",
+  "url": "https://aad.archives.gov/aad/series-description.jsp?s=5057",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "birth",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "Social Security records 1936-2007 of deceased people: application (SS-5) files give birth date, town and country of birth and both parents' names, mother's maiden name included. Not everyone who had a number is in it.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "GET free-text-search-results.jsp?s=5057 twice in one cookie session (the first answer can be 'Please Wait'): it counts hits per file. Open the Application file for the surname's letter (display-partial-records.jsp?dt=NNNN&q=...), then a record-detail link for the parents.",
+  "query": {
+   "url": "https://aad.archives.gov/aad/free-text-search-results.jsp?s=5057&cat=all&bc=sl&q={surname}[[+{place}]]&btnSearch=Search",
+   "steps": [
+    {
+     "url": "https://aad.archives.gov/aad/free-text-search-results.jsp?s=5057&cat=all&bc=sl&q={surname}[[+{place}]]&btnSearch=Search"
+    }
+   ]
+  },
+  "filters": [
+   {
+    "param": "q",
+    "does": "every word must occur in some field; add a country or town of birth, or a mother's maiden name",
+    "values": "Kowalski Poland"
+   },
+   {
+    "param": "q",
+    "does": "trailing wildcard",
+    "values": "Kowal*"
+   },
+   {
+    "param": "dt",
+    "does": "one file, with record rows",
+    "values": "applications A-B 3446, C-D 3447, E-G 3428, H-J 3429, K-L 3430, M-N 3432, O-R 3433, S-T 3434, U-Z 3435"
+   }
+  ],
+  "paging": "rows: &pg=N on display-partial-records",
+  "tricks": [
+   "'Kowalski' 20,183 records in all files, 'Kowalski Poland' 1,281; in applications K-L alone 7,203 and 611",
+   "A maiden name also finds daughters listed under the husband's name, through the parents' fields",
+   "Fielded search (fielded-search.jsp?dt=3430) returned 0 for a plain surname and country; use q"
+  ],
+  "poland_tip": "The applicant's own statement of the birth town, plus the mother's maiden name: often enough to go straight to the Polish parish.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski",
+    "place": "Poland"
+   },
+   "expect": "<b>[1-9][0-9,]*</b> records in",
+   "control": true
+  }
+ },
+ {
+  "id": "us-nara-ship-arrivals",
+  "name": "NARA AAD: passengers from the Russian Empire, Austria-Hungary and other countries",
+  "url": "https://aad.archives.gov/aad/series-description.jsp?s=5218",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "migration"
+  ],
+  "content": "index",
+  "coverage": "835,984 passenger records from US arrival lists (series dated ca. 1820-1912, a selection, not every arrival); German file dt=3160 (4.8 million) for Prussian Poles",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "GET display-partial-records.jsp?dt=3259&q=SURNAME twice in one cookie session. Open the record for age, occupation, place of departure and destination; search dt=3279 with its manifest number for ship, ports and arrival date.",
+  "query": {
+   "url": "https://aad.archives.gov/aad/display-partial-records.jsp?dt=3259&cat=all&tf=F&q={surname}[[+{place}]]&btnSearch=Search[[&pg={page}]]",
+   "steps": [
+    {
+     "url": "https://aad.archives.gov/aad/display-partial-records.jsp?dt=3259&cat=all&tf=F&q={surname}[[+{place}]]&btnSearch=Search[[&pg={page}]]"
+    }
+   ]
+  },
+  "filters": [
+   {
+    "param": "dt",
+    "does": "which file",
+    "values": "3259 Russian Empire, Austria-Hungary and others; 3160 German; 3279 manifest headers"
+   },
+   {
+    "param": "q",
+    "does": "every word must occur; trailing wildcard",
+    "values": "Kowalsk*"
+   }
+  ],
+  "paging": "--page N (&pg=N, not tested); 10 per page by default",
+  "tricks": [
+   "'Kowalski' 226 in dt=3259 and 946 in dt=3160; 'Kowalsk*' 428 in dt=3259",
+   "Names are cut and misspelt (KOWALSKON, KOWALSK): use the wildcard"
+  ],
+  "poland_tip": "Gives country and sometimes province (Poland) of departure and birth; the town of departure is often 'unknown'. Use it to date the arrival, then read the manifest.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "You found <b>[1-9]",
+   "control": true
+  }
+ },
+ {
+  "id": "us-uscis-genealogy",
+  "name": "USCIS Genealogy Program (A-Files, C-Files, 1940 alien registration)",
+  "url": "https://www.uscis.gov/records/genealogy",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "naturalisation",
+   "migration"
+  ],
+  "content": "finding-aid",
+  "coverage": "Paid copies of files on deceased immigrants: naturalisation certificate files (C-Files), alien registration forms AR-2 (all aliens 14 and over, August 1940 to March 1944), A-Files from April 1944, visa files, registry files",
+  "login": "paid",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2027-01",
+  "recipe": "The user orders an Index Search (form G-1041), then the record (G-1041A) by file number. Fees are in the USCIS fee schedule.",
+  "limits": "Paid; no name search online. Only the programme page was read.",
+  "poland_tip": "AR-2 and visa files are filled in by or for the immigrant and can name the birthplace, even for those who never naturalised."
+ },
+ {
   "id": "ca-cvwm",
   "name": "Canadian Virtual War Memorial",
   "url": "https://www.veterans.gc.ca/en/remembrance/memorials/canadian-virtual-war-memorial?field_surname={surname}[[&field_given_names={given}]]",
@@ -891,6 +1067,37 @@
     "surname": "Kowalski"
    },
    "expect": "Displaying [0-9 a-z,]+ results",
+   "control": true
+  }
+ },
+ {
+  "id": "ca-pier21-passengers",
+  "name": "Canadian Museum of Immigration at Pier 21: passenger list database",
+  "url": "https://pier21.ca/immigration-records/passenger-list-database",
+  "countries": [
+   "CA"
+  ],
+  "types": [
+   "migration"
+  ],
+  "content": "index",
+  "coverage": "Over 100,000 passenger names with departure date and ship, mostly 1950s in the rows seen; the site calls it incomplete",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "GET ?passenger-list=SURNAME; then look up the ship and date in the museum's ship arrival database.",
+  "query": {
+   "url": "https://pier21.ca/immigration-records/passenger-list-database?passenger-list={surname}"
+  },
+  "response": "HTML table: name, last name, honorific, initials, departure date, ship",
+  "limits": "A miss means nothing: only part of the post-war lists.",
+  "poland_tip": "Dates a post-war arrival; no birthplace.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "<td[^>]*>\\s*[^<]*Kowalski",
    "control": true
   }
  },
@@ -1512,6 +1719,113 @@
   }
  },
  {
+  "id": "us-ny-ggg-nyc-vital",
+  "name": "German and Italian Genealogical Groups: NYC birth, marriage and death indexes (all nationalities)",
+  "url": "https://www.germangenealogygroup.com/records-search/deaths.php",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "index",
+  "coverage": "New York City volunteer indexes: deaths about 1862-1948, brides 1866-1937, grooms 1865-1937, births (years not stated here); give certificate number and borough",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "POST Surname, Surname_srchtype=exact and search=Search to deaths_searchresults.php (also births_, brides_, grooms_searchresults.php). Order the certificate from the NYC Municipal Archives by its number.",
+  "query": {
+   "url": "https://www.germangenealogygroup.com/records-search/deaths_searchresults.php",
+   "method": "POST",
+   "body": "Surname={surname}&Surname_srchtype=exact&GivenName=[[{given}]]&Year_start=[[{from}]]&Year_end=[[{to}]]&search=Search"
+  },
+  "filters": [
+   {
+    "param": "Surname_srchtype",
+    "does": "match type",
+    "values": "exact, soundex, wildcard"
+   },
+   {
+    "param": "Year_start / Year_end",
+    "does": "year range",
+    "values": "YYYY"
+   },
+   {
+    "param": "path",
+    "does": "which index",
+    "values": "deaths_, births_, brides_, grooms_searchresults.php"
+   }
+  ],
+  "response": "HTML table: name, age, date, year, certificate number, borough",
+  "tricks": [
+   "'Kowalski': deaths 219 (28 for 1920-1925), births 78, brides 45, grooms 113"
+  ],
+  "poland_tip": "No birthplace in the index; the certificate it points to names the parents.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "<strong>[1-9][0-9,]* records? found",
+   "control": true
+  }
+ },
+ {
+  "id": "us-ny-ggg-naturalizations",
+  "name": "German Genealogy Group: New York and New Jersey naturalisation indexes (all nationalities)",
+  "url": "https://www.germangenealogygroup.com/records-search/naturalizations.php",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "naturalisation"
+  ],
+  "content": "index",
+  "coverage": "Volunteer index of naturalisation papers: New York City and Long Island county courts, Westchester and upstate counties, federal courts of New York and New Jersey; years differ by court. The Italian Genealogical Group's databases are reached here too.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "POST Surname, Surname_srchtype=exact and search=Search to naturalizations_searchresults.php; keep court, volume and record number and order the file from that court or NARA.",
+  "query": {
+   "url": "https://www.germangenealogygroup.com/records-search/naturalizations_searchresults.php",
+   "method": "POST",
+   "body": "Surname={surname}&Surname_srchtype=exact&GivenName=[[{given}]]&Year_start=[[{from}]]&Year_end=[[{to}]]&search=Search"
+  },
+  "filters": [
+   {
+    "param": "Surname_srchtype",
+    "does": "match type",
+    "values": "exact, soundex, wildcard (Kowal*)"
+   },
+   {
+    "param": "Location[]",
+    "does": "one court or county",
+    "values": "e.g. Richmond County, NY; USDC-NY-Eastern District"
+   },
+   {
+    "param": "Year_start / Year_end",
+    "does": "year range",
+    "values": "YYYY"
+   }
+  ],
+  "paging": "the wildcard search sent 500 of 1,125 rows; narrow by court or year",
+  "response": "HTML table: name, birth or age, volume, record number, record type, date, court",
+  "tricks": [
+   "'Kowalski' 360, 'Kowal*' 1,125, 'Kowalski' in Richmond County 17"
+  ],
+  "poland_tip": "The petition behind a row (after 1906) names the town of birth.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "<strong>[1-9][0-9,]* records? found",
+   "control": true
+  }
+ },
+ {
   "login": "none",
   "checked": "2026-12",
   "id": "us-nj-death-index",
@@ -1813,6 +2127,26 @@
   "poland_tip": "Buffalo, Schenectady, Utica and Yonkers Polish communities; the death date leads to the certificate (parents, birthplace).",
   "robots": "'*' disallows /api/*; use the page in a browser, do not call the API directly",
   "licence": "published free by Reclaim The Records"
+ },
+ {
+  "id": "us-ny-state-marriage-index-ia",
+  "name": "New York State Marriage Index outside NYC, page images (Reclaim The Records on Internet Archive)",
+  "url": "https://archive.org/search?query=identifier%3ANew_York_State_Marriage_Index*",
+  "countries": [
+   "US"
+  ],
+  "types": [
+   "marriage"
+  ],
+  "content": "scans",
+  "coverage": "New York State outside New York City: 102 items labelled 1881-1964 (Buffalo, Rochester, Schenectady and other Polish colonies)",
+  "login": "none",
+  "automation": "manual",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Open the item New_York_State_Marriage_Index_<year> (some years split into _Brides and _Grooms), find the surname's pages, read the certificate number and date.",
+  "limits": "One item per year; the OCR text files are machine-read and were not tested for names.",
+  "poland_tip": "Gives date, place and certificate number; the certificate ordered from the state names parents."
  },
  {
   "login": "none",

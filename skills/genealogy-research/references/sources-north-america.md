@@ -3,8 +3,8 @@
 Contents: registration history; search order; fast queries; blocked sites; traps; the way back to a Polish village;
 not tested.
 
-Checked December 2026. Entry details (URL, query, filters, limits) are in
-`assets/sources/north-america.json`; ids below refer to it. Lines marked "(background)" are general knowledge
+Checked December 2026; entries and lines marked Jan 2027 were checked then. Entry details (URL, query, filters,
+limits) are in `assets/sources/north-america.json`; ids below refer to it. Lines marked "(background)" are general knowledge
 that was not tested in this check.
 
 ## Registration history
@@ -37,11 +37,20 @@ Start with the place where the person lived. Then go in this order.
 1. `us-ellis-arrivals` (free, no account; Ellis Island, New York, Baltimore and other ports).
 2. `us-census-1950`. Earlier censuses (1900-1940) need `us-familysearch` or `us-ancestry`.
 3. `us-nara-aad` for WWII Army enlistment (birth year and state or country of birth).
+4. `us-nara-numident` (Social Security, free, deceased people): town of birth and both parents, including the
+   mother's maiden name. Try it for anyone alive after 1936.
+5. `us-nara-ship-arrivals`: a second, partial arrival index for passengers from the Russian Empire and
+   Austria-Hungary (German file for Prussian Poles).
+6. Naturalisation, New York and New Jersey courts: `us-ny-ggg-naturalizations`.
+7. Files held by USCIS (1940 alien registration, A-Files, C-Files): `us-uscis-genealogy`, paid, ordered by the user.
+- Jewish arrivals helped by HIAS (Jan 2027): YIVO holds the arrival cards 1909-c.1978 (RG 245.4.41, by
+  appointment or by writing to the archive); HIAS also takes record requests (hias.org/who/records-search-requests/).
 
 ### Deaths and graves
 1. Minnesota: `us-mn-deaths`, `us-mn-births` (JSON API, mother's maiden name searchable).
 2. Michigan: `us-mi-michiganology`. Washington: `us-wa-digital-archives`.
-3. New York City marriages: `us-ny-nyc-marriage-index`; New York State outside the city: `us-ny-state-death-index`.
+3. New York City: `us-ny-ggg-nyc-vital` (births, marriages, deaths), `us-ny-nyc-marriage-index` (licences);
+   New York State outside the city: `us-ny-state-death-index`, `us-ny-state-marriage-index-ia`.
 4. New Jersey: `us-nj-death-index`; `us-nj-marriage-index-ia` (scanned books on Internet Archive, page by page).
 5. Connecticut: `us-ct-genealogy-index`, `us-ct-deaths-data`. Missouri: `us-mo-birth-index`, `us-mo-death-index`
    (older certificates: `us-mo-death-certificates`, blocked).
@@ -52,6 +61,8 @@ Start with the place where the person lived. Then go in this order.
    `us-va-gravelocator`.
 9. Blocked, give the user the link: `us-il-state-archives`, `us-oh-death-certificates`, `us-ny-nyc-vital`,
    `us-ma-archives-vital`, `us-wv-deaths`.
+- Jewish burials in Queens by burial society: `us-ny-mount-hebron`. Montefiore (montefiorecemetery.org/search/,
+  name search answered in Jan 2027), New Montefiore and Wellwood have similar forms (last two not searched).
 - Pennsylvania miners: `us-pa-mine-accidents` (injured as well as killed, 1899-1972; Poles often entered as Austrian or Russian).
 
 ### Canada
@@ -63,6 +74,10 @@ Start with the place where the person lived. Then go in this order.
 3. New Brunswick: `ca-nb-vital`. Quebec parish lines: `ca-genealogie-quebec` (paid).
 4. War dead: `ca-cvwm`. Books and periodicals: `ca-canadiana`.
 5. Census, passenger lists, naturalisation: `ca-lac` (blocked for automation), or `us-familysearch`.
+6. Post-war arrivals by name: `ca-pier21-passengers` (partial).
+- Alberta (Jan 2027): the Provincial Archives (provincialarchives.alberta.ca) offers birth, marriage and death
+  indexes as PDFs per surname letter; the one opened was a scan without a text layer, so page through it.
+- Jewish immigrant aid files (JIAS): cjhn.ca answered 403 to a script; the user can search it.
 
 ## Fast queries learned by testing
 
@@ -120,8 +135,8 @@ In rough order of usefulness (record contents are background unless an id says o
    behind and, on the same manifest, birthplace.
 4. Draft cards: the 1917-1918 and 1942 registrations sometimes give the town of birth.
 5. SS-5, the Social Security application: the person's own statement of birthplace and both parents' names.
-   It is ordered from the Social Security Administration for a fee, for deceased people. The free Social Security
-   Death Index (in `us-familysearch`) gives only dates and last residence, and is where to find the number.
+   Search `us-nara-numident` first (free abstract). If the person is not there, order the SS-5 copy from the
+   Social Security Administration for a fee; the Social Security Death Index (in `us-familysearch`) gives the number.
 6. Polish Army in France recruit papers (FamilySearch collection 3023813; paid copies from the Polish Museum of
    America): birth date, birthplace, next of kin.
 7. Fraternal insurance claims (`us-pgsa-prcua-insurance`), obituaries in Polish newspapers
@@ -140,7 +155,7 @@ After finding a village, identify its parish and partition before searching Poli
   connect), Texas, Maryland surname pages, Mount Pleasant Group, Canadian Headstones (filter did not return),
   Saskatchewan and Newfoundland.
 - No source established for: Philadelphia, a coal-region Polish cemetery index, Indiana (hosts blocked or did
-  not connect), Prince Edward Island, BAnQ, the Alberta provincial archives index, Arizona, Kentucky, California.
+  not connect), Prince Edward Island, BAnQ, Arizona, Kentucky, California.
 - newyorkmarriageindex.com and newjerseymarriageindex.com were not working search sites.
 - Also untested: Steve Morse One-Step pages (site timed out), Castle Garden, 1940 census site.
 - Chronicling America and Internet Archive are automated by the newspaper skill.
