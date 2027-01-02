@@ -29,6 +29,7 @@ Search this first:
    North: `cz-litomerice-digi`. Silesia and north Moravia: `cz-opava-digi`.
 2. Jewish registers and police files: `cz-nacr-jewish-registers`. Soldiers' registers: `cz-vua-military-registers`.
 3. Names: `cz-war-graves-fallen` (WWI and later), `cz-holocaust-victims`.
+4. Lived in Prague c. 1850-1914: `cz-nacr-prague-police` (user; not opened by us, checked Jan 2027).
 
 Fast queries:
 - ARON: two full-text filters, collection name "Sbírka matrik" plus village in the description. Prefix the village
@@ -55,6 +56,10 @@ Search this first:
 2. `at-friedhoefe-wien` for anyone buried in Vienna.
 3. `at-doew-victims` for 1938-1945 victims.
 4. `at-genteam` (login) for Vienna marriage, birth and death indexes.
+5. `at-findbuch`: archive files on people persecuted 1938-45 and their property (hit count free, results after registration).
+6. Records of the Imperial army's central administration (to 1918) are in the Kriegsarchiv, Vienna. It does not research
+   persons: the user searches archivinformationssystem.at and reads on site, or pays a researcher (oesta.gv.at research notes,
+   checked Jan 2027).
 
 Tricks:
 - DÖW and war graves return 100 rows, holocaust.cz 20: compare the total and use `--page` (DÖW: row offset).
@@ -72,6 +77,8 @@ Search this first:
 2. `sk-cintoriny` for graves: add given name or town when the surname is common. Only the first 50 people are returned.
 3. `hu-katonahoseink-ww1` for soldiers born there under Hungary.
 4. `sk-minv-war-graves`, `sk-vhu-ww1`.
+5. Census sheets of 1930, 1939 and 1940: https://slovakiana.sk/scitacie-harky (browser; filter by year, district and
+   village, no name search seen; checked Jan 2027).
 
 Tricks and traps:
 - cintoriny.sk ignores diacritics (Kováč Ján = Kovac Jan, 750) and also returns Kovács.
@@ -88,6 +95,8 @@ Search this first:
 2. `hu-mnl-adatbazisok` for a name across about 148 archive databases.
 3. `hu-katonahoseink-ww1`, `hu-katonahoseink-ww2`.
 4. `hu-arcanum-maps` to locate places. Newspapers and books: hungaricana (newspaper skill).
+5. `hu-hadisir-graves`: war dead with the mother's name and burial place.
+6. `hu-radixindex`: where a surname occurs in casualty lists and directories (full records mostly paid).
 
 Fast queries:
 - katonahoseink is accent-strict (Kovacs finds 0 where Kovács János finds 2502). Add birth_place (both wars) or birth_year
@@ -119,7 +128,8 @@ Registration: in Hungary-ruled parts civil registration from 1895; in Austrian B
 registers. Registers over about 100 years old are held by county archives.
 
 1. `int-familysearch-habsburg`. 2. `ro-jewishgen` for Jewish families (Bukovina).
-3. `ro-arhivele-nationale` shows a browser check to scripts. 4. Northern Bukovina is now Ukraine.
+3. `ro-genealogica` (browser): name index with event, year and place.
+4. `ro-arhivele-nationale` shows a browser check to scripts. 5. Northern Bukovina is now Ukraine.
 
 ## Serbia and Bosnia
 Registration: church registers; civil registration 1946 (Vojvodina, formerly Hungarian, 1895).
@@ -144,6 +154,6 @@ Most Galicians met here are soldiers, war dead, victims, migrant workers in Vien
   Hungarian name indexes.
 - All entries with status unverified or blocked, and the filters marked "not tested" in the catalogue.
 - Scan viewing: only result lists were checked, not image downloads.
-- Slovak archive portals, slovakiana, Hungarian county archives, MACSE, Budapest and Belgrade cemetery searches
+- Slovak archive portals, other slovakiana collections, Hungarian county archives, MACSE, Budapest and Belgrade cemetery searches
   (no working search found in the time available; two Budapest sites did not answer).
 - Gazetteers for these countries.

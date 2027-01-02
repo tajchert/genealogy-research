@@ -1581,5 +1581,71 @@
    "expect": "1776_West_Prussia_Census\\.pdf",
    "control": false
   }
+ },
+ {
+  "id": "de-mapping-the-lives",
+  "name": "Mapping the Lives (persecuted 1933-45, Tracing the Past)",
+  "url": "https://mappingthelives.org/",
+  "countries": [
+   "DE",
+   "AT",
+   "CZ",
+   "PL"
+  ],
+  "types": [
+   "persecution",
+   "census"
+  ],
+  "content": "index",
+  "coverage": "The site counts over 950,000 persecuted people with their residences; birth and death dates, maiden names.",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "In a browser press 'Browse now', type the surname (and given name) and press Search; rows show maiden name, dates and address.",
+  "tricks": [
+   "Maiden names match too (née Kowalski). A link with only ?surname= does not run the search: use the form."
+  ],
+  "paging": "100 rows loaded at a time",
+  "poland_tip": "Search the surname to find relatives who lived in Germany or Austria, with the address."
+ },
+ {
+  "id": "de-berlin-labsa-indexes",
+  "name": "Berlin registry name indexes (Landesarchiv Berlin, Standesamtsabfrage)",
+  "url": "https://content.landesarchiv-berlin.de/labsa/show/index.php",
+  "countries": [
+   "DE"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death"
+  ],
+  "content": "scans",
+  "coverage": "Scanned name indexes (Namensverzeichnisse) to the birth, marriage and death registers of Berlin registry offices (P Rep. 551 and others), by office and years.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "POST regName=<Standesamt name> with heirats=heirats, sterbe=sterbe or geburten=geburten; open the PDF for the years, find the entry number, then view or order the register.",
+  "query": {
+   "url": "https://content.landesarchiv-berlin.de/labsa/show/index.php",
+   "method": "POST",
+   "body": "regName=Standesamt {place}&heirats=heirats"
+  },
+  "filters": [
+   {
+    "param": "regName",
+    "does": "exact office name; autocomplete.php?b=1&q=<text> lists them (Charlottenburg I to IV)"
+   }
+  ],
+  "limits": "No person search; the PDFs are large (25-290 MB) and years still closed are not shown.",
+  "test": {
+   "vars": {
+    "place": "Charlottenburg I"
+   },
+   "expect": "Namensverzeichnis zum",
+   "control": false
+  }
  }
 ]

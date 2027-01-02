@@ -1112,5 +1112,72 @@
    "expect": "les-denaturalises-de-vichy\\.csv",
    "control": false
   }
+ },
+ {
+  "id": "nl-rotterdam-hal",
+  "name": "Holland America Line passengers (Stadsarchief Rotterdam)",
+  "url": "https://stadsarchief.rotterdam.nl/passagierslijsten",
+  "countries": [
+   "NL",
+   "PL",
+   "US"
+  ],
+  "types": [
+   "migration"
+  ],
+  "content": "index",
+  "coverage": "About 2.6 million bookings, from 1902: given name or initial, surname, place of departure, date.",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Open ?mivast=184&miadt=184&mizig=231&miview=tbl&milang=nl&mip2=<surname> in a browser; add mip1=<given>.",
+  "query": {
+   "url": "https://stadsarchief.rotterdam.nl/passagierslijsten?mivast=184&miadt=184&mizig=231&miview=tbl&milang=nl&mip2={surname}[[&mip1={given}]]"
+  },
+  "filters": [
+   {
+    "param": "mip2",
+    "does": "surname (Kowalski 398)"
+   },
+   {
+    "param": "mip1",
+    "does": "given name (Jan 40)"
+   },
+   {
+    "param": "mibj / miej",
+    "does": "from / to year (1920-1930: 29)"
+   }
+  ],
+  "wildcards": "? one letter, * any; $ before a term finds similar ones.",
+  "tricks": [
+   "Given names are often initials: search J*.",
+   "Do not use mizk_alle (all fields): far too wide."
+  ],
+  "limits": "Only the person who booked is named; family members are only counted.",
+  "poland_tip": "Departure places include Brody, Illowo and Bajohren, on the old eastern and Prussian borders."
+ },
+ {
+  "id": "be-kazerne-dossin",
+  "name": "Kazerne Dossin image bank (deportees from Belgium)",
+  "url": "https://beeldbank.kazernedossin.eu/portal/published",
+  "countries": [
+   "BE",
+   "FR"
+  ],
+  "types": [
+   "persecution"
+  ],
+  "content": "index+scans",
+  "coverage": "Photos and documents on Jews and Roma persecuted in Belgium and deported from Belgium or France in WWII, with person records.",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Open /portal/published?q=<surname> in a browser; open a result and the Persons tab.",
+  "query": {
+   "url": "https://beeldbank.kazernedossin.eu/portal/published?q={surname}"
+  },
+  "poland_tip": "Many deportees were Polish-born; a personal description can name the person."
  }
 ]

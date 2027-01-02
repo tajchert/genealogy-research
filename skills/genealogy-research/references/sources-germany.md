@@ -24,10 +24,13 @@ Slovakia, Hungary: `sources-habsburg.md`.
    `de-des-kiel-deaths`, `de-des-juwel`.
 4. `de-greifx` for Pomerania, `de-allenstein-index` (user) for southern East Prussia.
 5. Burial and war: `de-grabsteine`, `de-volksbund`, `de-blf-sterbebilder` (Bavaria), `de-denkmalprojekt`.
-6. Persecution: `de-arolsen`, `de-gedenkbuch` (user), `de-stolpersteine-hamburg`.
+6. Persecution: `de-arolsen`, `de-gedenkbuch` (user), `de-mapping-the-lives` (browser), `de-stolpersteine-hamburg`.
+   Jewish gravestones: Epidat, https://www.steinheim-institut.de/cgi-bin/epidat (bot check, user; checked Jan 2027).
 7. Migration: `de-bremen-passenger`, `de-oldenburg-emigrants`, `de-ancestry-hamburg-lists` (paid), `de-leobw`.
 8. Scans, no name search: `de-nrw-civil-registers`, `de-hessen-registers`, `de-matricula`, `de-archion`,
    `de-standesamt1-berlin`, `de-berlin-standesamt-registers`, `de-bremen-maus` (name indexes; sign-in).
+   - Berlin: the year, office and number of an act come from `de-berlin-labsa-indexes` (scanned name indexes).
+     Berlin address books: https://digital.zlb.de (user; bot check for scripts, checked Jan 2027).
    - NRW (Ruhr Poles): take the Standesamt from Meyers, find its collection (P 6/10 Herne etc.) on
      archive.nrw.de, open the year's volume; pages open in the DFG viewer. Deaths 1874-1938, marriages to
      1899, no births. The archive.nrw.de bot check passes by itself in a real browser.
@@ -189,7 +192,7 @@ Checked Jan 2027 (1-3 answered scripts); DNB delivery rule read Dec 2026.
 - Paid: `de-archion`, `de-ancestry-hamburg-lists`.
 
 ## Not tested
-- Image viewer of `de-archion`; Berlin register volumes and name indexes; `de-leobw` emigrant search
+- Image viewer of `de-archion`; Berlin register volumes and the pages inside the name-index PDFs; `de-leobw` emigrant search
   (form gave no result list).
 - Submitted results of `de-volksbund`; advanced search of `de-gedenkbuch`.
 - Kartenmeister (connection failed), Hamburg Staatsarchiv death registers, Saxon,

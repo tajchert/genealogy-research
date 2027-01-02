@@ -26,6 +26,7 @@ Search first:
 3. `nl-oorlogsbronnen`, `nl-oorlogsgravenstichting`, `nl-joodsmonument` for 1939-45.
 4. `nl-wiewaswie` in the browser (search the surname alone; a place added to the term can give zero
    results); Delpher (newspaper skill) for family notices.
+5. `nl-rotterdam-hal` (browser): who booked a Holland America Line passage, with the place of departure.
 
 Tricks:
 - `sourcetype` takes Dutch values only; an English value returns 0.
@@ -54,6 +55,7 @@ Search first:
 4. `be-war-dead` - few foreigners (no Kowalski or Nowak).
 5. `fr-geneanet`, `nl-graftombe` (province `België`).
 6. BelgicaPress (newspaper skill).
+7. `be-kazerne-dossin`: Jews and Roma persecuted in or deported from Belgium.
 
 Tricks: the war dead search is a prefix match; `geboorteplaats=` finds all dead from one town.
 

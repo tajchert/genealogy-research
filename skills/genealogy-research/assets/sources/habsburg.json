@@ -1169,5 +1169,182 @@
    },
    "expect": "/search/show/\\d+\">\\s*Kowalski"
   }
+ },
+ {
+  "id": "hu-hadisir-graves",
+  "name": "Hungarian war graves register (HM hadisír-nyilvántartó)",
+  "url": "https://hadisir.militaria.hu/hadisir-nyilvantarto",
+  "countries": [
+   "HU",
+   "SK",
+   "RO",
+   "PL",
+   "UA"
+  ],
+  "types": [
+   "military",
+   "death",
+   "burial"
+  ],
+  "content": "index",
+  "coverage": "War dead in the Hungarian Military Museum's grave register: rank, unit, birth place and date, residence, mother's name, cause, place and date of death, burial and reburial, as far as known.",
+  "login": "none",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "POST name=<Surname Given> with accents, or birth_place=<town> alone, to /hadisir-nyilvantarto; the total is in data-numitems.",
+  "query": {
+   "url": "https://hadisir.militaria.hu/hadisir-nyilvantarto",
+   "method": "POST",
+   "body": "name={surname}[[+{given}]]"
+  },
+  "filters": [
+   {
+    "param": "name",
+    "does": "surname first; whole words only (Wagner 17, Wagner János 1, Wag 0)"
+   },
+   {
+    "param": "birth_place",
+    "does": "used on its own (Sopron 177)"
+   }
+  ],
+  "wildcards": "Accents are strict (Kovács 1283, Kovacs 0).",
+  "paging": "15 per page; further pages are loaded by script (not tested), so narrow the query.",
+  "tricks": [
+   "Send one field only: name with birth_place or mother widens the result instead of narrowing it."
+  ],
+  "poland_tip": "The mother's name identifies the man; birth_place=Lemberg found 1.",
+  "test": {
+   "vars": {
+    "surname": "Wagner"
+   },
+   "expect": "data-numitems=\"[1-9]"
+  }
+ },
+ {
+  "id": "hu-radixindex",
+  "name": "RadixIndex (surname index to Hungarian and Austro-Hungarian sources)",
+  "url": "https://www.radixindex.com/en/",
+  "countries": [
+   "HU",
+   "SK",
+   "RO",
+   "AT",
+   "PL",
+   "UA"
+  ],
+  "types": [
+   "military",
+   "directory"
+  ],
+  "content": "index",
+  "coverage": "The site counts 5.5 million records in 9 databases, among them the Austro-Hungarian WWI casualty list and an 1891 trade directory of Hungary.",
+  "login": "partial",
+  "automation": "http",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "GET /en/surnames/surname/<Surname>: per database, the places where the surname occurs, with counts.",
+  "query": {
+   "url": "https://www.radixindex.com/en/surnames/surname/{surname}"
+  },
+  "limits": "Full records need a paid subscription, except for the most frequent surnames (the site says about 1 million records are free).",
+  "poland_tip": "The casualty list places include Galician villages: a hint where a surname lived.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "Verlustliste|RadixRef"
+  }
+ },
+ {
+  "id": "ro-genealogica",
+  "name": "Genealogica.ro (Romanian transcription index)",
+  "url": "https://genealogica.ro/en/search",
+  "countries": [
+   "RO"
+  ],
+  "types": [
+   "birth",
+   "marriage",
+   "death",
+   "census"
+  ],
+  "content": "index",
+  "coverage": "The site counts 6.7 million records transcribed from registers, censuses and other sources: name, event, year, place.",
+  "login": "none",
+  "automation": "browser",
+  "status": "verified",
+  "checked": "2027-01",
+  "recipe": "Open /en/search?numef=<surname> in a browser (the form also has a given name); put the name in quotes for exact matches.",
+  "query": {
+   "url": "https://genealogica.ro/en/search?numef={surname}"
+  },
+  "wildcards": "A name root matches by prefix; typo levels exact, low, high; quotes for exact.",
+  "tricks": [
+   "Names are transcribed as written: try phonetic variants. Kowalski also returned similar names (Rogalski)."
+  ],
+  "limits": "The locality filter is for contributors. Record pages are closed to robots.",
+  "robots": "Disallow: /en/record/, /resursa/*, /registru/*"
+ },
+ {
+  "id": "at-findbuch",
+  "name": "Findbuch for Victims of National Socialism (National Fund of Austria)",
+  "url": "https://www.findbuch.at/genealogy",
+  "countries": [
+   "AT"
+  ],
+  "types": [
+   "persecution",
+   "finding-aid",
+   "probate"
+  ],
+  "content": "finding-aid",
+  "coverage": "Name index to Austrian archive files on people persecuted 1938-45, their property and restitution.",
+  "login": "partial",
+  "automation": "http",
+  "status": "partial",
+  "checked": "2027-01",
+  "recipe": "GET /genealogy for the form token, POST it with searchterm to /findbuch-search: the answer gives the number of hits; a registered user sees them.",
+  "query": {
+   "steps": [
+    {
+     "url": "https://www.findbuch.at/genealogy",
+     "grab": {
+      "token": "name=\"REQUEST_TOKEN\" type=\"hidden\" value=\"([^\"]+)\""
+     }
+    }
+   ],
+   "url": "https://www.findbuch.at/findbuch-search",
+   "method": "POST",
+   "body": "REQUEST_TOKEN={token}&FORM_SUBMIT=mm_filter_138&searchterm={surname}"
+  },
+  "limits": "Results are shown to registered users only, for data protection.",
+  "test": {
+   "vars": {
+    "surname": "Kowalski"
+   },
+   "expect": "yielded <strong>\\d+ result"
+  }
+ },
+ {
+  "id": "cz-nacr-prague-police",
+  "name": "Prague police residence registration forms (National Archives)",
+  "url": "https://digi.nacr.cz/prihlasky2/",
+  "countries": [
+   "CZ"
+  ],
+  "types": [
+   "census"
+  ],
+  "content": "index+scans",
+  "coverage": "Registration forms of people living in Prague, about 1850-1914 (dates as reported elsewhere, not checked): expected to give birth place and family members.",
+  "login": "unknown",
+  "automation": "manual",
+  "status": "unverified",
+  "checked": "2027-01",
+  "recipe": "The user opens the site and searches the surname.",
+  "access_note": "Did not answer within 20 s when checked; robots closed.",
+  "robots": "Disallow: /",
+  "poland_tip": "A Galician who lived in Prague may be listed with his home village."
  }
 ]

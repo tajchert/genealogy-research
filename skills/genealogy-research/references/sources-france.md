@@ -33,6 +33,9 @@ Search first:
 7. `fr-maitron` (down on the check date), `fr-bddm` (plain POST by surname), `fr-memorial-shoah`, `fr-memorialgenweb` - persecution,
    resistance, war memorials.
 8. Press: the gallica entry of the newspaper skill; RetroNews is partly paid (not tested).
+9. Deported from France, a Jew or Rom with a Belgian link: `be-kazerne-dossin`.
+10. Came as a refugee: OFPRA keeps protection files, consulted on site (ofpra.gouv.fr/dossier/nos-fonds-darchives,
+    checked Jan 2027).
 
 ## Tricks and traps
 
